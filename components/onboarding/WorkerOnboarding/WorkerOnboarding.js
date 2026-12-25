@@ -27,7 +27,7 @@ const flow = {
     redo: "Corrija os dados ou troque a foto e envie de novo.",
   },
   welcome: (d) => `Cadastro aprovado, ${d.nome.split(" ")[0]}. Agora você já pode reservar missões.`,
-  demo: "Demonstração: sua conta começa sem histórico, e as vagas são de exemplo.",
+  demo: "Demonstração: sua conta começa sem histórico, e as missões são de exemplo.",
   /** O que a pessoa preencheu vira a conta dela. */
   finish: (d) => {
     saveSettings({

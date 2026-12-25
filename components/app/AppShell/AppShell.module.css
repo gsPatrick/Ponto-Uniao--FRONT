@@ -16,7 +16,7 @@
 .label { white-space: nowrap; transition: opacity 240ms; }
 
 .nav { position: relative; display: flex; flex-direction: column; padding: 24px 12px; }
-.item { position: relative; display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px 0 32px; font-weight: 600; text-decoration: none; opacity: 0.78; transition: opacity var(--tempo-entrada), transform var(--tempo-mola) var(--mola), padding 520ms var(--ease-saida); }
+.item { position: relative; display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px 0 32px; font-weight: 600; text-decoration: none; opacity: 0.84; transition: opacity var(--tempo-entrada), transform var(--tempo-mola) var(--mola), padding 520ms var(--ease-saida); }
 .item svg { transition: transform var(--tempo-mola) var(--mola); }
 .active { opacity: 1; transform: translateX(6px); }
 .active svg { transform: scale(1.1); }

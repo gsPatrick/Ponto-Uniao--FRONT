@@ -15,18 +15,20 @@ import TextField from "@/components/molecules/TextField/TextField";
 import useAction from "@/hooks/useAction";
 import useSettings from "@/hooks/useSettings";
 import { shortDate } from "@/lib/missions";
+import { useRules } from "@/services/rules";
 import { checkExit, deleteAccount } from "@/services/account";
 import { act } from "@/services/act";
 import { Secret, isWrong } from "./Password";
 import styles from "./Sheets.module.css";
 
 const WORD = "EXCLUIR";
+const MONEY = "Ver saldo e gastos"; // com fatura mensal, "Ver faturas"
 /** Onde se resolve cada pendência. O id é o da API. */
 const WAY = {
   autonomo: { missao: ["/autonomo/missoes", "Ver missões"], horas: ["/autonomo/missoes", "Ver missões"], receber: ["/autonomo/ganhos", "Ver ganhos"], contestacao: ["/autonomo/ganhos", "Ver ganhos"] },
   empresa: {
-    "unico-responsavel": ["/empresa/conta?aba=gestores", "Ver gestores"], missao: ["/empresa/missoes", "Ver missões"], horas: ["/empresa/missoes?aba=conferir", "Conferir horas"], gasto: ["/empresa/faturas", "Ver faturas"],
-    contestacao: ["/empresa/faturas", "Ver faturas"], fatura: ["/empresa/faturas", "Ver faturas"], credito: ["/empresa/configuracoes?topico=ajuda", "Falar com o suporte"], saldo: ["/empresa/configuracoes?topico=ajuda", "Falar com o suporte"],
+    "unico-responsavel": ["/empresa/conta?aba=gestores", "Ver gestores"], missao: ["/empresa/missoes", "Ver missões"], horas: ["/empresa/missoes?aba=conferir", "Conferir horas"], gasto: ["/empresa/faturas", MONEY],
+    contestacao: ["/empresa/faturas", MONEY], fatura: ["/empresa/faturas", MONEY], credito: ["/empresa/configuracoes?topico=ajuda", "Falar com o suporte"], saldo: ["/empresa/configuracoes?topico=ajuda", "Falar com o suporte"],
   },
 };
 const TEXT = {
@@ -37,6 +39,7 @@ const until = (ate) => (ate ? `até ${shortDate(ate)}` : "até a equipe concluir
 
 export default function DeleteSheet({ onDelete, onClose }) {
   const { area } = useShell();
+  const { BILLING } = useRules().values;
   const [, , store] = useSettings();
   const [exit, setExit] = useState(null); // { pendencias, inativada }
   const [text, setText] = useState("");
@@ -76,7 +79,7 @@ export default function DeleteSheet({ onDelete, onClose }) {
           <>
             <p role="status">{held.length === 1 ? "Falta resolver isto antes de excluir." : `Falta resolver ${held.length} coisas antes de excluir.`}</p>
             <ul className={styles.held}>
-              {held.map(({ id, texto }) => { const way = WAY[area][id]; return <li key={id}><p>{texto}</p>{way && <Link href={way[0]} onClick={onClose}>{way[1]}</Link>}</li>; })}
+              {held.map(({ id, texto }) => { const way = WAY[area][id]; return <li key={id}><p>{texto}</p>{way && <Link href={way[0]} onClick={onClose}>{way[1] === MONEY && BILLING ? "Ver faturas" : way[1]}</Link>}</li>; })}
             </ul>
             <Problem problem={look.problem} onRetry={check} />
             <Button full variant="quiet" status={look.status} onClick={check}>Conferir de novo</Button>
@@ -84,7 +87,7 @@ export default function DeleteSheet({ onDelete, onClose }) {
         ) : (
           <form className={styles.form} noValidate onSubmit={(e) => { e.preventDefault(); go(); }}>
             {exit.inativada
-              ? <div className={styles.now}><BrandMark state="loading" /><p><strong>Suas reservas estão suspensas</strong>{`Se você excluir agora, a conta fica inativada ${until(exit.inativada.ate)}. Só depois os dados são apagados.`}</p></div>
+              ? <div className={styles.now}><BrandMark state="loading" /><p><strong>{exit.inativada.ate ? "Suas reservas estão suspensas" : "A conta está em análise"}</strong>{`Se você excluir agora, a conta fica inativada ${until(exit.inativada.ate)}. Só depois os dados são apagados.`}</p></div>
               : <p>{TEXT[area]}</p>}
             <p className={styles.note}>Demonstração: some só o que está salvo neste aparelho, e qualquer senha serve.</p>
             <TextField label={`Para confirmar, escreva ${WORD}`} value={text} autoComplete="off" autoCapitalize="characters" state={tried && !ready ? "error" : "idle"} error={`Escreva ${WORD}, com todas as letras.`} onChange={(e) => { setText(e.target.value); setTried(false); }} />

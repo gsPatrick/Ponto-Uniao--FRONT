@@ -96,8 +96,9 @@ const TOPICS = [
   ] },
   { id: "termos", section: "Privacidade", name: "Termos legais", icon: "doc", text: "Regras e textos completos", groups: [], words: ["Termos de uso", "Política de privacidade", "Trabalho por conta própria"] },
 
-  { id: "ajuda", section: "Suporte", name: "Ajuda", icon: "help", text: "Dúvidas, suporte e seus pedidos", words: ["Seus pedidos de suporte"], groups: [
+  { id: "ajuda", section: "Suporte", name: "Ajuda", icon: "help", text: "Regras, dúvidas e seus pedidos", words: ["Seus pedidos de suporte"], groups: [
     { title: "Fale com a gente", items: [
+      { t: "link", id: "regras", name: "Regras", text: "Reserva, presença, falta e pagamento.", href: "/autonomo/regras", label: "Ver" },
       { t: "link", id: "duvidas", name: "Dúvidas frequentes", text: "Pagamento, cancelamento e cadastro.", href: "/#duvidas", label: "Ver", out: true },
       { t: "action", id: "suporte", name: "Falar com o suporte", text: "Conte o que aconteceu.", label: "Escrever" },
       { t: "action", id: "whats", name: "WhatsApp", text: WHATSAPP.number ? "Abre a conversa em outra aba." : `${WHATSAPP.sample}, número de exemplo.`, label: "Abrir" },
@@ -146,5 +147,5 @@ export const ELSEWHERE = [
   ["Documentos", "rg cnh selfie comprovante contrato termo baixar", "Documentos e dados", "/autonomo/documentos"], ["LGPD e autorizações", "privacidade direitos consentimento encarregado dados sensíveis cpf", "Documentos e dados", "/autonomo/documentos?aba=lgpd"],
   ["Dados pessoais", "nome apelido documento foto", "Perfil", "/autonomo/perfil#dados"], ["Celular, e-mail e endereço", "contato telefone cep", "Perfil", "/autonomo/perfil#dados"],
   ["Contato de emergência", "sos ajuda", "Perfil", "/autonomo/perfil#dados"], ["Chave Pix", "recebimento banco repasse trocar", "Ganhos", "/autonomo/ganhos"],
-  ["Extrato e comprovantes", "repasses planilha informe", "Ganhos", "/autonomo/ganhos?aba=extrato"], ["Distância, valor e funções", "filtros missões dias horário vagas", "Missões", "/autonomo/missoes?filtros=1"],
+  ["Extrato e comprovantes", "repasses planilha informe", "Ganhos", "/autonomo/ganhos?aba=extrato"], ["Distância, valor e funções", "filtros missões dias horário vagas lugares", "Missões", "/autonomo/missoes?filtros=1"],
 ].map(([name, words, where, href]) => ({ name, words, where, href }));

@@ -15,7 +15,7 @@ const DOCS = {
 /** Um documento fora da lista também pode ser pedido: o nome escrito no pedido vale como título. */
 export const docOf = (area, id) => DOCS[area][id] || { name: id, hint: "Com tudo legível." };
 
-/** settings.docPedido: { doc, motivo, ate } e, depois do envio, situacao "analise", arquivo e enviado. recusado: o envio voltou, e motivo diz por quê. */
+/** settings.docPedido: { doc, motivo, ate } e, depois do envio, situacao "analise", arquivo e enviado. recusado: o envio voltou, e motivo diz por quê. suporte: não dá para enviar outro agora, só falar com a equipe. */
 export const inReview = (ask) => ask?.situacao === "analise";
 /** Pedidos de exemplo, para o Simular. */
 export const SAMPLE = {

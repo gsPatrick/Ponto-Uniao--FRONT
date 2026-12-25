@@ -10,7 +10,11 @@ import { useEffect, useRef, useState } from "react";
 import SiteFooter from "@/components/site/SiteFooter/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader/SiteHeader";
 import SiteLeave from "@/components/site/SiteLeave/SiteLeave";
+import contaPropria from "@/lib/legal/contaPropria";
 import { LEGAL_DATE, LEGAL_LINKS, LEGAL_VERSION } from "@/lib/legal/meta";
+import privacidade from "@/lib/legal/privacidade";
+import termos from "@/lib/legal/termos";
+import { useLive } from "@/lib/regras-agora";
 import styles from "./SiteLegal.module.css";
 
 /** Destaca as partes entre [[ ]], que ainda precisam ser preenchidas. */
@@ -22,7 +26,11 @@ function Index({ sections, active }) {
   ));
 }
 
-export default function SiteLegal({ doc, path }) {
+const DOCS = { "/termos": termos, "/privacidade": privacidade, "/conta-propria": contaPropria };
+
+export default function SiteLegal({ path }) {
+  useLive(); // regra trocada muda o texto e a versão
+  const doc = DOCS[path];
   const [active, setActive] = useState(0);
   const [y, setY] = useState(0);
   const body = useRef(null);

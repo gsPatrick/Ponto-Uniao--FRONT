@@ -15,6 +15,9 @@ const conflicts = {
   withdrawReview: ["ja-respondida", "Este pedido já foi respondido.", 422],
   orderShirt: ["ja-pedida", "Você já tem uma camiseta a caminho."],
   cancelShirt: ["ja-separada", "A sua camiseta já foi separada, então não dá mais para cancelar.", 422],
+  joinClass: ["turma-lotada", "Os lugares desta turma acabaram."],
+  leaveClass: ["prazo", "O prazo para cancelar terminou. Se não puder ir, fale com o suporte.", 422],
+  sendWorkCard: ["em-analise", "A sua carteira já está em análise."],
   sendTip: ["muitas-tentativas", "Você mandou muitas dicas hoje. Volte amanhã.", 429],
   withdrawTip: ["nao-existe", "Não encontramos esta dica.", 404],
 };

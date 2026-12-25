@@ -51,7 +51,7 @@ export default function KeySheet({ pix, next, onClose }) {
           <div className={styles.field}><h3>Qual é a chave nova?</h3><Chips label="Tipo de chave" options={TYPES} value={tipo} onChange={(t) => { setTipo(t); setChave(""); setTried(false); clear(); }} /></div>
           <TextField key={tipo} {...field} autoComplete="off" value={chave} onChange={(e) => { setChave(format(e.target.value)); clear(); }} hint={hint} state={badKey || (tried && !right) ? "error" : right ? "ok" : "idle"} error={badKey || error} />
           <PasswordField label="Sua senha" name="password" autoComplete="current-password" value={senha} onChange={(e) => { setSenha(e.target.value); clear(); }} hint="A mesma que você usa para entrar." state={badPass || (tried && !senha) ? "error" : "idle"} error={badPass || "Digite a sua senha."} />
-          <p className={styles.note}>A conta precisa estar no seu nome. A chave nova vale a partir do próximo Pix, em {shortDate(next)}, ou se você antecipar. Avisamos no seu e-mail.</p>
+          <p className={styles.note}>A conta precisa estar no seu nome. A chave nova vale para todo Pix que ainda não foi enviado. O próximo sai em {shortDate(next)}. Avisamos no aplicativo e por e-mail.</p>
           {!badKey && !badPass && <Problem problem={problem} onRetry={() => send(close)} />}
           <Button full type="submit" status={status}>Salvar</Button>
           <p className={styles.note}>Demonstração: qualquer senha serve.</p>

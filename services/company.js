@@ -1,15 +1,17 @@
 /** Unidades, gestores e jeito de pagar da empresa. Recusa com os mesmos códigos da API; ligar a API muda só este arquivo. */
-import { ownMissions } from "@/lib/company";
+import { actor, ownMissions } from "@/lib/company";
 import { isOver } from "@/lib/missions";
+import { phaseOf } from "@/lib/topup";
 import { getSnapshot } from "@/services/missions";
+import { rulesNow } from "@/services/rules";
 import { companyStore } from "@/services/settings";
 
-const INVITE_DAYS = 7;
 const DAY = 864e5;
 const LAST = "É a única pessoa com este papel, então não dá para remover nem trocar. Antes, torne outro gestor Responsável.";
 const refuse = (code, message, status = 409) => Object.assign(new Error(message), { code, status });
 const get = () => companyStore.get();
-const until = () => new Date(Date.now() + INVITE_DAYS * DAY).toISOString();
+/** O prazo da regra de agora. O convite guarda a data dele. */
+const until = () => new Date(Date.now() + (rulesNow().values.INVITE_DAYS ?? 7) * DAY).toISOString();
 const owners = () => get().gestores.filter((g) => g.papel === "dono" && !g.convite);
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -27,7 +29,7 @@ export function unitStop(id, { missions, company }, { unidades }) {
   const open = ownMissions(missions, unidades).filter((m) => m.unitId === id && !isOver(m)).length;
   if (unidades.length === 1) return ["ultima-unidade", "A empresa precisa de pelo menos uma unidade."];
   if (open) return ["missao-aberta", `Para remover, espere terminar ou cancele ${open === 1 ? "a missão aberta" : `${open} missões abertas`} aqui.`];
-  if ((company.recargas || []).some((r) => r.unit === id && r.situacao === "aberta" && (r.informadaEm || new Date(r.venceEm) > new Date()))) return ["recarga-aberta", "Há uma recarga esperando pagamento nesta unidade. Espere pagar ou vencer."];
+  if ((company.recargas || []).some((r) => r.unit === id && ["aguardando", "conferencia"].includes(phaseOf(r)))) return ["recarga-aberta", "Há uma recarga em aberto nesta unidade. Cancele a recarga ou espere a nossa conferência."];
   if (company.wallet?.[id]) return ["com-saldo", "Esta unidade ainda tem saldo. Use o saldo ou fale com o suporte antes de remover."];
   return null;
 }
@@ -79,6 +81,13 @@ export async function removeManager(id, wasInvite) {
   // Quem se remove deixa a conta com outro Responsável.
   companyStore.save({ gestores: gestores.filter((x) => x.id !== id), ...(quem === id && { quem: others[0]?.id || "" }) });
 }
+/** O que impede quem usa a conta de sair, ou null. `others`: já há a quem passar o papel. Convite pendente não conta. */
+export function leaveStop(settings) {
+  const me = actor(settings), rest = settings.gestores.filter((g) => g.id !== me.id && !g.convite);
+  return me.papel !== "dono" || rest.some((g) => g.papel === "dono") ? null : { others: rest.length > 0 };
+}
+/** Sair da empresa. Na API é a mesma rota de remover, com o próprio id: revoga, nunca apaga. */
+export const leaveCompany = () => removeManager(actor(get()).id);
 export async function savePayMode(modo) { companyStore.save({ modo }); }
 
 /** Simular: um convite que ninguém aceitou a tempo. */

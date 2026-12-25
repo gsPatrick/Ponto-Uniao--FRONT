@@ -1,0 +1,4 @@
+.sides { display: grid; gap: 10px; }
+.sides section { display: grid; align-content: start; gap: 8px; padding: 18px 20px; border-radius: 22px; background: var(--surface); line-height: 1.45; overflow-wrap: anywhere; }
+.sides h3 { font-size: var(--text-caption); font-weight: 600; color: var(--ink-soft); }
+.time strong { display: block; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.625rem; letter-spacing: -0.03em; line-height: 1.15; }

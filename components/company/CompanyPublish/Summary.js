@@ -10,7 +10,8 @@ import Link from "next/link";
 import siteRoles from "@/components/site/SiteRoles/roles";
 import { plural } from "@/lib/company";
 import { count, dayName, dayShort, role, spanText } from "@/lib/missions";
-import { perkName } from "@/lib/rules";
+import { FEE_NAME } from "@/lib/fee";
+import { COMPANY_FEE, perkName } from "@/lib/rules";
 import { brl } from "@/lib/themes";
 import { hoursText, needsList } from "./form";
 import styles from "./CompanyPublish.module.css";
@@ -34,9 +35,10 @@ function Wallet({ wallet, unit, total, ask, tried }) {
 }
 
 /** wallet: saldo da unidade, ou null se a empresa paga por fatura. */
-export default function Summary({ mission: m, total, over, twin, wallet, ask, status, failed, tried, wrong, onPreview, onSend }) {
+export default function Summary({ mission: m, people, fee, total, opens, over, twin, wallet, ask, status, failed, tried, wrong, onPreview, onSend }) {
   const extras = [...m.perks.map(perkName), ...needsList(m.role, m.needs)];
   const math = [[m.bonus ? `Por hora, com +${m.bonus}%` : "Por hora", brl(m.rate)], ["Tempo por pessoa", spanText(m.hours)], ["Pessoas", String(m.seats)], ["Dias", String(m.days.length)]];
+  const bill = [["Valor das pessoas", brl(people)], [`${FEE_NAME}, ${COMPANY_FEE.toLocaleString("pt-BR")}%`, brl(fee)], ["Total", brl(total)]];
   return (
     <aside className={styles.side} aria-label="Resumo">
       <div className={styles.summary}>
@@ -58,9 +60,11 @@ export default function Summary({ mission: m, total, over, twin, wallet, ask, st
         )}
         <div className={`${styles.seats} ${m.seats > CROWD ? styles.crowd : ""}`}><Vacancies total={m.seats} filled={0} /></div>
         <dl className={styles.math}>{math.map(([k, v]) => <div key={k}><dt>{k}</dt><dd key={v}>{v}</dd></div>)}</dl>
+        <dl className={`${styles.math} ${styles.bill}`}>{bill.map(([k, v]) => <div key={k}><dt>{k}</dt><dd key={v}>{v}</dd></div>)}</dl>
         {wallet !== null && m.unit && <Wallet wallet={wallet} unit={m.unit} total={total} ask={ask} tried={tried} />}
         <div className={styles.notes}>
-          <p>Com todos os lugares preenchidos. Sem a taxa do Ponto União, ainda a definir.</p>
+          {opens && <p>{opens}</p>}
+          <p>Conta com todos os lugares ocupados. {wallet === null ? "Só entra na cobrança o que for trabalhado." : "O que não for trabalhado volta para o saldo, com a taxa."}</p>
           <button type="button" onClick={onPreview} disabled={!m.role}><Icon name="eye" size={22} />Ver como aparece</button>
         </div>
       </div>

@@ -41,7 +41,7 @@ export default function Insights({ data, money, hidden }) {
       {!works.length ? (
         <>
           <Blank title={money.pixes.length ? "Nenhum Pix neste período." : "Descubra o que rende mais para você."} text={money.pixes.length ? "Os seus outros repasses continuam em Tudo." : "Depois do primeiro Pix, esta tela mostra quanto você ganha por hora, por função e por loja."}>
-            {money.pixes.length ? <Button onClick={() => setPeriod("tudo")}>Ver tudo</Button> : <Button as={Link} href="/autonomo/missoes">Ver vagas</Button>}
+            {money.pixes.length ? <Button onClick={() => setPeriod("tudo")}>Ver tudo</Button> : !money.off && <Button as={Link} href="/autonomo/missoes">Ver missões</Button>}
           </Blank>
           <div className={styles.cards}>
             {GHOSTS.map(([title, text, sizes]) => <Card key={title} title={title}><p>{text}</p><span className={styles.ghost} aria-hidden="true">{sizes.map((w, n) => <i key={n} style={{ width: `${w}%`, "--n": n }} />)}</span></Card>)}

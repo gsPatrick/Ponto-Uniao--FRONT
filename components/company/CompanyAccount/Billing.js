@@ -5,6 +5,7 @@ import Counter from "@/components/atoms/Counter/Counter";
 import Icon from "@/components/atoms/Icon/Icon";
 import Items from "@/components/app/Settings/Items";
 import { Limit } from "@/components/company/CompanyHome/Cards";
+import Balances from "@/components/company/CompanyWallet/Balances";
 import NoMoney from "@/components/company/NoMoney/NoMoney";
 import PayMode from "@/components/company/PayMode/PayMode";
 import Paged from "@/components/molecules/Paged/Paged";
@@ -13,9 +14,10 @@ import Problem from "@/components/app/Problem/Problem";
 import useExport from "@/hooks/useExport";
 import { can, costSheet, monthCost, seenBills, unitsOf } from "@/lib/company";
 import { count, monthKey, monthName } from "@/lib/missions";
-import { deadline, fit, hoursText, readBill, unitName } from "@/lib/bills";
+import { balances, deadline, fit, hoursText, readBill, unitName } from "@/lib/bills";
 import { brl } from "@/lib/themes";
-import { BILLING } from "./fields";
+import { BILLING as ON } from "@/lib/rules";
+import { billingFields } from "./fields";
 import styles from "./Billing.module.css";
 
 const FEW = 6;
@@ -44,7 +46,7 @@ export default function Billing({ data, list: every, settings, onEdit }) {
           {settings.limite !== "0" ? <Limit limit={Number(settings.limite)} {...whole} /> : <p className={styles.soft}>Sem limite por mês. Você pode definir um abaixo.</p>}
         </Card>
         <Card title="Por unidade">{!places.length ? <p className={styles.soft}>Com uma unidade cadastrada, você vê aqui o gasto de cada endereço. <Link href="/empresa/conta?aba=unidades">Cadastrar unidade</Link></p> : <Paged items={places} size={FEW} label="Páginas de unidades">{(part, page) => <Bars key={page} rows={part} max={places[0]?.value} />}</Paged>}</Card>
-        <Card title="Últimas faturas" action={bills.length > 0 && <Link href="/empresa/faturas">Ver todas</Link>}>
+        {!ON ? <Card title="Saldo" action={<Link href="/empresa/faturas">Ver saldo</Link>}><Balances rows={balances(company, own, false)} /></Card> : <Card title="Últimas faturas" action={bills.length > 0 && <Link href="/empresa/faturas">Ver todas</Link>}>
           {!bills.length && <p className={styles.soft}>{company.invoices.length ? "As faturas são da empresa inteira. Quem cuida de uma unidade só não vê." : "A primeira fatura aparece aqui no fim do mês em que houver uma missão."}</p>}
           <ul className={styles.bills}>
             {bills.slice(0, FEW).map((f) => (
@@ -54,11 +56,11 @@ export default function Billing({ data, list: every, settings, onEdit }) {
               </Link></li>
             ))}
           </ul>
-        </Card>
+        </Card>}
       </div>
-      <PayMode company={company} settings={settings} />
+      {ON && <PayMode company={company} settings={settings} />}
       <Problem problem={out.problem} onRetry={() => run("gastos")} />
-      <Items groups={BILLING} run={run} note="Demonstração: valores de exemplo, e nenhuma fatura é cobrada ou enviada. O limite avisa, mas não impede de publicar." />
+      <Items groups={billingFields(ON)} run={run} note="Demonstração: valores de exemplo, e nada é cobrado ou enviado. O limite avisa, mas não impede de publicar." />
     </>
   );
 }

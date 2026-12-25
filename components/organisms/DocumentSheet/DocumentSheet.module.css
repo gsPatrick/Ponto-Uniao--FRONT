@@ -2,3 +2,5 @@
 .doc { display: flex; align-items: center; gap: 20px; padding: 24px; border-radius: 26px; background: var(--painel); color: var(--painel-u); --mark-dot: var(--painel-ponto); font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.15; }
 .doc svg { font-size: 72px; }
 .error { font-weight: 650; color: var(--bad); }
+.warn { padding: 14px 18px; border-radius: 20px; background: var(--surface-2); line-height: 1.45; font-weight: 600; }
+.keep { justify-self: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }

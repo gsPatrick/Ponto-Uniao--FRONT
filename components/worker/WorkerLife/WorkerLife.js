@@ -67,7 +67,7 @@ export default function WorkerLife() {
           <Card title="O que aparece aqui">
             <Segmented label="Texto do dia" options={KINDS} value={tipo} onChange={(v) => set({ tipo: v })} />
             <p>{tipo === "versiculo" ? "Um versículo por dia, da tradução de Almeida impressa em 1911, com a grafia de hoje." : tipo === "nada" ? "Nada aparece. As que você guardou continuam aqui." : "Uma frase curta por dia, escrita pela nossa equipe."}</p>
-            <p className={styles.note}>Só você vê a sua escolha. Ela não vai para as lojas nem muda as suas vagas.</p>
+            <p className={styles.note}>Só você vê a sua escolha. Ela não vai para as lojas nem muda as suas missões.</p>
           </Card>
           <Card title="Guardadas">
             {kept.length ? (

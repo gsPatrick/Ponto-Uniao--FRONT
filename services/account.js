@@ -2,6 +2,7 @@
  * Segurança e fim da conta. Cada função é uma chamada da API, com o mesmo formato
  * de resposta e de erro. Na demonstração, quem responde é este aparelho.
  */
+import { BILLING } from "@/lib/rules";
 import { getSnapshot, pauseOf } from "@/services/missions";
 import { getTrouble, trouble } from "@/services/trouble";
 
@@ -29,10 +30,10 @@ export const endSession = (store) => mustSave(store.save({ outroAparelho: false 
 export const endOthers = endSession;
 export const setTwoSteps = (store, on) => mustSave(store.save({ duasEtapas: on }));
 
-const HELD = {
+const held = () => ({
   autonomo: [{ id: "missao", texto: "Você tem missão reservada ou em andamento. Termine ou cancele antes." }, { id: "receber", texto: "Você tem valor a receber. Espere o Pix cair ou antecipe em Ganhos." }],
-  empresa: [{ id: "unico-responsavel", texto: "Você é a única pessoa responsável pela empresa. Torne outro gestor Responsável, ou encerre a empresa em Conta." }, { id: "fatura", texto: "Há fatura em aberto." }, { id: "saldo", texto: "A empresa ainda tem saldo. O suporte devolve o valor." }],
-};
+  empresa: [{ id: "unico-responsavel", texto: "Você é a única pessoa responsável pela empresa. Torne outro gestor Responsável, ou encerre a empresa em Conta." }, ...(BILLING ? [{ id: "fatura", texto: "Há fatura em aberto." }] : []), { id: "saldo", texto: "A empresa ainda tem saldo. O suporte devolve o valor." }],
+});
 /** O que segura a saída, antes de pedir a senha: { pendencias: [{ id, texto }], inativada: { ate } | null }. */
 export async function checkExit(area, store) {
   await reading();
@@ -40,7 +41,7 @@ export async function checkExit(area, store) {
 }
 function exitOf(area, store) {
   const pause = area === "autonomo" && pauseOf(getSnapshot());
-  return { pendencias: store.get().impedida ? HELD[area] : [], inativada: pause ? { ate: pause.until } : null };
+  return { pendencias: store.get().impedida ? held()[area] : [], inativada: pause ? { ate: pause.until } : null };
 }
 /** Devolve null quando apagou, ou { situacao: "inativada", ate } quando a conta só parou até a suspensão terminar. */
 export async function deleteAccount(area, store) {

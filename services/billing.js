@@ -2,21 +2,27 @@
  * O dinheiro da empresa que depende do banco ou da nossa equipe: códigos para pagar, recargas,
  * contestações e o encerramento. Os dados têm o formato da API; ligar a API muda só este arquivo.
  *
+ * recarga: { ...cobrança, motivo, recebido, conferidaEm, comprovante, pix }. Só a nossa equipe põe o saldo: veja lib/topup.js
  * cobrança: { id, metodo, codigo, valor, venceEm, situacao, criadaEm, por, informadaEm, informadaPor, bill | unit }
  */
 import { INFORMED_DAYS, billable, isLive, isWaiting } from "@/lib/bills";
+import { BILLING } from "@/lib/rules";
+import { isChecking, phaseOf, topUpRule } from "@/lib/topup";
+import { FREE, freesNow } from "@/lib/blocked";
 import { closingOf } from "@/lib/closing";
 import { actor, ownMissions, prepaid } from "@/lib/company";
 import { addDays, parse, today } from "@/lib/missions";
 import { earned } from "@/lib/worker";
 import { editCompany, getSnapshot, payBill as settleBill, topUp } from "@/services/missions";
 import { companyStore } from "@/services/settings";
+import { rulesNow } from "@/services/rules";
 
 const HOUR = 36e5;
 const PIX_HOURS = 24;
 const SLIP_DAYS = 3;
 const WAYS = { pix: "Pix", boleto: "Boleto" };
 const refuse = (code, message, status = 409) => Object.assign(new Error(message), { code, status });
+const off = () => refuse("conta-desativada", "A conta da empresa está desativada.", 403);
 const me = () => actor(companyStore.get()).nome;
 const now = () => new Date().toISOString();
 const billOf = (id) => getSnapshot().company.invoices.find((f) => f.id === id);
@@ -50,26 +56,62 @@ export async function payBill(id, way) {
 /** "Já paguei o boleto": não dá baixa, só avisa os outros gestores. on false desfaz. */
 export async function informPaid(made, on) {
   const change = on ? { informadaEm: now(), informadaPor: me() } : { informadaEm: null, informadaPor: "" };
-  if (made.unit) return editCompany((c) => ({ recargas: topUpsOf(c).map((r) => (r.id === made.id ? { ...r, ...change } : r)) }));
   if (billOf(made.bill).status === "Paga") throw refuse("ja-paga", "Este pagamento já foi confirmado.");
   editBill(made.bill, (f) => ({ cobranca: { ...f.cobranca, ...change } }));
 }
 
-/** O código para pôr saldo. O mesmo pedido, em Pix ou boleto, aparece uma vez só na tela. */
-export async function chargeTopUp(unit, value, way) {
+/* Recarga: a empresa pede e avisa que pagou; a nossa equipe confere e só então o saldo sobe. */
+const topUpBy = (id) => topUpsOf(getSnapshot().company).find((r) => r.id === id);
+const editTopUp = (id, change) => editCompany((c) => ({ recargas: topUpsOf(c).map((r) => (r.id === id ? { ...r, ...change } : r)) }));
+/** O pedido que ainda aceita mudança. */
+function openTopUp(id) {
+  const r = topUpBy(id);
+  if (!r || r.situacao === "paga") throw refuse("ja-paga", "Esta recarga já foi confirmada.");
+  if (r.situacao === "cancelada") throw refuse("recarga-cancelada", "Esta recarga foi cancelada. Peça outra.");
+  return r;
+}
+const newTopUp = (unit, value, extra) => {
+  const { version, values } = rulesNow();
+  const { min, days, payTo } = topUpRule(values);
+  return { ...charge("pix", value, "", "", { unit }), id: `r${Date.now()}`, codigo: "", venceEm: new Date(Date.now() + days * 24 * HOUR).toISOString(), motivo: "", recebido: null, conferidaEm: null, comprovante: null, pix: payTo, minimo: min, ruleVersion: version, ...extra };
+};
+/** Pedir de novo o mesmo valor para a mesma unidade continua o pedido que está em aberto. */
+export async function chargeTopUp(unit, value) {
+  if (companyStore.get().conta === "desativada") throw off();
   if (companyStore.get().encerramentoPedidoEm) throw refuse("empresa-encerrando", "A empresa está sendo encerrada, então não dá para pôr saldo.", 422);
-  const list = topUpsOf(getSnapshot().company);
-  const same = (r) => r.unit === unit && r.valor === value && r.por === me() && !r.informadaEm;
-  const live = list.find((r) => same(r) && r.metodo === way && isLive(r));
+  const { min, max } = topUpRule(rulesNow().values);
+  if (value < min || value > max) throw refuse("regra-mudou", `As regras mudaram. Agora a recarga vai de R$ ${min.toLocaleString("pt-BR")} a R$ ${max.toLocaleString("pt-BR")}.`);
+  const live = topUpsOf(getSnapshot().company).find((r) => r.unit === unit && r.valor === value && r.por === me() && phaseOf(r) === "aguardando");
   if (live) return live;
-  const made = charge(way, value, "SALDO", "", { unit });
-  editCompany((c) => ({ recargas: [made, ...topUpsOf(c).filter((r) => !same(r))] }));
+  const made = newTopUp(unit, value);
+  editCompany((c) => ({ recargas: [made, ...topUpsOf(c)] }));
   return made;
 }
-/** Demonstração: a recarga foi paga e entra no saldo. */
-export async function payTopUp(made) {
-  await topUp(made.unit, made.valor, WAYS[made.metodo], made.por);
-  editCompany((c) => ({ recargas: topUpsOf(c).filter((r) => r.id !== made.id) }));
+/** "Já paguei". Vale também depois do prazo, ou de uma recusa. on false desfaz. */
+export async function informTopUp(id, on) {
+  openTopUp(id);
+  editTopUp(id, on ? { situacao: "aberta", motivo: "", informadaEm: now(), informadaPor: me() } : { informadaEm: null, informadaPor: "" });
+}
+export async function cancelTopUp(id) {
+  if (isChecking(openTopUp(id))) throw refuse("em-conferencia", "Você disse que já pagou esta recarga. Espere a conferência.");
+  editTopUp(id, { situacao: "cancelada" });
+}
+/** O arquivo fica com a nossa equipe; a demonstração guarda só o nome e o tamanho. */
+export async function attachProof(id, { name, size }) { openTopUp(id); editTopUp(id, { comprovante: { name, size } }); }
+
+/* O lado da equipe. O painel usa estas mesmas funções. */
+export async function confirmTopUp(id, received) {
+  const r = topUpBy(id);
+  if (!r) throw refuse("nao-existe", "Não encontramos esta recarga.", 404);
+  if (r.situacao === "paga") return; // confirmar duas vezes não dobra o saldo
+  editTopUp(id, { situacao: "paga", motivo: "", recebido: received ?? r.valor, conferidaEm: now() });
+  await topUp(r.unit, received ?? r.valor, "Pix", r.por);
+}
+export async function refuseTopUp(id, motivo) { openTopUp(id); editTopUp(id, { situacao: "recusada", motivo, conferidaEm: now() }); }
+/** Saldo posto direto, sem pedido da empresa. Corrigir é outro lançamento, com valor negativo e motivo. */
+export async function addBalance(unit, value, motivo) {
+  await topUp(unit, value, value > 0 ? "Saldo adicionado" : "Correção de saldo", "Ponto União", value > 0 ? "recarga" : "ajuste");
+  editCompany((c) => ({ moves: c.moves.map((v, i) => (i ? v : { ...v, detail: motivo })) }));
 }
 
 /** A empresa aponta uma cobrança errada. */
@@ -93,16 +135,21 @@ export function answerContest(ok) {
   companyStore.save({ contestadas: s.contestadas.map((x) => (x.id === c.id ? { ...x, situacao: ok ? "aceita" : "negada", credito, resposta: ok ? "Você tem razão. O valor virou crédito." : "O check-in e o check-out confirmam as horas cobradas." } : x)) });
   if (!ok) return;
   const used = () => companyStore.save({ contestadas: companyStore.get().contestadas.map((x) => (x.id === c.id ? { ...x, usado: true } : x)) });
-  if (billOf(c.bill)?.status !== "Paga") editBill(c.bill, (f) => {
-    const total = Math.round((f.total - credito) * 100) / 100;
-    used();
-    return { total, cobranca: null, items: [...f.items, { ...c.item, id: c.id, people: 0, hours: 0, pay: -credito, text: "Crédito de contestação" }], ...(!total && { status: "Paga", paidOn: today(), method: "Crédito" }) };
-  });
-  else if (prepaid(s)) { used(); topUp(c.item.unit, credito, "Contestação aceita", "", "estorno"); }
+  if (billOf(c.bill)?.status !== "Paga") {
+    editBill(c.bill, (f) => {
+      const total = Math.round((f.total - credito) * 100) / 100;
+      used();
+      return { total, cobranca: null, items: [...f.items, { ...c.item, id: c.id, people: 0, hours: 0, pay: -credito, text: "Crédito de contestação" }], ...(!total && { status: "Paga", paidOn: today(), method: "Crédito" }) };
+    });
+    // O crédito que zera a última vencida solta a dívida, como o pagamento. O bloqueio da equipe, não.
+    const { company, day } = getSnapshot();
+    if (freesNow(company.invoices, companyStore.get(), day)) companyStore.save(FREE);
+  } else if (prepaid(s)) { used(); topUp(c.item.unit, credito, "Contestação aceita", "", "estorno"); }
 }
 
 /** A última fatura: tudo o que já foi confirmado e ainda não entrou em nenhuma. */
 function closeLastBill() {
+  if (!BILLING) return;
   const { missions, company } = getSnapshot();
   const billed = new Set(company.invoices.flatMap((f) => f.items.map((i) => i.mission)));
   const items = billable(ownMissions(missions, companyStore.get().unidades)).filter((m) => !m.canceled && m.date.slice(0, 7) === today().slice(0, 7) && !billed.has(m.id)).map((m) => {
@@ -121,7 +168,8 @@ export async function requestClose() {
   const { podePedir, impede } = look();
   if (!podePedir) throw refuse("empresa-com-pendencia", impede.map((p) => p.texto).join(" "), 422);
   companyStore.save({ encerramentoPedidoEm: now() });
-  editCompany(() => ({ recargas: [] }));
+  // A recarga que alguém já pagou fica: o encerramento espera a conferência.
+  editCompany((c) => ({ recargas: topUpsOf(c).map((r) => (phaseOf(r) === "aguardando" ? { ...r, situacao: "cancelada" } : r)) }));
   closeLastBill();
   const left = look();
   return left.pendencias.length ? left : { ...left, situacao: "encerrada" };
@@ -161,12 +209,25 @@ export function demoSplit(on) {
     return { invoices: c.invoices.flatMap((x) => (x.id === f.id ? parts : [x])), junta: f };
   });
 }
-/** Uma recarga em Pix que venceu ontem e outra em boleto à espera do pagamento. */
+/** Uma recarga em cada situação, para ver todas. */
 export function demoTopUps(on) {
   const [a, b = a] = companyStore.get().unidades;
   if (!a) return;
-  const old = new Date(Date.now() - DAY).toISOString();
-  editCompany(() => ({ recargas: on ? [{ ...charge("boleto", 500, "SALDO", "", { unit: a.id }), id: "demo-boleto" }, { ...charge("pix", 200, "SALDO", "", { unit: b.id }), id: "demo-pix", criadaEm: old, venceEm: old }] : [] }));
+  const ago = (days) => new Date(Date.now() - days * DAY).toISOString();
+  const said = { informadaEm: ago(1), informadaPor: "Rui Tavares" };
+  const make = (id, unit, value, extra) => newTopUp(unit.id, value, { id: `demo-${id}`, criadaEm: ago(2), ...extra });
+  editCompany((c) => ({ recargas: [...(on ? [
+    make("aguardando", a, 500), make("conferencia", b, 1000, { ...said, comprovante: { name: "comprovante.pdf", size: 84000 } }),
+    make("recusada", a, 200, { ...said, situacao: "recusada", conferidaEm: ago(0.5), motivo: "O pagamento não apareceu na nossa conta." }),
+    make("diferente", b, 500, { ...said, situacao: "paga", recebido: 480, conferidaEm: ago(1) }), make("confirmada", a, 1000, { ...said, situacao: "paga", recebido: 1000, conferidaEm: ago(1) }),
+    make("vencida", a, 300, { criadaEm: ago(5), venceEm: ago(2) }), make("cancelada", b, 250, { situacao: "cancelada" }),
+  ] : []), ...topUpsOf(c).filter((r) => !r.id.startsWith("demo-"))] }));
+}
+/** A equipe responde. Sem id, a mais recente que está em conferência. */
+export function answerTopUp(how, id) {
+  const r = topUpsOf(getSnapshot().company).find((x) => isChecking(x) && (!id || x.id === id));
+  if (!r) return;
+  if (how === "recusada") refuseTopUp(r.id, "O pagamento não apareceu na nossa conta."); else confirmTopUp(r.id, how === "diferente" ? Math.max(1, r.valor - 20) : undefined);
 }
 export function demoLate(on) {
   const f = firstOpen();

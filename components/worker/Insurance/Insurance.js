@@ -47,7 +47,7 @@ function Claim({ mission, onDone }) {
   const id = useId();
   const { missions } = useDemo();
   const [{ pedidos }, save] = useSettings();
-  const { run, status, problem } = useAction();
+  const { run, status, problem, clear } = useAction();
   const list = recent(missions); // só as que o seguro já cobre: a que ainda vai começar não entra
   const [pick, setPick] = useState((list.find((m) => m.id === mission?.id) || (mission ? null : list[0]))?.id || NONE);
   const [day, setDay] = useState(today());
@@ -78,7 +78,8 @@ function Claim({ mission, onDone }) {
         <textarea id={id} rows={4} maxLength={500} value={text} aria-invalid={tried && !okText} aria-describedby={`${id}-n`} onChange={(e) => setText(e.target.value)} />
         <p id={`${id}-n`} className={tried && !okText ? styles.bad : styles.soft} role={tried && !okText ? "alert" : undefined}>Escreva pelo menos {LEAST} letras.</p>
       </div>
-      <Problem problem={problem} onRetry={() => send()} />
+      {/* a missão saiu do alcance: o relato fica, só a escolha dela volta ao começo */}
+      <Problem problem={problem} onRetry={() => send()} onRefresh={() => { setPick(NONE); clear(); }} />
       <Button full type="submit" status={status}>Registrar pedido</Button>
       <p className={styles.soft}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>
     </form>

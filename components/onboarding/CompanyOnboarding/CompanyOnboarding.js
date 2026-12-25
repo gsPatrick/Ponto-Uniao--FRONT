@@ -1,6 +1,7 @@
 "use client";
 /** O cadastro da empresa: o que muda na casca comum. */
 import { today } from "@/lib/missions";
+import { BILLING } from "@/lib/rules";
 import { emptyCompany } from "@/services/missions";
 import { companyDraft } from "@/services/onboarding";
 import { companyStore } from "@/services/settings";
@@ -11,7 +12,7 @@ import { Cobranca, Documentos, Empresa, Equipe, Responsavel, Revisao, Unidade } 
 const flow = {
   store: companyDraft, steps: STEPS, kit, path: "/cadastro/empresa", start: "/entrar?etapa=cadastro&tipo=empresa", area: "/empresa",
   forms: { empresa: Empresa, responsavel: Responsavel, documentos: Documentos, unidade: Unidade, equipe: Equipe, cobranca: Cobranca, revisao: Revisao },
-  titles: { empresa: "Sobre a empresa", responsavel: "Quem responde por ela", unidade: "Sua primeira unidade", equipe: "Quem mais vai usar", cobranca: "Como você quer pagar" },
+  titles: { empresa: "Sobre a empresa", responsavel: "Quem responde por ela", unidade: "Sua primeira unidade", equipe: "Quem mais vai usar", get cobranca() { return BILLING ? "Como você quer pagar" : "Como funciona o pagamento"; } },
   phrases: { aprovado: "Agora é chamar a equipe." },
   review: {
     checks: [["CNPJ na Receita", true], ["Dados enviados", true], ["Contrato social"], ["Responsável"]],
@@ -37,7 +38,7 @@ const flow = {
       nome: d.nome.trim(), razao: d.razao, cnpj: d.cnpj, telefone: d.telefone, email: d.email, segmento: d.segmento,
       unidades: [{ id: unidade, nome: unidade, cep: d.cep, endereco: `${d.rua}, ${d.numero}${d.complemento ? `, ${d.complemento}` : ""}, ${d.bairro}, ${d.cidade}, ${d.uf}`, chegada: d.chegada.trim() }],
       gestores: [{ id: "g0", nome: d.respNome.trim(), email: d.email, papel: "dono", unidade: "" }, ...d.gestores],
-      emailFatura: kit.valueOf("emailFatura", d).trim(), pagamento: d.pagamento, limite: d.limite, pedido: d.pedido.trim(),
+      emailFatura: kit.valueOf("emailFatura", d).trim(), modo: BILLING ? "fatura" : "saldo", pagamento: BILLING ? d.pagamento : "pix", limite: d.limite, pedido: d.pedido.trim(),
       desde: today(), procuracao: d.vinculo === "procurador",
     });
     emptyCompany(d.nome.trim());

@@ -4,6 +4,8 @@
  * inteiro e para o lado quando ele está recolhido.
  * who: [nome, papel] de quem está usando a conta da empresa. papers: pode abrir Documentos.
  * off: conta desativada, só restam os documentos e a saída.
+ * known: os dados deste aparelho já chegaram; antes disso, não mostra o nome do exemplo.
+ * wide: menu recolhido, aberto pela aba. O recolhido em si vem do html[data-menu], que já vale antes do React.
  * onLeave recebe o elemento de onde a foto parte na animação de saída.
  */
 import { useEffect, useRef } from "react";
@@ -12,7 +14,7 @@ import Avatar from "@/components/atoms/Avatar/Avatar";
 import Icon from "@/components/atoms/Icon/Icon";
 import styles from "./AccountMenu.module.css";
 
-export default function AccountMenu({ name, src, kind, who, papers = true, off, base, active, open, narrow, onOpen, onLeave, onPoint, onUnpoint }) {
+export default function AccountMenu({ name, src, kind, who, papers = true, off, base, active, open, known, wide, onOpen, onLeave, onPoint, onUnpoint }) {
   const root = useRef(null);
   const button = useRef(null);
   const list = useRef(null);
@@ -43,7 +45,7 @@ export default function AccountMenu({ name, src, kind, who, papers = true, off, 
   }, [open, onOpen]);
 
   return (
-    <div ref={root} className={`${styles.root} ${open ? styles.open : ""} ${narrow ? styles.narrow : ""}`}>
+    <div ref={root} className={`${styles.root} ${open ? styles.open : ""} ${wide ? styles.wide : ""} ${known ? "" : styles.blank}`}>
       {open && (
         <div ref={list} id="conta" className={styles.menu}>
           {items.map((it, i) => <Link key={it.name} href={it.href} style={{ "--i": items.length - i }} onClick={() => onOpen(false)}><Icon name={it.icon} size={20} />{it.name}</Link>)}
@@ -51,10 +53,10 @@ export default function AccountMenu({ name, src, kind, who, papers = true, off, 
         </div>
       )}
       <button ref={button} type="button" className={`${styles.person} ${active ? styles.active : ""}`} aria-expanded={open} aria-controls={open ? "conta" : undefined}
-        aria-label={who ? `Conta de ${name}. Você entrou como ${who.join(", ")}` : `Sua conta, ${name}`} onClick={() => { onUnpoint(); onOpen(!open); }}
-        onMouseEnter={(e) => !open && onPoint(e, name)} onMouseLeave={onUnpoint} onBlur={onUnpoint}>
+        aria-label={known ? `${[name, ...(who || [kind])].filter(Boolean).join(", ")}. Abrir o menu da conta` : "Sua conta"} onClick={() => { onUnpoint(); onOpen(!open); }}
+        onMouseEnter={(e) => known && !open && onPoint(e, name)} onMouseLeave={onUnpoint} onBlur={onUnpoint}>
         <Avatar name={name} src={src} className={styles.face} />
-        <span className={styles.text} title={[name, ...(who || [])].join(", ")}><strong>{name}</strong>{who ? who.map((t) => <span key={t}>{t}</span>) : kind}</span>
+        <span className={styles.text} title={[name, ...(who || [])].join(", ")}><strong>{name}</strong>{who ? who.map((t) => <span key={t}> {t}</span>) : <> {kind}</>}</span>
         <span className={styles.arrow}><Icon name="down" size={18} /></span>
       </button>
     </div>

@@ -4,6 +4,7 @@
  * onRetry aparece quando repetir pode resolver. Quando a situação mudou, onRefresh (ou recarregar a tela) mostra como ficou.
  */
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import styles from "./Problem.module.css";
 
@@ -31,6 +32,7 @@ export default function Problem({ problem, onRetry, onRefresh, children }) {
         {children}
         {left > 0 ? <p className={styles.wait} aria-hidden="true">Tente de novo em {left} s</p> : next === "tentar" && onRetry && <button type="button" onClick={onRetry}>Tentar de novo</button>}
         {next === "atualizar" && <button type="button" onClick={onRefresh || (() => window.location.reload())}>Ver como ficou</button>}
+        {next?.href && <Link href={next.href}>{next.name}</Link>}
       </div>
     </div>
   );

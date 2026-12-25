@@ -1,0 +1,8 @@
+.root { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.side { --mark-cup: var(--painel-u); --mark-dot: var(--painel-ponto); display: grid; place-content: center; justify-items: center; gap: 28px; padding: 40px; background: var(--painel); color: var(--painel-u); }
+.side svg { font-size: clamp(160px, 24vw, 460px); }
+.side p { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, 2.4vw, 2.75rem); letter-spacing: -0.035em; }
+.form { align-self: center; justify-self: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: min(100%, 30rem); padding: 40px 24px; }
+.form h1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.5rem, 4.4vw, 4rem); letter-spacing: -0.04em; line-height: 1; }
+.note { font-size: var(--text-caption); color: var(--ink-soft); }
+@media (max-width: 860px) { .root { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } .side { grid-auto-flow: column; justify-content: start; align-items: center; gap: 14px; padding: calc(22px + env(safe-area-inset-top)) 24px 22px; border-radius: 0 0 28px 28px; } .side svg { font-size: 56px; } .side p { font-size: 1.5rem; } .form { align-self: start; padding-top: 32px; } }

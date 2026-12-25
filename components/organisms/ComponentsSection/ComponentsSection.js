@@ -64,9 +64,9 @@ export default function ComponentsSection() {
           <Button full variant="secondary">Ver detalhes</Button>
           <Button full variant="quiet">Agora não</Button>
         </Cell>
-        <Cell title="Vagas" note="Cada U é uma vaga. O ponto cai quando alguém aceita.">
+        <Cell title="Lugares" note="Cada U é um lugar. O ponto cai quando alguém aceita.">
           <Vacancies total={TOTAL} filled={filled} />
-          <p aria-hidden="true">{filled} de {TOTAL} preenchidas</p>
+          <p aria-hidden="true">{filled} de {TOTAL} preenchidos</p>
           <Button full variant="quiet" onClick={() => setFilled((f) => (f === TOTAL ? 0 : f + 1))}>
             {filled === TOTAL ? "Esvaziar" : "Alguém aceitou"}
           </Button>

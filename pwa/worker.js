@@ -17,8 +17,8 @@ const CACHE = PREFIX + VERSION;
 const OFFLINE = "/sem-internet.html";
 const SLOW = 4000;
 const PAGES = {
-  autonomo: ["", "/entrar", "/cadastro", "/missoes", "/ganhos", "/perfil", "/configuracoes", "/documentos", "/pausa", "/camiseta", "/comunidade", "/vida"],
-  empresa: ["", "/entrar", "/cadastro", "/missoes", "/nova", "/faturas", "/conta", "/configuracoes", "/documentos"],
+  autonomo: ["", "/entrar", "/cadastro", "/missoes", "/ganhos", "/perfil", "/configuracoes", "/documentos", "/pausa", "/camiseta", "/comunidade", "/regras"],
+  empresa: ["", "/entrar", "/cadastro", "/missoes", "/nova", "/faturas", "/conta", "/configuracoes", "/documentos", "/regras"],
 }[AREA].map((p) => `/${AREA}${p}`);
 const FILES = /\/_next\/static\/[\w\-./%()[\]~@]+?\.(?:js|css|woff2)/g;
 

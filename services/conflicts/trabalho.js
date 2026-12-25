@@ -1,8 +1,8 @@
 const CANCELED = ["cancelada", "A loja cancelou esta missão. Não conta como falta.", 422];
 const conflicts = {
   reserve: ["lotada", "O último lugar acabou de ser ocupado."],
-  cancelReservation: ["prazo", "Faltam menos de 2 horas, então não dá mais para cancelar por aqui. Se algo aconteceu, avise a loja.", 422],
-  confirmPresence: ["perdeu-lugar", "Faltou confirmar a presença até 2 horas antes, e o lugar foi liberado. Não conta como falta.", 422],
+  cancelReservation: ["prazo", "O prazo para cancelar por aqui já passou. Se algo aconteceu, avise a loja.", 422],
+  confirmPresence: ["perdeu-lugar", "Faltou confirmar a presença no prazo, e o lugar foi liberado. Suas reservas ficaram suspensas, mas não conta como falta.", 422],
   checkCode: CANCELED,
   checkIn: ["ja-terminou", "Esta missão já terminou. Informe seus horários para receber.", 422],
   checkInManual: CANCELED,

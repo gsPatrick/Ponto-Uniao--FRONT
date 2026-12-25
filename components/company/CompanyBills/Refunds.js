@@ -13,8 +13,9 @@ import { Bars, Card, List, part } from "@/components/worker/WorkerEarnings/parts
 import look from "@/components/worker/WorkerEarnings/Extract.module.css";
 import Problem from "@/components/app/Problem/Problem";
 import useExport from "@/hooks/useExport";
-import { byReason, fit, notCharged, refunded, refundSheet, stamp, unitName } from "@/lib/bills";
+import { byReason, fit, notCharged, partsText, refunded, refundSheet, stamp, unitName } from "@/lib/bills";
 import { ALL, plural, prepaid, unitsOf } from "@/lib/company";
+import { BILLING } from "@/lib/rules";
 import { brl } from "@/lib/themes";
 import Faq from "./Faq";
 import styles from "./CompanyBills.module.css";
@@ -26,17 +27,18 @@ const SAYS = {
   fatura: ["Deixou de ser cobrado", "Estes valores não entram na fatura. Você não precisa pedir nada de volta."],
 };
 const FAQ = [
-  ["A vaga ficou vazia", "Ninguém reservou até a missão terminar. O valor dessa vaga não é cobrado."],
+  ["O lugar ficou vazio", "Ninguém reservou até a missão terminar. O valor desse lugar não é cobrado."],
   ["A pessoa faltou", "Depois que a loja registra a falta, o valor dela não é cobrado."],
   ["A pessoa saiu antes", "Conta só o tempo trabalhado. A diferença não é cobrada."],
-  ["Cancelei ou tirei vagas", "O valor da missão cancelada ou das vagas retiradas não é cobrado."],
+  ["Cancelei ou tirei lugares", "O valor da missão cancelada ou dos lugares retirados não é cobrado."],
+  ["E a taxa?", "Volta junto com o valor de cada pessoa."],
 ];
 
 export default function Refunds({ list, company, settings }) {
   const units = settings.unidades;
   const own = unitsOf(settings);
   const mine = (r) => own.length === units.length || own.some((u) => u.id === r.unit);
-  const all = { saldo: refunded(company.moves).filter(mine), fatura: notCharged(list).filter(mine) };
+  const all = { saldo: refunded(company.moves).filter(mine), fatura: BILLING ? notCharged(list).filter(mine) : [] };
   const [source, setSource] = useState(prepaid(settings) ? "saldo" : "fatura");
   const [unit, setUnit] = useState(ALL);
   const [why, setWhy] = useState(ALL);
@@ -59,7 +61,7 @@ export default function Refunds({ list, company, settings }) {
           <div>
             <h2>{SAYS[source][0]}</h2>
             <p className={`${styles.owed} ${styles.number}`} style={fit(total)}><Counter value={total} /></p>
-            <p>{rows.length ? SAYS[source][1] : "Falta, vaga vazia, missão cancelada e hora não trabalhada aparecem aqui."}</p>
+            <p>{rows.length ? SAYS[source][1] : "Falta, lugar vazio, missão cancelada e hora não trabalhada aparecem aqui."}</p>
           </div>
           <BrandMark state={rows.length ? "join" : "empty"} />
           {source === "fatura" && <p className={styles.small}>Conta feita com as suas missões que não usaram saldo.</p>}
@@ -79,7 +81,7 @@ export default function Refunds({ list, company, settings }) {
               <List key={page} className={styles.moves}>{slice.map((r) => (
                 <li key={r.id}><div>
                   <span className={part.art}><Icon name="turn" size={24} /></span>
-                  <span className={part.name}><strong>{r.reason}</strong><span>{[r.detail, name(r.unit), stamp(r.at)].filter(Boolean).join(". ")}</span></span>
+                  <span className={part.name}><strong>{r.reason}</strong><span>{[r.detail, name(r.unit), stamp(r.at)].filter(Boolean).join(". ")}</span>{r.fee && <span>{partsText(r)}</span>}</span>
                   <b>{brl(r.value)}</b>
                 </div></li>
               ))}</List>

@@ -17,7 +17,7 @@
 /* Um pedido só ocupa a largura; vários dividem as colunas. */
 .one, .fixes { display: grid; align-items: start; gap: 14px; }
 .fixes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-.file { display: grid; gap: 8px; min-width: 0; }
+.file { container-type: inline-size; display: grid; gap: 8px; min-width: 0; }
 .file > p { font-weight: 600; overflow-wrap: anywhere; }
 .step { display: grid; gap: 8px; min-width: 0; padding: 20px; border-radius: var(--radius); background: var(--surface); }
 .step h2 { font-size: 1.25rem; font-weight: 650; }

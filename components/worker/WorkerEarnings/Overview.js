@@ -8,7 +8,6 @@ import { Empty } from "@/components/app/Page/Page";
 import Paged from "@/components/molecules/Paged/Paged";
 import FirstSteps from "@/components/app/FirstSteps/FirstSteps";
 import PayChart from "@/components/organisms/PayChart/PayChart";
-import { TOLERANCE } from "@/lib/rules";
 import { count, dayShort, parse, role, shortDate } from "@/lib/missions";
 import { isSending, total, weekPlan } from "@/lib/worker";
 import Openings from "@/components/worker/Openings/Openings";
@@ -23,19 +22,21 @@ const TOP = 3;
 
 const PAGE = 6;
 export default function Overview({ data, settings, money, hidden, onSheet, onTab }) {
-  const { confirmed, checking, booked, pixes, weeks, ready, waiting, advanced } = money;
+  const { confirmed, checking, booked, pixes, weeks, ready, waiting, advanced, next, off } = money;
   const [at, setAt] = useState(weeks.length - 1);
   const [stage, setStage] = useState("pronto");
   const week = weeks[at];
-  const left = Math.round((parse(data.next.date) - parse(data.day)) / DAY);
+  const left = Math.round((parse(next.date) - parse(data.day)) / DAY);
   const STAGES = [
-    { id: "reservado", name: "Reservado", text: count(booked.length), value: total(booked), list: booked, empty: "Nenhuma missão reservada.", link: ["/autonomo/missoes", "Ver vagas abertas"] },
-    { id: "loja", name: "Com a loja", text: "Conferindo horas", value: waiting, list: checking, empty: "Nada para conferir. Depois do check-out, a missão aparece aqui até a loja confirmar as horas." },
-    { id: "pronto", name: "Confirmado", text: `Pix em ${shortDate(data.next.date)}`, value: ready, list: confirmed, empty: "Nada confirmado para o próximo Pix ainda." },
+    { id: "reservado", name: "Reservado", text: count(booked.length), value: total(booked), list: booked, empty: "Nenhuma missão reservada.", link: !off && ["/autonomo/missoes", "Ver missões abertas"] },
+    { id: "loja", name: "A confirmar", text: "A loja confere", value: waiting, list: checking, empty: "Nada para conferir. Depois do check-out, a missão aparece aqui até a loja confirmar as horas." },
+    { id: "pronto", name: "Disponível", text: `Pix ${next.later.length ? "a partir de" : "em"} ${shortDate(next.date)}`, value: ready, list: confirmed, empty: "Nada disponível ainda. O valor entra aqui quando a loja confirma as horas." },
     { id: "pago", name: "Recebido", text: `${pixes.length} Pix`, value: total(pixes.map((p) => ({ pay: p.total }))), list: pixes, empty: "Seu primeiro Pix aparece aqui." },
   ];
   const step = STAGES.findIndex((s) => s.id === stage);
   const now = STAGES[step];
+  // Missões publicadas em regras diferentes podem ter tolerâncias diferentes.
+  const slacks = [...new Set(now.list.filter((i) => i.cut).map((i) => i.slack))];
   const open = (pix) => onSheet({ id: "pix", pix });
 
   // Funções que mais renderam entre todos os Pix.
@@ -43,7 +44,7 @@ export default function Overview({ data, settings, money, hidden, onSheet, onTab
   const tops = [...new Set(works.map((i) => i.role))].map((id) => { const of = works.filter((i) => i.role === id); return { id, name: role(id).name, text: count(of.length), value: total(of), art: <RoleArt role={id} /> }; }).sort((a, b) => b.value - a.value).slice(0, TOP);
 
   const { planned } = weekPlan(data);
-  const parts = [["Já antecipado", advanced], ["Confirmado", ready], ["Com a loja", waiting], ["Reservado", planned]];
+  const parts = [["Já antecipado", advanced], ["Disponível", ready], ["A confirmar", waiting], ["Reservado", planned]];
   const sum = parts.reduce((t, [, v]) => t + v, 0);
   const full = Math.max(sum, settings.meta, 1);
   const lack = settings.meta - sum;
@@ -54,18 +55,19 @@ export default function Overview({ data, settings, money, hidden, onSheet, onTab
         <div className={styles.copy}>
           <h2>{week.next ? `Próximo Pix, ${dayShort(week.date).toLowerCase()}` : `Pix de ${shortDate(week.date)}`}</h2>
           <p className={styles.value}><Money value={week.total} /></p>
-          <p>{isSending(week) ? "O banco está confirmando." : week.empty ? "Nenhum Pix nesta semana." : week.next ? (left <= 0 ? "Sai hoje." : left === 1 ? "Falta 1 dia." : `Faltam ${left} dias.`) : count(week.items.length)}</p>
+          <p>{isSending(week) ? "Aguardando o envio." : week.empty ? "Nenhum Pix nesta semana." : week.next ? (left <= 0 ? "Sai hoje." : left === 1 ? "Falta 1 dia." : `Faltam ${left} dias.`) : count(week.items.length)}</p>
+          {week.next && next.later.map((l) => <p key={l.date}>Mais <Money value={l.total} /> em {shortDate(l.date)}.</p>)}
           <div className={styles.act}>
             {week.next
-              ? ready > 0 ? <Button onClick={() => onSheet({ id: "antecipar" })}>Antecipar</Button> : <Button as={Link} href="/autonomo/missoes">Ver vagas</Button>
+              ? off ? <Button onClick={() => onTab("extrato")}>Ver extrato</Button> : ready > 0 ? <Button onClick={() => onSheet({ id: "antecipar" })}>Antecipar</Button> : <Button as={Link} href="/autonomo/missoes">Ver missões</Button>
               : week.empty ? <Button onClick={() => setAt(weeks.length - 1)}>Ver o próximo</Button> : <Button onClick={() => open(pixes.find((p) => p.id === week.id))}>Ver detalhes</Button>}
           </div>
         </div>
         <PayChart weeks={weeks} at={at} onAt={setAt} hidden={hidden} />
       </section>
 
-      <PixAlert failed={money.failed} pix={settings.pix} ready={ready} next={data.next.date} onKey={() => onSheet({ id: "chave" })} onAdvance={() => onSheet({ id: "antecipar" })} />
-      <HoldCard holds={money.holds} onOpen={(hold) => onSheet({ id: "retido", hold })} />
+      <PixAlert off={off} failed={money.failed} pix={settings.pix} ready={ready} next={next.date} onKey={() => onSheet({ id: "chave" })} onAdvance={() => onSheet({ id: "antecipar" })} />
+      <HoldCard off={off} holds={money.holds} onOpen={(hold) => onSheet({ id: "retido", hold })} />
 
       <section className={styles.flow} aria-label="Caminho do dinheiro">
         <div className={`${styles.stages} ${STAGES.some((s) => s.value >= 1000) ? styles.rich : ""}`} style={{ "--i": step }}>
@@ -83,16 +85,16 @@ export default function Overview({ data, settings, money, hidden, onSheet, onTab
               {stage === "pago" ? slice.map((p) => <PixRow key={p.id} pix={p} onOpen={() => open(p)} />) : slice.map((i) => (
                 <li key={i.key}><div>
                   <span className={part.art}><RoleArt role={i.role} /></span>
-                  <span className={part.name}><strong>{role(i.role).name}</strong><span>{i.place}. {dayShort(i.date)}{i.when && `, ${i.when}`}{i.analysis && ". Horários em análise"}{i.note && `. ${i.note}`}</span></span>
+                  <span className={part.name}><strong>{role(i.role).name}</strong><span>{i.place}. {dayShort(i.date)}{i.when && `, ${i.when}`}{i.analysis && ". Horários em análise"}{i.note && `. ${i.note}`}{next.later.length > 0 && i.due && !i.waiting && `. Pix de ${shortDate(i.due)}`}</span></span>
                   <b><Money value={i.pay} /></b>
                 </div></li>
               ))}
             </List>}</Paged>
           )}
-          {stage !== "pago" && now.list.some((i) => i.cut) && <p className={styles.rule}>O valor segue as horas entre o check-in e o check-out. Diferença de até {Math.round(TOLERANCE * 60)} minutos não muda nada.</p>}
+          {stage !== "pago" && slacks.length > 0 && <p className={styles.rule}>O valor segue as horas entre o check-in e o check-out. {slacks.length > 1 ? "Uma diferença pequena não muda nada." : slacks[0] ? `Diferença de até ${slacks[0]} minutos não muda nada.` : "Cada minuto conta."}</p>}
         </div>
         {!pixes.length && <div className={styles.last}><FirstSteps /></div>}
-        {pixes.length < LAST && <div className={styles.last}><Openings title={pixes.length ? "Para o próximo Pix" : "Comece por estas vagas"} /></div>}
+        {pixes.length < LAST && <div className={styles.last}><Openings title={pixes.length ? "Para o próximo Pix" : "Comece por estas missões"} /></div>}
         {pixes.length > 0 && (
           <div className={styles.last}>
             <div className={styles.head}>{stage !== "pago" && <h2>Últimos Pix</h2>}<button type="button" onClick={() => onTab("extrato")}>Ver extrato</button></div>
@@ -102,7 +104,7 @@ export default function Overview({ data, settings, money, hidden, onSheet, onTab
       </section>
 
       <aside className={styles.side}>
-        <Card title="Esta semana" action={<button type="button" onClick={() => onSheet({ id: "meta" })}>Mudar meta</button>}>
+        <Card title="Esta semana" action={!off && <button type="button" onClick={() => onSheet({ id: "meta" })}>Mudar meta</button>}>
           <div>
             <p className={styles.soft}>Se tudo for confirmado</p>
             <p className={styles.big}><Money value={sum} /></p>
@@ -112,14 +114,14 @@ export default function Overview({ data, settings, money, hidden, onSheet, onTab
             {parts.map(([name, v]) => <div key={name}><dt><i aria-hidden="true" />{name}</dt><dd><Money value={v} /></dd></div>)}
             <div><dt>Meta</dt><dd><Money value={settings.meta} /></dd></div>
           </dl>
-          <p className={styles.tip}>{lack <= 0 ? "Com isso, você bate a meta." : hidden ? "Ainda falta um pouco para a meta." : <>Falta <Money value={lack} />, cerca de {count(Math.max(1, Math.round(lack / 18)), "hora", "horas")} de missão. <Link href="/autonomo/missoes">Ver vagas</Link></>}</p>
+          <p className={styles.tip}>{lack <= 0 ? "Com isso, você bate a meta." : hidden ? "Ainda falta um pouco para a meta." : <>Falta <Money value={lack} />, cerca de {count(Math.max(1, Math.round(lack / 18)), "hora", "horas")} de missão. {!off && <Link href="/autonomo/missoes">Ver missões</Link>}</>}</p>
         </Card>
         {tops.length > 0 && <Card title="O que mais rende" action={<button type="button" onClick={() => onTab("analise")}>Ver análise</button>}><Bars rows={tops} /></Card>}
-        <Card title="Chave Pix" action={<button type="button" onClick={() => onSheet({ id: "chave" })}>{settings.pix ? "Trocar" : "Cadastrar"}</button>}><p className={styles.key}>{!settings.pix ? "Nenhuma chave cadastrada" : hidden ? "•••" : mask(settings.pix)}</p></Card>
+        <Card title="Chave Pix" action={!off && <button type="button" onClick={() => onSheet({ id: "chave" })}>{settings.pix ? "Trocar" : "Cadastrar"}</button>}><p className={styles.key}>{!settings.pix ? "Nenhuma chave cadastrada" : hidden ? "•••" : mask(settings.pix)}</p></Card>
         <section className={styles.tax}>
           <h2>Os impostos são com você</h2>
           <p>Você trabalha por conta própria. Em Gastos, dá para separar uma parte do que recebe.</p>
-          <button type="button" onClick={() => onTab("gastos")}>Separar uma parte</button>
+          {!off && <button type="button" onClick={() => onTab("gastos")}>Separar uma parte</button>}
         </section>
       </aside>
     </div>

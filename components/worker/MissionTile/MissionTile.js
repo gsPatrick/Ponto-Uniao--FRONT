@@ -18,7 +18,7 @@ export default function MissionTile({ mission: m, note, status, active, saved, v
           <strong>{name}</strong>
           <span title={where}>{where}</span>
           <span><Icon name="clock" size={16} /><span>{dayShort(m.date)}, {fullTime(m)}</span></span>
-          {children || <span><Icon name="pin" size={16} />{km(m.km)}</span>}
+          {children || (m.km != null && <span><Icon name="pin" size={16} />{km(m.km)}</span>)}
           {extras && <span><Icon name="gift" size={16} /><span>{extras}</span></span>}
         </span>
         <span className={styles.foot}><span className={styles.pay}>{brl(value ?? pay(m))}</span>{(status || note) && <span className={`${styles.note} ${status ? styles.status : ""}`}>{status || note}</span>}</span>

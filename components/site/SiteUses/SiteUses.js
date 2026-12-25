@@ -22,8 +22,8 @@ const GAINS = [
   ["Cadastro conferido", "Documento e selfie passam por análise antes da primeira reserva."],
   ["Requisitos por missão", "Peça treinamento ou nota mínima quando a função exigir."],
   ["Presença registrada", "Check-in e check-out por QR Code, na sua loja."],
-  ["Custo à vista", "O total aparece antes de publicar. Você paga pelo tempo trabalhado."],
-  ["Lugar que reabre", "Se alguém cancela a tempo, a vaga volta para a lista."],
+  ["Custo à vista", "O valor das pessoas, a taxa e o total aparecem antes de publicar."],
+  ["Lugar que reabre", "Alguém cancelou ou não confirmou a presença? A missão volta para a lista."],
   ["Várias lojas, uma conta", "Cada unidade pode ter o próprio gestor."],
 ];
 

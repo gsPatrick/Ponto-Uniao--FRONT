@@ -14,7 +14,7 @@ import { grade } from "@/lib/worker";
 import styles from "./Cards.module.css";
 
 const Money = ({ value, hidden }) => (hidden ? <span aria-label="Valor oculto">R$ •••</span> : <Counter value={value} />);
-const jobs = (n) => (n ? `${n} ${n === 1 ? "vaga" : "vagas"}` : "Livre");
+const jobs = (n) => (n ? `${n} ${n === 1 ? "missão" : "missões"}` : "Livre");
 
 export const QuickList = ({ items }) => (
   <ul className={styles.quick}>
@@ -26,14 +26,14 @@ export const QuickList = ({ items }) => (
 );
 export const Shortcuts = ({ onSos }) => (
   <QuickList items={[
-    { icon: "filter", name: "Filtrar", text: "Suas preferências de vagas", href: "/autonomo/missoes?filtros=1" },
+    { icon: "filter", name: "Filtrar", text: "Suas preferências de missões", href: "/autonomo/missoes?filtros=1" },
     { icon: "doc", name: "Extrato", text: "Pix e comprovantes", href: "/autonomo/ganhos?aba=extrato" },
     { icon: "help", name: "Ajuda", text: "Dúvidas e suporte", href: "/autonomo/configuracoes?topico=ajuda" },
     { icon: "phone", name: "Emergência", text: "SAMU, Bombeiros e Polícia", onClick: onSos },
   ]} />
 );
 
-export function PixCard({ date, ready, waiting, plan, goal, hidden, onHide, onGoal }) {
+export function PixCard({ date, later = [], ready, waiting, plan, goal, hidden, onHide, onGoal }) {
   const got = Math.min(1, plan.done / goal);
   const next = Math.min(1 - got, plan.planned / goal);
   const left = goal - plan.done - plan.planned;
@@ -43,6 +43,7 @@ export function PixCard({ date, ready, waiting, plan, goal, hidden, onHide, onGo
         <h2 className={styles.label}>Próximo Pix, {shortDate(date)}</h2>
         <p className={`${styles.value} ${hidden ? styles.hidden : ""}`}><Money value={ready} hidden={hidden} /></p>
         {waiting > 0 && !hidden && <p className={styles.soft}><Counter value={waiting} /> esperando a loja confirmar</p>}
+        {!hidden && later.map((l) => <p key={l.date} className={styles.soft}>Mais <Counter value={l.total} /> em {shortDate(l.date)}</p>)}
       </div>
       <div className={styles.goal}>
         <p className={styles.goalTop}><strong>Meta da semana</strong><button type="button" onClick={onGoal}><Money value={goal} hidden={hidden} /><span className="sr-only">, mudar meta</span><Icon name="next" size={16} /></button></p>
@@ -59,7 +60,7 @@ export function PixCard({ date, ready, waiting, plan, goal, hidden, onHide, onGo
   );
 }
 
-/** Sete dias. Dia com missão abre a missão; dia livre mostra as vagas dele. */
+/** Sete dias. Dia com missão abre a missão; dia livre mostra as missões dele. */
 export function Week({ day, mine, jobsOn, picked, onMission, onDay }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(day, i));
   const of = (d) => mine.filter(({ m, me }) => m.date === d && !m.canceled && !["falta", "barrada"].includes(me.status));
@@ -111,7 +112,7 @@ export function Steps({ settings, trainings, onTrain }) {
     { id: "foto", name: "Colocar uma foto", text: "Ajuda a loja a reconhecer você.", done: !!settings.foto, href: "/autonomo/perfil#dados" },
     { id: "apelido", name: "Dizer como quer ser chamado", text: "É o nome que a loja vai usar.", done: !!settings.apelido, href: "/autonomo/perfil#dados" },
     { id: "contato", name: "Contato de emergência", text: "Quem avisar se algo acontecer.", done: !!settings.contatoTelefone, href: "/autonomo/perfil#dados" },
-    { id: "padaria", name: "Treinamento de padaria", text: "Libera mais vagas para você.", done: trainings.includes("padaria"), onClick: () => onTrain("padaria") },
+    { id: "padaria", name: "Treinamento de padaria", text: "Libera mais missões para você.", done: trainings.includes("padaria"), onClick: () => onTrain("padaria") },
   ];
   return <Checklist title="Complete seu perfil" full="Perfil completo" steps={steps} />;
 }

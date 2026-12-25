@@ -25,6 +25,7 @@ import useTrouble from "@/hooks/useTrouble";
 import { closeSession, openSession, route } from "@/lib/apps";
 import { explain } from "@/lib/problems";
 import { act } from "@/services/act";
+import { startRules, useRules } from "@/services/rules";
 import { setTrouble } from "@/services/trouble";
 import { Analise, Corrigir, Recusado } from "./Status";
 import styles from "./Onboarding.module.css";
@@ -34,10 +35,14 @@ const TITLES = { revisao: "Está tudo certo?", analise: "Recebemos seu cadastro"
 const PHRASES = { analise: "Agora é com a gente.", corrigir: "Quase lá.", recusado: "Dá para resolver.", aprovado: "Tem lugar para você." };
 const COVER = 420;
 const ENTER = 360;
+const refresh = () => { setTrouble(""); window.location.reload(); };
 export default function Onboarding({ flow }) {
   const { store, steps, kit, path } = flow;
   const last = steps.length - 1;
   const d = useDraft(store);
+  // Aqui não há AppFrame: esta tela liga as regras da equipe, e os textos da etapa mudam na hora.
+  useRules();
+  useEffect(startRules, []);
   const [theme, setTheme] = useTheme();
   const [cover, setCover] = useState(true);
   const [asked, setAsked] = useState(-1); // etapa pedida no endereço
@@ -97,13 +102,16 @@ export default function Onboarding({ flow }) {
     try { await act("signupFile", store.sendFile, id, photo); put(undefined); } catch (e) {
       const { text, next: way } = explain(e);
       if (way === "entrar") window.dispatchEvent(new Event("sessao"));
-      put({ error: text, again: way !== "entrar" && way !== null });
+      // Arquivo que não serve ou é grande demais: repetir não resolve, é trocar. Cadastro que já seguiu: é ver como ficou.
+      const shut = e.code === "cadastro-fechado";
+      put({ error: text, shut, again: shut || (e.status !== 400 && way !== "entrar" && way !== null) });
     }
   }, [store]);
   /** Tudo o que um campo de arquivo precisa saber. */
   const pick = (id) => ({
     value: files[id], onPick: (f) => setFile(id, f), missing: tried && !sent[id] && !ups[id], sent: !!sent[id], busy: !!ups[id]?.busy, hold: tried,
-    fault: ups[id]?.error, onRetry: ups[id]?.again ? () => setFile(id, files[id]) : undefined,
+    fault: ups[id]?.error, retryName: ups[id]?.shut ? "Ver como ficou" : undefined,
+    onRetry: !ups[id]?.again ? undefined : ups[id].shut ? refresh : () => setFile(id, files[id]),
   });
   /** O que falta corrigir: o que a equipe pediu e o arquivo que passou a ser preciso. */
   const needed = d ? steps.flatMap((s) => kit.filesOf(s, d)) : [];
@@ -153,7 +161,7 @@ export default function Onboarding({ flow }) {
   const trap = problem && (
     <Problem problem={problem} onRetry={view === "aprovado" ? enter : ["recusado"].includes(view) ? () => job("signupReview", store.review, !d.revisao) : () => next({ preventDefault() {} })}>
       {faulty && filling && faulty.id !== view && <button type="button" onClick={() => go(faulty.id)}>Ir para {faulty.name}</button>}
-      {["cadastro-fechado", "cadastro-pendente"].includes(problem.code) && problem.next !== "atualizar" && <button type="button" onClick={() => { setTrouble(""); window.location.reload(); }}>Ver como ficou</button>}
+      {["cadastro-fechado", "cadastro-pendente"].includes(problem.code) && problem.next !== "atualizar" && <button type="button" onClick={refresh}>Ver como ficou</button>}
     </Problem>
   );
   if (trouble === "carregar") return <Lost title="Seu cadastro não abriu." text="Pode ser a conexão ou algo do nosso lado. O que você já preencheu está guardado."><Button onClick={() => setTrouble("")}>Tentar de novo</Button></Lost>;
@@ -218,8 +226,8 @@ export default function Onboarding({ flow }) {
             <div key={view} className={styles.inner}>
               <h1 ref={title} tabIndex={-1}>{heading}</h1>
               <Form flow={flow} kit={kit} d={d} save={store.save} files={files} sent={sent} ups={ups} pick={pick} fixes={fixes} said={said} tried={tried} go={go} sure={sure} setSure={setSure} redo={redo}
-                reviewing={sending} onReview={(on) => job("signupReview", store.review, on)} leave={leave} />
-              {view !== "aprovado" && trap}
+                reviewing={sending} onReview={(on) => job("signupReview", store.review, on)} leave={leave} {...(view === "recusado" && { trap })} />
+              {!["aprovado", "recusado"].includes(view) && trap}
             </div>
           )}
         </div>

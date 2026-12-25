@@ -7,12 +7,13 @@ import TextField from "@/components/molecules/TextField/TextField";
 import { reasonName } from "@/components/worker/WorkerIssue/IssueSheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { late, walletOf } from "@/lib/company";
-import { agreed, between, cutShort, endOf, hoursUntil, nowAt, spanText, workedHours } from "@/lib/missions";
-import { DENIED, EXTRA_MAX, PAUSE_DAYS } from "@/lib/rules";
+import { late, priced, walletOf } from "@/lib/company";
+import { agreed, between, cutShort, endOf, hoursUntil, nowAt, pay, ruleOf, spanText, workedHours } from "@/lib/missions";
+import { DENIED } from "@/lib/rules";
 import { brl } from "@/lib/themes";
 import { ME, acceptOffer, answerDenied, answerExtra, askReview, confirmHours, fillHours, letIn, letOut, markAbsent, offerExtra, proposeHours, settleIssue, storeDisagrees } from "@/services/missions";
-import { autoConfirm, counted, field, first, hourAt, range, stillIn } from "./state";
+import { rulesOf } from "@/services/rules";
+import { autoConfirm, counted, field, first, hourAt, pauseText, range, stillIn } from "./state";
 import useTask from "./useTask";
 import styles from "./CompanyTeam.module.css";
 
@@ -130,7 +131,7 @@ function AskAbsent({ m, p, onBack }) {
   const task = useTask();
   return (
     <div className={styles.pair}>
-      <p>Registrar a falta de {first(p)}? Você não paga por este lugar, e as reservas da pessoa ficam suspensas por {PAUSE_DAYS[0]} a {PAUSE_DAYS.at(-1)} dias. Dá para desfazer depois.</p>
+      <p>Registrar a falta de {first(p)}? Você não paga por este lugar, e as reservas da pessoa ficam suspensas por {pauseText(p)}, conforme as faltas recentes. Foi engano? Você tem {spanText(rulesOf(p.ruleVersion).UNDO_ABSENCE)} para desfazer.</p>
       {task.trouble}
       <Button full variant="secondary" status={task.on("falta")} onClick={() => task.go("falta", "Falta registrada.", "markAbsent", markAbsent, m.id, p.id)}>Registrar falta</Button>
       <Button full variant="quiet" onClick={onBack}>Voltar</Button>
@@ -185,17 +186,18 @@ function Extra({ m, p }) {
   if (extra) return (
     <div className={styles.pair}>
       <p role="status"><strong>Você pediu mais {spanText(extra.hours)}.</strong> Esperando a resposta de {who}.</p>
+      {task.trouble}
       {p.id !== ME && <><p className={styles.soft}>Demonstração: responder por {who}.</p>
-        <div className={styles.demo}><Button full variant="quiet" onClick={() => answerExtra(m.id, true, p.id)}>Aceitar</Button><Button full variant="quiet" onClick={() => answerExtra(m.id, false, p.id)}>Recusar</Button></div></>}
+        <div className={styles.demo}><Button full variant="quiet" onClick={() => task.go("sim", "", "answerExtra", answerExtra, m.id, true, p.id)}>Aceitar</Button><Button full variant="quiet" onClick={() => answerExtra(m.id, false, p.id)}>Recusar</Button></div></>}
     </div>
   );
   const hours = n * STEP;
-  const cost = hours * m.rate;
+  const cost = priced(m, pay(m) + hours * m.rate) - priced(m, pay(m));
   const short = m.prepaid && cost > walletOf(data, m.unitId ?? m.unit);
   return (
     <div className={styles.pair}>
-      <Stepper label="Mais tempo" value={n} text={spanText(hours)} min={1} max={EXTRA_MAX / STEP} onChange={setN} less="Meia hora a menos" more="Meia hora a mais" />
-      <p className={styles.soft}>{short ? "O saldo desta unidade não cobre esse tempo." : `Até as ${hourAt(endOf(m) + hours)}, por mais ${brl(cost)}. ${who} decide se fica.`}</p>
+      <Stepper label="Mais tempo" value={n} text={spanText(hours)} min={1} max={ruleOf(m, "EXTRA_MAX") / STEP} onChange={setN} less="Meia hora a menos" more="Meia hora a mais" />
+      <p className={styles.soft}>{short ? "O saldo desta unidade não cobre esse tempo." : `Até as ${hourAt(endOf(m) + hours)}, por mais ${brl(cost)}${m.taxa ? ", com a taxa" : ""}. ${who} decide se fica.`}</p>
       {task.trouble}
       {!short && <Button full variant="secondary" status={task.on("mais")} onClick={() => task.go("mais", `Pedido enviado para ${who}.`, "offerExtra", offerExtra, m.id, p.id, hours)}>Pedir mais tempo</Button>}
     </div>

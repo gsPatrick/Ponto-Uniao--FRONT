@@ -18,6 +18,7 @@ import { reviews } from "@/services/missions";
 import { act } from "@/services/act";
 import { withdrawReview } from "@/services/profile";
 import { companyStore } from "@/services/settings";
+import { plural } from "@/lib/company";
 import styles from "./Reputation.module.css";
 
 const FEW = 5;
@@ -78,7 +79,7 @@ export default function Reputation({ data, settings, onSheet }) {
               <ul className={styles.rules}>{TIPS.map((t) => <li key={t}>{t}</li>)}</ul>
             </div>
           )}
-          {list.length < FEW_REVIEWS && <div className={styles.jobs}><Openings title={list.length ? "Para a próxima nota" : "Comece por estas vagas"} /></div>}
+          {list.length < FEW_REVIEWS && <div className={styles.jobs}><Openings title={list.length ? "Para a próxima nota" : "Comece por estas missões"} /></div>}
         </Card>
 
         <div className={styles.side}>
@@ -99,8 +100,8 @@ export default function Reputation({ data, settings, onSheet }) {
           <Card title="Como funciona">
             <ul className={styles.rules}>
               <li>Cancelar até {CANCEL_UNTIL} horas antes não tira pontos.</li>
-              <li>Faltar baixa a presença e pausa novas reservas: {PAUSE_DAYS[0]} dias na primeira falta, e mais se acontecer de novo em {ABSENCE_WINDOW} dias.</li>
-              <li>Recusar ou ignorar uma vaga não muda nada: a escolha é sua.</li>
+              <li>Faltar baixa a presença e pausa novas reservas: {plural(PAUSE_DAYS[0], "dia", "dias")} na primeira falta, e mais se acontecer de novo em {plural(ABSENCE_WINDOW, "dia", "dias")}.</li>
+              <li>Recusar ou ignorar uma missão não muda nada: a escolha é sua.</li>
             </ul>
             <p className={styles.soft}>Regras de exemplo, ainda em revisão.</p>
           </Card>

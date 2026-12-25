@@ -8,6 +8,7 @@
  *
  * Serve as duas áreas: `topics` é o mapa, `tops` são os tópicos com desenho
  * próprio, `account` a tela com os dados da conta, `who` a linha embaixo do nome,
+ * `sheets` as folhas só desta área, por ação,
  * `demo` o que Simular oferece (starts, cases, onReset) e `onDelete` o fim da conta.
  */
 import { closeSession, route } from "@/lib/apps";
@@ -41,7 +42,7 @@ const COMMON = { seguranca: Keys, aplicativo: AppCard, personalizacao: Look, ter
 const FIRST = "personalizacao";
 const FOUND = 2400;
 
-export default function Settings({ topics: TOPICS, tops, person, account, elsewhere, who = "Ver a conta", demo, onDelete }) {
+export default function Settings({ topics: TOPICS, tops, person, account, elsewhere, who = "Ver a conta", demo, sheets = {}, onDelete }) {
   const read = (params = new URLSearchParams(window.location.search)) => { const id = params.get("topico"); return TOPICS.some((t) => t.id === id) ? id : null; };
   const sections = [...new Set(TOPICS.map((t) => t.section))];
   const router = useRouter();
@@ -167,6 +168,7 @@ export default function Settings({ topics: TOPICS, tops, person, account, elsewh
     else setSheet({ id, item, on });
   };
   const closeSheet = () => setSheet(null);
+  const Own = sheets[sheet?.id];
 
   const { name, groups, note } = TOPICS.find((t) => t.id === current) || TOPICS[0];
   const Top = { ...COMMON, ...tops }[current];
@@ -238,6 +240,7 @@ export default function Settings({ topics: TOPICS, tops, person, account, elsewh
           onSend={async (senha) => { await ask("setTwoSteps", setTwoSteps, store, sheet.on, senha); notify(sheet.on ? "Duas etapas ligadas." : "Duas etapas desligadas."); }} />
       )}
       {sheet?.id === "excluir" && <DeleteSheet onClose={closeSheet} onDelete={end} />}
+      {Own && <Own settings={settings} onClose={closeSheet} />}
     </div>
   );
 }

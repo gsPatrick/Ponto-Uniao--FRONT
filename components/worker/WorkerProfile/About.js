@@ -8,6 +8,7 @@ import Icon from "@/components/atoms/Icon/Icon";
 import Items from "@/components/app/Settings/Items";
 import Photo from "@/components/app/Settings/Photo";
 import { Card } from "@/components/worker/WorkerEarnings/parts";
+import { LIFE } from "@/lib/rules";
 import { grade, score } from "@/lib/worker";
 import badges, { SHOWN } from "./badges";
 import { STATE } from "@/components/organisms/DocumentSheet/DocumentSheet";
@@ -25,7 +26,7 @@ const LINKS = [
   { icon: "shield", name: "Seguro de acidentes", sheet: "seguro" },
   { icon: "shirt", name: "Camiseta", href: "/autonomo/camiseta" },
   { icon: "team", name: "Comunidade", href: "/autonomo/comunidade" },
-  { icon: "heart", name: "Vida", href: "/autonomo/vida" },
+  ...(LIFE ? [{ icon: "heart", name: "Vida", href: "/autonomo/vida" }] : []),
 ];
 
 /** Mostra as já conquistadas mais recentes e as que estão mais perto. */
@@ -66,7 +67,7 @@ export default function About({ data, settings, name, onSheet }) {
 
       <section id="especiais" className={styles.data}>
         <h2>Missões especiais</h2>
-        <p>Algumas funções só aparecem liberadas para quem já mostrou que dá conta. Estas conquistas abrem essas vagas.</p>
+        <p>Algumas funções só aparecem liberadas para quem já mostrou que dá conta. Estas conquistas abrem essas missões.</p>
         <Seals data={data} />
       </section>
 

@@ -58,7 +58,7 @@ export default function SiteHero() {
       </div>
       <div className={styles.row}>
         {Array.from({ length: TAKEN }, (_, i) => <Place key={i} index={i} />)}
-        <button type="button" className={styles.free} onClick={toggle} aria-pressed={joined} aria-label="Ocupar o lugar livre">
+        <button type="button" className={styles.free} onClick={toggle} aria-pressed={joined} aria-label="Toque aqui para ocupar o lugar livre">
           <span className={styles.hint} aria-hidden="true">Toque aqui</span>
           <Place index={TAKEN} free />
         </button>

@@ -22,6 +22,7 @@ import { CodeForm, ForgotForm, LoginForm, NewPasswordForm, RegisterForm, StartFo
 import useTheme from "@/hooks/useTheme";
 import { openSession } from "@/lib/apps";
 import { takeBack } from "@/lib/back";
+import { startRules } from "@/services/rules";
 import styles from "./AuthGate.module.css";
 
 const FORMS = { inicio: StartForm, entrar: LoginForm, cadastro: RegisterForm, esqueci: ForgotForm, codigo: CodeForm, nova: NewPasswordForm };
@@ -47,6 +48,7 @@ export default function AuthGate({ app = "" }) {
   const [out, setOut] = useState(false);
   const timer = useRef();
   const follow = useRef();
+  useEffect(startRules, []); // a versão dos termos muda junto com as regras
   useEffect(() => () => clearTimeout(follow.current), []);
   const fail = useCallback(() => setFailed((n) => n + 1), []);
 

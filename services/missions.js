@@ -5,11 +5,17 @@
  *
  * As telas só usam as funções exportadas; ligar a API muda apenas este arquivo.
  */
-import { addDays, agreed, between, clock, dayShort, hoursUntil, iso, monthKey, nowAt, parse, pay, role, time, toHours, today, workedHours } from "@/lib/missions";
-import { ABSENCE_WINDOW, CONFIRM_FROM, CONFIRM_UNTIL, PAUSE_DAYS } from "@/lib/rules";
+import { addDays, agreed, between, clock, dayShort, hourText, hoursUntil, iso, monthKey, nowAt, overlaps, parse, pay, role, shortDate, time, toHours, today, workedHours } from "@/lib/missions";
+import { FIRST_RULES } from "@/lib/rules";
+import { notOpenYet, rowLimit, sameTerms, termOf, termsOf } from "@/lib/booking";
+import { classAt, saysClass } from "@/lib/classes";
+import { feeOf, withFee } from "@/lib/fee";
 import { queued } from "@/lib/outbox";
-import { qualifies } from "@/lib/worker";
-import { companyStore } from "@/services/settings";
+import { CHECKING_SAYS, proxyStop } from "@/lib/blocked";
+import { payoutOf, quoteAdvance } from "@/lib/advance";
+import { clashOf, earnings, qualifies, reviewOf } from "@/lib/worker";
+import { onRules, rulesNow, rulesOf } from "@/services/rules";
+import { companyStore, workerStore } from "@/services/settings";
 
 const KEY = "ponto.demo";
 const VERSION = 4;
@@ -45,7 +51,7 @@ function seed() {
   const make = (roleId, unit, date, start, hours, seats, people = [], extra) => ({
     id: `m${++n}`, role: roleId, company: "modelo", place: "Mercado Modelo", unit, km: unit === "Centro" ? 1.2 : 3.4,
     date, start, hours, seats, rate: role(roleId).rate, notes: "", code: code(), people: people.map((p) => (p.status === "presente" && p.in == null ? { ...p, in: start } : p)), address: ADDRESS[unit] || ADDRESS[extra?.place] || "", needs: null, perks: [], bonus: 0,
-    by: unit === "Vila Nova" ? "Rui Tavares" : "Sônia Prates", at: `${addDays(date, -3)}T${unit === "Vila Nova" ? "15:40" : "09:15"}`, batch: `s${n}`, ...extra,
+    by: unit === "Vila Nova" ? "Rui Tavares" : "Sônia Prates", at: `${addDays(date, -3)}T${unit === "Vila Nova" ? "15:40" : "09:15"}`, batch: `s${n}`, opensOn: addDays(date, -FIRST_RULES.BOOK_AHEAD), ...(!extra?.company && { prepaid: !FIRST_RULES.BILLING, taxa: FIRST_RULES.COMPANY_FEE }), ...extra,
   });
   const other = (place, unit, dist) => ({ company: "outra", place, unit, km: dist });
   const friday = ((5 - parse(day).getDay() + 7) % 7) || 7;
@@ -60,7 +66,7 @@ function seed() {
       favorites: ["p2"], blocked: [],
       wallet: { Centro: 1480, "Vila Nova": 620 },
       moves: [
-        { id: "v3", unit: "Vila Nova", kind: "estorno", value: 216, by: "Rui Tavares", at: `${d(-6)}T10:05`, text: "Missão cancelada", detail: `Reposição, ${dayShort(d(-6))}` },
+        { id: "v3", unit: "Vila Nova", kind: "estorno", value: 3 * withFee(72, FIRST_RULES.COMPANY_FEE), by: "Rui Tavares", at: `${d(-6)}T10:05`, text: "Missão cancelada", detail: `Reposição, ${dayShort(d(-6))}`, ...(!FIRST_RULES.BILLING && { fee: 3 * feeOf(72, FIRST_RULES.COMPANY_FEE) }) },
         { id: "v2", unit: "Vila Nova", kind: "recarga", value: 620, by: "Sônia Prates", at: `${d(-9)}T11:20`, text: "Pix" },
         { id: "v1", unit: "Centro", kind: "recarga", value: 1480, by: "Sônia Prates", at: `${d(-9)}T11:18`, text: "Pix" },
       ],
@@ -90,7 +96,7 @@ function seed() {
         person(11, "analise", { issue: { kind: "saida", from: "09:00", to: "13:00", hours: 4, reason: "codigo", text: "O caixa estava cheio e não achei quem tinha o código.", on: d(-2), stage: "loja" } }),
         person(4, "confirmada"), person(1, "finalizada", { hoursOk: true })]),
       make("estoque", "Vila Nova", d(-4), 7, 6, 2, [person(2, "finalizada", { hoursOk: true, rating: 5, ratingText: "Organizou o depósito inteiro." }), person(5, "finalizada", { hoursOk: true, rating: 5 })]),
-      make("hortifruti", "Centro", d(-5), 6, 5, 2, [person(8, "finalizada", { hoursOk: true, rating: 4 }), person(0, "falta", { was: "confirmada" })]),
+      make("hortifruti", "Centro", d(-5), 6, 5, 2, [person(8, "finalizada", { hoursOk: true, rating: 4 }), person(0, "falta", { was: "confirmada", undoUntil: new Date(parse(d(-5)).getTime() + (11 + FIRST_RULES.UNDO_ABSENCE) * 36e5).toISOString() })]),
       make("reposicao", "Vila Nova", d(-6), 14, 4, 3, [], { canceled: true, prepaid: true, settled: true }),
       make("limpeza", "Vila Nova", d(-8), 7, 3, 2, [person(6, "finalizada", { hoursOk: true, rating: 5 }), person(7, "finalizada", { hoursOk: true, rating: 4 })]),
       make("reposicao", "Centro", d(-10), 13, 5, 4, [person(1, "finalizada", { hoursOk: true, rating: 5 }), person(3, "finalizada", { hoursOk: true, rating: 4 }), person(9, "finalizada", { hoursOk: true, rating: 5 }), person(10, "finalizada", { hoursOk: true, rating: 5 })]),
@@ -111,37 +117,57 @@ const cents = (n) => Math.round(n * 100) / 100;
 const stampNow = () => { const d = new Date(); return `${iso(d)}T${clock(d.getHours() + d.getMinutes() / 60)}`; };
 /** Valor da hora já com o adicional. */
 export const rateWith = (roleId, bonus = 0) => cents(role(roleId).rate * (1 + bonus / 100));
+/** O que a empresa paga por uma pessoa nestas horas, com a taxa que valia na publicação. */
+const costFor = (m, hours) => withFee(cents(hours * m.rate), m.taxa ?? 0);
+const costs = (m) => costFor(m, m.hours);
 let serial = 0;
 const event = (to, title, m, text = "") => ({ id: `e${Date.now()}-${serial++}`, to, title, text: `${role(m.role).name}, ${dayShort(m.date)}, ${time(m)}.${text ? ` ${text}` : ""}`, mission: m.id, at: stampNow() });
-/** Movimento no saldo de uma unidade. kind: recarga, missao ou estorno. */
-const moved = (company, unit, value, kind, by, text, m) => ({
+/** Movimento no saldo de uma unidade. kind: recarga, missao, estorno, devolucao ou ajuste. fee: quanto do valor é a taxa. */
+const moved = (company, unit, value, kind, by, text, m, fee = 0) => ({
   ...company, wallet: { ...company.wallet, [unit]: cents((company.wallet?.[unit] || 0) + value) },
-  moves: [{ id: `v${Date.now()}-${serial++}`, unit, kind, value: cents(value), by, at: stampNow(), text, ...(m && { mission: m.id, detail: `${role(m.role).name}, ${dayShort(m.date)}` }) }, ...(company.moves || [])],
+  moves: [{ id: `v${Date.now()}-${serial++}`, unit, kind, value: cents(value), by, at: stampNow(), text, ...(fee && { fee: cents(fee) }), ...(m && { mission: m.id, detail: `${role(m.role).name}, ${dayShort(m.date)}` }) }, ...(company.moves || [])],
 });
+/** Suspensão contada em horas, com a regra da reserva. kind: "falta" ou "sem-confirmar". endsAt é o fim exato; until, o dia dele. */
+const pauseFor = (mission, kind, from, hours, ruleVersion) => { const end = new Date(from + hours * 36e5); return { mission, kind, on: iso(new Date(from)), endsAt: end.toISOString(), until: iso(end), hours, ruleVersion, appeal: null }; };
+/** O instante em que a suspensão termina. A guardada antes de contar em horas acaba na virada do dia. */
+export const pauseEnd = (p) => (p.endsAt ? Date.parse(p.endsAt) : parse(p.until).getTime());
+const pauseEvent = (m, pause, why) => ({ ...event("voce", "Suas reservas estão suspensas", m, `${why} Você volta a reservar em ${when(pause)}.`) });
+/** "26/12, às 14h30" */
+export const when = (p) => { const d = new Date(pauseEnd(p)); return `${shortDate(iso(d))}, às ${hourText(d.getHours() + d.getMinutes() / 60)}`; };
 function sweep(s) {
   let { company } = s;
+  let { pause } = s;
   const events = [];
   let touched = false;
   const missions = s.missions.map((m) => {
     if (m.canceled) return m;
     let next = m;
-    const gone = hoursUntil(m) < CONFIRM_UNTIL ? m.people.filter((p) => p.status === "reservada") : [];
+    // O prazo e as horas são os da reserva: trocar a regra não tira o lugar de quem já tinha reservado.
+    const gone = m.people.filter((p) => p.status === "reservada" && hoursUntil(m) < termOf(p, "CONFIRM_UNTIL"));
     if (gone.length) {
-      next = { ...m, people: m.people.filter((p) => p.status !== "reservada"), lost: [...(m.lost || []), ...gone.map((p) => p.id)] };
+      next = { ...m, people: m.people.filter((p) => !gone.includes(p)), lost: [...(m.lost || []), ...gone.map((p) => p.id)] };
       gone.forEach((p) => {
-        if (p.id === ME) events.push(event("voce", "Você perdeu o lugar", m, "Faltou confirmar a presença até 2 horas antes. Não conta como falta."));
-        if (m.company === "modelo") events.push(event("empresa", `${p.name} não confirmou`, m, "O lugar voltou para a lista de vagas."));
+        if (p.id === ME) {
+          // Conta do fim do prazo, e não de quando o aplicativo abriu.
+          next.lostRules = termsOf(rulesOf(p.ruleVersion));
+          const time = termOf(p, "PAUSE_UNCONFIRMED"), why = "Faltou confirmar a presença, e o lugar foi liberado. Não conta como falta.";
+          if (!time) { events.push(event("voce", "Você perdeu o lugar", m, why)); return; }
+          const mine = pauseFor(m.id, "sem-confirmar", Date.now() + (hoursUntil(m) - termOf(p, "CONFIRM_UNTIL")) * 36e5, time, p.ruleVersion);
+          if (!pause || pauseEnd(pause) < pauseEnd(mine)) pause = mine;
+          events.push(pauseEvent(m, mine, why));
+        }
+        if (m.company === "modelo") events.push(event("empresa", `${p.name} não confirmou`, m, "A pessoa perdeu o lugar, e a missão abriu de novo."));
       });
     }
     if (m.prepaid && !m.settled && hoursUntil(m) + m.hours < 0) {
       const empty = next.seats - next.people.length;
-      if (empty > 0) company = moved(company, m.unit, empty * pay(m), "estorno", "", "Vagas não ocupadas", m);
+      if (empty > 0) company = moved(company, m.unit, empty * costs(m), "estorno", "", "Lugares não ocupados", m);
       next = { ...next, settled: true };
     }
     touched ||= next !== m;
     return next;
   });
-  return touched ? { ...s, company, missions, events: [...events, ...(s.events || [])] } : s;
+  return touched ? { ...s, company, missions, pause, events: [...events, ...(s.events || [])] } : s;
 }
 
 let state = null;
@@ -166,6 +192,8 @@ export function getSnapshot() {
   }
   return state;
 }
+/** Regra trocada no painel: a tela aberta desenha de novo, com os mesmos dados. */
+onRules(() => { if (state) { state = { ...state }; subs.forEach((fn) => fn()); } });
 /** O relógio também muda os dados: confirmação que venceu, sobra de missão paga antes. */
 const tick = () => { const s = getSnapshot(); const next = sweep(s); if (next !== s) save(next); };
 let clockwork;
@@ -184,51 +212,91 @@ const editMission = (id, change) => save({ ...getSnapshot(), missions: getSnapsh
 const byId = (id) => getSnapshot().missions.find((m) => m.id === id);
 /** Aviso no sino da outra parte. to: "voce" ou "empresa". */
 const tell = (to, title, m, text) => save({ ...getSnapshot(), events: [event(to, title, m, text), ...(getSnapshot().events || [])] });
-/** Devolve (ou cobra, se negativo) o saldo da unidade. Só vale para missão paga antes. */
-function refund(id, value, text, by = "") {
+/** Devolve (ou cobra, se negativo) o saldo da unidade. Só vale para missão paga antes. people: a parte das pessoas; sem ela, são lugares inteiros. */
+function refund(id, value, text, by = "", people) {
   const s = getSnapshot();
   const m = byId(id);
-  if (m.prepaid && value) save({ ...s, company: moved(s.company, m.unit, value, value > 0 ? "estorno" : "missao", by, text, m) });
+  if (m.prepaid && value) save({ ...s, company: moved(s.company, m.unit, value, value > 0 ? "estorno" : "missao", by, text, m, value - (people ?? (value / costs(m)) * pay(m))) });
 }
 /** Quem está usando a conta da empresa, para o extrato dizer quem mexeu no saldo. */
 const boss = () => { const c = companyStore.get(); return (c.gestores.find((g) => g.id === c.quem) || c.gestores[0])?.nome || ""; };
 const editPerson = (id, who, change) => editMission(id, (m) => ({ people: m.people.map((p) => (p.id === who ? { ...p, ...change } : p)) }));
 
 /* Autônomo */
-export { PAUSE_DAYS };
-export const pauseOf = ({ pause }) => (pause && pause.until > today() ? pause : null);
+export const pauseOf = ({ pause }) => (pause && pauseEnd(pause) > Date.now() ? pause : null);
+/** Com a falta, as reservas que ainda não começaram caem. Cada uma vira um aviso. */
+function dropBookings(s) {
+  const falls = (m) => !m.canceled && hoursUntil(m) > 0 && m.people.some((p) => p.id === ME && ["reservada", "confirmada"].includes(p.status));
+  const gone = s.missions.filter(falls);
+  return {
+    ...s, missions: s.missions.map((m) => (falls(m) ? { ...m, people: m.people.filter((p) => p.id !== ME) } : m)),
+    events: [...gone.flatMap((m) => [event("voce", "Sua reserva caiu", m, "Com a falta, as suas reservas são desfeitas. Esta não conta como outra falta."), ...(m.company === "modelo" ? [event("empresa", `A reserva de ${s.worker.name} caiu`, m, "O lugar voltou para a lista de missões.")] : [])]), ...(s.events || [])],
+  };
+}
 /** Demonstração: registra uma falta de exemplo e suspende as reservas. */
 export function demoPause() {
   const s = getSnapshot();
   if (pauseOf(s)) return;
+  const { version, values } = rulesNow();
   const day = addDays(today(), -1);
   const missed = {
     id: "falta", role: "estoque", company: "outra", place: "Empório Exemplo", unit: "", km: 2.6, date: day, start: 13, hours: 4, seats: 2,
-    rate: role("estoque").rate, notes: "", code: code(), people: [{ id: ME, name: s.worker.name, status: "falta", hoursOk: false, rating: 0 }],
+    rate: role("estoque").rate, notes: "", code: code(), people: [{ id: ME, name: s.worker.name, status: "falta", absentAt: new Date().toISOString(), hoursOk: false, rating: 0, ruleVersion: version }],
   };
-  save({ ...s, missions: [...s.missions.filter((m) => m.id !== "falta"), missed], pause: { mission: "falta", on: day, until: addDays(day, PAUSE_DAYS[0] + 1), appeal: null } });
+  const pause = pauseFor("falta", "falta", Date.now(), values.PAUSE_DAYS[0] * 24, version);
+  const fell = dropBookings(s);
+  save({ ...fell, missions: [...fell.missions.filter((m) => m.id !== "falta"), missed], pause, events: [pauseEvent(missed, pause, "Você faltou à missão."), ...fell.events] });
 }
-/** Demonstração: a loja aceitou a justificativa; a falta e a suspensão somem. */
+/** Demonstração: faltou confirmar a presença de uma missão que começa em pouco tempo. */
+const UNCONFIRMED = "sem-confirmar";
+export const unconfirmed = (s) => pauseOf(s)?.kind === "sem-confirmar";
+export function demoUnconfirmed(on) {
+  const s = getSnapshot();
+  const missions = s.missions.filter((m) => m.id !== UNCONFIRMED);
+  if (!on) return save({ ...s, missions, pause: unconfirmed(s) ? null : s.pause });
+  const { version, values } = rulesNow();
+  const d = new Date(Date.now() + 1.5 * 36e5);
+  const start = Math.ceil((d.getHours() + d.getMinutes() / 60) * 2) / 2;
+  const m = {
+    id: UNCONFIRMED, role: "estoque", company: "outra", place: "Empório Exemplo", unit: "", km: 2.6, date: iso(d), start, hours: 4, seats: 2,
+    rate: role("estoque").rate, notes: "", code: code(), people: [], lost: [ME], lostRules: termsOf(values),
+  };
+  const pause = pauseFor(UNCONFIRMED, "sem-confirmar", Date.now(), values.PAUSE_UNCONFIRMED || FIRST_RULES.PAUSE_UNCONFIRMED, version);
+  save({ ...s, missions: [...missions, m], pause, events: [pauseEvent(m, pause, "Faltou confirmar a presença, e o lugar foi liberado. Não conta como falta."), ...(s.events || [])] });
+}
+/** Demonstração: a justificativa foi aceita. Somem esta falta e a suspensão dela; se outra falta ainda vale, a suspensão é contada de novo. */
 export function endPause() {
   const s = getSnapshot();
   const id = s.pause?.mission;
-  save({ ...s, missions: s.missions.filter((m) => m.id !== "falta").map((m) => (m.id === id ? { ...m, people: m.people.filter((p) => p.id !== ME) } : m)), pause: null });
+  const missions = s.missions.filter((m) => m.id !== id || id !== "falta").map((m) => (m.id === id ? { ...m, people: m.people.filter((p) => p.id !== ME) } : m));
+  save({ ...s, missions, pause: pauseLeft(missions, null) });
 }
 /** appeal: { reason, text, on } ou null para retirar. Justificar de novo apaga a recusa anterior. */
 const justifyNow = (appeal) => { const { denied, ...pause } = getSnapshot().pause; save({ ...getSnapshot(), pause: { ...pause, ...(!appeal && denied && { denied }), appeal } }); };
-/** Demonstração: a equipe não aceitou a justificativa. A suspensão continua, com o motivo. */
-export function denyAppeal() {
+/** A equipe não aceitou a justificativa. A suspensão continua, com o motivo que ela escreveu; sem um, entra o de exemplo. */
+export function denyAppeal(reason = "") {
   const s = getSnapshot();
   if (!s.pause?.appeal) return;
-  const denied = { ...s.pause.appeal, motivo: "A loja mostrou que ninguém avisou antes do início. Este motivo é um exemplo.", em: today() };
+  const denied = { ...s.pause.appeal, motivo: reason.trim() || "A loja mostrou que ninguém avisou antes do início. Este motivo é um exemplo.", em: today() };
   save({ ...s, pause: { ...s.pause, appeal: null, denied }, events: [{ id: `e${Date.now()}-${serial++}`, to: "voce", title: "Sua justificativa não foi aceita", text: "Veja o motivo na sua suspensão.", at: stampNow() }, ...(s.events || [])] });
 }
 
-export function reserve(id) {
+/** A turma presencial em que a pessoa está inscrita ocupa o horário, como outra missão. */
+function noClass(m, then) {
+  const t = classAt(m, workerStore.get().turmas);
+  if (t) throw Object.assign(new Error(`Você tem uma turma neste horário: ${saysClass(t)}. ${then}`), { code: "horario-de-turma", status: 422 });
+}
+/** seen: a versão das regras que a tela mostrou. Se um prazo ou uma suspensão mudou desde então, a pessoa vê o novo antes de aceitar. */
+export function reserve(id, seen, before) {
+  const { version, values } = rulesNow();
+  if (seen && seen !== version && !sameTerms(rulesOf(seen), values)) throw Object.assign(new Error("As regras da reserva mudaram. Veja os novos prazos e reserve de novo."), { code: "regra-mudou", status: 409, ruleVersion: version });
+  before?.();
+  const { missions } = getSnapshot();
   if (pauseOf(getSnapshot())) return;
+  noClass(byId(id), "Para reservar, cancele a inscrição.");
   editMission(id, (m) => {
-    if (m.canceled || hoursUntil(m) <= 0 || !qualifies(m, getSnapshot()) || m.barred?.includes(ME) || m.people.length >= m.seats || m.people.some((p) => p.id === ME)) return {};
-    return { people: [...m.people, { id: ME, name: getSnapshot().worker.name, status: hoursUntil(m) < CONFIRM_FROM ? "confirmada" : "reservada", hoursOk: false, rating: 0 }] };
+    if (notOpenYet(m) || clashOf(m, missions) || rowLimit(m, missions, ME) || m.canceled || hoursUntil(m) <= 0 || !qualifies(m, getSnapshot()) || reviewOf(m, getSnapshot(), workerStore.get()) || m.barred?.includes(ME) || m.people.length >= m.seats || m.people.some((p) => p.id === ME)) return {};
+    return { people: [...m.people, { id: ME, name: getSnapshot().worker.name, status: hoursUntil(m) < values.CONFIRM_FROM ? "confirmada" : "reservada", hoursOk: false, rating: 0, ruleVersion: version }] };
   });
 }
 export function cancelReservation(id) {
@@ -236,7 +304,7 @@ export function cancelReservation(id) {
   const m = s.missions.find((x) => x.id === id);
   save({ ...s, cancels: [{ role: m.role, place: m.place, date: m.date, on: today() }, ...(s.cancels || [])] });
   editMission(id, (x) => ({ people: x.people.filter((p) => p.id !== ME) }));
-  if (m.company === "modelo") tell("empresa", `${s.worker.name} cancelou`, m, "O lugar voltou para a lista de vagas.");
+  if (m.company === "modelo") tell("empresa", `${s.worker.name} cancelou`, m, "O lugar voltou para a lista de missões.");
 }
 const STARS = [5, 5, 4, 5, 5, 5, 5, 4, 5, 5, 5, 5];
 const WORDS = ["Chegou no horário e deixou tudo organizado.", "Entendeu rápido o que precisava ser feito.", "Bom trabalho. Só faltou avisar na saída.", "Muita atenção com os clientes.", "Ajudou a equipe sem ninguém pedir.", "Trabalho rápido e cuidadoso.", "Seguiu tudo o que foi combinado.", "Foi bem. Pode conferir melhor as validades.", "Já pode voltar!"];
@@ -274,8 +342,10 @@ const mineIn = (id, who = ME) => getSnapshot().missions.find((m) => m.id === id)
 const settle = (id, hours, who = ME, by = "") => {
   const m = byId(id);
   const value = cents(hours * m.rate);
-  editPerson(id, who, { status: "finalizada", hoursOk: true, value });
-  refund(id, cents(agreed(m, m.people.find((p) => p.id === who)) * m.rate - value), "Horas não trabalhadas", by);
+  // O dia do repasse é o da regra deste instante, e fica guardado.
+  const { version, values } = rulesNow();
+  editPerson(id, who, { status: "finalizada", hoursOk: true, value, payOn: payoutOf(today(), values.PAYOUT_DAY), payRule: version });
+  refund(id, cents(costFor(m, agreed(m, m.people.find((p) => p.id === who))) - costFor(m, hours)), "Horas não trabalhadas", by, cents(agreed(m, m.people.find((p) => p.id === who)) * m.rate - value));
 };
 const settleIssueNow = (id, who = ME) => settle(id, mineIn(id, who).issue.hours, who);
 const acceptOfferNow = (id, who = ME) => settle(id, mineIn(id, who).issue.offer.hours, who);
@@ -287,17 +357,17 @@ function storeDisagreesNow(id, to, who = ME) {
   editPerson(id, who, { issue: { ...issue, stage: "outro", offer: { hours, to: clock(toHours(issue.from) + hours) } } });
 }
 /** Demonstração: a equipe do Ponto União decide a revisão. result: "pessoa" ou "loja". */
-export function teamDecides(id, result) {
+export function teamDecides(id, result, reason = "") {
   const { issue } = mineIn(id);
   const hours = result === "pessoa" ? issue.hours : issue.offer.hours;
   settle(id, hours);
-  editPerson(id, ME, { issue: { ...issue, decisao: { resultado: result, motivo: "Conferimos os registros dos dois lados. Este motivo é um exemplo.", hours } } });
+  editPerson(id, ME, { issue: { ...issue, decisao: { resultado: result, motivo: reason.trim() || "Conferimos os registros dos dois lados. Este motivo é um exemplo.", hours } } });
 }
 /** Demonstração: a equipe decide a entrada negada. Contra a pessoa, vira falta. */
-export function teamDecidesDenied(id, ok) {
+export function teamDecidesDenied(id, ok, reason = "") {
   const { denied } = mineIn(id);
   if (!ok) markAbsentNow(id, ME);
-  editPerson(id, ME, { denied: { ...denied, stage: ok ? "certa" : "revisao", decisao: { resultado: ok ? "certa" : "falta", motivo: "Ouvimos você e a loja. Este motivo é um exemplo." } } });
+  editPerson(id, ME, { denied: { ...denied, stage: ok ? "certa" : "revisao", decisao: { resultado: ok ? "certa" : "falta", motivo: reason.trim() || "Ouvimos você e a loja. Este motivo é um exemplo." } } });
 }
 /** Demonstração: check-out sem internet com código errado. O servidor abriu a análise, e a pessoa pode corrigir. */
 const AUTO = "sem-codigo";
@@ -311,7 +381,7 @@ export function demoAutoIssue(on) {
     people: [{ id: ME, name: s.worker.name, status: "analise", hoursOk: false, rating: 0, in: 18, out: 21.5, issue: { kind: "saida", from: "18:00", to: "21:30", hours: 3.5, reason: "codigo", text: "Check-out feito sem internet.", on: day, stage: "loja", auto: true } }],
   }] });
 }
-/** Demonstração: o CEP da pessoa ainda não foi localizado, então nenhuma vaga diz a distância. */
+/** Demonstração: o CEP da pessoa ainda não foi localizado, então nenhuma missão diz a distância. */
 export const noPlace = ({ missions }) => missions.some((m) => m.far !== undefined);
 export function demoNoPlace(on) {
   const s = getSnapshot();
@@ -329,13 +399,13 @@ export function demoIssue() {
 }
 /** stars 0 é "agora não": a missão sai da frente sem nota. */
 const rateStoreNow = (id, stars, text = "") => editPerson(id, ME, { storeRating: stars, storeText: text });
-/** Taxa para receber antes. O cliente ainda vai definir; zero até lá. */
-export const advanceFee = () => 0;
-/** items: ganhos já confirmados que a pessoa quer receber agora. */
-export function advance(items) {
+/** items: ganhos já confirmados que a pessoa quer receber agora. seen: { fee, until }, o que a tela mostrou. O Pix espera a equipe enviar. */
+export function advance(items, seen) {
   const s = getSnapshot();
-  const sum = items.reduce((t, i) => t + i.pay, 0);
-  const pix = { id: `a${Date.now()}`, date: today(), week: s.next.date, fee: advanceFee(sum), items };
+  const { version, values } = rulesNow();
+  const { pct, fee, until } = quoteAdvance(items, values, today());
+  if (seen && (seen.fee !== fee || seen.until !== until)) throw Object.assign(new Error("A taxa ou o prazo mudou. Confira os valores novos e confirme de novo."), { code: "regra-mudou", status: 409 });
+  const pix = { id: `a${Date.now()}`, date: today(), at: stampNow(), week: earnings(s).next.date, fee, pct, until, ruleVersion: version, situacao: "enviando", items };
   save({ ...s, falhou: null, advances: [...(s.advances || []), pix] });
   return pix;
 }
@@ -347,35 +417,57 @@ function finishTrainingNow(roleId) {
 /* Empresa */
 /**
  * needs: { rating, trainings, seal } ou null; perks: ids de PERKS; bonus: % sobre a hora; by: nome de quem publicou;
- * address: rua da unidade; prepaid: debita do saldo da unidade (lança erro se não der).
+ * address: rua da unidade; total e ruleVersion: o que a tela mostrou. A missão leva até o fim as regras deste instante; prepaid: debita do saldo da unidade (lança erro se não der).
  */
-export async function publish({ roleId, unit, days, start, hours, seats, notes, needs = null, perks = [], bonus = 0, by = "", address = "", prepaid = false }) {
+/** Saldo que não cobre: a mesma recusa da API, ao publicar e ao aumentar os lugares. */
+const covered = (company, unit, value) => { if (cents(value) > (company.wallet?.[unit] || 0)) throw Object.assign(new Error("O saldo desta unidade não cobre a missão."), { code: "saldo-insuficiente", status: 422 }); };
+/** A empresa em verificação, ou o procurador sem procuração aprovada, não publica nem aumenta lugares. O resto segue, para não prejudicar quem trabalha. */
+const checked = () => {
+  const s = companyStore.get(), stop = rulesNow().values.PROXY_NEEDS_PAPER !== false && proxyStop(s);
+  if (s.verificacao) throw Object.assign(new Error(CHECKING_SAYS), { code: "conta-em-verificacao", status: 422 });
+  if (stop) throw Object.assign(new Error(stop.texto), { code: "sem-procuracao", status: 422, estado: stop.estado });
+};
+export async function publish({ roleId, unit, days, start, hours, seats, notes, needs = null, perks = [], bonus = 0, by = "", address = "", prepaid = false, total: seen, ruleVersion }) {
   await wait(900);
+  checked();
   const s = getSnapshot();
   const stamp = Date.now();
+  const { version, values } = rulesNow();
   const rate = rateWith(roleId, bonus);
-  const total = cents(rate * hours * seats * days.length);
-  if (prepaid && total > (s.company.wallet?.[unit] || 0)) throw Object.assign(new Error("O saldo desta unidade não cobre a missão."), { code: "saldo-insuficiente", status: 422 });
+  const each = cents(rate * hours);
+  const total = cents(withFee(each, values.COMPANY_FEE) * seats * days.length);
+  // A regra trocou entre a tela e o toque: ninguém paga um valor nem ganha um prazo que não viu.
+  if (ruleVersion && ruleVersion !== version && (seen !== total || rulesOf(ruleVersion).BOOK_AHEAD !== values.BOOK_AHEAD)) {
+    throw Object.assign(new Error(seen !== total ? "O valor mudou. Confira o novo total e publique de novo." : "O dia em que a missão abre para as pessoas mudou. Confira e publique de novo."), { code: "regra-mudou", status: 409, total, ruleVersion: version });
+  }
+  if (prepaid) covered(s.company, unit, total);
   const list = days.map((date, i) => ({
-    needs, perks, bonus, by, at: stampNow(), batch: `n${stamp}`, address, prepaid, barred: s.company.blocked || [],
+    needs, perks, bonus, by, at: stampNow(), batch: `n${stamp}`, address, prepaid, ruleVersion: version, rules: { CHECKIN_FROM: values.CHECKIN_FROM, CHECKOUT_UNTIL: values.CHECKOUT_UNTIL, TOLERANCE: values.TOLERANCE, EXTRA_MAX: values.EXTRA_MAX, SEATS_MAX: values.SEATS_MAX }, taxa: values.COMPANY_FEE, opensOn: addDays(date, -values.BOOK_AHEAD), barred: s.company.blocked || [],
     id: `n${stamp}-${i}`, role: roleId, company: "modelo", place: s.company.name, unit, km: unit === "Centro" ? 1.2 : 3.4,
     date, start, hours, seats, rate, notes, code: code(), people: [],
   }));
   const now = getSnapshot();
-  save({ ...now, missions: [...now.missions, ...list], company: prepaid ? moved(now.company, unit, -total, "missao", by, `${list.length} ${list.length === 1 ? "missão publicada" : "missões publicadas"}`) : now.company });
+  save({ ...now, missions: [...now.missions, ...list], company: prepaid ? moved(now.company, unit, -total, "missao", by, `${list.length} ${list.length === 1 ? "missão publicada" : "missões publicadas"}`, null, cents(each * seats * days.length) - total) : now.company });
   return list.map((m) => m.id);
 }
 /** Demonstração: pessoas de exemplo aceitam aos poucos e sobra uma vaga para testar. */
 export function simulateArrivals(id) {
   const m = getSnapshot().missions.find((x) => x.id === id);
+  if (notOpenYet(m)) return () => {}; // ainda não abriu: ninguém pode reservar
   const first = Math.floor(Math.random() * NAMES.length);
   const timers = Array.from({ length: Math.min(m.seats - 1, NAMES.length) }, (_, i) => setTimeout(() => {
-    editMission(id, (x) => (x.canceled || x.people.length >= x.seats ? {} : { people: [...x.people, person(first + i, hoursUntil(x) < CONFIRM_FROM ? "confirmada" : "reservada")] }));
+    editMission(id, (x) => (x.canceled || x.people.length >= x.seats ? {} : { people: [...x.people, person(first + i, hoursUntil(x) < rulesNow().values.CONFIRM_FROM ? "confirmada" : "reservada")] }));
   }, 1500 + i * 900));
   return () => timers.forEach(clearTimeout);
 }
 /** Só o que não muda o combinado com quem já reservou. */
-export async function editDetails(id, { seats, notes }) { await wait(600); const m = byId(id); refund(id, cents((m.seats - seats) * pay(m)), seats < m.seats ? "Vagas retiradas" : "Vagas a mais", boss()); editMission(id, () => ({ seats, notes })); }
+export async function editDetails(id, { seats, notes }) {
+  await wait(600);
+  const m = byId(id);
+  if (seats > m.seats) { checked(); if (m.prepaid) covered(getSnapshot().company, m.unit, (seats - m.seats) * costs(m)); }
+  refund(id, cents((m.seats - seats) * costs(m)), seats < m.seats ? "Lugares retirados" : "Lugares a mais", boss());
+  editMission(id, () => ({ seats, notes }));
+}
 /** Troca partes dos dados de exemplo; quem usa são os outros arquivos de services/. */
 export const editData = (change) => { const s = getSnapshot(); save({ ...s, ...change(s) }); };
 /** Muda só os dados da empresa. É por aqui que services/billing.js grava cobranças, recargas e contestações. */
@@ -385,28 +477,91 @@ export function payBill(id, method) {
   const s = getSnapshot();
   save({ ...s, company: { ...s.company, invoices: s.company.invoices.map((f) => (f.id === id ? { ...f, status: "Paga", paidOn: today(), method, cobranca: null } : f)) } });
 }
-export const cancelMission = (id) => { const m = byId(id); refund(id, cents(pay(m) * m.seats), "Missão cancelada", boss()); editMission(id, () => ({ canceled: true, settled: true })); };
+export const cancelMission = (id) => { const m = byId(id); const back = m.people.filter((p) => p.status === "falta" || p.denied?.stage === "certa").length; refund(id, cents(costs(m) * (m.seats - back)), "Missão cancelada", boss()); editMission(id, () => ({ canceled: true, settled: true })); };
 /** Confirma o que o check-in e o check-out registraram. */
 const confirmHoursNow = (id, who) => { const m = byId(id); settle(id, workedHours(m, m.people.find((p) => p.id === who)), who, boss()); };
 /** Guarda a situação anterior, para a loja poder desfazer. */
 const markAbsentNow = (id, who) => {
-  editMission(id, (m) => ({ people: m.people.map((p) => (p.id === who ? { ...p, status: "falta", was: p.status } : p)) }));
+  const until = (p) => new Date(Date.now() + rulesOf(p.ruleVersion).UNDO_ABSENCE * 36e5).toISOString();
+  editMission(id, (m) => ({ people: m.people.map((p) => (p.id === who ? { ...p, status: "falta", was: p.status, absentAt: new Date().toISOString(), undoUntil: until(p) } : p)) }));
   const m = byId(id);
-  refund(id, pay(m), "Falta", boss());
+  refund(id, costs(m), "Falta", boss());
   if (who !== ME) return;
   // A suspensão cresce com as faltas dos últimos 30 dias.
+  const { ruleVersion } = m.people.find((p) => p.id === who);
+  const { ABSENCE_WINDOW, PAUSE_DAYS: steps } = rulesOf(ruleVersion); // as da reserva
   const from = addDays(today(), -ABSENCE_WINDOW);
   const n = getSnapshot().missions.filter((x) => x.date >= from && x.people.some((p) => p.id === ME && p.status === "falta")).length;
-  const days = PAUSE_DAYS[Math.min(n, PAUSE_DAYS.length) - 1];
-  save({ ...getSnapshot(), pause: { mission: id, on: today(), until: addDays(today(), days), appeal: null } });
-  tell("voce", "A loja registrou sua falta", m, `Suas reservas ficam suspensas por ${days} dias. Você pode justificar.`);
+  const days = steps[Math.min(n, steps.length) - 1];
+  const pause = pauseFor(id, "falta", Date.now(), days * 24, ruleVersion);
+  const before = getSnapshot(), fell = dropBookings(before);
+  save({ ...fell, pause, events: [pauseEvent(m, pause, "Você faltou à missão."), ...fell.events] });
+  // Guarda quais reservas caíram: se a falta for desfeita, a pessoa sabe o que pode reservar de novo.
+  const kept = new Set(fell.missions.filter((x) => x.people.some((p) => p.id === ME)).map((x) => x.id));
+  editPerson(id, ME, { dropped: before.missions.filter((x) => !kept.has(x.id) && x.people.some((p) => p.id === ME)).map((x) => x.id) });
 };
-const undoAbsentNow = (id, who) => {
-  editMission(id, (m) => ({ people: m.people.map((p) => (p.id === who ? { ...p, status: p.was || "confirmada", was: undefined } : p)) }));
+/** As suspensões das faltas que sobraram, contadas de novo: sem a anterior, a segunda vira a primeira. Vale a que termina por último. */
+function pauseLeft(missions, old) {
+  if (old && old.kind !== "falta") return old;
+  const left = missions.flatMap((m) => m.people.filter((p) => p.id === ME && p.status === "falta" && p.absentAt).map((p) => ({ m, p }))).sort((a, b) => a.p.absentAt.localeCompare(b.p.absentAt));
+  const pauses = left.map(({ m, p }, i) => {
+    const { ABSENCE_WINDOW, PAUSE_DAYS: steps } = rulesOf(p.ruleVersion);
+    const from = Date.parse(p.absentAt), since = addDays(iso(new Date(from)), -ABSENCE_WINDOW);
+    const n = left.slice(0, i + 1).filter((x) => x.m.date >= since || x.p === p).length;
+    return pauseFor(m.id, "falta", from, steps[Math.min(n, steps.length) - 1] * 24, p.ruleVersion);
+  }).filter((x) => pauseEnd(x) > Date.now()).sort((a, b) => pauseEnd(b) - pauseEnd(a));
+  return pauses.length ? { ...pauses[0], ...(old?.mission === pauses[0].mission && { appeal: old.appeal, ...(old.denied && { denied: old.denied }) }) } : null;
+}
+function undoAbsentWith(id, who, title, by, why = "") {
+  const { dropped = [] } = mineIn(id, who);
+  editMission(id, (m) => ({ people: m.people.map((p) => (p.id === who ? { ...p, status: p.was || "confirmada", was: undefined, absentAt: undefined, undoUntil: undefined, dropped: undefined } : p)) }));
   const m = byId(id);
-  refund(id, -pay(m), "Falta desfeita", boss());
-  if (who === ME && getSnapshot().pause?.mission === id) { save({ ...getSnapshot(), pause: null }); tell("voce", "A loja desfez a falta", m, "Suas reservas foram liberadas."); }
+  refund(id, -costs(m), "Falta desfeita", by);
+  if (who !== ME) return;
+  const s = getSnapshot(), pause = pauseLeft(s.missions, s.pause);
+  save({ ...s, pause });
+  // Não voltam sozinhas: o lugar pode ser de outra pessoa.
+  const fell = dropped.map(byId).filter((x) => x && !x.canceled && hoursUntil(x) > 0);
+  const names = fell.slice(0, 3).map((x) => `${role(x.role).name}, ${shortDate(x.date)}, ${time(x)}`).join("; ") + (fell.length > 3 ? `; e mais ${fell.length - 3}` : "");
+  const active = pause && pauseEnd(pause) > Date.now();
+  tell("voce", title, m, `${why && `${why} `}${active ? `Outra suspensão vale até ${when(pause)}.` : "Você já pode reservar de novo."}${fell.length ? ` ${fell.length === 1 ? "Esta reserva caiu" : "Estas reservas caíram"} com a falta: ${names}.${active ? "" : " Se ainda houver lugar, você pode reservar de novo."}` : ""}`);
+}
+/** Até quando a loja desfaz, gravado ao marcar, pela regra da reserva. Sem data, o prazo já passou. */
+export const canUndoAbsent = (p) => !!p.undoUntil && Date.now() <= Date.parse(p.undoUntil);
+const undoAbsentNow = (id, who) => {
+  const p = mineIn(id, who);
+  if (!canUndoAbsent(p)) throw Object.assign(new Error(`O prazo para desfazer esta falta terminou${p.undoUntil ? ` em ${when({ endsAt: p.undoUntil })}` : ""}. Fale com o suporte.`), { code: "prazo-desfazer", status: 422 });
+  undoAbsentWith(id, who, "A loja desfez a falta", boss());
 };
+/** A equipe do Ponto União desfaz sem prazo, com o motivo que os dois lados leem. */
+export function teamUndoAbsent(id, who, reason = "") {
+  const why = reason.trim() && (/[.!?]$/.test(reason.trim()) ? reason.trim() : `${reason.trim()}.`);
+  const { name } = mineIn(id, who);
+  undoAbsentWith(id, who, "A equipe desfez a falta", "Ponto União", why);
+  if (byId(id).company === "modelo") tell("empresa", `A falta de ${name} foi desfeita`, byId(id), why);
+}
+const NOT_CANCELED = {
+  "nao-encontrada": "Não encontramos esta reserva nesta conta.", "missao-cancelada": "A loja cancelou esta missão.", "ja-entrou": "A pessoa já entrou nesta missão.", "ja-comecou": "Esta missão já começou.",
+};
+/** As reservas que a equipe ainda pode cancelar, da mais próxima à mais distante. id é o da missão. */
+export const futureBookings = ({ missions }, who = ME) => missions.filter((m) => !m.canceled && hoursUntil(m) > 0 && m.people.some((p) => p.id === who && ["reservada", "confirmada"].includes(p.status))).sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+/**
+ * A equipe cancela as escolhidas. Não conta como falta nem cancelamento, e o saldo não muda: o valor segue reservado para quem assumir.
+ * O motivo é só da equipe: guarde na auditoria, nunca aqui. Devolve { canceladas: [id], naoDeu: [{ id, motivo, texto }] }, como a API.
+ */
+export function teamCancelBookings(ids, who = ME) {
+  const done = [], failed = [];
+  for (const id of new Set(ids)) {
+    const m = byId(id), p = m?.people.find((x) => x.id === who);
+    const why = !p ? "nao-encontrada" : m.canceled ? "missao-cancelada" : !["reservada", "confirmada"].includes(p.status) ? "ja-entrou" : hoursUntil(m) <= 0 ? "ja-comecou" : "";
+    if (why) { failed.push({ id, motivo: why, texto: NOT_CANCELED[why] }); continue; }
+    editMission(id, (x) => ({ people: x.people.filter((y) => y.id !== who) }));
+    if (who === ME) tell("voce", "Sua reserva foi cancelada", m, "Isso não conta como falta. Se tiver dúvida, fale com o suporte.");
+    if (m.company === "modelo") tell("empresa", "Um lugar ficou livre", m, "Ele já voltou para a lista de missões.");
+    done.push(id);
+  }
+  return { canceladas: done, naoDeu: failed };
+}
 const ratePersonNow = (id, who, stars, text = "") => editPerson(id, who, { rating: stars, ratingText: text });
 
 /** Demonstração: empresa que acabou de chegar, sem missão nem fatura. */
@@ -439,13 +594,25 @@ const warnLateNow = (id, minutes) => { editPerson(id, ME, { late: minutes }); te
 /** A loja não deixou a pessoa entrar: não vira falta, e a loja responde. */
 const reportDeniedNow = (id, { reason, text }) => { editPerson(id, ME, { status: "barrada", denied: { reason, text, on: today(), stage: "loja" } }); tell("empresa", `${getSnapshot().worker.name} não conseguiu entrar`, byId(id), "Conte o que aconteceu."); };
 /** A loja confirma (ok) ou discorda; se discordar, vai para revisão. */
-const answerDeniedNow = (id, who, ok) => { const p = mineIn(id, who); editPerson(id, who, { denied: { ...p.denied, stage: ok ? "certa" : "revisao" } }); if (ok) refund(id, pay(byId(id)), "Entrada não liberada", boss()); if (who === ME) tell("voce", ok ? "A loja confirmou que você veio" : "A loja discordou", byId(id), ok ? "Não conta como falta." : "O caso foi para revisão."); };
+const answerDeniedNow = (id, who, ok) => { const p = mineIn(id, who); editPerson(id, who, { denied: { ...p.denied, stage: ok ? "certa" : "revisao" } }); if (ok) refund(id, costs(byId(id)), "Entrada não liberada", boss()); if (who === ME) tell("voce", ok ? "A loja confirmou que você veio" : "A loja discordou", byId(id), ok ? "Não conta como falta." : "O caso foi para revisão."); };
+/** Outra missão da pessoa que bate com o tempo a mais. A loja só fica sabendo que não dá: nunca qual é, onde ou a que horas. */
+const busyAfter = (id, who, hours) => {
+  const m = byId(id), more = { ...m, start: m.start + m.hours, hours, ...(m.startsAt && { startsAt: new Date(Date.parse(m.startsAt) + m.hours * 36e5).toISOString() }) };
+  return getSnapshot().missions.find((x) => x.id !== id && !x.canceled && overlaps(x, more) && x.people.some((p) => p.id === who && ["reservada", "confirmada", "presente"].includes(p.status)));
+};
+const unavailable = () => Object.assign(new Error("A pessoa não tem disponibilidade neste horário."), { code: "sem-disponibilidade", status: 422 });
 /** Hora extra: a loja pede, a pessoa decide. */
-const offerExtraNow = (id, who, hours) => { editPerson(id, who, { extra: { hours, stage: "pedida" } }); if (who === ME) tell("voce", "A loja pediu mais tempo", byId(id), "Você decide se fica."); };
+/** O tempo a mais bate com um curso presencial da pessoa. Para a loja, é a mesma recusa. */
+const inClass = (id, who, hours) => { const m = byId(id); return who === ME && !!classAt({ ...m, hours: m.hours + hours }, workerStore.get().turmas); };
+const offerExtraNow = (id, who, hours) => { if (busyAfter(id, who, hours) || inClass(id, who, hours)) throw unavailable(); editPerson(id, who, { extra: { hours, stage: "pedida" } }); if (who === ME) tell("voce", "A loja pediu mais tempo", byId(id), "Você decide se fica."); };
 const answerExtraNow = (id, ok, who = ME) => {
   const { extra, name } = mineIn(id, who);
+  // Pode ter reservado outra missão depois do pedido.
+  const other = ok && busyAfter(id, who, extra.hours);
+  if (other) throw who === ME ? Object.assign(new Error(`Você já tem uma missão neste horário: ${role(other.role).name}, ${time(other)}. Para ficar mais, cancele a outra antes.`), { code: "horario-ocupado", status: 422 }) : unavailable();
+  if (ok && who === ME) noClass({ ...byId(id), hours: byId(id).hours + extra.hours }, "Para ficar mais, cancele a inscrição antes.");
   editPerson(id, who, { extra: { ...extra, stage: ok ? "aceita" : "recusada" } });
-  if (ok) refund(id, -cents(extra.hours * byId(id).rate), "Hora extra");
+  if (ok) refund(id, cents(costs(byId(id)) - costFor(byId(id), byId(id).hours + extra.hours)), "Hora extra", "", cents(-extra.hours * byId(id).rate));
   tell("empresa", `${name} ${ok ? "aceitou ficar" : "não pode ficar"}`, byId(id), "");
 };
 /** A loja libera a entrada ou a saída quando o código não funciona. */

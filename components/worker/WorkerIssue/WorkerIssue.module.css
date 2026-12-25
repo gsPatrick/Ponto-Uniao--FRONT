@@ -2,7 +2,7 @@
 .field { gap: 10px; }
 .field h3, .field strong { font-weight: 650; }
 .field textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); font: inherit; color: inherit; resize: vertical; }
-.times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .times input { padding-right: 12px; font-variant-numeric: tabular-nums; }
 .error { color: var(--bad); font-weight: 600; font-size: var(--text-caption); }
 .soft { font-size: var(--text-caption); color: var(--ink-soft); }

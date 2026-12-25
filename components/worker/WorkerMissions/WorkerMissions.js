@@ -30,15 +30,15 @@ import useMedia from "@/hooks/useMedia";
 import useSettings from "@/hooks/useSettings";
 import { NO_FILTERS, activeFilters } from "@/lib/filters";
 import { addDays, agreed, byKm, bySoonest, dayName, dayShort, pay, role } from "@/lib/missions";
+import { bookingRules } from "@/lib/booking";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
-import { available, earned, finds, fullOnes, isHidden, located, matches, mineOf, received } from "@/lib/worker";
+import { available, earned, finds, fullOnes, isHidden, located, matches, mineOf, received, upcoming } from "@/lib/worker";
 import { saveSettings } from "@/services/settings";
 import { lostSeat, noteOf, problemOf, sumText, urgent } from "@/components/worker/WorkerMission/say";
 import Filters from "./Filters";
 import styles from "./WorkerMissions.module.css";
 
-const DAYS = 14;
 const PAGE = 12; // fecha linhas de 1, 2, 3 ou 4 cartões
 const DONE = 8;
 const FEW = 3;
@@ -48,7 +48,7 @@ const ORDERS = [
   { id: "valor", name: "Maior valor", sort: (a, b) => pay(b) - pay(a) || byKm(a, b) },
   { id: "cedo", name: "Mais cedo", sort: bySoonest },
 ];
-const jobs = (n) => `${n || "Nenhuma"} ${n > 1 ? "vagas" : "vaga"}`;
+const jobs = (n) => `${n || "Nenhuma"} ${n > 1 ? "missões" : "missão"}`;
 
 export default function WorkerMissions() {
   const data = useDemo();
@@ -73,7 +73,7 @@ export default function WorkerMissions() {
   const open = available(missions).filter(seen);
   const full = fullOnes(missions).filter(seen);
   const placed = located([...open, ...full], settings);
-  const nearest = placed ? "Mais perto de você" : "Vagas abertas";
+  const nearest = placed ? "Mais perto de você" : "Missões abertas";
   const search = (list) => (query.trim() ? list.filter((m) => finds(m, query.trim())) : list);
   const fits = search(open.filter((m) => matches(m, settings, trainings)));
   const packed = search(full.filter((m) => matches(m, settings, trainings))).filter((m) => !day || m.date === day).sort(bySoonest);
@@ -90,7 +90,8 @@ export default function WorkerMissions() {
   const closing = mine.filter((x) => !checking.includes(x)).filter(({ m, me }) => (m.canceled || ["finalizada", "falta", "barrada"].includes(me.status)) && !got.some((i) => i.id === m.id));
   const unsure = closing.filter(({ m, me }) => !m.canceled && me.status === "finalizada" && !me.hoursOk);
   const ended = closing.filter((x) => !unsure.includes(x));
-  const saved = [...open, ...full].filter((m) => settings.salvas.includes(m.id)).sort(bySoonest);
+  // A salva fica à vista mesmo antes de abrir, ou se bater com outra reserva: o cartão diz por quê.
+  const saved = upcoming(missions).filter(seen).filter((m) => settings.salvas.includes(m.id)).sort(bySoonest);
   const history = [...got].sort((a, b) => b.date.localeCompare(a.date));
   const filters = activeFilters(settings);
 
@@ -105,7 +106,10 @@ export default function WorkerMissions() {
   // No computador sempre há uma missão aberta ao lado: a escolhida ou a primeira.
   const chosen = missions.find((m) => m.id === picked);
   const shown = split ? (chosen && (inView.includes(chosen) || kept === picked) ? chosen : inView[0]) : null;
-  const days = Array.from({ length: DAYS }, (_, i) => addDays(data.day, i));
+  // Vai até o dia da regra de agora, ou mais longe se uma missão publicada antes já abriu.
+  const until = open.reduce((d, m) => (m.date > d ? m.date : d), addDays(data.day, bookingRules().ahead));
+  const days = [];
+  for (let d = data.day; d <= until; d = addDays(d, 1)) days.push(d);
 
   // Trocar de missão leva o painel de volta ao começo.
   useEffect(() => { side.current?.scrollTo({ top: 0 }); }, [shown?.id]);
@@ -122,7 +126,7 @@ export default function WorkerMissions() {
   const tile = (m, extra) => (
     <li key={m.id} data-id={m.id}><MissionTile mission={m} active={shown?.id === m.id} onOpen={() => pick(m)} {...extra} /></li>
   );
-  const openTile = (m) => tile(m, { note: noteOf(m, data, settings.aviseMe), saved: isSaved(m), onSave: () => toggle(m) });
+  const openTile = (m) => tile(m, { note: noteOf(m, data, settings), saved: isSaved(m), onSave: () => toggle(m) });
   const mineTile = ({ m, me }) => tile(m, { status: statusName(m, me), value: ["finalizada", "analise"].includes(me.status) ? earned(m, me) : agreed(m, me) * m.rate });
   const mineList = (items, label) => <Paged items={items} size={PAGE} label={`Páginas, ${label}`} onTurn={([x]) => split && setPicked(x.m.id)}>{(part, page) => <ul key={page} className={styles.tiles}>{part.map(mineTile)}</ul>}</Paged>;
   const free = (d) => fits.filter((m) => m.date === d).length;
@@ -156,7 +160,7 @@ export default function WorkerMissions() {
           {tab === "abertas" && (
             <>
               <div className={styles.days}>
-                <DayStrip label="Escolha o dia" days={days} selected={day} on={coming.map(({ m }) => m.date)} hint={(d) => jobs(free(d))} tag={(d) => (free(d) ? jobs(free(d)) : "Sem vaga")} dim={(d) => !free(d)} onPick={(d) => { setDay(d === day ? null : d); setPicked(null); }} />
+                <DayStrip label="Escolha o dia" days={days} selected={day} on={coming.map(({ m }) => m.date)} hint={(d) => jobs(free(d))} tag={(d) => (free(d) ? jobs(free(d)) : "Nenhuma")} dim={(d) => !free(d)} onPick={(d) => { setDay(d === day ? null : d); setPicked(null); }} />
               </div>
               {filters.length > 0 && (
                 <ul className={styles.active} aria-label="Filtros ligados">
@@ -167,18 +171,18 @@ export default function WorkerMissions() {
               <div className={styles.bar}>
                 <h2 aria-live="polite">{jobs(list.length)}{day && <span> em {dayShort(day).toLowerCase()}</span>}</h2>
                 {day && <button type="button" className={styles.link} onClick={() => setDay(null)}>Todos os dias</button>}
-                {fits.length > 0 && <div className={styles.order}><Segmented label="Ordem das vagas" options={ORDERS} value={order} onChange={setOrder} /></div>}
+                {fits.length > 0 && <div className={styles.order}><Segmented label="Ordem das missões" options={ORDERS} value={order} onChange={setOrder} /></div>}
               </div>
               {!placed && list.length > 0 && <NoPlace />}
               {list.length ? <Paged items={list} size={PAGE} more reset={`${day}${order}${query}${JSON.stringify(filters.map((f) => f.name))}`}>{(part, page) => <ul ref={tiles} key={`${day}${page}`} className={styles.tiles}>{part.map(openTile)}</ul>}</Paged> : !open.length && !query.trim() ? (
                 settings.lojasBloqueadas.length > 0
-                  ? <Blank title="Nenhuma vaga aberta agora." text="Você escolheu não ver algumas lojas. As vagas delas ficam escondidas."><Button onClick={() => setSheet("filtros")}>Rever lojas</Button></Blank>
-                  : <Blank title="Nenhuma vaga aberta agora." text="Assim que uma loja publicar, ela aparece aqui. Escolha os avisos que você quer receber."><Button as={Link} href="/autonomo/configuracoes?topico=avisos">Escolher avisos</Button></Blank>
+                  ? <Blank title="Nenhuma missão aberta agora." text="Você escolheu não ver algumas lojas. As missões delas ficam escondidas."><Button onClick={() => setSheet("filtros")}>Rever lojas</Button></Blank>
+                  : <Blank title="Nenhuma missão aberta agora." text="Assim que uma loja publicar, ela aparece aqui. Escolha os avisos que você quer receber."><Button as={Link} href="/autonomo/configuracoes?topico=avisos">Escolher avisos</Button></Blank>
               ) : (
                 <Empty action={query.trim() ? <button type="button" className={styles.link} onClick={() => setQuery("")}>Limpar busca</button>
                   : day ? <button type="button" className={styles.link} onClick={() => setDay(null)}>Ver todos os dias</button>
                     : filters.length > 0 && <button type="button" className={styles.link} onClick={() => saveSettings(NO_FILTERS)}>Limpar filtros</button>}>
-                  {query.trim() ? `Nada encontrado para “${query.trim()}”.` : day && settings.bloqueados.includes(day) ? <>Você marcou este dia como indisponível. <Link href="/autonomo/perfil?aba=agenda">Abrir agenda</Link></> : day ? "Nenhuma vaga para você neste dia." : filters.length ? "Nenhuma vaga combina com os seus filtros." : "Nenhuma vaga aberta agora. Novas vagas aparecem aqui."}
+                  {query.trim() ? `Nada encontrado para “${query.trim()}”.` : day && settings.bloqueados.includes(day) ? <>Você marcou este dia como indisponível. <Link href="/autonomo/perfil?aba=agenda">Abrir agenda</Link></> : day ? "Nenhuma missão para você neste dia." : filters.length ? "Nenhuma missão combina com os seus filtros." : "Nenhuma missão aberta agora. Novas missões aparecem aqui."}
                 </Empty>
               )}
               {packed.length > 0 && <Block title={`Lotadas (${packed.length})`}><p className={styles.why}>Abra uma missão e peça para avisar se um lugar ficar livre.</p>
@@ -199,10 +203,10 @@ export default function WorkerMissions() {
               {next.length > 0 && <Block title="Próximas">
                 {mineList(next, "próximas")}
               </Block>}
-              {lost.length > 0 && <Block title="Lugares que você perdeu"><p className={styles.why}>Faltou confirmar a presença no prazo. Não conta como falta.</p><ul className={styles.tiles}>{lost.map((m) => tile(m, { note: m.people.length < m.seats ? "Ainda há lugar" : "Lotada" }))}</ul></Block>}
+              {lost.length > 0 && <Block title="Lugares que você perdeu"><p className={styles.why}>Faltou confirmar a presença no prazo. Suas reservas ficam suspensas por um tempo, mas não conta como falta.</p><ul className={styles.tiles}>{lost.map((m) => tile(m, { note: m.people.length < m.seats ? "Ainda há lugar" : "Lotada" }))}</ul></Block>}
               {!busy && (
                 <div className={styles.first}>
-                  <Blank title={worker.done ? "Seu próximo lugar está livre." : "Sua primeira missão começa aqui."} text="Quando você reservar, ela aparece aqui com horário, endereço e código."><Button onClick={() => go("abertas")}>Ver vagas abertas</Button></Blank>
+                  <Blank title={worker.done ? "Seu próximo lugar está livre." : "Sua primeira missão começa aqui."} text="Quando você reservar, ela aparece aqui com horário, endereço e código."><Button onClick={() => go("abertas")}>Ver missões abertas</Button></Blank>
                   {!worker.done && <FirstSteps />}
                 </div>
               )}
@@ -218,11 +222,11 @@ export default function WorkerMissions() {
 
           {tab === "salvas" && (
             <>
-              {!saved.length && !hints.length && <Blank title="Nada salvo ainda." text="Toque na fita de uma vaga para guardar aqui e decidir depois."><Button onClick={() => go("abertas")}>Ver vagas abertas</Button></Blank>}
+              {!saved.length && !hints.length && <Blank title="Nada salvo ainda." text="Toque na fita de uma missão para guardar aqui e decidir depois."><Button onClick={() => go("abertas")}>Ver missões abertas</Button></Blank>}
               {!saved.length && hints.length > 0 && (
                 <div className={styles.none}>
                   <BrandMark state="empty" />
-                  <p><strong>Nada salvo ainda.</strong>Toque na fita de uma vaga para guardar aqui e decidir depois.</p>
+                  <p><strong>Nada salvo ainda.</strong>Toque na fita de uma missão para guardar aqui e decidir depois.</p>
                 </div>
               )}
               {!saved.length && list.length > 0 && <h2 className={styles.near}>{nearest}</h2>}

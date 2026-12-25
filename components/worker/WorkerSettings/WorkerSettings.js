@@ -4,12 +4,12 @@ import { useRouter } from "next/navigation";
 import { Notices } from "@/components/app/Settings/Extras";
 import Settings from "@/components/app/Settings/Settings";
 import TOPICS, { ELSEWHERE } from "@/components/app/Settings/topics";
-import { resetCases, sharedCases } from "@/components/app/Simulate/demo";
+import { resetCases, sharedCases, workerCases } from "@/components/app/Simulate/demo";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { notify } from "@/lib/notify";
 import { issueOf, mineOf } from "@/lib/worker";
-import { demoHold, demoIssue, demoPause, endPause, pauseOf, releaseHold, resetDemo, startEmpty, startFew } from "@/services/missions";
+import { demoHold, demoIssue, demoPause, endPause, pauseOf, releaseHold, resetDemo, startEmpty, startFew, unconfirmed } from "@/services/missions";
 import { PERSON } from "@/services/settings";
 
 const TOPS = { avisos: Notices };
@@ -27,10 +27,11 @@ export default function WorkerSettings() {
     { id: "pouco", name: "Primeira semana", text: "Uma missão feita, uma nota e um Pix.", run: go(() => startFew(person)) },
   ];
   const cases = [
-    { id: "suspender", name: "Reservas suspensas", text: "O que acontece depois de uma falta.", on: !!pauseOf(data), set: (on) => (on ? demoPause() : endPause()), href: "/autonomo/pausa" },
+    { id: "suspender", name: "Reservas suspensas", text: "O que acontece depois de uma falta.", on: !!pauseOf(data) && !unconfirmed(data), set: (on) => (on ? demoPause() : endPause()), href: "/autonomo/pausa" },
     { id: "esquecer", name: "Check-in esquecido", text: "Duas missões de ontem com problema.", on: forgot, run: demoIssue, href: "/autonomo" },
     { id: "reter", name: "Valor retido", text: "Um ganho fica em análise e não entra no Pix.", on: holds.length > 0, set: (on) => (on ? demoHold() : holds.forEach((h) => releaseHold(h.id))), href: "/autonomo/ganhos",
       off: data.next.items.length ? "" : "Esta conta ainda não tem um ganho para reter." },
+    ...workerCases(settings, data),
     ...sharedCases("autonomo", store, settings),
   ];
   const reset = () => { resetDemo(); resetCases(); notify("Demonstração reiniciada."); };

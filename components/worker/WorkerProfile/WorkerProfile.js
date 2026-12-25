@@ -17,7 +17,8 @@ import PhotoSheet from "@/components/organisms/PhotoSheet/PhotoSheet";
 import WorkerTraining from "@/components/worker/WorkerTraining/WorkerTraining";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { saveSettings } from "@/services/settings";
+import { act } from "@/services/act";
+import { saveProfile } from "@/services/profile";
 import DocumentSheet from "@/components/organisms/DocumentSheet/DocumentSheet";
 import Insurance from "@/components/worker/Insurance/Insurance";
 import About from "./About";
@@ -28,6 +29,7 @@ import Reputation, { contest, storeReviews } from "./Reputation";
 import { AboutSheet, BadgesSheet, ContestSheet, PublicSheet } from "./Sheets";
 import DataSheet from "./EditSheets";
 import { SealsSheet } from "./Seals";
+import { WorkCardSheet } from "./WorkCard";
 import styles from "./WorkerProfile.module.css";
 
 const TABS = [{ id: "perfil", name: "Perfil", View: About }, { id: "reputacao", name: "Reputação", View: Reputation }, { id: "cursos", name: "Cursos", View: Courses }, { id: "agenda", name: "Agenda", View: Agenda }];
@@ -53,7 +55,7 @@ export default function WorkerProfile() {
         <tab.View key={tab.id} data={data} settings={settings} name={name} onSheet={setSheet} onTab={go} />
       </div>
 
-      {sheet?.id === "foto" && <PhotoSheet start={foto ? { photo: fotoBase, crop: fotoCorte } : null} onClose={close} onSave={({ photo, crop, image }) => saveSettings({ foto: image, fotoBase: photo, fotoCorte: crop })} />}
+      {sheet?.id === "foto" && <PhotoSheet start={foto ? { photo: fotoBase, crop: fotoCorte } : null} onClose={close} onSave={({ photo, crop, image }) => act("saveProfile", saveProfile, { foto: image, fotoBase: photo, fotoCorte: crop })} />}
       {sheet?.id === "editar" && <DataSheet item={sheet.item} settings={settings} onClose={close} />}
       {sheet?.id === "sobre" && <AboutSheet settings={settings} onClose={close} />}
       {sheet?.id === "documento" && <DocumentSheet item={sheet.item} name={name} onClose={close} />}
@@ -63,7 +65,8 @@ export default function WorkerProfile() {
       {sheet?.id === "contestar" && <ContestSheet review={sheet.review} onClose={close} />}
       {sheet?.id === "avaliacoes" && <ReviewsSheet title="Avaliações das lojas" list={storeReviews(data)} extra={contest(settings, setSheet)} onClose={close} />}
       {sheet?.id === "publico" && <PublicSheet data={data} settings={settings} name={name} onClose={close} />}
-      {sheet?.id === "curso" && <WorkerTraining roleId={sheet.course} done={data.worker.trainings.includes(sheet.course)} onClose={close} />}
+      {sheet?.id === "curso" && <WorkerTraining roleId={sheet.course} done={data.worker.trainings.includes(sheet.course) && !settings.carteira?.liberadas.includes(sheet.course)} onClose={close} />}
+      {sheet?.id === "carteira" && <WorkCardSheet trainings={data.worker.trainings} open={settings.carteira?.liberadas} onClose={close} />}
     </>
   );
 }

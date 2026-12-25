@@ -18,17 +18,19 @@ import Stepper from "@/components/molecules/Stepper/Stepper";
 import look from "@/components/worker/MissionDetail/MissionDetail.module.css";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { awaiting, can, openSeats, plural, reported, walletOf } from "@/lib/company";
-import { dayName, dayShort, hourText, hoursUntil, isOver, monthKey, monthName, nextDay, pay, role, time } from "@/lib/missions";
+import { awaiting, can, openSeats, plural, priced, reported, walletOf } from "@/lib/company";
+import { dayName, dayShort, hourText, hoursUntil, isOver, monthKey, monthName, nextDay, pay, role, ruleOf, time } from "@/lib/missions";
+import { opensOn } from "@/lib/booking";
+import { FEE_NAME, feeOf } from "@/lib/fee";
 import { brl } from "@/lib/themes";
 import { cancelMission, confirmHours, editDetails } from "@/services/missions";
 import { goes } from "./Panels";
 import Person, { rank } from "./Person";
 import useTask from "./useTask";
-import { codeWorks, costNow, ended, first, needsOf, perksOf, postedAt } from "./state";
+import { closed, codeWorks, costNow, ended, first, needsOf, perksOf, postedAt } from "./state";
 import styles from "./CompanyTeam.module.css";
 
-const [PAGE, MAX_SEATS, MAX_TEXT] = [8, 20, 600]; // o recado publicado já leva como chegar e quem procurar
+const [PAGE, MAX_TEXT] = [8, 600]; // o recado publicado já leva como chegar e quem procurar
 /** Fora do componente: assim só roda ao abrir, e não a cada volta do relógio. */
 const toView = (el) => el?.scrollIntoView({ block: "nearest" });
 const TICK = 20000; // o relógio muda o que a loja pode fazer: liberar entrada, informar saída
@@ -48,15 +50,15 @@ function Edit({ m, onDone }) {
   const least = Math.max(1, m.people.length);
   const seats = Math.max(least, wanted); // alguém pode reservar enquanto a loja edita
   // Paga antes: lugar a mais sai do saldo agora.
-  const short = m.prepaid && (seats - m.seats) * pay(m) > walletOf(data, m.unitId ?? m.unit);
+  const short = m.prepaid && Math.round((seats - m.seats) * priced(m, pay(m)) * 100) > Math.round(walletOf(data, m.unitId ?? m.unit) * 100);
   const send = async (e) => {
     e.preventDefault();
     if (!short && await task.go("salvar", "Missão atualizada.", "editDetails", editDetails, m.id, { seats, notes: notes.trim() })) onDone();
   };
   return (
     <form className={styles.edit} onSubmit={send}>
-      <Stepper label="Pessoas" value={seats} text={String(seats)} min={least} max={MAX_SEATS} onChange={setSeats} less="Uma pessoa a menos" more="Uma pessoa a mais" />
-      <p className={styles.soft}>{m.people.length > 0 && seats === least ? `${plural(m.people.length, "pessoa já reservou", "pessoas já reservaram")}. ` : ""}Custo com todos os lugares: {brl(pay(m) * seats)}.</p>
+      <Stepper label="Pessoas" value={seats} text={String(seats)} min={least} max={Math.max(ruleOf(m, "SEATS_MAX"), m.seats)} onChange={setSeats} less="Uma pessoa a menos" more="Uma pessoa a mais" />
+      <p className={styles.soft}>{m.people.length > 0 && seats === least ? `${plural(m.people.length, "pessoa já reservou", "pessoas já reservaram")}. ` : ""}Custo com todos os lugares{m.taxa ? ", com a taxa" : ""}: {brl(priced(m, pay(m)) * seats)}.</p>
       {short && <p role="alert" className={styles.error}>O saldo desta unidade não cobre mais lugares.</p>}
       <label className={styles.field}><strong>Recado</strong><textarea rows={4} maxLength={MAX_TEXT} value={notes} placeholder="Ex.: abastecer o corredor de bebidas." onChange={(e) => setNotes(e.target.value)} /></label>
       <p className={styles.soft}>O dia, o horário, os requisitos e os benefícios não mudam: já foram combinados. Para mudar, cancele esta missão e publique outra.</p>
@@ -131,7 +133,7 @@ export default function TeamDetail({ mission: m, others = [], onPick }) {
     <ul className={styles.facts}>
       <li><Icon name="clock" /><span>{dayName(m.date)}, {time(m)}{nextDay(m) && " do dia seguinte"}</span></li>
       <li><Icon name="pin" /><span>{m.unit}{address && address !== m.unit && <small>{address}</small>}</span></li>
-      <li><Icon name="wallet" /><span>{brl(pay(m))} por pessoa<small>{brl(m.rate)} por hora</small></span></li>
+      <li><Icon name="wallet" /><span>{brl(pay(m))} por pessoa<small>{brl(m.rate)} por hora{m.taxa ? `, mais ${brl(feeOf(pay(m), m.taxa))} da ${FEE_NAME.replace("Taxa", "taxa")}` : ""}</small></span></li>
     </ul>
   );
   if (mode === "editar" && change) return <div className={styles.root}>{facts}<Edit m={m} onDone={back} /></div>;
@@ -146,7 +148,7 @@ export default function TeamDetail({ mission: m, others = [], onPick }) {
         <Paged items={people} size={PAGE} label="Páginas da equipe">{(part, page) => (
           <ul key={page} className={styles.team}>
             {part.map((p, i) => <Person key={p.id} m={m} p={p} i={i} settings={settings} onProfile={setProfile} />)}
-            {free > 0 && <li className={styles.free}><div className={styles.seat}><BrandMark state="empty" /><span><strong>{plural(free, "vaga aberta", "vagas abertas")}</strong>Quem reservar aparece aqui.</span></div></li>}
+            {free > 0 && <li className={styles.free}><div className={styles.seat}><BrandMark state="empty" /><span><strong>{plural(free, "lugar aberto", "lugares abertos")}</strong>{closed(m) ? `A missão abre para as pessoas ${dayName(opensOn(m)).toLowerCase()}.` : "Quem reservar aparece aqui."}</span></div></li>}
             {!m.people.length && !free && <li><p className={styles.nobody}>{m.canceled ? "Ninguém tinha reservado." : "Ninguém reservou esta missão."}</p></li>}
           </ul>
         )}</Paged>
@@ -161,7 +163,7 @@ export default function TeamDetail({ mission: m, others = [], onPick }) {
       </div>
       {change && mode === "cancelar" && (
         <div className={styles.open} ref={toView}>
-          {inside ? <p>Já tem gente na loja para esta missão. Agora não dá para cancelar.</p> : <p>Cancelar esta missão? {m.people.length ? `${plural(m.people.length, "pessoa já reservou", "pessoas já reservaram")} e ${m.people.length === 1 ? "vai" : "vão"} ver que foi cancelada.` : "Ela sai da lista de vagas."}{m.prepaid ? " O valor volta para o saldo da unidade." : ""} Não dá para desfazer.</p>}
+          {inside ? <p>Já tem gente na loja para esta missão. Agora não dá para cancelar.</p> : <p>Cancelar esta missão? {m.people.length ? `${plural(m.people.length, "pessoa já reservou", "pessoas já reservaram")} e ${m.people.length === 1 ? "vai" : "vão"} ver que foi cancelada.` : "Ela sai da lista de missões."}{m.prepaid ? " O valor volta para o saldo da unidade." : ""} Não dá para desfazer.</p>}
           {cancel.trouble}
           <div className={styles.pair}>
             {!inside && <Button full variant="secondary" status={cancel.on("sim")} onClick={async () => { if (await cancel.go("sim", "Missão cancelada.", "cancelMission", cancelMission, m.id)) back(); }}>Sim, cancelar</Button>}

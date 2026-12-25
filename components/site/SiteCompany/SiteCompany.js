@@ -13,9 +13,11 @@ import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import useReveal from "@/hooks/useReveal";
+import { role as roleOf } from "@/lib/missions";
+import { brl } from "@/lib/themes";
 import styles from "./SiteCompany.module.css";
 
-const ROLES = [{ id: "caixa", name: "Caixa" }, { id: "reposicao", name: "Reposição" }, { id: "estoque", name: "Estoque" }];
+const ROLES = ["caixa", "reposicao", "estoque"];
 const HOURS = 4;
 const SEND = 1100;
 const FIRST = 700;
@@ -46,6 +48,7 @@ export default function SiteCompany() {
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => clear, []);
 
+  const pay = roleOf(role).rate * HOURS * people; // sem a taxa nem o total: esta página também é lida por quem trabalha
   const full = step === "completa";
   const time = `${start}h às ${start + HOURS}h`;
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
@@ -64,13 +67,13 @@ export default function SiteCompany() {
   const status = full
     ? "Equipe completa."
     : step === "enchendo" ? `${filled} de ${people} confirmadas`
-    : `${people} ${people === 1 ? "vaga" : "vagas"}, das ${time}`;
+    : `${people} ${people === 1 ? "lugar" : "lugares"}, das ${time}`;
 
   return (
     <section ref={section} id="empresas" className={`${styles.section} ${seen ? "" : styles.wait}`}>
       <div className={styles.copy}>
         <h2 className={styles.title}>Publique a missão. Veja a equipe se formar.</h2>
-        <p className={styles.text}>Você define a função, o horário e quantas pessoas precisa.</p>
+        <p className={styles.text}>Você define a função, o horário e quantas pessoas precisa. Paga antes, com saldo, e vê o total antes de publicar.</p>
       </div>
 
       <div className={`${styles.result} ${full ? styles.full : ""}`}>
@@ -88,11 +91,15 @@ export default function SiteCompany() {
         <fieldset className={styles.fields} disabled={step !== "editando"}>
           <div className={styles.field}>
             <span className={styles.label}>Função</span>
-            <Segmented label="Função" options={ROLES} value={role} onChange={setRole} />
+            <div className={styles.roles}><Segmented label="Função" options={ROLES.map((id) => ({ id, name: roleOf(id).name }))} value={role} onChange={setRole} /></div>
           </div>
           <Stepper label="Horário" value={start} text={time} min={6} max={20} onChange={setStart} less="Começar mais cedo" more="Começar mais tarde" />
           <Stepper label="Pessoas" value={people} text={String(people)} min={1} max={6} onChange={setPeople} less="Menos uma pessoa" more="Mais uma pessoa" />
         </fieldset>
+        <dl className={styles.bill}>
+          <div><dt>{people === 1 ? "A pessoa recebe" : "As pessoas recebem"}</dt><dd>{brl(pay)}</dd></div>
+          <div><dt>Taxa</dt><dd>Você vê antes de publicar</dd></div>
+        </dl>
         <div className={styles.actions}>
           {full ? (
             <>
@@ -104,7 +111,7 @@ export default function SiteCompany() {
               status={step === "editando" ? "idle" : step === "enviando" ? "loading" : "done"}>Publicar missão</Button>
           )}
         </div>
-        <p className={styles.note}>Simulação. Na prática, o tempo depende de quem está disponível.</p>
+        <p className={styles.note}>Simulação, com valores de exemplo. Na prática, o tempo depende de quem está disponível.</p>
       </div>
     </section>
   );

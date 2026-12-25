@@ -1,5 +1,5 @@
 "use client";
-/** Folha de filtros. O botão mostra quantas vagas sobram antes de aplicar. */
+/** Folha de filtros. O botão mostra quantas missões sobram antes de aplicar. */
 import { useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Switch from "@/components/atoms/Switch/Switch";
@@ -25,7 +25,7 @@ export default function Filters({ settings, count, placed, onClose }) {
             : <div key={f.id} className={styles.field}><h3>{f.name}</h3><Chips label={f.name} options={f.options} all={f.all} value={draft[f.id]} onChange={(v) => set(f.id, v)} /></div>))}
           <HiddenStores />
           <div className={styles.apply}>
-            <Button full onClick={() => { saveSettings(draft); close(); }}>{n ? `Ver ${n} ${n === 1 ? "vaga" : "vagas"}` : "Nenhuma vaga assim"}</Button>
+            <Button full onClick={() => { saveSettings(draft); close(); }}>{n ? `Ver ${n} ${n === 1 ? "missão" : "missões"}` : "Nenhuma missão assim"}</Button>
             <button type="button" className={styles.link} onClick={() => setDraft(NO_FILTERS)}>Limpar filtros</button>
           </div>
         </>

@@ -12,9 +12,9 @@ import { useShell } from "@/components/app/AppShell/AppShell";
 import styles from "./Extras.module.css";
 
 const NOTICES = [
-  { id: "perto", name: "Missões perto de você", text: "Quando abrir uma vaga na sua região.", sample: "Caixa a 1,1 km de você. Amanhã, 14h às 18h." },
+  { id: "perto", name: "Missões perto de você", text: "Quando abrir uma missão na sua região.", sample: "Operador de caixa a 1,1 km de você. Amanhã, 14h às 18h." },
   { id: "lembrete", name: "Lembrete da missão", text: "Para confirmar presença e não perder a hora.", sample: "Sua missão começa em 3 horas. Confirme que você vai." },
-  { id: "pagamentos", name: "Pagamentos", text: "Quando a loja confirmar as horas e o Pix cair.", sample: "A loja confirmou suas horas. O valor entra no próximo Pix." },
+  { id: "pagamentos", name: "Pagamentos", text: "Horas confirmadas, antecipação paga e Pix enviado.", sample: "A loja confirmou suas horas. O valor entra no próximo Pix." },
   { id: "novidades", name: "Novidades", text: "Mudanças e recursos novos do Ponto União.", sample: "Agora você escolhe como o menu funciona." },
 ];
 /** Um cartão por tipo de aviso, com um exemplo da mensagem. */

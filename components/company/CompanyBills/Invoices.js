@@ -20,6 +20,7 @@ import look from "@/components/worker/WorkerEarnings/Extract.module.css";
 import useAction from "@/hooks/useAction";
 import useExport from "@/hooks/useExport";
 import { billSheet, closesIn, currentBill, deadline, fit, hoursText, openBills, readBill, shortName, unitName, whoPays } from "@/lib/bills";
+import { byDebt } from "@/lib/blocked";
 import { can, costMonths, monthCost, plural, prepaid, seenBills, unitsOf } from "@/lib/company";
 import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -51,21 +52,21 @@ function Current({ list, day, settings }) {
   const sum = Math.max(1, done + booked);
   const rows = [["sure", "Confirmado", sure], ["check", "Falta conferir", check], ["next", "Reservado", booked]];
   return (
-    <Card title={monthName(monthKey(day)).split(" ")[0]} className={styles.now} action={wait > 0 && can(settings, "horas") && <Link href="/empresa/missoes?aba=conferir">Conferir horas</Link>}>
+    <Card title={monthName(monthKey(day)).split(" ")[0]} className={styles.now} action={wait > 0 && settings.conta !== "desativada" && can(settings, "horas") && <Link href="/empresa/missoes?aba=conferir">Conferir horas</Link>}>
       <div>
         <p className={styles.big}><Counter value={done} /></p>
         <p className={styles.soft}>{settings.encerramentoPedidoEm && !done ? "A última fatura já fechou." : <>{done ? `${hoursText(hours)} de trabalho.` : "Nada trabalhado ainda."} Fecha em {plural(closesIn(day), "dia", "dias")}.</>}</p>
       </div>
       <span className={styles.stack} aria-hidden="true">{rows.map(([id, , v]) => <i key={id} className={styles[id]} style={{ width: `${(v / sum) * 100}%` }} />)}</span>
       <dl className={styles.keys}>{rows.map(([id, name, v]) => <div key={id}><dt><i className={styles[id]} aria-hidden="true" />{name}</dt><dd>{brl(v)}</dd></div>)}</dl>
-      {(paid > 0 || prepaid(settings)) && <p className={styles.soft}>{paid > 0 ? `Fora desta fatura: ${brl(paid)} já pagos com saldo.` : "As próximas missões usam o saldo e não entram aqui."}</p>}
+      {(paid > 0 || (prepaid(settings) && settings.conta !== "desativada")) && <p className={styles.soft}>{paid > 0 ? `Fora desta fatura: ${brl(paid)} já pagos com saldo.` : "As próximas missões usam o saldo e não entram aqui."}</p>}
     </Card>
   );
 }
 
 /** Contestações: o que a equipe ainda analisa e o que ela já respondeu. */
 const ANSWER = { aceita: "Aceita", negada: "Não aceita" };
-function Disputes({ items, onNew }) {
+function Disputes({ items, off, onNew }) {
   const { run, status, problem } = useAction();
   const drop = async (id) => { if (await run(() => act("withdrawContest", withdrawContest, id))) notify("Contestação retirada."); };
   return (
@@ -77,13 +78,13 @@ function Disputes({ items, onNew }) {
             <li key={c.id}>
               <div><strong>{c.motivo}</strong><p>{role(c.item.role).name}, {shortDate(c.item.date)}, {brl(c.item.pay)}. {!said && `Em análise desde ${shortDate(c.data)}.`}</p>
                 {said && <p className={styles.answer}><b>{said}{c.credito > 0 && `, ${brl(c.credito)} de crédito`}.</b> {c.resposta}</p>}</div>
-              {!said && <button type="button" aria-disabled={status === "loading" || undefined} onClick={() => drop(c.id)}>Retirar</button>}
+              {!said && !off && <button type="button" aria-disabled={status === "loading" || undefined} onClick={() => drop(c.id)}>Retirar</button>}
             </li>
           );
         })}</ul>}</Paged>
-      ) : <p>Se uma cobrança vier errada, você diz aqui qual missão e o que aconteceu.</p>}
+      ) : !off && <p>Se uma cobrança vier errada, você diz aqui qual missão e o que aconteceu.</p>}
       <Problem problem={problem} />
-      <Button full variant="quiet" onClick={onNew}>Contestar uma cobrança</Button>
+      {off ? <p>A conta está desativada. Para contestar um valor, fale com o suporte.</p> : <Button full variant="quiet" onClick={onNew}>Contestar uma cobrança</Button>}
     </Card>
   );
 }
@@ -126,7 +127,7 @@ export default function Invoices({ list: every, company, day, settings }) {
                 <h2>{open.length > 1 ? `${open.length} faturas em aberto` : `Fatura de ${shortName(first, unidades)}`}</h2>
                 <p className={`${styles.owed} ${styles.number}`} style={fit(owed)}><Counter value={owed} /></p>
                 <p className={first.state === "vencida" ? styles.late : ""}>{open.length > 1 && `${first.name.split(" ")[0]}${first.unidade ? `, ${place(first.unidade)}` : ""}: `}{deadline(first)}{!first.waiting && `, em ${shortDate(first.due)}`}</p>
-                {settings.conta === "bloqueada" && <p>{first.waiting ? "A conta volta quando o banco confirmar." : "Pague para voltar a publicar."}</p>}
+                {settings.conta === "bloqueada" && <p>{!byDebt(settings) ? "Pagar não libera a conta. Quem bloqueou foi a nossa equipe." : first.waiting ? "A conta volta quando o banco confirmar." : "Pague para voltar a publicar."}</p>}
               </div>
               <BrandMark state="empty" />
               <div className={styles.acts}>
@@ -174,7 +175,7 @@ export default function Invoices({ list: every, company, day, settings }) {
             </section>
           )}
           <aside className={`${look.side} ${bills.length ? "" : styles.pair}`}>
-            {!bills.length ? <Card title="Do trabalho à fatura"><ol className={path.steps}>{PATH.map((t) => <li key={t}>{t}</li>)}</ol></Card> : <Disputes items={contestadas} onNew={() => setSheet({ bill: (first || bills[0]).id, dispute: true })} />}
+            {!bills.length ? <Card title="Do trabalho à fatura"><ol className={path.steps}>{PATH.map((t) => <li key={t}>{t}</li>)}</ol></Card> : <Disputes items={contestadas} off={settings.conta === "desativada"} onNew={() => setSheet({ bill: (first || bills[0]).id, dispute: true })} />}
             <Faq items={FAQ} />
           </aside>
         </div>

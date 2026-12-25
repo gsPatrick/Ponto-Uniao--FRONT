@@ -10,7 +10,9 @@ export const GROUPS = ["Missões", "Reputação", "Aprendizado", "Perfil"];
 export default function badges(data, s) {
   const { done, missed } = presence(data);
   const n = data.numeros; // da API: as listas daqui trazem só as mais novas
-  const { rating, trainings } = data.worker;
+  const { rating } = data.worker;
+  // Função que abriu pela carteira de trabalho não é curso feito.
+  const trainings = data.worker.trainings.filter((id) => !s.carteira?.liberadas.includes(id));
   const list = reviews(data);
   const five = n?.cincoEstrelas ?? list.filter((r) => r.stars === 5).length;
   const roles = n?.funcoesFeitas ?? new Set(list.map((r) => r.role)).size;

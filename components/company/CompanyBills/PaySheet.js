@@ -8,7 +8,8 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import SlideToReserve from "@/components/molecules/SlideToReserve/SlideToReserve";
 import useAction from "@/hooks/useAction";
 import useSettings from "@/hooks/useSettings";
-import { dayOf, deadline, fit, owesLate } from "@/lib/bills";
+import { dayOf, deadline, fit } from "@/lib/bills";
+import { FREE, freesNow } from "@/lib/blocked";
 import { actor } from "@/lib/company";
 import { shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -48,10 +49,10 @@ export default function PaySheet({ bill: b, settings, onReceipt, onClose }) {
   const make = useCallback((w) => act("chargeBill", chargeBill, b.id, w, { due: b.due, name: b.key.replace("-", " ") }), [b.id, b.due, b.key]);
   const pay = (w) => run(async () => {
     await act("payBill", payBill, b.id, w);
-    // Conta bloqueada por dívida volta sozinha quando não sobra fatura vencida.
+    // Conta bloqueada por dívida volta sozinha quando não sobra fatura vencida. A que a equipe bloqueou, não.
     const { company, day } = getSnapshot();
-    if (settings.conta !== "bloqueada" || owesLate(company.invoices, day)) return;
-    store.save({ conta: "ativa", contaMotivo: "" });
+    if (!freesNow(company.invoices, store.get(), day)) return;
+    store.save(FREE);
     notify("Conta liberada. Você já pode publicar.");
   });
   const inform = async (made, on) => { if (await run(() => act("informPaid", informPaid, made, on))) notify(on ? "Anotado. Avisamos quando o banco confirmar." : "Certo. A fatura continua para pagar."); };

@@ -1,5 +1,5 @@
 "use client";
-/** Curso curto. O da função que pede treinamento libera as vagas dela; os outros valem quando a loja pede. */
+/** Curso curto. O da função que pede treinamento libera as missões dela; os outros valem quando a loja pede. */
 import { useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Checkbox from "@/components/atoms/Checkbox/Checkbox";
@@ -10,11 +10,12 @@ import { notify } from "@/lib/notify";
 import useAction from "@/hooks/useAction";
 import { act } from "@/services/act";
 import { finishTraining } from "@/services/missions";
+import { courseDone } from "@/services/profile";
 import styles from "./WorkerTraining.module.css";
 
 /** Um curso para cada função, porque a loja pode pedir qualquer um na missão, e dois que servem para todas. */
 export const TRAININGS = [
-  { id: "caixa", name: "Caixa", points: ["Confira o troco inicial com a loja antes de abrir.", "Chame a gerência em caso de cancelamento ou devolução.", "Nunca deixe o caixa aberto e sozinho."] },
+  { id: "caixa", name: "Operador de caixa", points: ["Confira o troco inicial com a loja antes de abrir.", "Chame a gerência em caso de cancelamento ou devolução.", "Nunca deixe o caixa aberto e sozinho."] },
   { id: "reposicao", name: "Reposição", points: ["Ponha na frente o que vence primeiro.", "Produto vencido, amassado ou aberto sai da prateleira. Entregue para a loja.", "Não deixe caixas nem carrinhos fechando o corredor."] },
   { id: "estoque", name: "Estoque", points: ["Confira a quantidade e a validade antes de guardar.", "Deixe o mais pesado embaixo e não passe da altura que a loja indicar.", "Não use empilhadeira nem equipamento parecido sem ser habilitado para isso."] },
   { id: "padaria", name: "Padaria", points: ["Lave as mãos e use touca antes de entrar.", "Não toque no pão sem luva ou pegador.", "Não use o forno nem o fatiador sem orientação da loja."] },
@@ -47,6 +48,7 @@ export default function WorkerTraining({ roleId, done = false, onClose }) {
   const { run, status, problem } = useAction();
   const finish = async (close) => {
     if (!(await run(() => act("finishTraining", finishTraining, item.id)))) return;
+    courseDone(item.id);
     close();
     notify(role(item.id)?.training ? `Função liberada: ${item.name}.` : "Curso concluído.");
   };

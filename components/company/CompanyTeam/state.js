@@ -1,9 +1,11 @@
 /** O que a loja lê e responde em uma missão, a partir das regras da base. */
 import { courseName } from "@/components/company/PersonSheet/PersonSheet";
-import { actor, missionCost, ownMissions, pending, plural, situation, toCheck, unitsOf } from "@/lib/company";
-import { addDays, agreed, between, clock, dayShort, endOf, hourText, hoursUntil, isOver, nextDay, nowAt, role, time, toHours, workedHours } from "@/lib/missions";
-import { CHECKIN_FROM, perkName, sealName } from "@/lib/rules";
+import { notOpenYet, opensOn } from "@/lib/booking";
+import { actor, missionCost, ownMissions, pending, plural, priced, situation, toCheck, unitsOf } from "@/lib/company";
+import { addDays, agreed, between, clock, dayShort, endOf, hourText, hoursUntil, isOver, nextDay, nowAt, role, ruleOf, time, toHours, workedHours } from "@/lib/missions";
+import { perkName, sealName } from "@/lib/rules";
 import { issueOf } from "@/lib/worker";
+import { rulesOf } from "@/services/rules";
 
 export const first = (p) => p.name.split(" ")[0];
 /** Hora do relógio. Aceita quem chegou antes da meia-noite de uma missão que começa à 0h. */
@@ -40,12 +42,17 @@ export function stateOf(m) {
   const base = situation(m);
   if (CALLS.includes(base)) return base;
   if (stuck(m).length) return "Sem check-out";
+  if (closed(m)) return `Abre ${dayShort(opensOn(m)).toLowerCase()}`;
   return working(m) ? "Em andamento" : base;
 }
+/** Publicada, mas ainda não dá para reservar. */
+export const closed = (m) => !m.canceled && notOpenYet(m);
+/** "24 horas, 72 horas ou 7 dias": a suspensão cresce a cada falta, pela regra de quando a pessoa reservou. */
+export const pauseText = (p) => rulesOf(p.ruleVersion).PAUSE_DAYS.map((d) => (d <= 3 ? `${d * 24} horas` : plural(d, "dia", "dias"))).join(", ").replace(/, ([^,]*)$/, " ou $1");
 export const urgent = (state) => [...CALLS, "Entrada negada", "Sem check-out"].includes(state);
 
 /** Custo da missão. Na hora extra, quem ainda está na loja entra pelo combinado. */
-export const costNow = (m) => missionCost(m) + (isOver(m) && working(m) ? m.people.reduce((t, p) => t + (p.status === "presente" ? agreed(m, p) * m.rate : 0), 0) : 0);
+export const costNow = (m) => missionCost(m) + (isOver(m) && working(m) ? m.people.reduce((t, p) => t + (p.status === "presente" ? priced(m, agreed(m, p) * m.rate) : 0), 0) : 0);
 
 /** O que só a loja resolve, com entrada negada na frente. */
 export function todoOf(list) {
@@ -73,7 +80,7 @@ export function autoConfirm(m, p, hours) {
 export const counted = (m, p) => (p.status === "analise" ? p.issue.hours : p.value != null ? p.value / m.rate : workedHours(m, p));
 
 /** Dá para liberar a entrada: do momento em que o check-in abre até o fim da missão. */
-export const canLetIn = (m, p) => !m.canceled && ["reservada", "confirmada"].includes(p.status) && hoursUntil(m) <= CHECKIN_FROM && hoursUntil(m) + m.hours > 0;
+export const canLetIn = (m, p) => !m.canceled && ["reservada", "confirmada"].includes(p.status) && hoursUntil(m) <= ruleOf(m, "CHECKIN_FROM") && hoursUntil(m) + m.hours > 0;
 /** A missão acontece neste dia? Vale também para a que começou na véspera e vira a noite. */
 export const covers = (m, day) => m.date === day || (nextDay(m) && m.date === addDays(day, -1));
 /** Hora em que termina, para quem olha o dia seguinte. */

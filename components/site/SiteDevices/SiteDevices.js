@@ -72,7 +72,7 @@ export default function SiteDevices() {
             <span className={styles.hello} />
             <div className={styles.now}>
               <span className={styles.mark}><BrandMark key={id} state="join" /></span>
-              <span className={styles.role}>Caixa<b>R$ 100</b></span>
+              <span className={styles.role}>Estoque<b>R$ 100</b></span>
             </div>
             {[0, 1, 2, 3].map((i) => <span key={i} className={`${styles.tile} ${styles[`t${i}`]}`}><BrandMark state="empty" /></span>)}
             <div className={styles.menu}>{[0, 1, 2, 3].map((i) => <i key={i} style={{ "--i": i }} />)}</div>

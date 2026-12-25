@@ -1,11 +1,11 @@
 /** O formulário da missão: valores iniciais, conferência e textos. Rascunho e modelo antigos passam por clean(). */
-import { roleOpen } from "@/lib/company";
-import { nextDay, role, time } from "@/lib/missions";
-import { BONUS, MIN_RATING, PERKS, SEALS, sealName } from "@/lib/rules";
+import { plural, roleOpen } from "@/lib/company";
+import { addDays, dayName, nextDay, role, time } from "@/lib/missions";
+import { BONUS, BOOK_AHEAD, HOURS_MAX, HOURS_MIN, MIN_RATING, PERKS, SEALS, SEATS_MAX, sealName } from "@/lib/rules";
 import { courseName } from "@/components/company/PersonSheet/PersonSheet";
 import { TRAININGS } from "@/components/worker/WorkerTraining/WorkerTraining";
 
-export const [MIN_HOURS, MAX_HOURS, MAX_SEATS, MAX_TEXT] = [1, 8, 20, 300];
+export const MAX_TEXT = 300;
 export const MODELS_MAX = 100;
 const LAST_START = 23.5;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -15,7 +15,7 @@ const only = (list, known) => known.filter((id) => (Array.isArray(list) ? list :
 /** Sempre os mesmos campos, na mesma ordem e com valores que existem. */
 export const clean = (f = {}) => ({
   roleId: role(f.roleId) ? f.roleId : "", unit: f.unit || "", days: (Array.isArray(f.days) ? f.days : []).filter((d) => DAY.test(d)),
-  start: half(f.start, 0, LAST_START, 8), hours: half(f.hours, MIN_HOURS, MAX_HOURS, 4), seats: Math.min(MAX_SEATS, Math.max(1, Math.round(f.seats) || 1)),
+  start: half(f.start, 0, LAST_START, 8), hours: half(f.hours, HOURS_MIN, HOURS_MAX, 4), seats: Math.min(SEATS_MAX, Math.max(1, Math.round(f.seats) || 1)),
   notes: String(f.notes || "").slice(0, MAX_TEXT), contact: f.contact || "",
   rating: MIN_RATING.includes(f.rating) ? f.rating : 0, trainings: only(f.trainings, TRAININGS.map((t) => t.id)), seal: SEALS.some((s) => s.id === f.seal) ? f.seal : "",
   perks: only(f.perks, PERKS.map(([id]) => id)), bonus: BONUS.includes(f.bonus) ? f.bonus : 0,
@@ -31,8 +31,10 @@ export function settle(form, units) {
   const next = { ...form };
   if (form.roleId && !roleOpen(form.roleId)) { next.roleId = ""; notes.funcao = `${role(form.roleId).name} não recebe missões novas. Escolha outra função.`; }
   if (!units.some((u) => u.id === form.unit)) {
-    next.unit = units[0]?.id || "";
-    if (form.unit && next.unit) notes.onde = "A unidade de antes não está na sua lista. Confira se o lugar é este.";
+    // Com mais de uma, quem publica escolhe: ninguém manda gente para um lugar que não viu.
+    const lost = form.unit && units.length > 1;
+    next.unit = lost ? "" : units[0]?.id || "";
+    if (lost) notes.onde = "A unidade de antes não está na sua lista. Escolha onde vai ser.";
   }
   return [next, notes];
 }
@@ -56,6 +58,15 @@ export function needsList(roleId, needs) {
     ...[...(r?.training ? [roleId] : []), ...(needs?.trainings || [])].map((id) => `Curso: ${courseName(id)}`),
     ...[r?.seal, needs?.seal].filter(Boolean).map((id) => `Conquista ${sealName(id)}`),
   ];
+}
+/** later: os dias que ainda não abriram para as pessoas. */
+export function opensText(later, total) {
+  if (!later.length) return "";
+  const first = dayName(addDays(later[0], -BOOK_AHEAD)).toLowerCase();
+  const gap = plural(BOOK_AHEAD, "dia", "dias");
+  const before = `${gap} antes de cada dia`;
+  if (total === 1) return `A missão abre para as pessoas ${first}, ${gap} antes.`;
+  return later.length === total ? `As missões abrem para as pessoas ${before}. A primeira, ${first}.` : `${later.length === 1 ? "Uma das missões ainda não abre" : `${later.length} missões ainda não abrem`} para as pessoas: cada uma abre ${gap} antes.`;
 }
 /** "22h às 4h do dia seguinte" */
 export const hoursText = (m) => `${time(m)}${nextDay(m) ? " do dia seguinte" : ""}`;

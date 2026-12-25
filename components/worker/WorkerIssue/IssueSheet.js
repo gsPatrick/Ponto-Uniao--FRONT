@@ -9,9 +9,8 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
 import { fullTime } from "@/components/worker/WorkerMission/say";
 import useAction from "@/hooks/useAction";
-import { agreed, between, clock, dayName, nowAt, role, spanText, workedHours } from "@/lib/missions";
+import { agreed, between, clock, dayName, nowAt, role, ruleOf, spanText, workedHours } from "@/lib/missions";
 import { notify } from "@/lib/notify";
-import { TOLERANCE } from "@/lib/rules";
 import { act } from "@/services/act";
 import { ME, reportHours } from "@/services/missions";
 import styles from "./WorkerIssue.module.css";
@@ -54,7 +53,7 @@ export default function IssueSheet({ mission: m, kind, onSent, onClose }) {
         <form className={styles.form} onSubmit={(e) => send(e, close)} noValidate>
           <p>{role(m.role).name}, {m.place}. {dayName(m.date)}, {fullTime(m)}.</p>
           <div className={styles.times}>
-            <TextField label="Cheguei às" type="time" name="chegada" value={from} state={tried && !ok ? "error" : "idle"} onChange={(e) => setFrom(e.target.value)} action={<span />} />
+            <TextField label="Cheguei às" type="time" name="chegada" value={from} state={tried && !ok && !early ? "error" : "idle"} onChange={(e) => setFrom(e.target.value)} action={<span />} />
             <TextField label="Saí às" type="time" name="saida" value={to} state={tried && !ok ? "error" : "idle"} error={early ? "Esse horário de saída ainda não chegou." : "Confira: estes horários não batem com a missão."} onChange={(e) => setTo(e.target.value)} action={<span />} />
           </div>
           <div className={styles.field}>
@@ -64,7 +63,7 @@ export default function IssueSheet({ mission: m, kind, onSent, onClose }) {
           </div>
           <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={3} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} /></label>
           <p className={styles.sum}><span>Se a loja confirmar</span><strong><Counter value={hours * m.rate} duration={400} /></strong></p>
-          {ok && worked > all + TOLERANCE && <p className={styles.soft}>Você informou mais tempo do que o combinado. Contamos {spanText(hours)}; o resto precisa ser acertado com a loja.</p>}
+          {ok && worked > all + ruleOf(m, "TOLERANCE") && <p className={styles.soft}>Você informou mais tempo do que o combinado. Contamos {spanText(hours)}; o resto precisa ser acertado com a loja.</p>}
           <Problem problem={problem} onRetry={() => send(null, close)} />
           <Button full type="submit" status={status}>Enviar horários</Button>
           <p className={styles.soft}>O valor só entra no Pix depois da resposta da loja.</p>

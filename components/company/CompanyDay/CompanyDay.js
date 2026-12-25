@@ -63,8 +63,8 @@ export default function CompanyDay({ missions, day, picked, publish = true, onDa
     <section className={styles.root} aria-label="Missões por dia">
       <div className={styles.days}>
         <DayStrip label="Escolha o dia" days={days} selected={picked} on={days.filter(full)} onPick={onDay} dim={(d) => !on(d).length && !tail(d).length}
-          tag={(d) => (!on(d).length ? (tail(d).length ? `Até ${endsAt(tail(d)[0])}` : "Livre") : missing(d) ? plural(missing(d), "vaga", "vagas") : full(d) ? "Cheio" : "Hoje")}
-          hint={(d) => (on(d).length ? `${plural(on(d).length, "missão", "missões")}, ${missing(d) ? `${plural(missing(d), "vaga aberta", "vagas abertas")}` : full(d) ? "equipe completa" : "já começou"}` : tail(d).length ? "missão da noite anterior" : "sem missões")} />
+          tag={(d) => (!on(d).length ? (tail(d).length ? `Até ${endsAt(tail(d)[0])}` : "Livre") : missing(d) ? plural(missing(d), "lugar", "lugares") : full(d) ? "Cheio" : "Hoje")}
+          hint={(d) => (on(d).length ? `${plural(on(d).length, "missão", "missões")}, ${missing(d) ? `${plural(missing(d), "lugar aberto", "lugares abertos")}` : full(d) ? "equipe completa" : "já começou"}` : tail(d).length ? "missão da noite anterior" : "sem missões")} />
       </div>
       <div key={picked} className={styles.board}>
         <div className={styles.head}>

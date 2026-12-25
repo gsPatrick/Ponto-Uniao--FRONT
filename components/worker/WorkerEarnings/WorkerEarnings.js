@@ -27,6 +27,7 @@ import Costs from "./Costs";
 import Extract from "./Extract";
 import Insights from "./Insights";
 import Overview from "./Overview";
+import { OffCard } from "./Alerts";
 import { HoldSheet } from "./Holds";
 import { workOf } from "./hours";
 import KeySheet from "./KeySheet";
@@ -53,6 +54,8 @@ export default function WorkerEarnings() {
   const holds = [...(data.holds || []), ...(data.descontados || [])];
   const hold = sheet?.id === "retido" && holds.find((h) => h.id === sheet.hold);
   const money = {
+    // Conta desativada: vê tudo e recebe o que falta, mas a API não aceita mudança nenhuma.
+    off: settings.conta === "desativada",
     ...sums, holds, items, failed: data.falhou || null,
     // Valor retido fica fora: não entra no Pix nem pode ser antecipado.
     confirmed: items.filter((i) => !i.waiting && !i.held),
@@ -74,14 +77,15 @@ export default function WorkerEarnings() {
       {tab.id !== "extrato" && <Problem problem={problem} onRetry={save} />}
       <div>
         <div className={styles.tabs}><Segmented label="Partes de Ganhos" options={TABS} value={tab.id} onChange={go} /></div>
+        {money.off && <OffCard />}
         <tab.View key={tab.id} data={data} settings={settings} money={money} hidden={hidden} onSheet={setSheet} onTab={go} />
       </div>
 
-      {sheet?.id === "antecipar" && <AdvanceSheet items={money.confirmed} pix={mask(settings.pix)} next={data.next.date} onKey={() => setSheet({ id: "chave" })} onClose={close} />}
-      {sheet?.id === "chave" && <KeySheet pix={settings.pix} next={data.next.date} onClose={close} />}
-      {sheet?.id === "pix" && <ReceiptSheet pix={sheet.pix} account={mask(settings.pix)} onContest={() => setSheet({ id: "contestar", pix: sheet.pix })} onClose={close} />}
+      {sheet?.id === "antecipar" && <AdvanceSheet items={money.confirmed} pix={mask(settings.pix)} next={money.next.date} onKey={() => setSheet({ id: "chave" })} onClose={close} />}
+      {sheet?.id === "chave" && <KeySheet pix={settings.pix} next={money.next.date} onClose={close} />}
+      {sheet?.id === "pix" && <ReceiptSheet pix={sheet.pix} account={mask(settings.pix)} onContest={money.off ? null : () => setSheet({ id: "contestar", pix: sheet.pix })} onClose={close} />}
       {sheet?.id === "contestar" && <ContestSheet pixes={sheet.pix ? [sheet.pix] : money.pixes} asked={settings.contestados} onClose={close} />}
-      {hold && <HoldSheet hold={hold} onClose={close} />}
+      {hold && <HoldSheet hold={hold} off={money.off} onClose={close} />}
       {sheet?.id === "gasto" && <CostSheet gasto={sheet.gasto} tipo={sheet.tipo} onClose={close} />}
       {sheet?.id === "meta" && <GoalSheet value={settings.meta} onClose={close} />}
     </Hidden.Provider>

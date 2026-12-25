@@ -24,12 +24,17 @@
 .fields:disabled button { cursor: default; }
 .field { display: grid; gap: 8px; }
 .label { font-weight: 650; }
+.roles button { white-space: normal; line-height: 1.15; }
 .stepper { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; padding: 4px; border-radius: 99px; background: var(--surface-2); }
 .stepper button { display: grid; place-items: center; width: 52px; height: 48px; border-radius: 99px; background: var(--surface); transition: transform var(--tempo-toque) var(--ease-saida), opacity var(--tempo-toque); }
 .stepper button:active:not(:disabled) { transform: scale(0.88); }
 .fields:not(:disabled) .stepper button:disabled { opacity: 0.4; cursor: default; }
 .value { display: block; overflow: clip; text-align: center; font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 .value > span { display: block; animation: troca 320ms var(--ease-saida); }
+.bill { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.bill > div { display: flex; justify-content: space-between; gap: 16px; }
+.bill dd { text-align: right; }
+.bill > :first-child { font-weight: 700; }
 .actions { display: grid; align-content: start; justify-items: center; gap: 4px; min-height: 100px; }
 .link { min-height: 44px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .note { font-size: var(--text-caption); color: var(--ink-soft); }

@@ -4,13 +4,14 @@ import { useState } from "react";
 import Avatar from "@/components/atoms/Avatar/Avatar";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
-import { ABOUT, BILLING } from "@/components/company/CompanyAccount/fields";
+import { ABOUT, BILLING as BILLS } from "@/components/company/CompanyAccount/fields";
 import Chips from "@/components/molecules/Chips/Chips";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import PhotoPick from "@/components/molecules/PhotoPick/PhotoPick";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import TextField from "@/components/molecules/TextField/TextField";
 import { ACCESS, GIVE } from "@/lib/company";
+import { BILLING } from "@/lib/rules";
 import { EMAIL_MAX, hideCpf, isEmail } from "@/lib/validate";
 import { Endereco, Field, Group, Review } from "../Onboarding/parts";
 import look from "../Onboarding/Steps.module.css";
@@ -20,7 +21,7 @@ import styles from "./Steps.module.css";
 /** As mesmas opções da Conta da empresa. */
 const optionsOf = (groups, id) => groups.flatMap((g) => g.items).find((x) => x.id === id).options;
 const KINDS = optionsOf(ABOUT, "segmento");
-const LIMITS = optionsOf(BILLING, "limite");
+const LIMITS = optionsOf(BILLS, "limite");
 const nameOf = (options, id) => options.find(([x]) => x === id)?.[1];
 const PEOPLE_MAX = 30; // o mesmo limite da API
 const TIES = [{ id: "socio", name: "Sócio ou dono" }, { id: "procurador", name: "Tenho procuração" }];
@@ -112,15 +113,17 @@ export function Equipe({ d, save, tried }) {
     </>
   );
 }
+/** Sem porcentagem nem conta de exemplo: o cadastro abre antes de a conta existir. */
 export function Cobranca(p) {
   const { d, save } = p;
   return (
     <>
-      <p className={look.soft}>Você paga só as horas trabalhadas, em uma fatura no fim do mês. Nada é cobrado agora.</p>
+      <p className={look.soft}>{BILLING ? "Você paga só as horas trabalhadas, em uma fatura no fim do mês. Nada é cobrado agora." : "Você coloca saldo por Pix e publica com ele. Nada é cobrado agora."}</p>
+      {!BILLING && <Group title="Quanto custa uma missão?" text="O valor de quem trabalha, mais a taxa do Ponto União. Você vê a taxa antes de publicar."><p className={look.soft}>Ao publicar, o valor fica separado. O que não for usado volta para o seu saldo.</p></Group>}
       <Field id="emailFatura" {...p} hint={d.emailFatura === null || d.emailFatura === d.email ? "É o do seu cadastro. Mude se o financeiro usar outro." : undefined} />
-      <Group title="Como prefere pagar?"><Segmented label="Forma de pagamento" options={WAYS} value={d.pagamento} onChange={(pagamento) => save({ pagamento })} /></Group>
+      {BILLING && <Group title="Como prefere pagar?"><Segmented label="Forma de pagamento" options={WAYS} value={d.pagamento} onChange={(pagamento) => save({ pagamento })} /></Group>}
       <Group title="Quer um limite por mês?" text="O Início avisa quando o gasto chegar perto."><div className={styles.thirds}><Chips label="Limite por mês" options={LIMITS} value={d.limite} onChange={(limite) => save({ limite })} /></div></Group>
-      <Field id="pedido" {...p} />
+      {BILLING && <Field id="pedido" {...p} />}
     </>
   );
 }
@@ -132,6 +135,6 @@ export function Revisao(p) {
     documentos: [`Contrato social${d.vinculo === "procurador" ? ", procuração" : ""} e documento`],
     unidade: [d.unidade, `${d.rua}, ${d.numero}${d.complemento ? `, ${d.complemento}` : ""}`, `${d.bairro}, ${d.cidade}, ${d.uf}`],
     equipe: d.gestores.length ? [d.gestores.length === 1 ? `${d.respNome.split(" ")[0]} e ${d.gestores[0].nome.split(" ")[0]}` : `${d.respNome.split(" ")[0]} e mais ${d.gestores.length} pessoas`] : [`Só ${d.respNome.trim().split(" ")[0] || "você"}, por enquanto`],
-    cobranca: [kit.valueOf("emailFatura", d), `${nameOf(WAYS.map((w) => [w.id, w.name]), d.pagamento)}. ${d.limite === "0" ? "Sem limite" : `Limite de ${nameOf(LIMITS, d.limite)}`}`],
+    cobranca: [kit.valueOf("emailFatura", d), `${BILLING ? nameOf(WAYS.map((w) => [w.id, w.name]), d.pagamento) : "Saldo por Pix"}. ${d.limite === "0" ? "Sem limite" : `Limite de ${nameOf(LIMITS, d.limite)}`}`],
   }} />;
 }

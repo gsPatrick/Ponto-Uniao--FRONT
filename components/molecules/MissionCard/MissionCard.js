@@ -11,7 +11,7 @@ export default function MissionCard({ mission, status, onClick }) {
       </span>
       <span className={styles.meta}>{mission.place}</span>
       <span className={styles.meta}><Icon name="clock" size={16} />{mission.when}</span>
-      <span className={styles.meta}><Icon name="pin" size={16} />{mission.distance}</span>
+      {mission.distance && <span className={styles.meta}><Icon name="pin" size={16} />{mission.distance}</span>}
       {mission.note && !status && <span className={styles.note}>{mission.note}</span>}
       {status && <span className={styles.status}>{status}</span>}
     </button>

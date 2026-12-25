@@ -5,9 +5,12 @@
  * notasContestadas: { id, motivo, texto, data, situacao: "analise" | "aceita" | "negada", resposta, role, date, stars, place }
  * camiseta: { tamanho, modo, estado, em, motivo }   mural.dicas: { id, texto, data, situacao, motivo }
  */
-import { today } from "@/lib/missions";
+import { addDays, today } from "@/lib/missions";
+import { PROOF_DAYS } from "@/lib/rules";
+import { addWorkdays } from "@/lib/workdays";
 import { DEMO_CODE } from "@/services/auth";
 import { keep } from "@/services/money";
+import { editData } from "@/services/missions";
 import { workerStore } from "@/services/settings";
 
 const refuse = (code, message, status) => Object.assign(new Error(message), { code, status });
@@ -36,7 +39,33 @@ const mural = () => ({ reacoes: {}, dicas: [], ...get().mural });
 export function sendTip(texto) { const m = mural(); keep({ mural: { ...m, dicas: [{ id: `s${Date.now()}`, texto, data: today(), situacao: "analise" }, ...m.dicas] } }); }
 export function withdrawTip(id) { const m = mural(); keep({ mural: { ...m, dicas: m.dicas.filter((d) => d.id !== id) } }); }
 
+/**
+ * arquivo fica fora do navegador: documento não se guarda aqui.
+ * Trocar a carteira aceita volta para análise: o que ela liberava fecha para reserva nova. O curso feito continua valendo.
+ * antes: { em, liberadas } da que estava aceita. Se a nova não servir por erro de envio, o painel devolve por aqui.
+ */
+export function sendWorkCard({ funcoes: asked }) {
+  const last = get().carteira, old = last?.liberadas || [], funcoes = [...new Set([...old, ...asked])];
+  keep({ carteira: { situacao: "analise", funcoes, aceitas: [], motivo: "", enviada: today(), ate: addWorkdays(today(), PROOF_DAYS), liberadas: [], ...(old.length && { antes: { em: (last.voltou && last.antes?.em) || last.enviada, liberadas: old } }) } });
+  if (old.length) editData((s) => ({ worker: { ...s.worker, trainings: s.worker.trainings.filter((id) => !old.includes(id)) } }));
+}
+/** Fez o curso de uma função que a carteira tinha liberado: passa a contar como curso. */
+export function courseDone(id) { const c = get().carteira; if (c?.liberadas.includes(id)) keep({ carteira: { ...c, liberadas: c.liberadas.filter((x) => x !== id) } }); }
+
 /* Situações de exemplo, para Simular. */
+/** "analise", "aceita", "recusada", "voltou" (recusada, e a de antes vale), "verificacao" (recusada, e a conta em verificação) ou "" para nunca enviada. */
+export const workCardCase = (s) => (s.verificacao ? "verificacao" : s.carteira?.voltou ? "voltou" : s.carteira?.situacao || "");
+const SAID = {
+  recusada: "O PDF não mostra a função nem o período. Este motivo é um exemplo.",
+  voltou: "Não deu para ler o arquivo. Envie de novo, com a imagem inteira e nítida.",
+  verificacao: "Não conseguimos aceitar este documento. Fale com o suporte para saber o que fazer.",
+};
+export function demoWorkCard(kind) {
+  const old = get().carteira, roles = old?.funcoes || ["padaria"], open = ["aceita", "voltou"].includes(kind) ? roles : [];
+  const locked = kind === "verificacao", state = locked || kind === "voltou" ? "recusada" : kind;
+  editData((s) => ({ worker: { ...s.worker, trainings: [...new Set([...s.worker.trainings.filter((id) => !old?.liberadas.includes(id)), ...open])] } }));
+  keep({ verificacao: locked, carteira: kind ? { situacao: state, funcoes: roles, aceitas: kind === "aceita" ? open : [], liberadas: open, voltou: kind === "voltou", suporte: locked, motivo: SAID[kind] || "", enviada: today(), ate: addWorkdays(today(), PROOF_DAYS) } : null });
+}
 const NO = "Este motivo é um exemplo.";
 export const demoShirtRefused = (on) => keep({ camiseta: on ? { tamanho: "GG", modo: "retirada", estado: "recusada", em: today(), motivo: `O tamanho GG acabou. ${NO}` } : null });
 const TIPS = [
@@ -54,7 +83,7 @@ export function demoReviewAnswers(on, list = []) {
   if (!on || !kept) return keep({ notasContestadas: rest });
   const base = { data: today(), texto: "", exemplo: true };
   keep({ notasContestadas: [
-    { ...base, id: "exemplo-aceita", motivo: "A nota foi por engano", situacao: "aceita", resposta: "A loja confirmou o engano. A nota saiu da sua conta.", role: kept.role, date: kept.date, stars: 2, place: kept.place },
+    { ...base, id: "exemplo-aceita", motivo: "A nota foi por engano", situacao: "aceita", resposta: "A loja confirmou o engano. A nota saiu da sua conta.", role: kept.role, date: addDays(kept.date, -40), stars: 2, place: kept.place },
     { ...base, id: kept.id, motivo: "O comentário não é verdade", situacao: "negada", resposta: "O registro da missão confirma o que a loja contou.", role: kept.role, date: kept.date, stars: kept.stars, place: kept.place },
     ...rest.filter((c) => c.id !== kept.id),
   ] });

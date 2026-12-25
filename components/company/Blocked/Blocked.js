@@ -1,13 +1,15 @@
 "use client";
 /**
- * Empresa bloqueada por falta de pagamento (settings.conta === "bloqueada").
+ * Empresa bloqueada (settings.conta === "bloqueada"): por dívida ou pela equipe (settings.contaOrigem). Quem decide o texto é lib/blocked.js.
  *
  * isBlocked(settings)  verdadeiro enquanto a conta não pode publicar
  * BlockedBar           faixa para o alto das telas; tocar abre tudo em uma folha
  * BlockedPanel         o mesmo conteúdo dentro da página, no lugar do que parou
- * Pagar a fatura devolve a conta a "ativa" (PaySheet). O prazo até bloquear é decisão do cliente.
+ * CheckingPanel        a conta em verificação, no lugar de Publicar. A faixa também avisa, se não houver bloqueio
+ * Pagar a fatura devolve a conta a "ativa" (PaySheet) só no bloqueio por dívida. O prazo até bloquear é decisão do cliente.
  */
 import { useState } from "react";
+import Link from "next/link";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
@@ -17,6 +19,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { deadline, fit, openBills, readBill, shortName, whoPays } from "@/lib/bills";
+import { CHECKING, FREE, blockedWhy } from "@/lib/blocked";
 import { actor, can, seenBills } from "@/lib/company";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
@@ -24,46 +27,77 @@ import styles from "./Blocked.module.css";
 
 export const isBlocked = (settings) => settings.conta === "bloqueada";
 
-const KEEPS = ["As missões já publicadas continuam valendo.", "A loja recebe a equipe e confere as horas.", "Pagar faturas e baixar documentos."];
+const KEEPS = ["As missões já publicadas continuam valendo.", "A loja recebe a equipe e confere as horas."];
+const DEBT_KEEPS = [...KEEPS, "Pagar faturas e baixar documentos."];
+const TEAM_KEEPS = [...KEEPS, "Ver o saldo e baixar documentos."];
 const STOPS = ["Publicar missões novas."];
 
 const What = ({ title, icon, items }) => (
   <section className={styles.what}><h3>{title}</h3><ul>{items.map((t) => <li key={t}><Icon name={icon} size={22} />{t}</li>)}</ul></section>
 );
 
-/** O que aconteceu, o que muda e como resolver. */
-function Body({ onPay, onFree }) {
+/** A equipe bloqueou: o motivo e o suporte. A fatura vencida, se houver, vem à parte: pagar não libera. */
+function ByTeam({ why, onFree, onPay }) {
   const { company, day } = useDemo();
   const [settings, , store] = useSettings();
+  const late = why.late && can(settings, "dinheiro") ? openBills(seenBills(company.invoices, settings), day).filter((b) => b.state === "vencida") : [];
+  const free = () => { store.save(FREE); notify("Conta liberada. Você já pode publicar."); onFree?.(); };
+  return (
+    <div className={styles.body}>
+      <div className={styles.hero}>
+        <div><h2>A nossa equipe bloqueou a conta</h2><p>{why.reason ? `Motivo: ${why.reason}` : "Fale com o suporte para saber o motivo."}</p></div>
+        <BrandMark state="empty" />
+        <Button as={Link} href={why.go[0]}>{why.go[1]}</Button>
+      </div>
+      <div className={styles.pair}><What title="Continua funcionando" icon="check" items={late.length ? DEBT_KEEPS : TEAM_KEEPS} /><What title="Está parado" icon="block" items={STOPS} /></div>
+      {late.length > 0 && (
+        <section className={styles.what}>
+          <h3>{late.length > 1 ? `${late.length} faturas vencidas` : "Fatura vencida"}</h3>
+          <p className={styles.sum} style={fit(late.reduce((t, b) => t + b.total, 0))}>{brl(late.reduce((t, b) => t + b.total, 0))}</p>
+          <p className={styles.apart}>Pagar não libera a conta, mas a fatura continua em aberto.</p>
+          <Button variant="secondary" onClick={() => onPay((late.find((b) => !b.waiting) || late[0]).id)}>{late.every((b) => b.waiting) ? "Ver o pagamento" : "Ver e pagar"}</Button>
+        </section>
+      )}
+      <p className={styles.note}>Demonstração. <button type="button" onClick={free}>Liberar a conta</button></p>
+    </div>
+  );
+}
+function Body(props) {
+  const { company, day } = useDemo();
+  const [settings] = useSettings();
+  const why = blockedWhy(company.invoices, settings, day);
+  return why.debt ? <ByDebt {...props} /> : <ByTeam why={why} {...props} />;
+}
+
+/** Há fatura vencida: o que aconteceu, o que muda e como resolver. */
+function ByDebt({ onPay }) {
+  const { company, day } = useDemo();
+  const [settings] = useSettings();
   const money = can(settings, "dinheiro");
   // A fatura da empresa inteira é de quem cuida de todas as unidades: os outros sabem que falta pagar, sem o valor.
   const whole = !actor(settings).unidade;
   const bills = money ? openBills(seenBills(company.invoices, settings), day) : [];
-  const late = bills.filter((b) => b.state === "vencida");
-  // Sem nenhuma vencida (demonstração), vale a primeira em aberto.
-  const due = late.length ? late : bills.slice(0, 1);
-  const hidden = !due.length && (!money || !whole);
+  const due = bills.filter((b) => b.state === "vencida");
+  const hidden = !due.length;
   const next = due.find((b) => !b.waiting);
   const waiting = due.length > 0 && !next;
   const sum = due.reduce((t, b) => t + b.total, 0);
-  const names = whoPays(settings, hidden);
+  const names = whoPays(settings, hidden && !(money && whole));
   return (
     <div className={styles.body}>
       <div className={styles.hero}>
         <div>
-          <h2>{waiting ? "Esperando o banco confirmar" : due.length || hidden ? "Falta pagar para voltar a publicar" : "Nenhuma fatura em aberto"}</h2>
+          <h2>{waiting ? "Esperando o banco confirmar" : "Falta pagar para voltar a publicar"}</h2>
           {money && due.length > 0 && <p className={styles.sum} style={fit(sum)}>{brl(sum)}</p>}
-          <p>{hidden ? "Há fatura vencida. A conta volta quando ela for paga." : waiting ? "O pagamento foi informado. A conta volta quando ele for confirmado." : !due.length ? "A conta já pode voltar a publicar." : due.length > 1 ? `${due.length} faturas vencidas. A conta volta quando todas forem pagas.` : `Fatura de ${due[0].name.toLowerCase()}. ${deadline(due[0])}.`}</p>
-          {settings.contaMotivo && <p>{settings.contaMotivo}</p>}
+          <p>{hidden ? "Há fatura vencida. A conta volta quando ela for paga." : waiting ? "O pagamento foi informado. A conta volta quando ele for confirmado." : due.length > 1 ? `${due.length} faturas vencidas. A conta volta quando todas forem pagas.` : `Fatura de ${due[0].name.toLowerCase()}. ${deadline(due[0])}.`}</p>
         </div>
         <BrandMark state="empty" />
-        {money && !hidden ? (due.length
+        {!hidden
           ? <Button onClick={() => onPay((next || due[0]).id)}>{waiting ? "Ver o pagamento" : due.length > 1 ? `Pagar a de ${shortName(next, settings.unidades)}` : "Pagar"}</Button>
-          : <Button onClick={() => { store.save({ conta: "ativa", contaMotivo: "" }); notify("Conta liberada. Você já pode publicar."); onFree?.(); }}>Liberar a conta</Button>)
           : <p className={styles.ask}>{names ? `Quem pode resolver: ${names}.` : "Fale com o Responsável pela conta."}</p>}
       </div>
-      <div className={styles.pair}><What title="Continua funcionando" icon="check" items={KEEPS} /><What title="Está parado" icon="block" items={STOPS} /></div>
-      <p className={styles.note}>Demonstração. {late.length ? "" : "Em uma conta de verdade, o bloqueio só viria depois do vencimento. "}O prazo até bloquear ainda será definido.</p>
+      <div className={styles.pair}><What title="Continua funcionando" icon="check" items={DEBT_KEEPS} /><What title="Está parado" icon="block" items={STOPS} /></div>
+      <p className={styles.note}>Demonstração. O prazo até bloquear ainda será definido.</p>
     </div>
   );
 }
@@ -80,6 +114,16 @@ function Paying({ step, onStep }) {
     : <PaySheet bill={bill} settings={settings} onReceipt={() => onStep({ bill: bill.id, paper: true })} onClose={close} />;
 }
 
+export const CheckingPanel = () => (
+  <div className={styles.body}>
+    <div className={styles.hero}>
+      <div><h2>{CHECKING.title}</h2><p>{CHECKING.text}</p></div>
+      <BrandMark state="loading" />
+      <Button as={Link} href={CHECKING.go[0]}>{CHECKING.go[1]}</Button>
+    </div>
+    <div className={styles.pair}><What title="Continua funcionando" icon="check" items={TEAM_KEEPS} /><What title="Está parado" icon="block" items={STOPS} /></div>
+  </div>
+);
 export function BlockedPanel() {
   const [step, setStep] = useState(null);
   return <><Body onPay={(bill) => setStep({ bill })} />{step && <Paying step={step} onStep={setStep} />}</>;
@@ -91,13 +135,20 @@ export function BlockedBar() {
   const [step, setStep] = useState(null); // { all } mostra tudo; { bill } paga
   const blocked = isBlocked(settings);
   // A folha continua aberta depois do pagamento, para a pessoa ver o comprovante.
+  if (data && settings.verificacao && settings.conta === "ativa" && !step) return (
+    <Link href={CHECKING.go[0]} className={styles.bar}>
+      <BrandMark state="loading" />
+      <span><strong>{CHECKING.title}</strong>{CHECKING.text} {CHECKING.go[1]}</span>
+      <Icon name="next" />
+    </Link>
+  );
   if (!data || (!blocked && !step)) return null;
   return (
     <>
       {blocked && (
         <button type="button" className={styles.bar} onClick={() => setStep({ all: true })}>
           <BrandMark state="empty" />
-          <span><strong>Publicar está bloqueado</strong>Falta um pagamento. O que já foi publicado continua. Ver detalhes</span>
+          <span><strong>Publicar está bloqueado</strong>{blockedWhy(data.company.invoices, settings, data.day).debt ? "Falta um pagamento." : "Fale com o suporte."} O que já foi publicado continua. Ver detalhes</span>
           <Icon name="next" />
         </button>
       )}

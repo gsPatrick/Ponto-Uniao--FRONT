@@ -29,9 +29,11 @@ import useTheme from "@/hooks/useTheme";
 import useTrouble from "@/hooks/useTrouble";
 import { openSession, route } from "@/lib/apps";
 import { ACCESS } from "@/lib/company";
+import { LEGAL_VERSION } from "@/lib/legal/meta";
 import { isFullName, isPassword, PASSWORD_MAX } from "@/lib/validate";
 import { act } from "@/services/act";
 import { acceptInvite, busyDevice, inviteState } from "@/services/invite";
+import { startRules, useRules } from "@/services/rules";
 import { companyStore } from "@/services/settings";
 import { setTrouble } from "@/services/trouble";
 import styles from "./Invite.module.css";
@@ -79,7 +81,7 @@ function Accept({ guest, settings, onProgress, onFail, onStart, onAccept }) {
     if (!okName || !okPassword) return onFail();
     // Só comemora depois da resposta; se falhar, o que foi escrito fica.
     onStart();
-    if (!(await run(() => act("acceptInvite", acceptInvite, { id: guest.id, name: name.trim(), password })))) return onFail();
+    if (!(await run(() => act("acceptInvite", acceptInvite, { id: guest.id, name: name.trim(), password, acceptedVersion: LEGAL_VERSION })))) return onFail();
     setDone(true);
     onAccept(name.trim());
   };
@@ -92,9 +94,9 @@ function Accept({ guest, settings, onProgress, onFail, onStart, onAccept }) {
       </div>
       <TextField tight label="Seu nome" name="name" autoComplete="name" maxLength={NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} state={mark(okName)} error="Escreva nome e sobrenome." />
       <PasswordField meter label="Crie uma senha" name="new-password" autoComplete="new-password" maxLength={PASSWORD_MAX} value={password} onChange={(e) => setPassword(e.target.value)} state={mark(okPassword)} hint={PASSWORD_HINT} error={PASSWORD_HINT} />
+      <Problem problem={problem && { ...problem, next: problem.next === "entrar" ? null : problem.next }} onRetry={() => submit({ preventDefault() {} })} />
+      {busy && !done && <p className={styles.other}>Há uma conta de empresa aberta neste aparelho. Ao aceitar, ele passa para a sua.</p>}
       <div className={form.actions}>
-        <Problem problem={problem && { ...problem, next: problem.next === "entrar" ? null : problem.next }} onRetry={() => submit({ preventDefault() {} })} />
-        {busy && !done && <p className={styles.other}>Há uma conta de empresa aberta neste aparelho. Ao aceitar, ele passa para a sua.</p>}
         <Button full type="submit" status={done ? "done" : status} doneLabel="Tudo certo">Aceitar e entrar</Button>
         <p className={form.legal}>Você entra com o e-mail {hideMail(guest.email)}. Ao aceitar, concorda com os <a className={form.doc} href="/termos" target="_blank" rel="noopener">Termos de uso<span className="sr-only"> (abre em outra aba)</span></a> e a <a className={form.doc} href="/privacidade" target="_blank" rel="noopener">Política de privacidade<span className="sr-only"> (abre em outra aba)</span></a>.</p>
       </div>
@@ -112,6 +114,8 @@ const Closed = ({ kind }) => (
 
 export default function Invite({ id }) {
   const here = useHere();
+  useRules();
+  useEffect(startRules, []);
   const [theme, setTheme] = useTheme();
   const [settings] = useSettings(companyStore);
   const [progress, setProgress] = useState(0);

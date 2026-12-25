@@ -3,7 +3,7 @@ export const GRID = 7;
 export const DOTS = 25;
 
 const ROLES = [
-  { id: "caixa", name: "Caixa", text: "Registrar as compras, receber e atender bem quem está na fila.",
+  { id: "caixa", name: "Operador de caixa", text: "Registrar as compras, receber e atender bem quem está na fila.",
     art: ["X......", ".XXXXXX", ".X....X", ".XXXXX.", "..X....", "..XXXX.", "..X..X."] },
   { id: "reposicao", name: "Reposição", text: "Abastecer as gôndolas, conferir a validade e deixar tudo no lugar.",
     art: ["X..X..X", "XXXXXXX", "X.....X", "X..X..X", "XXXXXXX", "X.....X", "......."] },

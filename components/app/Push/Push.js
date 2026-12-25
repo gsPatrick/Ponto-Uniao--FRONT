@@ -10,7 +10,7 @@ import { useShell } from "@/components/app/AppShell/AppShell";
 import usePush from "@/hooks/usePush";
 import { APPS } from "@/lib/apps";
 import { notify } from "@/lib/notify";
-import { SAMPLES } from "@/lib/push/messages";
+import { samplesOf } from "@/lib/push/messages";
 import styles from "./Push.module.css";
 
 /** Por que o teste não saiu, pelo código da resposta. */
@@ -59,7 +59,7 @@ export function PushCard() {
   const sample = async () => {
     setSending(true);
     notify("Chega em 5 segundos. Pode fechar o aplicativo para ver.");
-    const list = SAMPLES[area];
+    const list = samplesOf(area);
     try { await test(list[turn.current % list.length]); turn.current += 1; clearTimeout(timer.current); timer.current = setTimeout(() => setAsks(true), LOOK); }
     catch (e) { notify(FAIL[e.code] || "O teste não saiu. Confira a internet e tente de novo."); if (GONE.includes(e.code)) check(); if (e.status === 401) window.dispatchEvent(new Event("sessao")); }
     setSending(false);
@@ -83,7 +83,7 @@ export function PushCard() {
 
 const ASK = {
   autonomo: ["Quer ser lembrado das suas missões?", "Avisamos a hora de confirmar e de sair de casa."],
-  empresa: ["Quer saber quando a equipe chegar?", "Avisamos chegadas, vagas em aberto e horas para confirmar."],
+  empresa: ["Quer saber quando a equipe chegar?", "Avisamos chegadas, lugares em aberto e horas para confirmar."],
 };
 /** Faixa com a nossa pergunta antes da do sistema: quem nega lá não pode mais ser perguntado. */
 export function PushInvite({ area }) {

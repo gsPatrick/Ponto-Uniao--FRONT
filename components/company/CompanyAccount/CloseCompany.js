@@ -19,20 +19,22 @@ import TextField from "@/components/molecules/TextField/TextField";
 import look from "@/components/app/Settings/Sheets.module.css";
 import useAction from "@/hooks/useAction";
 import { dayOf } from "@/lib/bills";
-import { CLOSE_WORD, GO, closingOf } from "@/lib/closing";
+import { CLOSE_WORD, closingOf } from "@/lib/closing";
 import { shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
+import { BILLING } from "@/lib/rules";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { finishClose, giveUpClose, requestClose } from "@/services/billing";
 import styles from "./CloseCompany.module.css";
 
-const WHAT = ["Ninguém publica mais missões.", "A última fatura fecha na hora.", "O saldo e os créditos voltam para a empresa.", "O acesso de todos os gestores acaba quando não faltar nada."];
+const LAST_BILL = "A última fatura fecha na hora."; // só com a fatura ligada
+const WHAT = ["Ninguém publica mais missões.", LAST_BILL, "O saldo e os créditos voltam para a empresa.", "O acesso de todos os gestores acaba quando não faltar nada."];
 
 /** O que falta, com o caminho de cada um. */
 const Pending = ({ items }) => (
   <ul className={styles.list}>{items.map((p) => (
-    <li key={p.id}><BrandMark state="empty" /><span>{p.texto}{GO[p.id] && <Link href={GO[p.id][0]}>{GO[p.id][1]}</Link>}</span></li>
+    <li key={p.id}><BrandMark state="empty" /><span>{p.texto}{p.go && <Link href={p.go[0]}>{p.go[1]}</Link>}</span></li>
   ))}</ul>
 );
 
@@ -61,12 +63,12 @@ function AskSheet({ stops, onDone, onClose }) {
         let left;
         if (await run(async () => { left = await act("requestClose", requestClose, senha); })) onDone(left, close);
       }}>
-        <ul className={styles.what}>{WHAT.map((t) => <li key={t}><Icon name="check" size={22} />{t}</li>)}</ul>
+        <ul className={styles.what}>{WHAT.filter((x) => BILLING || x !== LAST_BILL).map((t) => <li key={t}><Icon name="check" size={22} />{t}</li>)}</ul>
         <PasswordField label="Sua senha" name="password" autoComplete="current-password" value={senha} state={wrong || (tried && !senha) ? "error" : "idle"} error={wrong ? problem.text : "Digite a sua senha."} onChange={(e) => { setSenha(e.target.value); clear(); }} />
         <TextField label={`Para confirmar, escreva ${CLOSE_WORD}`} value={word} autoComplete="off" maxLength={20} state={tried && !okWord ? "error" : "idle"} error={`Escreva ${CLOSE_WORD}.`} onChange={(e) => setWord(e.target.value)} />
         <Problem problem={wrong ? null : problem} onRefresh={close} />
         <Button full type="submit" status={status} className={look.danger}>Pedir encerramento</Button>
-        <p className={look.note}>Dá para desistir enquanto faltar algo. Missões, faturas, razão social e CNPJ ficam guardados por lei. Demonstração: qualquer senha serve.</p>
+        <p className={look.note}>Dá para desistir enquanto faltar algo. Missões, {BILLING && "faturas, "}razão social e CNPJ ficam guardados por lei. Demonstração: qualquer senha serve.</p>
       </form>
     )}</Sheet>
   );

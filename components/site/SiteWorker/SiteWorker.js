@@ -19,7 +19,7 @@ import styles from "./SiteWorker.module.css";
 const DAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const MISSIONS = [
   { day: 1, role: "Reposição de gôndola", place: "Mercado Exemplo", when: "Terça, 14h às 18h", distance: "2,4 km de você", pay: 72 },
-  { day: 3, role: "Operação de caixa", place: "Padaria Exemplo", when: "Quinta, 8h às 12h", distance: "1,1 km de você", pay: 80 },
+  { day: 3, role: "Operador de caixa", place: "Padaria Exemplo", when: "Quinta, 8h às 12h", distance: "1,1 km de você", pay: 80 },
   { day: 5, role: "Apoio no estoque", place: "Loja Exemplo", when: "Sábado, 9h às 15h", distance: "3,8 km de você", pay: 108 },
 ];
 const PAUSE = 1500;

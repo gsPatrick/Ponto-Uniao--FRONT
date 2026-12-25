@@ -12,7 +12,7 @@ import useSettings from "@/hooks/useSettings";
 import { WHATSAPP } from "@/lib/contact";
 import { dayName } from "@/lib/missions";
 import Talk from "./Talk";
-import { STAGES, isOpen, talkOf, ticketsOf } from "./tickets";
+import { STAGES, isOpen, lastText, ticketsOf } from "./tickets";
 import styles from "./Support.module.css";
 
 const PAGE = 5;
@@ -43,7 +43,7 @@ export default function Support() {
                     <button type="button" onClick={() => setTalk(c.key)}>
                       <span className={styles.text}>
                         <strong>{c.assunto}</strong>
-                        <span className={styles.last}>{talkOf(c).at(-1)?.texto || "Sem mensagem"}</span>
+                        <span className={styles.last}>{lastText(c) || "Sem mensagem"}</span>
                         <small>{[c.last && dayName(c.last.slice(0, 10)), c.onde].filter(Boolean).join(". ")}</small>
                       </span>
                       <span className={`${styles.stage} ${styles[c.stage]}`}>{STAGES[c.stage]}</span>

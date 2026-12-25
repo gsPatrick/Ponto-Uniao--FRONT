@@ -15,21 +15,24 @@ import Chips from "@/components/molecules/Chips/Chips";
 import MonthCalendar from "@/components/molecules/MonthCalendar/MonthCalendar";
 import Blank from "@/components/app/Blank/Blank";
 import Button from "@/components/atoms/Button/Button";
-import { BlockedPanel, isBlocked } from "@/components/company/Blocked/Blocked";
+import { BlockedPanel, CheckingPanel, isBlocked } from "@/components/company/Blocked/Blocked";
 import NoAccess, { askText } from "@/components/company/NoAccess/NoAccess";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { actor, can, monthCost, ownMissions, plural, prepaid, roleOpen, unitsOf, walletOf } from "@/lib/company";
 import { ROLES, addDays, dayShort, hourText, hoursUntil, monthKey, overlaps, parse, role, time, today } from "@/lib/missions";
+import { opensOn } from "@/lib/booking";
+import { feeOf, withFee } from "@/lib/fee";
 import { notify } from "@/lib/notify";
-import { sealName } from "@/lib/rules";
+import { MONTHS_AHEAD, sealName } from "@/lib/rules";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { publish, rateWith } from "@/services/missions";
+import { useRules } from "@/services/rules";
 import { Needs, Offer, RoleNote } from "./Extras";
 import Problem from "@/components/app/Problem/Problem";
-import { MAX_TEXT, MODELS_MAX, clean, fromMission, needsOf, same, settle, shape } from "./form";
+import { MAX_TEXT, MODELS_MAX, clean, fromMission, needsOf, opensText, same, settle, shape } from "./form";
 import Hours from "./Hours";
 import { knownPeople, reach } from "./reach";
 import PickSheet from "./PickSheet";
@@ -38,7 +41,6 @@ import Summary, { PreviewSheet } from "./Summary";
 import styles from "./CompanyPublish.module.css";
 
 const DRAFT = "empresa.rascunho";
-const MONTHS = 3; // até onde dá para marcar
 // Mais que isso na tela vira "ver todas", com busca.
 const [UNITS, PEOPLE, MAIN] = [3, 5, 7];
 const IDEAS = [["Sapato fechado", "Use sapato fechado."], ["Documento", "Traga um documento com foto."], ["Armário", "Há armário para guardar as coisas."]];
@@ -66,19 +68,21 @@ export default function CompanyPublish() {
       </Blank>
     )
     : isBlocked(settings) ? <BlockedPanel />
-    : settings.conta === "desativada" && <Blank title="A conta está desativada." text={settings.contaMotivo || "Não dá para publicar missões novas."}><Button as={Link} href="/empresa/configuracoes?topico=ajuda">Falar com o suporte</Button></Blank>;
+    : settings.conta === "desativada" ? <Blank title="A conta está desativada." text={settings.contaMotivo || "Não dá para publicar missões novas."}><Button as={Link} href="/empresa/configuracoes?topico=ajuda">Falar com o suporte</Button></Blank>
+    : settings.verificacao && <CheckingPanel />;
   return stop ? <><PageHead title="Publicar missão" />{stop}</> : <Form />;
 }
 
 function Form() {
   const data = useDemo();
   const { missions, day } = data;
+  const { version } = useRules();
   const [settings, save] = useSettings();
   const { gestores, modelos } = settings;
   // Quem cuida de uma unidade só publica nela.
   const unidades = unitsOf(settings);
   const query = useSearchParams();
-  const end = addDays(`${monthKey(day, -MONTHS)}-01`, -1);
+  const end = addDays(`${monthKey(day, -MONTHS_AHEAD)}-01`, -1);
   const [[first, told]] = useState(() => {
     const [draft, wanted, date] = [readDraft(), query.get("funcao"), query.get("dia")];
     const again = missions.find((m) => m.id === query.get("repetir") && m.company === "modelo");
@@ -112,8 +116,12 @@ function Form() {
   const who = people.find((g) => g.id === contact);
   const needs = needsOf(form);
   const rate = roleId ? rateWith(roleId, bonus) : 0;
-  const cost = (n) => Math.round(rate * hours * 100) * seats * n / 100; // arredonda por pessoa, como a cobrança
+  const each = Math.round(rate * hours * 100) / 100; // o que uma pessoa recebe em um dia
+  const sum = (value, n) => Math.round(value * 100) * seats * n / 100; // arredonda por pessoa, como a cobrança
+  const cost = (n) => sum(withFee(each), n);
   const total = cost(days.length);
+  // A pessoa só vê e reserva poucos dias antes: quem publica com folga sabe quando a missão aparece.
+  const later = days.filter((d) => opensOn({ date: d }) > today());
   const wallet = prepaid(settings) ? walletOf(data, unit) : null;
   const errors = {
     funcao: !roleId && "Escolha a função.",
@@ -158,9 +166,9 @@ function Form() {
       spot.focus({ preventScroll: true });
       return;
     }
-    // total: se o preço da função mudou depois que a tela abriu, ninguém paga um valor que não viu.
+    // total: se o preço da função ou a taxa mudou depois que a tela abriu, ninguém paga um valor que não viu.
     const done = await run(async () => {
-      const ids = await act("publish", publish, { roleId, unit, days, start, hours, seats, notes: full.notes, needs, perks, bonus, by: actor(settings).nome, address: full.address, prepaid: wallet !== null, total });
+      const ids = await act("publish", publish, { roleId, unit, days, start, hours, seats, notes: full.notes, needs, perks, bonus, by: actor(settings).nome, address: full.address, prepaid: wallet !== null, total, ruleVersion: version });
       writeDraft(null);
       setSent({ ids, form });
     });
@@ -280,7 +288,7 @@ function Form() {
           </section>
         </div></div>
 
-        <Summary mission={full} total={total} over={over} wallet={wallet} ask={can(settings, "dinheiro") ? "" : askText(settings, "dinheiro")} failed={failed} twin={twin && `${dayShort(twin.date)}, ${time(twin)}`} status={status} tried={tried} wrong={wrong && errors[wrong]} onPreview={() => setSheet("previa")} onSend={send} />
+        <Summary mission={full} people={sum(each, days.length)} fee={sum(feeOf(each), days.length)} total={total} opens={opensText(later, days.length)} over={over} wallet={wallet} ask={can(settings, "dinheiro") ? "" : askText(settings, "dinheiro")} failed={failed} twin={twin && `${dayShort(twin.date)}, ${time(twin)}`} status={status} tried={tried} wrong={wrong && errors[wrong]} onPreview={() => setSheet("previa")} onSend={send} />
       </div>
       {sheet === "previa" && <PreviewSheet mission={full} onClose={() => setSheet("")} />}
       {sheet === "funcoes" && (

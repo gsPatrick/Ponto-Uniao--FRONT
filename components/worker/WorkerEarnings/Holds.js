@@ -28,7 +28,7 @@ const NEXT = {
 };
 const LEAST = 10; // letras para a contestação dizer alguma coisa
 
-export function HoldCard({ holds, onOpen }) {
+export function HoldCard({ off, holds, onOpen }) {
   const list = holds.filter(isHeld);
   if (!list.length) return null;
   return (
@@ -41,7 +41,7 @@ export function HoldCard({ holds, onOpen }) {
             <p>{role(h.role).name}, {h.place}, {dayShort(h.date).toLowerCase()}. {h.reason}</p>
             <p>{h.stage === "contestado" ? "Sua contestação foi registrada." : "Este valor fica fora do próximo Pix até a análise terminar."}</p>
           </div>
-          <Button variant="secondary" onClick={() => onOpen(h.id)}>{h.stage === "contestado" ? "Acompanhar" : "Ver e contestar"}</Button>
+          <Button variant="secondary" onClick={() => onOpen(h.id)}>{h.stage === "contestado" ? "Acompanhar" : off ? "Ver motivo" : "Ver e contestar"}</Button>
         </div>
       ))}
     </section>
@@ -80,7 +80,7 @@ export function HoldHelp({ holds, items, next }) {
   );
 }
 
-export function HoldSheet({ hold, onClose }) {
+export function HoldSheet({ off, hold, onClose }) {
   const id = useId();
   const [text, setText] = useState("");
   const ready = text.trim().length >= LEAST;
@@ -101,7 +101,8 @@ export function HoldSheet({ hold, onClose }) {
         {hold.discount > 0 && <div><dt>Desconto</dt><dd><Money value={hold.discount} /></dd></div>}
       </dl>
       <section className={styles.next}><h3>{isHeld(hold) ? "O que acontece agora" : "Como terminou"}</h3><ul>{NEXT[hold.stage].map((t) => <li key={t}>{t}</li>)}</ul></section>
-      {hold.stage === "analise" && (
+      {hold.stage === "analise" && off && <p className={styles.soft}>Com a conta desativada, a contestação é com o suporte.</p>}
+      {hold.stage === "analise" && !off && (
         <form className={styles.form} onSubmit={(e) => { e.preventDefault(); send(); }}>
           <label htmlFor={id}>Não concorda? Conte o que aconteceu</label>
           <textarea id={id} rows={4} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} />

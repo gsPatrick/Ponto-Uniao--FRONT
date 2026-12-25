@@ -1,8 +1,8 @@
 "use client";
 /**
  * WorkerPause: o que a pessoa vê depois de uma falta.
+ * Também para quem não confirmou a presença: aí não há falta para justificar.
  * Diz quando volta, por que aconteceu, o que continua valendo e como justificar.
- * Cada dia da suspensão é um U; o ponto já caiu nos dias que passaram.
  */
 import { useState } from "react";
 import Link from "next/link";
@@ -16,17 +16,19 @@ import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import { fullTime } from "@/components/worker/WorkerMission/say";
-import { addDays, count, dayName, role, shortDate, today, weekday } from "@/lib/missions";
+import { count, dayName, parse, role, shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
-import { CANCEL_UNTIL } from "@/lib/rules";
-import { issueOf, mineOf } from "@/lib/worker";
+import { horas, suspensao } from "@/lib/regras-texto/escrever";
+import { rulesOf } from "@/services/rules";
+import { earnings, issueOf, mineOf } from "@/lib/worker";
 import { act } from "@/services/act";
-import { demoPause, denyAppeal, endPause, justify, PAUSE_DAYS, pauseOf } from "@/services/missions";
+import { demoPause, denyAppeal, endPause, getSnapshot, justify, pauseEnd, pauseOf } from "@/services/missions";
+import useTick from "@/components/worker/WorkerMission/useTick";
+import Hero from "./Hero";
+import { janela } from "@/lib/regras-texto/escrever";
 import styles from "./WorkerPause.module.css";
 
 const REASONS = [["saude", "Problema de saúde"], ["transporte", "Transporte"], ["familia", "Emergência na família"], ["loja", "A loja me dispensou"], ["erro", "Eu fui trabalhar"], ["outro", "Outro motivo"]];
-
-const WEEK = 7;
 
 function JustifySheet({ onClose }) {
   const [reason, setReason] = useState(null);
@@ -55,6 +57,7 @@ export default function WorkerPause() {
   const data = useDemo();
   const [asking, setAsking] = useState(false);
   const { run, status, problem } = useAction();
+  useTick(); // termina na hora certa, com a tela parada
   const pause = pauseOf(data);
 
   if (!pause) {
@@ -71,14 +74,12 @@ export default function WorkerPause() {
     );
   }
 
+  // As regras da reserva que causou a suspensão, e não as de agora.
+  const { ABSENCE_WINDOW, CANCEL_UNTIL, CONFIRM_UNTIL, PAUSE_DAYS, PAUSE_UNCONFIRMED } = pause.rules ?? rulesOf(pause.ruleVersion);
   const missed = data.missions.find((m) => m.id === pause.mission);
-  const now = today();
-  // Falta registrada pela loja: a suspensão começa no mesmo dia. No exemplo, no dia seguinte à falta.
-  const first = PAUSE_DAYS.some((n) => addDays(pause.on, n) === pause.until) ? pause.on : addDays(pause.on, 1);
-  const days = [];
-  for (let d = first; d < pause.until; d = addDays(d, 1)) days.push(d);
-  const tier = PAUSE_DAYS.indexOf(days.length); // qual linha da tabela vale agora
-  const left = days.filter((d) => d >= now).length;
+  const absent = pause.kind !== "sem-confirmar";
+  const hours = pause.hours ?? Math.round((pauseEnd(pause) - parse(pause.on)) / 36e5);
+  const tier = absent ? PAUSE_DAYS.indexOf(hours / 24) : -1; // qual linha da tabela vale agora
   const kept = mineOf(data.missions).filter(({ m, me }) => !m.canceled && !issueOf(m, me) && ["reservada", "confirmada", "presente"].includes(me.status)).length;
   const reasonOf = (a) => REASONS.find(([id]) => id === a.reason)?.[1] || "Enviada";
   const appeal = pause.appeal && reasonOf(pause.appeal);
@@ -88,19 +89,14 @@ export default function WorkerPause() {
     <>
       <PageHead title="Suas reservas estão suspensas" />
       <div className={styles.grid}>
-        <section className={styles.hero}>
-          <p className={styles.big}><strong>{count(left, "dia", "dias")}</strong>para voltar a reservar</p>
-          <ol className={`${styles.days} ${days.length > WEEK ? styles.many : ""}`}>
-            {days.map((d) => <li key={d} className={d < now ? styles.past : ""}><BrandMark state={d < now ? "join" : "empty"} /><span>{d === now ? "Hoje" : weekday(d)}</span></li>)}
-            <li className={styles.back}><BrandMark state="join" /><span>{weekday(pause.until)}, {shortDate(pause.until)}</span></li>
-          </ol>
-        </section>
+        <Hero pause={pause} hours={hours} />
 
         <section className={styles.card}>
           <h2>O que aconteceu</h2>
-          <p>A loja registrou uma falta em uma missão que você tinha reservado. Por isso, você fica {count(days.length, "dia", "dias")} sem reservar.</p>
+          <p>{absent ? `A loja registrou uma falta em uma missão que você tinha reservado. Por isso, você fica ${suspensao(hours / 24)} sem reservar, e as suas outras reservas caíram.`
+            : `Faltou confirmar a presença até ${horas(CONFIRM_UNTIL)} antes do início, e o lugar foi liberado. Por isso, você fica ${suspensao(hours / 24)} sem reservar.`}</p>
           {missed && <p className={styles.mission}><strong>{role(missed.role).name}, {missed.place}{missed.unit && `, ${missed.unit}`}</strong>{dayName(missed.date)}, {fullTime(missed)}</p>}
-          {appeal ? (
+          {!absent ? <p className={styles.foot}>Não conta como falta, e a suspensão termina sozinha.</p> : appeal ? (
             <div className={styles.foot}><p className={styles.state}><BrandMark state="loading" /><span><strong>Justificativa em análise</strong>{appeal}{pause.appeal.text && <span className={styles.said}>{pause.appeal.text}</span>}</span></p>
               <Problem problem={problem} onRetry={withdraw} />
               <Button variant="quiet" status={status} onClick={withdraw}>Retirar</Button></div>
@@ -119,22 +115,22 @@ export default function WorkerPause() {
         <section className={styles.card}>
           <h2>O que continua valendo</h2>
           <ul className={styles.list}>
-            <li><Link href="/autonomo/missoes?aba=minhas"><Icon name="calendar" /><span><strong>Suas reservas</strong>{kept ? `${count(kept)}. Compareça normalmente.` : "Você não tem nenhuma agora."}</span><Icon name="next" /></Link></li>
-            <li><Link href="/autonomo/ganhos"><Icon name="wallet" /><span><strong>Seus ganhos</strong>O próximo Pix cai em {shortDate(data.next.date)}.</span><Icon name="next" /></Link></li>
-            <li><Link href="/autonomo/missoes?aba=salvas"><Icon name="save" /><span><strong>Vagas salvas</strong>Guarde agora, reserve depois.</span><Icon name="next" /></Link></li>
+            <li><Link href="/autonomo/missoes?aba=minhas"><Icon name="calendar" /><span><strong>Suas reservas</strong>{kept ? `${count(kept)}. Compareça normalmente.` : absent ? "As que você tinha caíram." : "Você não tem nenhuma agora."}</span><Icon name="next" /></Link></li>
+            <li><Link href="/autonomo/ganhos"><Icon name="wallet" /><span><strong>Seus ganhos</strong>O próximo Pix cai em {shortDate(earnings(data).next.date)}.</span><Icon name="next" /></Link></li>
+            <li><Link href="/autonomo/missoes?aba=salvas"><Icon name="save" /><span><strong>Missões salvas</strong>Guarde agora, reserve depois.</span><Icon name="next" /></Link></li>
           </ul>
         </section>
 
         <section className={styles.card}>
           <h2>Quanto tempo dura</h2>
-          <p>Conta as faltas dos últimos 30 dias.</p>
+          <p>Conta as faltas {janela(ABSENCE_WINDOW)}.</p>
           <ol className={styles.rules}>
-            {PAUSE_DAYS.map((n, i) => <li key={n} className={i === tier ? styles.here : ""} aria-current={i === tier ? "true" : undefined}><span>{i + 1}ª falta</span><i style={{ "--w": `${(n / PAUSE_DAYS.at(-1)) * 100}%` }} /><strong>{n} dias</strong></li>)}
+            {PAUSE_DAYS.map((n, i) => <li key={i} className={i === tier ? styles.here : ""} aria-current={i === tier ? "true" : undefined}><span>{i + 1}ª falta</span><i style={{ "--w": `${(n / PAUSE_DAYS.at(-1)) * 100}%` }} /><strong>{suspensao(n)}</strong></li>)}
           </ol>
-          <p className={styles.soft}>Cancelar até {CANCEL_UNTIL} horas antes não conta como falta. Estes prazos são um exemplo, ainda não são a regra oficial.</p>
+          <p className={styles.soft}>{PAUSE_UNCONFIRMED > 0 && `Quem não confirma a presença fica ${horas(PAUSE_UNCONFIRMED)} sem reservar, sem contar falta. `}Cancelar até {horas(CANCEL_UNTIL)} antes não suspende.</p>
         </section>
 
-        <div className={styles.demo}><p>Demonstração: escolha a resposta da equipe.</p>{pause.appeal && <Button variant="secondary" onClick={() => { denyAppeal(); notify("Justificativa não aceita."); }}>Não aceitar</Button>}<Button variant="secondary" onClick={() => { endPause(); notify("Reservas liberadas."); }}>Liberar agora</Button></div>
+        <div className={styles.demo}><p>{absent ? "Demonstração: escolha a resposta da equipe." : "Demonstração: pule o tempo da suspensão."}</p>{pause.appeal && <Button variant="secondary" onClick={() => { denyAppeal(); notify("Justificativa não aceita."); }}>Não aceitar</Button>}<Button variant="secondary" onClick={() => { endPause(); notify(pauseOf(getSnapshot()) ? "Esta falta saiu. Outra ainda vale." : "Reservas liberadas."); }}>Liberar agora</Button></div>
       </div>
       {asking && <JustifySheet onClose={() => setAsking(false)} />}
     </>

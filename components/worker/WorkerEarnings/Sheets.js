@@ -12,14 +12,16 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import SlideToReserve from "@/components/molecules/SlideToReserve/SlideToReserve";
 import TextField from "@/components/molecules/TextField/TextField";
 import useAction from "@/hooks/useAction";
+import { quoteAdvance } from "@/lib/advance";
 import { dayName, dayShort, role, shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
 import { isSending } from "@/lib/worker";
 import { act } from "@/services/act";
-import { advance, advanceFee } from "@/services/missions";
+import { advance } from "@/services/missions";
 import { contestEarning, exportStatement, removeCost, saveCost } from "@/services/money";
-import { mask, pixName } from "./parts";
+import { rulesNow, useRules } from "@/services/rules";
+import { mask, pixName, untilText } from "./parts";
 import styles from "./Sheets.module.css";
 
 const HOLD = 700;
@@ -29,6 +31,8 @@ export function AdvanceSheet({ items, pix, next, onKey, onClose }) {
   const [list] = useState(items); // quem já escolheu não vê a lista mudar no meio
   const [off, setOff] = useState([]);
   const [sent, setSent] = useState(null);
+  const rules = useRules();
+  const [terms, setTerms] = useState(rules.values); // as que a pessoa está lendo: só mudam à vista dela
   const { run, problem } = useAction();
   const timer = useRef();
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -36,24 +40,22 @@ export function AdvanceSheet({ items, pix, next, onKey, onClose }) {
   // Se um valor for retido com a folha aberta, ele sai da escolha.
   const free = going.current || list.filter((i) => items.some((x) => x.key === i.key));
   const chosen = free.filter((i) => !off.includes(i.key));
-  const total = sum(chosen);
-  const fee = advanceFee(total);
-  const net = total - fee;
+  const { total, pct, fee, net, until } = quoteAdvance(chosen, terms, today());
   const send = async () => {
     going.current = free;
     let made;
-    if (!(await run(async () => { made = await act("advance", advance, chosen); }))) { going.current = null; return false; }
+    if (!(await run(async () => { made = await act("advance", advance, chosen, { fee, until }); }))) { going.current = null; setTerms(rulesNow().values); return false; }
     timer.current = setTimeout(() => setSent(made), HOLD);
   };
-  const lack = !pix ? "Cadastre a sua chave Pix para antecipar." : !free.length ? "Nenhum valor confirmado para antecipar agora." : !chosen.length ? "Escolha pelo menos uma missão." : net <= 0 ? `O valor escolhido não cobre a taxa de ${brl(fee)}.` : "";
+  const lack = !pix ? "Cadastre a sua chave Pix para antecipar." : !free.length ? "Nenhum valor confirmado para antecipar agora." : !chosen.length ? "Escolha pelo menos uma missão." : net <= 0 ? `O valor escolhido não cobre o custo de ${brl(fee)}.` : "";
 
   if (sent) return (
-    <Sheet title={isSending(sent) ? "Pix em processamento" : "Antecipado"} onClose={onClose}>
+    <Sheet title="Pedido feito" onClose={onClose}>
       {(close) => (
         <div className={styles.sent}>
-          <BrandMark state={isSending(sent) ? "loading" : "join"} />
+          <BrandMark state="join" />
           <p className={styles.value}>{brl(sum(sent.items) - sent.fee)}</p>
-          <p>{isSending(sent) && "O banco está confirmando. "}Vai para a chave {pix}. O Pix de {shortDate(next)} fica sem este valor.</p>
+          <p>Cai até {untilText(sent.until)}, na chave {pix}. Avisamos quando sair. O Pix de {shortDate(next)} fica sem este valor.</p>
           <p className={styles.note}>Demonstração: nenhum Pix foi enviado.</p>
           <Button full onClick={close}>Voltar para Ganhos</Button>
         </div>
@@ -62,7 +64,7 @@ export function AdvanceSheet({ items, pix, next, onKey, onClose }) {
   );
   return (
     <Sheet title="Antecipar" onClose={onClose}>
-      <p>Receba agora as missões que a loja já confirmou, sem esperar o Pix de {shortDate(next)}.</p>
+      <p>Receba antes as missões que a loja já confirmou, sem esperar o Pix de {shortDate(next)}.</p>
       <div className={styles.pick}>
         {free.map((i) => (
           <Checkbox key={i.key} checked={!off.includes(i.key)} onChange={(on) => setOff(on ? off.filter((k) => k !== i.key) : [...off, i.key])}>
@@ -72,14 +74,15 @@ export function AdvanceSheet({ items, pix, next, onKey, onClose }) {
       </div>
       <dl className={styles.sum}>
         <div><dt>Escolhido</dt><dd><Counter value={total} duration={400} /></dd></div>
-        <div><dt>Taxa</dt><dd>{brl(fee)}</dd></div>
+        <div><dt>Custo{pct > 0 && ` (${pct.toLocaleString("pt-BR")}%)`}</dt><dd>{brl(fee)}</dd></div>
+        <div><dt>Cai até</dt><dd>{untilText(until)}</dd></div>
         <div><dt>Você recebe</dt><dd><Counter value={Math.max(0, net)} duration={400} /></dd></div>
       </dl>
       <p className={styles.key}><span>Chave Pix<strong>{pix || "Nenhuma cadastrada"}</strong></span><button type="button" onClick={onKey}>{pix ? "Trocar" : "Cadastrar"}</button></p>
       <div className={styles.foot}>
         <Problem problem={problem} />
-        {lack ? <p className={styles.note}>{lack}</p> : <SlideToReserve net label="Arraste para antecipar" doneLabel="Antecipado" onComplete={send} />}
-        <p className={styles.note}>Demonstração: a taxa e o prazo ainda serão definidos.</p>
+        {lack ? <p className={styles.note}>{lack}</p> : <SlideToReserve net label="Arraste para antecipar" doneLabel="Pedido feito" onComplete={send} />}
+        <p className={styles.note}>Demonstração: nenhum Pix será enviado.</p>
       </div>
     </Sheet>
   );
@@ -96,18 +99,18 @@ export function ReceiptSheet({ pix, account, onContest, onClose }) {
         <p className={styles.value}>{brl(pix.total)}</p>
         <BrandMark state={sending ? "loading" : "join"} />
       </div>
-      {sending && <p role="status">O banco está confirmando este Pix. Se ele não sair, o valor volta para o próximo e você recebe um aviso.</p>}
+      {sending && <p role="status">Aguardando a nossa equipe enviar{pix.until ? `, até ${untilText(pix.until)}` : ""}. Se ele voltar, o valor vai para o próximo Pix e você recebe um aviso.</p>}
       <Rows>{pix.items.map((i, n) => <Row key={n} title={role(i.role).name} text={[i.place, dayShort(i.date), i.note].filter(Boolean).join(". ")}>{brl(i.pay)}</Row>)}</Rows>
       <dl className={styles.sum}>
         <div><dt>{pix.credito ? "Crédito" : "Missões"}</dt><dd>{brl(sum(pix.items))}</dd></div>
-        <div><dt>Taxa</dt><dd>{brl(pix.fee)}</dd></div>
+        <div><dt>{pix.early && !pix.credito ? `Custo de antecipar${pix.pct ? ` (${pix.pct.toLocaleString("pt-BR")}%)` : ""}` : "Taxa"}</dt><dd>{brl(pix.fee)}</dd></div>
         <div><dt>{sending ? "Você vai receber" : pix.early && !pix.credito ? "Valor antecipado" : "Você recebeu"}</dt><dd>{brl(pix.total)}</dd></div>
       </dl>
       <p className={styles.key}><span>{pix.chave ? `${sending ? "Indo" : "Enviado"} para a chave` : "Sua chave Pix hoje"}<strong>{pix.chave ? mask(pix.chave) : account || "Nenhuma cadastrada"}</strong></span></p>
       {pix.idBanco && <p className={styles.key}><span>Código no banco<strong>{pix.idBanco}</strong></span></p>}
       <Problem problem={problem} onRetry={save} />
       <Button full variant="secondary" status={status} onClick={save}>Baixar em planilha</Button>
-      {!pix.credito && <Button full variant="quiet" onClick={onContest}>Contestar um valor</Button>}
+      {onContest && !pix.credito && <Button full variant="quiet" onClick={onContest}>Contestar um valor</Button>}
       <p className={styles.note}>Dados de exemplo, sem valor de comprovante bancário.</p>
     </Sheet>
   );

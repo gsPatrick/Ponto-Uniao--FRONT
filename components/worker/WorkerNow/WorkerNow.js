@@ -16,13 +16,14 @@ import Problem from "@/components/app/Problem/Problem";
 import StoreRating from "@/components/worker/StoreRating/StoreRating";
 import MissionReceipt from "@/components/worker/MissionReceipt/MissionReceipt";
 import { ExtraAsk, TellStore } from "@/components/worker/StoreTalk/StoreTalk";
-import { canCheckIn, canConfirm, fullTime, hourAt, leftOf, mapUrl, moment, problemOf } from "@/components/worker/WorkerMission/say";
+import { canCheckIn, canConfirm, fullTime, hourAt, leftOf, mapUrl, moment, problemOf, unconfirmedText } from "@/components/worker/WorkerMission/say";
 import useTick from "@/components/worker/WorkerMission/useTick";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
-import { agreed, confirmOpens, dayName, dayShort, hoursUntil, nowAt, role, spanText, workedHours } from "@/lib/missions";
+import { agreed, confirmOpens, dayName, dayShort, hoursUntil, nowAt, role, ruleOf, spanText, workedHours } from "@/lib/missions";
 import { notify } from "@/lib/notify";
-import { CHECKIN_FROM, CONFIRM_UNTIL, TOLERANCE } from "@/lib/rules";
+import { lostTerm, termOf } from "@/lib/booking";
+import { horas } from "@/lib/regras-texto/escrever";
 import { brl } from "@/lib/themes";
 import IssueSheet from "@/components/worker/WorkerIssue/IssueSheet";
 import { pixOf } from "@/lib/worker";
@@ -58,7 +59,7 @@ function EarlyExit({ mission: m, me, onGo, onStay }) {
 
 function CodeSheet({ mission, me, out, onNoCode, onClose }) {
   // Dentro da tolerância o valor não muda, então não há o que confirmar.
-  const [asking, setAsking] = useState(() => out && leftOf(mission, me) > TOLERANCE);
+  const [asking, setAsking] = useState(() => out && leftOf(mission, me) > ruleOf(mission, "TOLERANCE"));
   const [code, setCode] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState(""); // câmera ou QR Code
@@ -106,7 +107,7 @@ function CodeSheet({ mission, me, out, onNoCode, onClose }) {
           {!stuck ? <button type="button" className={styles.stuck} onClick={() => (out ? (close(), onNoCode()) : setStuck(true))}>Não consegui o código</button> : (
             <div className={styles.manual}>
               <p>Registramos que você chegou agora. Como faltou o código, a loja confere seus horários no fim, e o pagamento pode demorar mais.</p>
-              <Button full variant="secondary" status={status} onClick={() => enter(close)}>Registrar chegada sem código</Button>
+              <Button full variant="secondary" status={done ? "idle" : status} onClick={() => enter(close)}>Registrar chegada sem código</Button>
             </div>
           )}
         </>
@@ -127,15 +128,15 @@ function Countdown({ mission }) {
 function guide(m, me, issue) {
   if (issue) return issue.stage === "outro" ? "A loja informou um horário diferente do seu. Veja e responda."
     : `Esta missão terminou sem ${issue.kind === "saida" ? "check-out" : "check-in"}. Informe seus horários para receber.`;
-  const until = moment(m, -CONFIRM_UNTIL);
+  const until = moment(m, -termOf(me, "CONFIRM_UNTIL"));
   const { decisao, stage } = me.denied || {};
   switch (me.status) {
     case "reservada": return canConfirm(m, me)
-      ? `Confirme sua presença até ${until}. Sem isso, o lugar é liberado para outra pessoa. Não conta como falta.`
-      : `Confirme sua presença a partir de ${confirmOpens(m)}, e até ${until}. Sem isso, o lugar é liberado.`;
+      ? `Confirme sua presença até ${until}. Sem isso, você perde o lugar${unconfirmedText(me)}.`
+      : `Confirme sua presença a partir de ${confirmOpens(m, termOf(me, "CONFIRM_FROM"))}, e até ${until}. Sem isso, você perde o lugar.`;
     case "confirmada":
       if (hoursUntil(m) < 0) return "A missão já começou. Faça o check-in ao chegar.";
-      return canCheckIn(m, me) ? "O check-in está aberto. Faça quando chegar na loja." : `Presença confirmada. O check-in abre ${moment(m, -CHECKIN_FROM)}.`;
+      return canCheckIn(m, me) ? "O check-in está aberto. Faça quando chegar na loja." : `Presença confirmada. O check-in abre ${moment(m, -ruleOf(m, "CHECKIN_FROM"))}.`;
     case "presente": return `${me.in == null ? "Você está em missão." : `Entrada às ${hourAt(me.in)}.`} A missão termina ${moment(m, agreed(m, me))}.`;
     case "barrada": return { certa: `${decisao ? "A equipe conferiu" : "A loja confirmou"} que você veio. Não conta como falta.`, revisao: "A loja contou outra versão. O caso está em revisão." }[stage] || "Não deixaram você entrar. A loja vai responder, e isso não conta como falta.";
     default: return "Missão cumprida. Como foi trabalhar nessa loja?";
@@ -160,7 +161,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
       <section className={`${styles.panel} ${styles.free}`}>
         <div className={styles.copy}>
           <h2 className={styles.title}>{lost ? "O lugar foi liberado." : "Seu lugar está livre."}</h2>
-          <p className={styles.text}>{lost ? `${role(lost.role).name}, ${dayShort(lost.date).toLowerCase()}: faltou confirmar a presença até ${CONFIRM_UNTIL} horas antes. Não conta como falta.` : "Escolha uma missão que caiba no seu dia."}</p>
+          <p className={styles.text}>{lost ? `${role(lost.role).name}, ${dayShort(lost.date).toLowerCase()}: faltou confirmar a presença até ${horas(lostTerm(lost, "CONFIRM_UNTIL"))} antes. Não conta como falta.` : "Escolha uma missão que caiba no seu dia."}</p>
           <div className={styles.action}>
             <Button as={Link} href="/autonomo/missoes">Ver missões</Button>
             {lost && <button type="button" className={styles.more} onClick={onLost}>Ver o que aconteceu</button>}
@@ -173,7 +174,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
 
   const issue = problemOf(mission, me);
   const status = issue ? "problema" : me.status;
-  const waiting = ["reservada", "confirmada"].includes(status) && hoursUntil(mission) > CHECKIN_FROM;
+  const waiting = ["reservada", "confirmada"].includes(status) && hoursUntil(mission) > ruleOf(mission, "CHECKIN_FROM");
   const confirm = async () => {
     if (await run(() => act("confirmPresence", confirmPresence, mission.id))) notify("Presença confirmada. A loja já sabe.");
   };
@@ -206,7 +207,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
           <TellStore mission={mission} me={me} />
           {status !== "finalizada" && <button type="button" className={styles.more} onClick={onOpen}>Ver detalhes</button>}
           {waiting && <button type="button" className={styles.trial} onClick={() => demoArrive(mission.id)}>Demonstração: começar agora</button>}
-          {status === "presente" && leftOf(mission, me) > TOLERANCE && <button type="button" className={styles.trial} onClick={() => demoFinish(mission.id)}>Demonstração: passar o tempo</button>}
+          {status === "presente" && leftOf(mission, me) > ruleOf(mission, "TOLERANCE") && <button type="button" className={styles.trial} onClick={() => demoFinish(mission.id)}>Demonstração: passar o tempo</button>}
         </div>
       </div>
       <Mark status={status} />

@@ -8,7 +8,7 @@ import { ACCEPT, fileError, fileSize } from "@/lib/file";
 import { readPhoto } from "@/lib/photo";
 import styles from "./FilePick.module.css";
 
-export default function FilePick({ label, hint, value, onPick, missing, sent, busy, hold, fault, onRetry }) {
+export default function FilePick({ label, hint, value, onPick, missing, sent, busy, hold, fault, onRetry, retryName = "Tentar de novo" }) {
   const id = useId();
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
@@ -36,7 +36,7 @@ export default function FilePick({ label, hint, value, onPick, missing, sent, bu
       <span className={styles.text}>
         <strong>{label}</strong>
         <span id={id} role={note ? "alert" : busy ? "status" : undefined} className={note ? styles.error : ""}>{note || said}</span>
-        {fault && !error && onRetry && <button type="button" className={styles.again} onClick={onRetry}>Tentar de novo</button>}
+        {fault && !error && onRetry && <button type="button" className={styles.again} onClick={onRetry}>{retryName}</button>}
       </span>
       <span className={styles.pick} aria-hidden="true"><Icon name={value || sent ? "turn" : "plus"} size={18} />{value || sent ? "Trocar" : "Escolher"}</span>
     </label>

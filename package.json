@@ -5,12 +5,26 @@
   "scripts": {
     "dev": "next dev -p 3010",
     "build": "next build",
-    "start": "next start -p 3010"
+    "start": "next start -p 3010",
+    "test": "node test/executar.mjs",
+    "test:tudo": "npm test && node test/navegador.mjs telas/ regressao/ visual/ acessibilidade/",
+    "test:unidade": "node test/executar.mjs unidade",
+    "test:regressao": "node test/executar.mjs regressao && node test/navegador.mjs regressao/",
+    "test:provas": "node test/provar.mjs",
+    "test:contrato": "node test/executar.mjs contrato",
+    "test:telas": "node test/navegador.mjs telas/",
+    "test:visual": "node test/navegador.mjs visual/",
+    "test:acessibilidade": "node test/navegador.mjs acessibilidade/",
+    "test:desempenho": "node test/navegador.mjs desempenho/"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.2.0",
     "next": "^14.2.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
   }
 }

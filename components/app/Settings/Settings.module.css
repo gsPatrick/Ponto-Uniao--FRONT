@@ -63,7 +63,8 @@
   .sub { display: block; color: var(--ink-soft); }
   .next { display: block; }
   .runner { display: none; }
-  .panel, .inside .head, .inside .side { display: none; }
+  .panel, .inside .side { display: none; }
+  .inside .head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* some da vista, e o leitor de tela ainda acha o título */
   .inside .panel { display: flex; animation: direita 460ms var(--ease-saida) backwards; }
   .moved:not(.inside) .side, .moved:not(.inside) .head { animation: esquerda 460ms var(--ease-saida) backwards; }
   .back { display: grid; place-items: center; width: 48px; height: 48px; margin-left: -12px; border-radius: 99px; }

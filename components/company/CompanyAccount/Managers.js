@@ -21,6 +21,7 @@ import { notify } from "@/lib/notify";
 import { isEmail } from "@/lib/validate";
 import { act } from "@/services/act";
 import { inviteManager, removeManager, resendInvite, saveManager } from "@/services/company";
+import LeaveSheet from "@/components/company/Leave/Leave";
 import InviteLink from "./InviteLink";
 import UsingAs from "./UsingAs";
 import styles from "./Panels.module.css";
@@ -32,7 +33,7 @@ const BLANK = { id: "", nome: "", email: "", papel: "gerente", unidade: "" };
 const late = (g) => g.convite && g.conviteVenceEm && new Date(g.conviteVenceEm) < new Date();
 
 /** last: é o único Responsável, então não pode ser removido nem mudar de papel. self: é quem está usando a conta. */
-function ManagerSheet({ who, last, self, units, taken, onClose }) {
+function ManagerSheet({ who, last, self, units, taken, onLeave, onClose }) {
   const { run, status, problem, clear } = useAction();
   const [senha, setSenha] = useState("");
   const [warned, setWarned] = useState(false); // já leu que vai perder o próprio acesso
@@ -85,10 +86,11 @@ function ManagerSheet({ who, last, self, units, taken, onClose }) {
           <Problem problem={wrong || again ? null : problem} onRefresh={close} />
           <Button full type="submit" status={sure ? "idle" : status}>{loses && warned ? "Mudar meu papel" : who.id ? "Salvar" : "Criar convite"}</Button>
           {sure && entered && <>
-            <p className={styles.warn} role="alert">{self ? "Você vai sair desta empresa e perder o acesso agora." : `${d.nome.trim() || "A pessoa"} perde o acesso agora, em todos os aparelhos.`}</p>
+            <p className={styles.warn} role="alert">{`${d.nome.trim() || "A pessoa"} perde o acesso agora, em todos os aparelhos.`}</p>
             <PasswordField label="Sua senha" name="password" autoComplete="current-password" value={senha} state={wrong || (sure === "faltou" && !senha) ? "error" : "idle"} error={wrong ? problem.text : "Digite a sua senha."} onChange={(e) => { setSenha(e.target.value); clear(); }} />
           </>}
-          {who.id && !last && <button type="button" className={styles.remove} onClick={async () => { if (!sure) return setSure(true); if (entered && !senha) return setSure("faltou"); if (!(await run(() => act("removeManager", removeManager, who.id, who.convite, senha)))) return; notify(who.convite ? "Convite cancelado." : "Acesso removido."); close(); }}>{who.convite ? (sure ? "Confirmar cancelamento" : "Cancelar convite") : sure ? "Confirmar remoção" : "Remover acesso"}</button>}
+          {self && <button type="button" className={styles.remove} onClick={onLeave}>Deixar a empresa</button>}
+          {who.id && !last && !self && <button type="button" className={styles.remove} onClick={async () => { if (!sure) return setSure(true); if (entered && !senha) return setSure("faltou"); if (!(await run(() => act("removeManager", removeManager, who.id, who.convite, senha)))) return; notify(who.convite ? "Convite cancelado." : "Acesso removido."); close(); }}>{who.convite ? (sure ? "Confirmar cancelamento" : "Cancelar convite") : sure ? "Confirmar remoção" : "Remover acesso"}</button>}
         </form>
       )}
     </Sheet>
@@ -98,7 +100,7 @@ function ManagerSheet({ who, last, self, units, taken, onClose }) {
 /** O que cada papel pode fazer. A resposta vem de can(), a mesma regra que as telas seguem. */
 const WHAT = [
   ["Publicar missões", "publicar"], ["Cuidar da equipe e cancelar missões", "missoes"], ["Confirmar horas", "horas"], ["Avaliar pessoas", "avaliar"],
-  ["Ver faturas e mudar a cobrança", "dinheiro"], ["Editar empresa e unidades", "conta"], ["Cuidar de gestores e bloqueios", "pessoas"],
+  ["Cuidar do saldo e dos gastos", "dinheiro"], ["Editar empresa e unidades", "conta"], ["Cuidar de gestores e bloqueios", "pessoas"],
 ];
 const PAPERS = Object.keys(ROLES);
 const allows = (papel, what) => can({ quem: papel, gestores: [{ id: papel, papel }] }, what);
@@ -108,6 +110,7 @@ export default function Managers({ settings }) {
   const mine = can(settings, "pessoas");
   const [edit, setEdit] = useState(null);
   const [query, setQuery] = useState("");
+  const [leaving, setLeaving] = useState(false);
   const owners = gestores.filter((g) => g.papel === "dono" && !g.convite);
   const only = (g) => owners.length === 1 && owners[0].id === g.id;
   const place = (g) => unidades.find((u) => u.id === g.unidade)?.nome || "Todas as unidades";
@@ -135,8 +138,9 @@ export default function Managers({ settings }) {
           <tbody>{WHAT.map(([name, what]) => <tr key={what}><th scope="row">{name}</th>{PAPERS.map((papel) => [papel, allows(papel, what)]).map(([papel, ok]) => <td key={papel} className={ok ? "" : styles.no}><BrandMark state={ok ? "join" : "empty"} /><span className="sr-only">{ROLES[papel][0]} {ok ? "pode" : "não pode"}</span></td>)}</tr>)}</tbody>
         </table>
       </section>
-      <p className={styles.note}>{!mine && `Você vê os gestores, mas não edita. Quer mudar algo? ${askText(settings, "pessoas")} `}Demonstração: os papéis já mudam o que cada pessoa vê. A proteção de verdade, com login de cada um, vem com o sistema. Nenhum convite é enviado por e-mail.</p>
-      {edit && <ManagerSheet key={edit.id || "novo"} who={edit} last={only(edit)} self={actor(settings).id === edit.id} units={unidades} taken={gestores.filter((g) => g.id !== edit.id).map((g) => g.email.toLowerCase())} onClose={() => setEdit(null)} />}
+      <p className={styles.note}>{!mine && `Você vê os gestores, mas não edita. Quer mudar algo? ${askText(settings, "pessoas")} `}{!mine && <><button type="button" className={styles.link} onClick={() => setLeaving(true)}>Deixar a empresa</button><br /></>}Demonstração: os papéis já mudam o que cada pessoa vê. A proteção de verdade, com login de cada um, vem com o sistema. Nenhum convite é enviado por e-mail.</p>
+      {leaving && <LeaveSheet settings={settings} onClose={() => setLeaving(false)} />}
+      {edit && <ManagerSheet key={edit.id || "novo"} who={edit} last={only(edit)} self={actor(settings).id === edit.id} units={unidades} taken={gestores.filter((g) => g.id !== edit.id).map((g) => g.email.toLowerCase())} onLeave={() => { setEdit(null); setLeaving(true); }} onClose={() => setEdit(null)} />}
     </>
   );
 }

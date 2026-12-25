@@ -19,10 +19,10 @@ export default function Seals({ data }) {
             <div className={styles.opens}>
               <h4>{s.ok ? "Abriu para você" : "Abre para você"}</h4>
               {s.roles.map((r) => (
-                <p key={r.id}><RoleArt role={r.id} /><span><strong>{r.name}</strong>{r.jobs ? count(r.jobs, "vaga aberta", "vagas abertas") : "Sem vagas agora"}</span>
-                  {r.jobs > 0 && <Link href={`/autonomo/missoes?busca=${encodeURIComponent(r.name)}`}>Ver<span className="sr-only"> vagas, {r.name}</span></Link>}</p>
+                <p key={r.id}><RoleArt role={r.id} /><span><strong>{r.name}</strong>{r.jobs ? count(r.jobs, "missão aberta", "missões abertas") : "Sem missões agora"}</span>
+                  {r.jobs > 0 && <Link href={`/autonomo/missoes?busca=${encodeURIComponent(r.name)}`}>Ver<span className="sr-only"> missões, {r.name}</span></Link>}</p>
               ))}
-              {s.asked > 0 && <p><span>{count(s.asked, "outra vaga pede", "outras vagas pedem")} esta conquista.</span></p>}
+              {s.asked > 0 && <p><span>{count(s.asked, "outra missão pede", "outras missões pedem")} esta conquista.</span></p>}
             </div>
           </li>
         ))}

@@ -1,7 +1,10 @@
 /** Como a área do autônomo fala de horários, endereço e extras da missão. Só texto: as regras vêm de lib/rules.js. */
-import { agreed, dayShort, hourText, hoursUntil, iso, nextDay, parse, role, time } from "@/lib/missions";
-import { CHECKIN_FROM, CONFIRM_FROM, perkName } from "@/lib/rules";
-import { clashOf, issueOf, lowRating, missingSeal, needsMe, needsTraining, qualifies, tileNote } from "@/lib/worker";
+import { agreed, dayShort, hourText, hoursUntil, iso, nextDay, parse, role, ruleOf, shortDate, time } from "@/lib/missions";
+import { notOpenYet, opensOn, rowLimit, termOf } from "@/lib/booking";
+import { horas } from "@/lib/regras-texto/escrever";
+import { classAt } from "@/lib/classes";
+import { perkName } from "@/lib/rules";
+import { clashOf, issueOf, lowRating, missingSeal, needsMe, needsTraining, qualifies, reviewOf, tileNote } from "@/lib/worker";
 import { ME } from "@/services/missions";
 
 /** "22h às 4h do dia seguinte". */
@@ -25,9 +28,9 @@ export const sumText = (h) => { const min = Math.round(h * 60); return `${Math.f
 
 /** Quanto falta para o fim combinado com esta pessoa; negativo se já passou. */
 export const leftOf = (m, me) => hoursUntil(m) + agreed(m, me);
-export const canConfirm = (m, me) => me?.status === "reservada" && !m.canceled && hoursUntil(m) <= CONFIRM_FROM;
+export const canConfirm = (m, me) => me?.status === "reservada" && !m.canceled && hoursUntil(m) <= termOf(me, "CONFIRM_FROM");
 /** O check-in abre pouco antes do início e vale até o fim da missão. */
-export const canCheckIn = (m, me) => me?.status === "confirmada" && !m.canceled && hoursUntil(m) <= CHECKIN_FROM && leftOf(m, me) > 0;
+export const canCheckIn = (m, me) => me?.status === "confirmada" && !m.canceled && hoursUntil(m) <= ruleOf(m, "CHECKIN_FROM") && leftOf(m, me) > 0;
 export const extraAsked = (m, me) => me?.extra?.stage === "pedida" && !m.canceled && ["reservada", "confirmada", "presente"].includes(me.status) && leftOf(m, me) > 0;
 /** Problema da missão. Quem não fez o check-in até o fim já pode informar os horários, sem esperar o prazo do check-out. */
 export const problemOf = (m, me) => issueOf(m, me) || (me?.status === "confirmada" && !m.canceled && leftOf(m, me) <= 0 ? { kind: "entrada" } : null);
@@ -37,15 +40,23 @@ export const urgent = (m, me) => needsMe(problemOf(m, me)) || (!problemOf(m, me)
 export const lostSeat = (m) => !!m.lost?.includes(ME) && !m.canceled && hoursUntil(m) + m.hours > 0 && !m.people.some((p) => p.id === ME);
 /** Missão da pessoa que bate com esta já com a hora extra. */
 export const extraClash = (m, me, missions) => clashOf({ ...m, hours: m.hours + me.extra.hours }, missions);
+/** O fim da frase "você perde o lugar", com as horas da regra desta reserva. */
+export const unconfirmedText = (me) => { const n = termOf(me, "PAUSE_UNCONFIRMED"); return n ? ` e fica ${horas(n)} sem reservar` : ""; };
 /** Aviso curto do cartão: primeiro o que impede a reserva, depois o que ajuda a escolher. */
-export function noteOf(m, data, waiting = []) {
+export function noteOf(m, data, s) {
   const { missions, worker } = data;
+  const waiting = s?.aviseMe || [];
+  if (notOpenYet(m)) return `Abre em ${shortDate(opensOn(m))}`;
   if (m.people.length >= m.seats) return waiting.includes(m.id) ? "Aviso ligado" : "Lotada";
+  // O documento vale para todas: repetir em cada cartão seria ruído, e o detalhe explica.
+  if (s && reviewOf(m, data, s)?.kind === "carteira") return "Carteira em análise";
   if (needsTraining(m, worker.trainings)) return "Pede treinamento";
   if (missingSeal(m, data)) return "Pede conquista";
   if (lowRating(m, data)) return `Pede nota ${m.needs.rating.toLocaleString("pt-BR")}`;
+  if (s && classAt(m, s.turmas)) return "Horário ocupado";
+  if (!clashOf(m, missions) && rowLimit(m, missions, ME)) return "Limite nesta loja";
   return tileNote(m, missions, worker.trainings);
 }
-/** Nada impede a pessoa de reservar esta vaga aberta? */
-export const reachable = (m, data) => qualifies(m, data) && !clashOf(m, data.missions);
+/** Nada impede a pessoa de reservar esta missão aberta? */
+export const reachable = (m, data, s) => qualifies(m, data) && !(s && reviewOf(m, data, s)) && !notOpenYet(m) && !clashOf(m, data.missions) && !(s && classAt(m, s.turmas)) && !rowLimit(m, data.missions, ME);
 export const nameOf = (m) => `${role(m.role).name}, ${m.place}`;

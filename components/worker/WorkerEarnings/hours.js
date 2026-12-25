@@ -1,5 +1,5 @@
 /** Horas por trás de um ganho. Só lê o que a missão guardou; as contas ficam em lib/. */
-import { agreed, spanText } from "@/lib/missions";
+import { agreed, ruleOf, spanText } from "@/lib/missions";
 import { hoursOf } from "@/lib/worker";
 import { ME } from "@/services/missions";
 
@@ -13,5 +13,5 @@ export function workOf(item, missions) {
   const plan = agreed(m, me);
   const cut = hours < plan - MINUTE;
   const note = [cut && `Contou ${spanText(hours)} de ${spanText(plan)}`, m.bonus > 0 && `Com ${m.bonus}% de adicional`].filter(Boolean).join(". ");
-  return { hours, cut, note };
+  return { hours, cut, note, slack: Math.round(ruleOf(m, "TOLERANCE") * 60) }; // slack: minutos que não mudam o valor, pela regra desta missão
 }

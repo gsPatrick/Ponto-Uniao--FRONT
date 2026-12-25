@@ -1,4 +1,6 @@
 .card { min-width: 0; display: grid; gap: 22px; padding: clamp(20px, 2vw, 32px); border-radius: 32px; background: var(--surface); box-shadow: inset 0 0 0 3px var(--accent); animation: surge 560ms var(--ease-saida) 40ms backwards; }
+.off { margin-bottom: 24px; }
+.one > a { flex-shrink: 0; }
 .one { display: flex; align-items: center; gap: 16px clamp(16px, 2vw, 32px); }
 .one + .one { padding-top: 22px; border-top: 1px solid var(--line); }
 .one > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -24,6 +26,6 @@
 .form { display: grid; gap: 12px; }
 .form textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); font: inherit; color: inherit; resize: vertical; }
 .demo { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: var(--surface-2); font-size: var(--text-caption); }
-@media (max-width: 699px) { .card { border-radius: 28px; } .one { flex-wrap: wrap; } .one > div { flex-basis: 12rem; } .one > button { width: 100%; } }
+@media (max-width: 699px) { .card { border-radius: 28px; } .one { flex-wrap: wrap; } .one > div { flex-basis: 12rem; } .one > button, .one > a { width: 100%; } }
 @media (max-width: 380px) { .mark { display: none; } .one > div { flex-basis: 100%; } }
 @keyframes surge { from { opacity: 0; transform: translateY(26px); } }

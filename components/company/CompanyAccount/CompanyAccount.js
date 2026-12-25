@@ -6,7 +6,7 @@
  * unidades  endereço, chegada, ocupação e gasto de cada uma
  * gestores  quem acessa e o que cada papel pode fazer
  * pessoas   favoritos, bloqueados e quem já trabalhou aqui
- * cobranca  o mês, as faturas e as regras de gasto
+ * cobranca  o mês, as faturas (quando ligadas) e as regras de gasto
  * Só quem pode "conta" ou "pessoas" edita; os outros veem sem editar.
  * Senha, avisos e aparência ficam em Configurações. A aba fica no endereço (?aba=).
  */
@@ -20,6 +20,7 @@ import Segmented from "@/components/molecules/Segmented/Segmented";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { ownMissions } from "@/lib/company";
+import { BILLING } from "@/lib/rules";
 import Billing from "./Billing";
 import Managers from "./Managers";
 import People from "./People";
@@ -29,7 +30,9 @@ import Units from "./Units";
 import styles from "./CompanyAccount.module.css";
 
 const HOME = "/empresa/conta";
-const TABS = [{ id: "empresa", name: "Empresa", View: Profile }, { id: "unidades", name: "Unidades", View: Units }, { id: "gestores", name: "Gestores", View: Managers }, { id: "pessoas", name: "Pessoas", View: People }, { id: "cobranca", name: "Cobrança", View: Billing }];
+const TABS = [{ id: "empresa", name: "Empresa", View: Profile }, { id: "unidades", name: "Unidades", View: Units }, { id: "gestores", name: "Gestores", View: Managers }, { id: "pessoas", name: "Pessoas", View: People }, { id: "cobranca", name: "Gastos", View: Billing }];
+/** Com a fatura ligada, a aba de gastos também cobra. */
+const tabsOf = (billing) => TABS.map((t) => (billing && t.id === "cobranca" ? { ...t, name: "Cobrança" } : t));
 
 export default function CompanyAccount() {
   const data = useDemo();
@@ -48,7 +51,7 @@ export default function CompanyAccount() {
         </div>
       </PageHead>
       <div>
-        <div className={styles.tabs}><Segmented label="Partes da conta" options={TABS} value={id} onChange={go} /></div>
+        <div className={styles.tabs}><Segmented label="Partes da conta" options={tabsOf(BILLING)} value={id} onChange={go} /></div>
         <div key={id} className={styles.view}><View data={data} list={ownMissions(data.missions, settings.unidades)} settings={settings} onEdit={setEdit} /></div>
       </div>
       {edit && <EditSheet item={edit} value={settings[edit.id]} onSave={save} onClose={() => setEdit(null)} />}

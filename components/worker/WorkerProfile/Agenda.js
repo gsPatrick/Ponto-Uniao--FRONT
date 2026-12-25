@@ -1,5 +1,5 @@
 "use client";
-/** Agenda: a pessoa risca os dias em que não quer trabalhar, e as vagas deles somem. */
+/** Agenda: a pessoa risca os dias em que não quer trabalhar, e as missões deles somem. */
 import { useRef, useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
@@ -14,6 +14,7 @@ import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import { notify } from "@/lib/notify";
 import { mineOf } from "@/lib/worker";
+import { myClasses } from "@/lib/classes";
 import { act } from "@/services/act";
 import { saveAgenda } from "@/services/profile";
 import { saveSetting } from "@/services/settings";
@@ -40,6 +41,7 @@ export default function Agenda({ data, settings }) {
   const [tried, setTried] = useState(false);
   const mine = mineOf(data.missions).filter(({ m, me }) => !m.canceled && ["reservada", "confirmada", "presente"].includes(me.status)).map(({ m }) => m);
   const busy = mine.map((m) => m.date);
+  const classes = myClasses(settings.turmas);
   const { run, status, problem } = useAction();
   const last = useRef(null);
   const save = async (list) => {
@@ -78,12 +80,13 @@ export default function Agenda({ data, settings }) {
     <div className={styles.screen}>
       <div className={styles.left}>
       <section className={styles.main}>
-        <MonthCalendar month={month} first={monthKey(data.day)} last={monthKey(data.day, -AHEAD)} min={data.day} blocked={bloqueados} marked={busy} onMonth={setMonth} onPick={pick} />
+        <MonthCalendar month={month} first={monthKey(data.day)} last={monthKey(data.day, -AHEAD)} min={data.day} blocked={bloqueados} marked={[...busy, ...classes.map((t) => t.date)]} onMonth={setMonth} onPick={pick} />
         <Problem problem={problem} onRetry={() => save(last.current)} />
-        <ul className={styles.legend}><li><i />Com missão</li><li><i />Indisponível</li></ul>
-        <p>Toque nos dias em que você não quer trabalhar. As vagas deles deixam de aparecer. Isso não muda a sua pontuação.</p>
+        <ul className={styles.legend}><li><i />{classes.length ? "Com missão ou turma" : "Com missão"}</li><li><i />Indisponível</li></ul>
+        <p>Toque nos dias em que você não quer trabalhar. As missões deles deixam de aparecer. Isso não muda a sua pontuação.</p>
       </section>
         {mine.length > 0 && <Card title="Missões marcadas"><Paged items={mine} size={PAGE} label="Páginas de missões marcadas">{(part) => <ul className={styles.list}>{part.map((m) => <li key={m.id}><span><strong>{role(m.role).name}</strong>{dayShort(m.date)}, {time(m)}</span></li>)}</ul>}</Paged></Card>}
+        {classes.length > 0 && <Card title="Turmas marcadas"><Paged items={classes} size={PAGE} label="Páginas de turmas marcadas">{(part) => <ul className={styles.list}>{part.map((t) => <li key={t.id}><span><strong>{t.name}</strong>{dayShort(t.date)}, {time(t)}</span></li>)}</ul>}</Paged></Card>}
         {past.length > 0 && <Card title="Histórico"><Paged items={past} size={PAGE} label="Páginas do histórico">{(part) => <ul className={styles.list}>{part.map((s) => <li key={s.from}><span><strong>{label(s)}</strong>{count(size(s), "dia", "dias")}</span></li>)}</ul>}</Paged></Card>}
       </div>
       <div className={styles.side}>
@@ -92,7 +95,7 @@ export default function Agenda({ data, settings }) {
             <Paged items={next} size={PAGE} label="Páginas de dias indisponíveis">{(part) => <ul className={styles.list}>
               {part.map((s) => <li key={s.from}><span><strong>{label(s)}</strong>{count(size(s), "dia", "dias")}</span><button type="button" aria-label={`Liberar ${label(s)}`} onClick={() => save(bloqueados.filter((d) => d < s.from || d > s.to))}><Icon name="close" size={20} /></button></li>)}
             </ul>}</Paged>
-          ) : <p>Nenhum dia marcado. Você vê as vagas de todos os dias.</p>}
+          ) : <p>Nenhum dia marcado. Você vê as missões de todos os dias.</p>}
         </Card>
         <Card title="Marcar um período">
           <form className={styles.form} noValidate onSubmit={addSpan}>

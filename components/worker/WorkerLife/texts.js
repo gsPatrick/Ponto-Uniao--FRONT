@@ -13,7 +13,7 @@ export const PHRASES = [
   { id: "f7", text: "Hoje você sabe um pouco mais do que ontem." },
   { id: "f8", text: "Ninguém carrega tudo sem ajuda. Peça." },
   { id: "f9", text: "Cuidar de você é o primeiro compromisso do dia." },
-  { id: "f10", text: "Dizer não a uma vaga também é uma escolha boa." },
+  { id: "f10", text: "Dizer não a uma missão também é uma escolha boa." },
   { id: "f11", text: "Feito com atenção, o simples fica bonito." },
   { id: "f12", text: "Um passo por vez também chega." },
   { id: "f13", text: "Errou? Avise, arrume e siga." },

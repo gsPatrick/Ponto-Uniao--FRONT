@@ -34,7 +34,7 @@ export default function Costs({ data, settings, money, onSheet }) {
         <div className={styles.lead}>
           <h2>{left < 0 ? "Faltou" : "Sobrou"}</h2>
           <p><Money value={Math.abs(left)} /></p>
-          <Button onClick={() => onSheet({ id: "gasto" })}>Anotar gasto</Button>
+          {!money.off && <Button onClick={() => onSheet({ id: "gasto" })}>Anotar gasto</Button>}
         </div>
         <div>
           <span className={styles.bar} aria-hidden="true"><i style={{ width: part1(spent) }} /><i style={{ width: part1(keep) }} /><i style={{ width: part1(left) }} /></span>
@@ -49,14 +49,12 @@ export default function Costs({ data, settings, money, onSheet }) {
         <Card title="Seus gastos">
           {list.length ? (
             <Paged items={list} size={PAGE} label="Páginas de gastos" reset={period}>{(slice, page) => <List key={page}>
-              {slice.map((g) => (
-                <li key={g.id}><button type="button" aria-label={`Editar ${g.nota || g.tipo}`} onClick={() => onSheet({ id: "gasto", gasto: g })}>
-                  <span className={part.name}><strong>{g.nota || g.tipo}</strong><span>{g.nota && `${g.tipo}, `}{dayShort(g.data)}</span></span>
-                  <b><Money value={g.valor} /></b><Icon name="next" size={18} />
-                </button></li>
-              ))}
+              {slice.map((g) => {
+                const what = <><span className={part.name}><strong>{g.nota || g.tipo}</strong><span>{g.nota && `${g.tipo}, `}{dayShort(g.data)}</span></span><b><Money value={g.valor} /></b></>;
+                return <li key={g.id}>{money.off ? <div>{what}</div> : <button type="button" aria-label={`Editar ${g.nota || g.tipo}`} onClick={() => onSheet({ id: "gasto", gasto: g })}>{what}<Icon name="next" size={18} /></button>}</li>;
+              })}
             </List>}</Paged>
-          ) : (
+          ) : money.off ? <p>Nenhum gasto anotado.</p> : (
             <>
               <p>O que você gasta para trabalhar? Toque para anotar e ver quanto sobra de verdade.</p>
               <ul className={styles.quick}>{QUICK.map(([kind, text]) => <li key={kind}><button type="button" onClick={() => onSheet({ id: "gasto", tipo: kind })}><strong>{kind}</strong>{text}<Icon name="plus" size={22} /></button></li>)}</ul>
@@ -65,11 +63,11 @@ export default function Costs({ data, settings, money, onSheet }) {
         </Card>
         <div className={styles.side}>
           {kinds.length > 0 && <Card title="Para onde vai"><Bars key={period} rows={kinds} /></Card>}
-          <Card title="Guardar uma parte">
+          {!money.off && <Card title="Guardar uma parte">
             <p>Para impostos e imprevistos. Um contador pode dizer quanto faz sentido para você.</p>
             <Chips label="Quanto guardar" options={KEEP} value={settings.reserva} onChange={(v) => saveSetting("reserva", v)} />
             <p className={styles.note}>A conta usa o que sobra depois dos gastos. Nada sai do seu Pix: é só um lembrete.</p>
-          </Card>
+          </Card>}
         </div>
       </div>
     </div>

@@ -1,8 +1,10 @@
 "use client";
 /** DocumentSheet: ver, baixar e enviar um documento, na área do autônomo ou da empresa. */
 import { useRef, useState } from "react";
+import Link from "next/link";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
+import { useShell } from "@/components/app/AppShell/AppShell";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import DocumentViewer from "@/components/organisms/DocumentViewer/DocumentViewer";
 import useSettings from "@/hooks/useSettings";
@@ -16,18 +18,25 @@ import { act } from "@/services/act";
 import styles from "./DocumentSheet.module.css";
 
 export const STATE = { ok: "Aprovado", analise: "Em análise", falta: "Opcional, ainda não enviado" };
+/** O que muda ao trocar um documento que já vale. Quem lê precisa saber antes de escolher o arquivo. */
+export const SWAP = {
+  autonomo: "Este documento já foi aprovado. O novo volta para análise e, até a resposta, você não faz reserva nova em missão que pede este documento. As reservas que você já tem continuam.",
+  empresa: "Este documento já foi aprovado. O novo volta para análise e, até a resposta, a empresa fica sem este documento aprovado. As missões já publicadas continuam.",
+};
 /** Arquivos escolhidos: só na memória, porque documento não deve ficar salvo no navegador. */
 const files = new Map();
 export const sentFile = (id) => files.get(id);
 
 export default function DocumentSheet({ item, name, onClose }) {
-  const [, , store] = useSettings();
+  const { area } = useShell();
+  const [settings, , store] = useSettings();
   const { run, status, problem } = useAction();
   const last = useRef(null); // para tentar de novo sem escolher outra vez
   const [state, setState] = useState(item.state);
   const [sent, setSent] = useState(() => files.get(item.id));
   const [error, setError] = useState("");
   const input = useRef(null);
+  const [asking, setAsking] = useState(false); // lendo o aviso de quem vai trocar um aprovado
   // Já enviado ou aprovado também pode ser trocado: volta para análise.
   const send = async (f) => {
     if (!f) return;
@@ -35,13 +44,17 @@ export default function DocumentSheet({ item, name, onClose }) {
     setError(bad);
     if (bad) return;
     last.current = f;
-    const save = () => mustSave(store.save({ documentos: { ...store.get().documentos, [item.id]: "analise" } }));
+    const { [item.id]: _, ...refused } = store.get().recusados;
+    const save = () => mustSave(store.save({ documentos: { ...store.get().documentos, [item.id]: "analise" }, recusados: refused, ...(state === "ok" && { trocados: { ...store.get().trocados, [item.id]: today() } }) }));
     if (!(await run(() => act(state === "falta" ? "sendDocument" : "replaceDocument", save, f)))) return;
     files.set(item.id, f);
     setSent(f);
     setState("analise");
+    setAsking(false);
   };
   const shows = state === "ok" || sent;
+  const blocked = settings.docPedido?.suporte && settings.docPedido.doc === item.id; // só a equipe resolve
+  const why = state === "ok" && settings.recusados[item.id]; // a troca não serviu, e o de antes voltou a valer
   return (
     <Sheet title={item.name} wide={!!shows} onClose={onClose}>
       <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { send(e.target.files[0]); e.target.value = ""; }} />
@@ -50,18 +63,21 @@ export default function DocumentSheet({ item, name, onClose }) {
           status={<><BrandMark state={state === "ok" ? "join" : "loading"} />{STATE[state]}</>}
           details={sent ? [["Arquivo", sent.name], ["Tamanho", fileSize(sent.size)], ["Escolhido em", shortDate(today())]] : item.details}>
           <Problem problem={problem} onRetry={() => send(last.current)} />
-          <Button full variant="quiet" status={status} onClick={() => input.current.click()}>Enviar outro</Button>
+          {why && !asking && <p className={styles.warn}><strong>O arquivo novo não foi aceito.</strong> {why} O documento que já estava aprovado voltou a valer.</p>}
+          {asking && <p role="alert" className={styles.warn}>{SWAP[area]}</p>}
+          <Button full variant="quiet" status={status} onClick={() => (state === "ok" && !asking ? setAsking(true) : input.current.click())}>{asking ? "Escolher o novo arquivo" : "Enviar outro"}</Button>
+          {asking && <button type="button" className={styles.keep} onClick={() => setAsking(false)}>Manter o aprovado</button>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
           <p className={styles.note}>{sent ? "Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página." : "Documento de exemplo, sem valor."}</p>
         </DocumentViewer>
       ) : (
         <>
-          <div className={styles.doc}><BrandMark key={state} state={state === "analise" ? "loading" : "empty"} /><p>{STATE[state]}</p></div>
-          <p>{item.text}</p>
+          <div className={styles.doc}><BrandMark key={state} state={state === "analise" ? "loading" : "empty"} /><p>{blocked ? "Não aceito" : STATE[state]}</p></div>
+          <p>{blocked ? settings.docPedido.motivo : item.text}</p>
           <Problem problem={problem} onRetry={() => send(last.current)} />
-          <Button full status={status} onClick={() => input.current.click()}>{state === "falta" ? "Enviar documento" : "Enviar outro"}</Button>
+          {blocked ? <Button full as={Link} href={`/${area}/configuracoes?topico=ajuda`}>Falar com o suporte</Button> : <Button full status={status} onClick={() => input.current.click()}>{state === "falta" ? "Enviar documento" : "Enviar outro"}</Button>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          <p className={styles.note}>JPG, PNG ou PDF de até 10 MB. Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página.</p>
+          {!blocked && <p className={styles.note}>JPG, PNG ou PDF de até 10 MB. Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página.</p>}
         </>
       )}
     </Sheet>

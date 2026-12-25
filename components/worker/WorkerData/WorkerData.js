@@ -40,7 +40,7 @@ export default function WorkerData() {
 
   const money = pixes.length ? [
     { id: "extrato", icon: "wallet", name: "Extrato completo", text: `${count(pixes.length, "Pix", "Pix")}, ${brl(sum)}`, status: "Atualizado hoje", details: [["Repasses", String(pixes.length)], ["Total", brl(sum)]],
-      make: () => paper({ title: "Extrato de repasses", fields: [["Nome", name], ["Total", brl(sum)]], rows: pixes.map((p) => [`${pixName(p)} de ${shortDate(p.date)}, ${isSending(p) ? "em processamento" : count(p.items.length)}`, brl(p.total)]) }),
+      make: () => paper({ title: "Extrato de repasses", fields: [["Nome", name], ["Total", brl(sum)]], rows: pixes.map((p) => [`${pixName(p)} de ${shortDate(p.date)}, ${isSending(p) ? "aguardando o envio" : count(p.items.length)}`, brl(p.total)]) }),
       extra: [{ name: "Baixar planilha", onClick: () => download("ponto-uniao-extrato.csv", `\ufeff${statement(pixes)}`, "text/csv;charset=utf-8") }] },
     ...(year ? [{ id: `informe-${year}`, icon: "calendar", name: `Informe de ${year}`, text: "Quanto você recebeu em cada mês", details: [["Ano", year], ["Total", brl(yearSum)]],
       make: () => paper({ title: `Informe de ${year}`, fields: [["Nome", name], ["Total do ano", brl(yearSum)]], rows: months.map((m) => [monthName(m), brl(mine.filter((p) => monthKey(p.date) === m).reduce((t, p) => t + p.total, 0))]) }) }] : []),

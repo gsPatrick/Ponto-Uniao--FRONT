@@ -96,7 +96,7 @@ function Address({ settings, onClose }) {
 
 const CONTACT = {
   telefone: { type: "tel", label: "Celular novo", complete: "tel", max: 15, ask: "Digite o DDD e o número." },
-  email: { type: "email", label: "E-mail novo", complete: "email", max: LINE, ask: "Falta algo no e-mail. Exemplo: nome@email.com" },
+  email: { type: "email", label: "E-mail novo", complete: "email", max: 80, ask: "Falta algo no e-mail. Exemplo: nome@email.com" },
 };
 const ON_FIELD = ["email-ocupado", "mesmo-contato"];
 /** E-mail e celular: a senha prova quem é, e o código prova que a mensagem chega. */

@@ -38,7 +38,7 @@ export function Distribution({ list }) {
   return (
     <div className={styles.score}>
       <p><strong>{average(list)}</strong><span>{count(list.length, "avaliação", "avaliações")}</span></p>
-      <ul>{[5, 4, 3, 2, 1].map((s) => { const q = list.filter((r) => r.stars === s).length; return <li key={s} style={{ "--v": q / Math.max(1, list.length) }}><span>{s}<span className="sr-only"> estrelas</span></span><i aria-hidden="true" /><b>{q}</b></li>; })}</ul>
+      <ul>{[5, 4, 3, 2, 1].map((s) => { const q = list.filter((r) => r.stars === s).length; return <li key={s} style={{ "--v": q / Math.max(1, list.length) }}><span>{s}<span className="sr-only">{s === 1 ? " estrela" : " estrelas"}</span></span><i aria-hidden="true" /><b>{q}</b></li>; })}</ul>
     </div>
   );
 }

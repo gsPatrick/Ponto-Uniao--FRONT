@@ -1,5 +1,5 @@
 /**
- * O dinheiro da pessoa que depende do banco ou da nossa equipe: chave Pix, contestações, gastos e planilhas.
+ * O dinheiro da pessoa que depende da loja, do banco ou da nossa equipe: chave Pix, contestações, gastos e planilhas.
  * Os dados têm o formato da API; ligar a API muda só este arquivo.
  *
  * Pix: { id, date, total, fee, items, early, situacao: "enviando" | "pago" | "falhou", motivo, chave, idBanco, credito }
@@ -32,11 +32,14 @@ const tell = (title, text) => { const d = new Date(); return { id: `e${Date.now(
 const last = (paid, change) => paid.map((w, i) => (i === paid.length - 1 ? change(w) : w));
 const plain = ({ situacao, ...w }) => w;
 /** "enviando", "falhou" ou "" conforme o Pix de exemplo. */
-export const pixCase = (data) => (data.falhou ? "falhou" : data.paid.at(-1)?.situacao === "enviando" ? "enviando" : "");
+export const pixCase = (data) => (data.falhou ? "falhou" : [...(data.advances || []), data.paid.at(-1)].some((p) => p?.situacao === "enviando") ? "enviando" : "");
+/** A equipe respondeu os antecipados que esperavam: enviado, ou devolvido, e aí o valor volta para a pessoa. */
+const answer = (kind, list = []) => (kind === "falhou" ? list.filter((a) => a.situacao !== "enviando") : list.map((a) => (kind || a.situacao !== "enviando" ? a : { ...a, situacao: "pago" })));
 export const demoPix = (kind) => editData((s) => ({
+  advances: answer(kind, s.advances),
   paid: last(s.paid, (w) => (kind === "enviando" ? { ...w, situacao: "enviando" } : plain(w))),
   falhou: kind === "falhou" ? { id: "pix-falhou", date: today(), total: s.next.items.reduce((t, i) => t + i.pay, 0), fee: 0, early: true, items: [], situacao: "falhou", motivo: "O banco não encontrou esta chave.", chave: workerStore.get().pix } : null,
-  ...(kind === "falhou" && { events: [tell("O Pix não saiu", "Confira a sua chave Pix em Ganhos. O valor não se perdeu."), ...(s.events || [])] }),
+  ...(kind === "falhou" && { events: [tell("Seu Pix foi devolvido", "Confira a sua chave Pix em Ganhos. O valor não se perdeu."), ...(s.events || [])] }),
 }));
 /** Valor retido que terminou com desconto. */
 export const demoDiscount = (on) => editData((s) => {

@@ -9,7 +9,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (code, status, message, extra) => Object.assign(new Error(message), { code, status, ...extra });
 
 export const TROUBLES = [
-  { id: "mudou", name: "Alguém foi mais rápido", text: "A ação é recusada: a vaga lotou, a fatura já foi paga." },
+  { id: "mudou", name: "Alguém foi mais rápido", text: "A ação é recusada: a missão lotou, a recarga já foi resolvida." },
   { id: "servidor", name: "Erro do sistema", text: "A ação falha e dá para tentar de novo.", make: () => fail("interno", 500, "Algo deu errado do nosso lado. Tente de novo em instantes.") },
   { id: "sessao", name: "Sessão vencida", text: "Pede para entrar de novo.", make: () => fail("sem-sessao", 401, "Entre na sua conta para continuar.") },
   { id: "permissao", name: "Sem permissão", text: "O papel da pessoa mudou enquanto ela usava.", make: () => fail("sem-permissao", 403, "Você não tem permissão para isso.") },

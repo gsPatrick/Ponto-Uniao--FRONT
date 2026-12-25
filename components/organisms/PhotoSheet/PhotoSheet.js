@@ -13,7 +13,7 @@ import styles from "./PhotoSheet.module.css";
 
 const HOLD = 520;
 
-/** onSave({ photo, crop, image }) devolve false se não conseguiu guardar. */
+/** onSave({ photo, crop, image }) devolve false (ou uma promessa de false) se não conseguiu guardar. */
 export default function PhotoSheet({ start, logo = false, onSave, onClose }) {
   const [photo, setPhoto] = useState(start?.photo || null);
   const [crop, setCrop] = useState(start?.crop || null);
@@ -46,7 +46,7 @@ export default function PhotoSheet({ start, logo = false, onSave, onClose }) {
     setError("");
     setStatus("loading");
     try {
-      if (onSave({ photo, crop, image: await cutPhoto(photo, crop) }) === false) throw new Error("Sem espaço neste aparelho para guardar a foto.");
+      if ((await onSave({ photo, crop, image: await cutPhoto(photo, crop) })) === false) throw new Error("Sem espaço neste aparelho para guardar a foto.");
       setStatus("done");
       setTimeout(close, HOLD);
     } catch (e) {

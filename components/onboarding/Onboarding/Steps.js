@@ -78,7 +78,7 @@ export function Recebimento(p) {
             {!own && base && <button type="button" className={styles.reset} onClick={() => save({ [PIX_FIELD[d.pixTipo]]: null })}>Usar o do cadastro</button>}
           </div>
         )}
-      <p className={styles.soft}>A conta precisa estar no seu nome. Pix para outra pessoa não é aceito.</p>
+      <p className={styles.soft}>O repasse é semanal, por Pix, depois que a loja confirma as horas. A conta precisa estar no seu nome. Pix para outra pessoa não é aceito.</p>
     </>
   );
 }

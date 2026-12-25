@@ -32,7 +32,7 @@
 .list a > :last-child { transition: transform var(--tempo-entrada) var(--ease-saida); }
 @media (hover: hover) { .list a:hover > :last-child { transform: translateX(5px); } }
 .rules { display: grid; gap: 14px; margin-block: auto; }
-.rules li { display: grid; grid-template-columns: 4.5rem 1fr 4rem; align-items: center; gap: 12px; }
+.rules li { display: grid; grid-template-columns: 4.5rem 1fr 5rem; align-items: center; gap: 12px; }
 .rules i { height: 14px; border-radius: 99px; background: linear-gradient(var(--line), var(--line)) 0 / var(--w) 100% no-repeat; }
 .rules i::before { content: ""; display: block; width: var(--w); height: 100%; border-radius: 99px; background: var(--line); transform-origin: 0 50%; animation: cresce 700ms var(--ease-saida) 300ms backwards; }
 .rules i { background: none; }

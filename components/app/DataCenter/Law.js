@@ -16,6 +16,7 @@ import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
 import { notify } from "@/lib/notify";
 import { ANSWER_DAYS, ASKS, askName, dueOf } from "./Sheets";
+import { plural } from "@/lib/company";
 import styles from "./DataCenter.module.css";
 
 const ALLOW = [{ title: "O que você autoriza", items: [
@@ -87,7 +88,7 @@ export default function Law({ shares, extra, settingsHref, onCopy, onAsk, onTab 
               {part.map((p) => <Ask key={p.id} p={p} onOpen={() => setTalk(`pedidos-${p.id}`)} />)}
             </ul>}</Paged>
           ) : <p>Nenhum pedido até agora. Quando você fizer um, ele aparece aqui com número, situação e prazo.</p>}
-          <p className={styles.soft}>A lei dá até {ANSWER_DAYS} dias para a resposta completa sobre quais dados temos.</p>
+          <p className={styles.soft}>A lei dá até {plural(ANSWER_DAYS, "dia", "dias")} para a resposta completa sobre quais dados temos.</p>
         </section>
         <Share title={shares.yes[0]} list={shares.yes[1]} ok />
         <Share title={shares.no[0]} list={shares.no[1]} />

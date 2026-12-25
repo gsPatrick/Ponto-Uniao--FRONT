@@ -3,7 +3,7 @@
  * WorkerShirt: pedir a camiseta, só para quem quiser. Ninguém precisa dela para trabalhar.
  * O pedido fica em settings.camiseta: { tamanho, modo, estado, em, motivo }. Recusado, traz o motivo.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
@@ -14,7 +14,7 @@ import { Card } from "@/components/worker/WorkerEarnings/parts";
 import useSettings from "@/hooks/useSettings";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
-import { dayName } from "@/lib/missions";
+import { shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
 import { cancelShirt, orderShirt } from "@/services/profile";
@@ -31,9 +31,10 @@ const stages = (way) => [
 ];
 
 function Order({ order, onSave }) {
-  const { run, status, problem } = useAction();
+  const { run, status, problem, clear } = useAction();
+  useEffect(clear, [order.estado, clear]); // o pedido andou: a recusa de antes não vale mais
   const drop = async (text) => { if (await run(() => act("cancelShirt", cancelShirt)) && text) notify(text); };
-  const what = `Tamanho ${order.tamanho}, ${order.modo === "entrega" ? "para receber em casa" : "para retirar"}. Pedido em ${dayName(order.em).toLowerCase()}.`;
+  const what = `Tamanho ${order.tamanho}, ${order.modo === "entrega" ? "para receber em casa" : "para retirar"}. Pedido em ${shortDate(order.em)}.`;
   if (order.estado === "recusada") return (
     <Card title="Não deu para enviar">
       <p>{what}</p>

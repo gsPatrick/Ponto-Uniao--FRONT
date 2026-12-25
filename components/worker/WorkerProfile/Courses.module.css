@@ -39,3 +39,22 @@
 /* Cartão estreito: o desenho em cima deixa a linha inteira para o nome. */
 @container (min-width: 760px) and (max-width: 1019.98px) { .roles li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; } .art { width: 56px; height: 56px; font-size: 34px; } }
 @keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+.ways { margin-top: 28px; max-width: 420px; }
+.classes { display: grid; gap: 12px; margin-top: 20px; }
+.classes li { display: grid; align-content: start; gap: 8px; padding: 24px; border-radius: 26px; background: var(--surface); overflow-wrap: anywhere; }
+.classes h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1.2; }
+.classes li > p { color: var(--ink-soft); }
+.classes dl { display: grid; gap: 10px; margin-top: 8px; }
+.classes dt { font-size: var(--text-caption); color: var(--ink-soft); }
+.classes dd { font-weight: 650; }
+@container (min-width: 760px) { .classes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+.classes li { grid-template-rows: auto auto 1fr auto; }
+.classes dl { align-content: start; }
+.join { display: grid; justify-items: start; gap: 14px; margin-top: 8px; min-width: 0; }
+.join .note { margin-top: 0; }
+.join > a, .join > button { max-width: 100%; }
+.mine { display: flex; align-items: center; gap: 14px; }
+.mine svg { flex-shrink: 0; font-size: 36px; }
+.mine span { min-width: 0; }
+.mine strong { display: block; }
+@container (max-width: 419.98px) { .classes li { padding: 20px; } .join { justify-items: stretch; } }

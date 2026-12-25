@@ -5,6 +5,7 @@
 import { ticketsOf } from "@/components/app/Support/tickets";
 import { can, ownMissions } from "@/lib/company";
 import { count } from "@/lib/missions";
+import { LIFE } from "@/lib/rules";
 import { brl } from "@/lib/themes";
 import { mineOf } from "@/lib/worker";
 import { reviews } from "@/services/missions";
@@ -16,16 +17,16 @@ const support = (s, who = "você") => ({ name: "Conversas com o suporte", value:
 function worker(data, s) {
   const mine = mineOf(data.missions);
   const given = mine.filter(({ me }) => me.storeRating > 0).length;
-  const extras = [s.camiseta, ...Object.values(s.mural || {}), ...Object.values(s.vida || {})].filter(Boolean).length;
+  const extras = [s.camiseta, ...Object.values(s.mural || {}), ...(LIFE ? Object.values(s.vida || {}) : [])].filter(Boolean).length;
   return {
     fields: [{ title: "Missões e lojas", href: "/autonomo/missoes", action: "Ver missões", items: [
       { name: "Horário de entrada e saída", value: some(mine.filter(({ me }) => timed(me)).length), none: "Nenhum registro", why: "Calcula o valor da missão. A loja dela também vê." },
       { name: "Avaliações que você recebeu", value: some(data.worker.done ? reviews(data).length : 0, "avaliação", "avaliações"), none: "Nenhuma", why: "Empresas em que você reservar veem a nota e o comentário." },
       { name: "Avaliações que você fez", value: some(given, "avaliação", "avaliações"), none: "Nenhuma", why: "Ajudam outras pessoas a conhecer a loja." },
-      { name: "Lojas que você não quer ver", value: some((s.lojasBloqueadas || []).length, "loja", "lojas"), none: "Nenhuma", why: "Tira as vagas delas da sua lista. A loja não é avisada." },
-      { name: "Vagas que você acompanha", value: some((s.aviseMe || []).length, "vaga", "vagas"), none: "Nenhuma", why: "Avisa quando abrir um lugar." },
+      { name: "Lojas que você não quer ver", value: some((s.lojasBloqueadas || []).length, "loja", "lojas"), none: "Nenhuma", why: "Tira as missões delas da sua lista. A loja não é avisada." },
+      { name: "Missões que você acompanha", value: some((s.aviseMe || []).length, "missão", "missões"), none: "Nenhuma", why: "Avisa quando abrir um lugar." },
       { name: "Valores em análise", value: some((data.holds || []).length, "valor", "valores"), none: "Nenhum", why: "Guarda o motivo e a sua contestação." },
-      ...(extras ? [{ name: "Camiseta, Comunidade e Vida", value: "Suas escolhas", why: "Fica só neste aparelho, na demonstração." }] : []),
+      ...(extras ? [{ name: LIFE ? "Camiseta, Comunidade e Vida" : "Camiseta e Comunidade", value: "Suas escolhas", why: "Fica só neste aparelho, na demonstração." }] : []),
       support(s),
     ] }],
     yes: ["Horário de entrada e saída na missão dela", "Avaliações que outras empresas fizeram"],

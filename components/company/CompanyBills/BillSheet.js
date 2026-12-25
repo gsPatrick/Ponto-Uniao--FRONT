@@ -44,7 +44,7 @@ export default function BillSheet({ bill: b, settings, flags, problem, onDo, onE
         <button type="button" onClick={() => onDo({ paper: "fatura" })}><Icon name="doc" />Ver fatura</button>
         {paid ? <button type="button" onClick={() => onDo({ paper: "recibo" })}><Icon name="check" />Comprovante</button> : <button type="button" onClick={onExport}><Icon name="download" />Planilha</button>}
         {paid && <button type="button" onClick={onExport}><Icon name="download" />Planilha</button>}
-        <button type="button" onClick={() => onDo({ dispute: true })}><Icon name="help" />Contestar</button>
+        {settings.conta !== "desativada" && <button type="button" onClick={() => onDo({ dispute: true })}><Icon name="help" />Contestar</button>}
       </div>
 
       <Problem problem={problem} onRetry={onExport} />

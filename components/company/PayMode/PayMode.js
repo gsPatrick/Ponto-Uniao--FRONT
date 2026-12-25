@@ -15,7 +15,7 @@ import styles from "./PayMode.module.css";
 
 const MODES = [
   { id: "fatura", icon: "doc", name: "Fatura, depois", text: "Você publica agora e paga no mês seguinte, só pelas horas trabalhadas.", done: "As próximas missões vão para a fatura." },
-  { id: "saldo", icon: "wallet", name: "Saldo, antes", text: "Cada unidade tem o próprio saldo. Ao publicar, sai o valor de todas as vagas. O que não for usado volta.", done: "As próximas missões usam o saldo da unidade." },
+  { id: "saldo", icon: "wallet", name: "Saldo, antes", text: "Cada unidade tem o próprio saldo. Ao publicar, sai o valor de todos os lugares. O que não for usado volta.", done: "As próximas missões usam o saldo da unidade." },
 ];
 
 export default function PayMode({ company, settings }) {

@@ -17,3 +17,15 @@
 .field [role="group"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 480px) { .field [role="group"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } .field [role="group"] button { padding-inline: 6px; } }
 @container (max-width: 400px) { .rows li > * > :first-child { display: none; } .rows li > * { flex-wrap: wrap; align-content: center; gap: 2px 12px; padding-inline: 8px; } .rows li > * > :nth-child(2) { flex: 1 1 8rem; } }
+/* Recarga à espera: em tela estreita, o texto usa a linha toda e o valor desce. */
+@container (max-width: 460px) { .waits li > button { flex-wrap: wrap; gap: 4px 12px; } .waits li > button > span:first-child { display: none; } .waits li > button > :nth-child(2) { flex: 1 1 100%; } .waits li > button > b { flex: 1; } }
+/* Uma recarga por dentro */
+.told { display: grid; gap: 6px; line-height: 1.45; overflow-wrap: anywhere; }
+.told h3 { font-weight: 700; font-size: 1.125rem; }
+.payto { display: grid; gap: 10px; }
+.payto > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.payto dt { color: var(--ink-soft); }
+.payto dd { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.play { display: grid; gap: 4px; text-align: center; font-size: var(--text-caption); color: var(--ink-soft); }
+.play > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+.play button { min-height: 44px; font-weight: 650; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }

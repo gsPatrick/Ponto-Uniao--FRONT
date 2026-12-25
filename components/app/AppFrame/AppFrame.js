@@ -13,6 +13,7 @@ import useBarColor from "@/hooks/useBarColor";
 import useKeyboard from "@/hooks/useKeyboard";
 import useUpdate from "@/hooks/useUpdate";
 import { inApp, route } from "@/lib/apps";
+import { startRules } from "@/services/rules";
 
 const Reader = dynamic(() => import("@/components/app/Reader/Reader"), { ssr: false });
 const TEXTS = { "/termos": "termos", "/privacidade": "privacidade", "/conta-propria": "contaPropria", "/#duvidas": "duvidas" };
@@ -22,6 +23,8 @@ export default function AppFrame() {
   const update = useUpdate();
   useKeyboard();
   useBarColor();
+  // Depois da primeira pintura: as regras que a equipe trocou passam a valer em todas as telas.
+  useEffect(startRules, []);
 
   useEffect(() => {
     const click = (e) => {

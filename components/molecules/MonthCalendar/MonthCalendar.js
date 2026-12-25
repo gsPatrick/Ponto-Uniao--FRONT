@@ -5,6 +5,11 @@ import styles from "./MonthCalendar.module.css";
 
 const WEEK = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
+/** O número que aparece também é lido: "Hoje, 9 de dezembro". */
+function says(day) {
+  const near = dayName(day);
+  return near.includes(",") ? near : `${near}, ${parse(day).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}`;
+}
 /**
  * Mês inteiro. O ponto marca dias com missão; dia bloqueado fica riscado; dia escolhido (picked) fica cheio.
  * month: "2026-12"; first e last: meses do começo e do fim; min: primeiro dia que dá para tocar; trim esconde as semanas que já passaram;
@@ -26,7 +31,7 @@ export default function MonthCalendar({ month, first, last, min, blocked = [], p
         {days.map((d, i) => {
           const [off, on, yes] = [blocked.includes(d), marked.includes(d), picked.includes(d)];
           return (
-            <button key={d} type="button" disabled={d < min} aria-pressed={off || yes} aria-label={`${dayName(d)}${on ? ", com missão" : off ? ", indisponível" : ""}`}
+            <button key={d} type="button" disabled={d < min} aria-pressed={off || yes} aria-label={`${says(d)}${on ? ", com missão" : off ? ", indisponível" : ""}`}
               className={`${off ? styles.off : ""} ${yes ? styles.yes : ""} ${on ? styles.on : ""} ${d === min ? styles.today : ""}`} style={i ? undefined : { gridColumnStart: parse(d).getDay() + 1 }} onClick={() => onPick(d)}>
               {parse(d).getDate()}
             </button>

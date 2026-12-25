@@ -17,4 +17,4 @@
 .soft a { font-weight: 650; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .bills:empty { display: none; }
 @media (max-width: 480px) { .big { font-size: min(2.25rem, calc(120vw / var(--n, 12))); } }
-@media (max-width: 340px) { .bills svg { display: none; } .bills a { grid-template-columns: minmax(0, 1fr); gap: 2px; } .bills .end { display: flex; justify-content: space-between; text-align: left; } }
+@media (max-width: 340px) { .bills svg { display: none; } .bills a { grid-template-columns: minmax(0, 1fr); gap: 2px; } .bills .end { display: flex; flex-wrap: wrap; justify-content: space-between; text-align: left; } .end em { white-space: normal; } }

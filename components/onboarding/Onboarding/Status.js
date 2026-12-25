@@ -6,6 +6,7 @@ import FilePick from "@/components/molecules/FilePick/FilePick";
 import PhotoPick from "@/components/molecules/PhotoPick/PhotoPick";
 import styles from "./Status.module.css";
 
+const ASK = "Veja o que precisa mudar e envie de novo.";
 const Demo = ({ children }) => <div className={styles.demo}><p>Demonstração: ninguém analisa de verdade ainda. Escolha o resultado para ver cada tela.</p><div>{children}</div></div>;
 const Check = ({ done, children }) => <li><BrandMark state={done ? "join" : "loading"} /><span>{children}<em>{done ? "Pronto" : "Em análise"}</em></span></li>;
 const Leave = ({ onClick }) => <button type="button" className={styles.leave} onClick={onClick}>Sair da conta</button>;
@@ -26,7 +27,7 @@ export function Analise({ d, save, flow, leave }) {
       <Demo>
         <Button onClick={() => save({ status: "aprovado" })}>Aprovar</Button>
         <Button variant="secondary" onClick={() => ask([fixes], fixText)}>{fixAsk}</Button>
-        <Button variant="secondary" onClick={() => ask(Object.keys(many), "Falta pouco. Veja o que precisa mudar.", many)}>Pedir várias correções</Button>
+        <Button variant="secondary" onClick={() => ask(Object.keys(many), ASK, many)}>Pedir várias correções</Button>
         <Button variant="secondary" onClick={() => save({ status: "recusado", motivo: "" })}>Recusar</Button>
       </Demo>
       <Leave onClick={leave} />
@@ -38,7 +39,7 @@ export function Analise({ d, save, flow, leave }) {
 export function Corrigir({ d, flow, fixes, pick, tried, go }) {
   return (
     <>
-      <p className={styles.text}>{d.motivo || flow.review.fixText}</p>
+      <p className={styles.text}>{d.motivo || (fixes.length === 1 && fixes[0].id === flow.review.fixes ? flow.review.fixText : ASK)}</p>
       <div className={fixes.length > 1 ? styles.fixes : styles.one}>
         {fixes.map(({ id, step, ready }) => {
           const why = d.motivos[id];
@@ -58,7 +59,7 @@ export function Corrigir({ d, flow, fixes, pick, tried, go }) {
   );
 }
 
-export function Recusado({ d, save, redo, flow, onReview, reviewing, leave }) {
+export function Recusado({ d, save, redo, flow, onReview, reviewing, leave, trap }) {
   return (
     <>
       <p className={styles.text}>{d.motivo || flow.review.refused}</p>
@@ -68,6 +69,7 @@ export function Recusado({ d, save, redo, flow, onReview, reviewing, leave }) {
           <p>{d.revisao ? "Pedido registrado. Uma pessoa da equipe vai olhar o seu caso." : "Peça para uma pessoa da equipe olhar de novo."}</p>
           <Button variant="secondary" status={reviewing} onClick={() => onReview(!d.revisao)}>{d.revisao ? "Retirar pedido" : "Pedir revisão"}</Button></section>
       </div>
+      {trap}
       <Demo><Button variant="secondary" onClick={() => save({ status: "analise", revisao: false })}>Voltar para a análise</Button></Demo>
       <Leave onClick={leave} />
     </>

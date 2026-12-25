@@ -1,5 +1,6 @@
 /** Campos e etapas do cadastro da empresa. */
 import { isCpf, isEmail, isFullName, isHiddenCpf, isMobile, isName, isPhone, maskCpf, maskPhone } from "@/lib/validate";
+import { BILLING } from "@/lib/rules";
 import { ADDRESS } from "../Onboarding/fields";
 import { makeKit } from "../Onboarding/kit";
 
@@ -19,17 +20,18 @@ export const kit = makeKit({
   // Pessoa digitada e não adicionada: a etapa avisa em vez de perder o que foi escrito.
   novoNome: { rule: (v) => !v.trim() },
   novoEmail: { rule: (v) => !v.trim() },
-  emailFatura: { label: "E-mail da fatura", from: "email", rule: isEmail, type: "email", maxLength: 80, error: MAIL_ERROR, autoComplete: "off" },
+  emailFatura: { get label() { return BILLING ? "E-mail da fatura" : "E-mail do financeiro"; }, from: "email", rule: isEmail, type: "email", maxLength: 80, error: MAIL_ERROR, autoComplete: "off" },
   pedido: { label: "Número do pedido", rule: () => true, optional: true, hint: "Opcional. Sai impresso na fatura.", maxLength: 30, autoComplete: "off" },
 });
 export { MAIL_ERROR };
 
+// A equipe troca saldo ou fatura pelo painel: o texto é lido na hora de mostrar.
 export const STEPS = [
   { id: "empresa", name: "Empresa", phrase: "Que bom ter vocês aqui.", fields: ["nome", "segmento", "telefone"] },
   { id: "responsavel", name: "Responsável", phrase: "Toda loja tem alguém.", fields: ["respNome", "respCpf", "respCelular"] },
   { id: "documentos", name: "Documentos", phrase: "Papel em dia.", fields: [], files: (d) => ["contrato", "frente", "verso", ...(d.vinculo === "socio" ? [] : ["procuracao"])] },
   { id: "unidade", name: "Unidade", phrase: "É aqui que a equipe chega.", fields: ["unidade", ...Object.keys(ADDRESS), "chegada"] },
   { id: "equipe", name: "Equipe", phrase: "Ninguém cuida sozinho.", fields: ["novoNome", "novoEmail"] },
-  { id: "cobranca", name: "Cobrança", phrase: "Uma fatura por mês.", fields: ["emailFatura", "pedido"] },
+  { id: "cobranca", get name() { return BILLING ? "Cobrança" : "Pagamento"; }, get phrase() { return BILLING ? "Uma fatura por mês." : "Você paga pelas horas feitas."; }, fields: ["emailFatura", "pedido"] },
   { id: "revisao", name: "Revisão", phrase: "Só falta conferir.", fields: [] },
 ];

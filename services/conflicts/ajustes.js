@@ -10,10 +10,12 @@ const conflicts = {
   testPush: ["sumiu", "Este aparelho saiu da lista. Desligue e ligue de novo.", 410],
   // Fim da conta
   deleteAccount: ["senha-incorreta", "Senha incorreta.", 422],
+  leaveCompany: ["unico-responsavel", "É a única pessoa com este papel, então não dá para remover nem trocar. Antes, torne outro gestor Responsável.", 422],
   askReview: ["ja-pedida", "Você já pediu a revisão. Acompanhe pela conversa."],
   // Suporte
   openTicket: ["limite", "Você abriu muitos pedidos hoje. Continue em um deles ou tente amanhã.", 429],
   answerTicket: ["encerrado", "Este pedido foi encerrado. Se o problema voltou, é só reabrir.", 422],
+  sendAttachment: ["fora-do-ar", "Não conseguimos guardar o arquivo agora. Tente de novo em instantes.", 502],
   closeTicket: ["nao-existe", LOST, 404],
   reopenTicket: ["nao-existe", LOST, 404],
   dropTicket: ["aberto", "Encerre o pedido antes de apagar.", 422],

@@ -2,7 +2,7 @@
 /**
  * Tudo sobre uma missão e o que dá para fazer nela. Vive em folha (celular) ou
  * em painel (computador). A ação fica presa no pé, sempre à vista.
- * onPick, quando existe, mostra outras vagas da mesma loja.
+ * onPick, quando existe, mostra outras missões da mesma loja.
  */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Counter from "@/components/atoms/Counter/Counter";
 import Icon from "@/components/atoms/Icon/Icon";
+import { docOf } from "@/components/app/ExtraDoc/docs";
 import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import SlideToReserve from "@/components/molecules/SlideToReserve/SlideToReserve";
 import siteRoles from "@/components/site/SiteRoles/roles";
@@ -22,7 +23,7 @@ import MissionReceipt from "@/components/worker/MissionReceipt/MissionReceipt";
 import StoreRating from "@/components/worker/StoreRating/StoreRating";
 import { DeniedState, ExtraAsk, TellStore } from "@/components/worker/StoreTalk/StoreTalk";
 import WorkerIssue from "@/components/worker/WorkerIssue/WorkerIssue";
-import { canConfirm, extraAsked, fullTime, leftOf, lostSeat, mapUrl, moment, problemOf } from "@/components/worker/WorkerMission/say";
+import { canConfirm, extraAsked, fullTime, leftOf, lostSeat, mapUrl, moment, problemOf, unconfirmedText } from "@/components/worker/WorkerMission/say";
 import useTick from "@/components/worker/WorkerMission/useTick";
 import { courseName } from "@/components/worker/WorkerTraining/WorkerTraining";
 import useAction from "@/hooks/useAction";
@@ -30,13 +31,17 @@ import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { missionIcs } from "@/lib/calendar";
 import download from "@/lib/download";
-import { agreed, confirmOpens, dayName, dayShort, hoursUntil, km, pay, role, shortDate, spanText, time } from "@/lib/missions";
+import { agreed, confirmOpens, dayName, dayShort, hoursUntil, km, pay, role, ruleOf, shortDate, spanText, time } from "@/lib/missions";
+import { lostTerm, notOpenYet, opensText, rowLimit, rowText, termOf } from "@/lib/booking";
 import { notify } from "@/lib/notify";
-import { CANCEL_UNTIL, CHECKIN_FROM, CONFIRM_FROM, CONFIRM_UNTIL, perkName } from "@/lib/rules";
+import { perkName } from "@/lib/rules";
+import { rulesNow } from "@/services/rules";
+import { horas } from "@/lib/regras-texto/escrever";
+import { classAt, saysClass } from "@/lib/classes";
 import { brl } from "@/lib/themes";
-import { available, clashOf, earned, isHidden, lowRating, missingCourses, missingSeal, needsMe, pixOf, qualifies } from "@/lib/worker";
+import { available, clashOf, earned, isHidden, lowRating, missingCourses, missingSeal, needsMe, pixOf, qualifies, reviewOf } from "@/lib/worker";
 import { act } from "@/services/act";
-import { cancelReservation, confirmPresence, ME, pauseOf, reserve } from "@/services/missions";
+import { cancelReservation, confirmPresence, ME, pauseOf, reserve, when } from "@/services/missions";
 import styles from "./MissionDetail.module.css";
 
 const HOLD = 1000;
@@ -88,6 +93,29 @@ function Missing({ mission, data, onTrain }) {
   );
 }
 
+/** Está com a equipe: diz o quê, sem parecer falha, e onde acompanhar. */
+function InReview({ review, mission, data, onTrain, onHelp }) {
+  if (review.kind === "conta") return (
+    <>
+      <p className={styles.state}><BrandMark state="loading" />Sua conta está em verificação</p>
+      <p className={styles.remind}>Por enquanto não dá para reservar. Se uma reserva sua for cancelada, você recebe um aviso.</p>
+      <Button full variant="secondary" onClick={onHelp}>Falar com o suporte</Button>
+    </>
+  );
+  const [next] = missingCourses(mission, data.worker.trainings);
+  const doc = review.kind === "documento";
+  return (
+    <>
+      <p className={styles.state}><BrandMark state={review.refused ? "empty" : "loading"} />{doc ? `${docOf("autonomo", review.id).name} ${review.refused ? "precisa de outro envio" : "em análise"}` : "Carteira de trabalho em análise"}</p>
+      <p className={styles.remind}>{!doc ? `A resposta sai até ${shortDate(review.ate)}. Se ela for aceita, você reserva sem fazer o curso.`
+        : review.refused ? "Depois da aprovação, você volta a reservar. As reservas que você já fez continuam, a não ser que você receba um aviso de cancelamento."
+          : "Recebemos o seu envio. Quando for aprovado, você volta a reservar. As reservas que você já fez continuam, a não ser que você receba um aviso de cancelamento."}</p>
+      {doc ? <Button full variant={review.refused ? "primary" : "secondary"} as={Link} href="/autonomo/documentos">{review.refused ? "Enviar de novo" : "Ver documentos"}</Button>
+        : <Button full variant="secondary" className={styles.wrap} onClick={() => onTrain(next)}>Fazer curso: {courseName(next)}</Button>}
+    </>
+  );
+}
+
 /** Lotada: um toque pede para ser avisada quando abrir lugar. */
 function Waitlist({ id }) {
   const [{ aviseMe, canalApp }, save] = useSettings();
@@ -103,12 +131,12 @@ function Waitlist({ id }) {
   );
 }
 
-function ConfirmPresence({ mission }) {
+function ConfirmPresence({ mission, me }) {
   const { run, status, problem } = useAction();
   const confirm = async () => { if (await run(() => act("confirmPresence", confirmPresence, mission.id))) notify("Presença confirmada. A loja já sabe."); };
   return (
     <>
-      <p className={styles.remind}>Confirme até {moment(mission, -CONFIRM_UNTIL)}. Sem isso, o lugar é liberado para outra pessoa. Não conta como falta.</p>
+      <p className={styles.remind}>Confirme até {moment(mission, -termOf(me, "CONFIRM_UNTIL"))}. Sem isso, você perde o lugar{unconfirmedText(me)}. Não conta como falta.</p>
       <Problem problem={problem} onRetry={confirm} />
       <Button full status={status} onClick={confirm}>Confirmar presença</Button>
     </>
@@ -135,7 +163,11 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
   const r = role(mission.role);
   const left = hoursUntil(mission);
   const clash = !mine && clashOf(mission, missions);
-  const late = left < CANCEL_UNTIL;
+  const lesson = !mine && classAt(mission, settings.turmas);
+  const term = (key) => termOf(mine, key); // as da reserva; sem reserva, as de agora
+  const checkin = ruleOf(mission, "CHECKIN_FROM");
+  const [seen, setSeen] = useState(() => rulesNow().version); // a regra que a pessoa leu nesta tela
+  const late = left < term("CANCEL_UNTIL");
   const taken = mission.people.length;
   const full = !mine && taken >= mission.seats && !live;
   const issue = problemOf(mission, mine);
@@ -146,7 +178,10 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
   const refused = !mine && mission.barred?.includes(ME);
   const gone = !mine && !live && left <= 0; // já começou
   const fit = qualifies(mission, data);
-  const free = !pause && !mine && !full && !refused && !gone && fit && !clash && !mission.canceled;
+  const early = !mine && notOpenYet(mission); // ainda não abriu para reservar
+  const row = !mine && !early && !clash && rowLimit(mission, missions, ME);
+  const review = !mine && reviewOf(mission, data, settings);
+  const free = !pause && !review && !early && !row && !mine && !full && !refused && !gone && fit && !clash && !lesson && !mission.canceled;
   const active = mine && !issue && ["reservada", "confirmada"].includes(mine.status) && !mission.canceled;
   const booked = missions.some((m) => m.place === mission.place && !m.canceled && m.people.some((p) => p.id === ME && ["reservada", "confirmada", "presente"].includes(p.status)));
 
@@ -156,9 +191,9 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
     onDone();
   };
   const book = async () => {
-    if (!(await run(() => act("reserve", (id) => { onAct?.(); reserve(id); }, mission.id)))) return false;
+    if (!(await run(() => act("reserve", (id) => { setSeen(rulesNow().version); reserve(id, seen, onAct); }, mission.id)))) return false;
     // Reservou perto da hora: a presença já nasce confirmada.
-    notify(left < CONFIRM_FROM ? "Reservada, com presença confirmada." : "Reservada. Esse lugar é seu.");
+    notify(left < rulesNow().values.CONFIRM_FROM ? "Reservada, com presença confirmada." : "Reservada. Esse lugar é seu.");
     timer.current = setTimeout(onDone, HOLD);
   };
 
@@ -169,13 +204,13 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
       {mission.perks?.length > 0 && <li><Icon name="gift" /><span>A loja oferece: {mission.perks.map(perkName).join(", ")}</span></li>}
     </ul>
   );
-  // Com problema, a tela mostra só o que resolve: sem outras vagas nem passo a passo.
+  // Com problema, a tela mostra só o que resolve: sem outras missões nem passo a passo.
   if (issue) return <div className={styles.root}>{facts}<WorkerIssue mission={mission} issue={issue} onAct={onAct} onDone={onDone} /></div>;
 
   return (
     <div className={styles.root}>
       {facts}
-      {lost && !mine && <p className={styles.remind}><strong>Você perdeu este lugar.</strong> Faltou confirmar a presença até {CONFIRM_UNTIL} horas antes, e ele foi liberado. Não conta como falta.{free && " Ainda há lugar: você pode reservar de novo."}</p>}
+      {lost && !mine && <p className={styles.remind}><strong>Você perdeu este lugar.</strong> Faltou confirmar a presença até {horas(lostTerm(mission, "CONFIRM_UNTIL"))} antes, e ele foi liberado. {lostTerm(mission, "PAUSE_UNCONFIRMED") > 0 ? "Suas reservas ficam suspensas por um tempo, mas não conta" : "Não conta"} como falta.{free && " Ainda há lugar: você pode reservar de novo."}</p>}
       {mine && !mission.canceled && <ExtraAsk mission={mission} me={mine} />}
       {(mine?.status === "barrada" || (mine?.status === "falta" && mine.denied?.decisao)) && <DeniedState mission={mission} me={mine} />}
       {mine?.status === "finalizada" && <MissionReceipt mission={mission} me={live || mine} pix={pixOf(data, mission.id)} />}
@@ -211,8 +246,8 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
         <div className={styles.about}>
           <h3>Do check-in ao Pix</h3>
           <ol className={styles.steps}>
-            {mine?.status !== "confirmada" && mine?.status !== "presente" && left > CONFIRM_FROM && <li>Confirme sua presença a partir de {confirmOpens(mission)}, e até {moment(mission, -CONFIRM_UNTIL)}. Sem isso, o lugar é liberado.</li>}
-            {mine?.status !== "presente" && <li>{left > CHECKIN_FROM ? `O check-in abre ${moment(mission, -CHECKIN_FROM)}, no Início.` : "O check-in está aberto, no Início."} Peça o código à loja.</li>}
+            {mine?.status !== "confirmada" && mine?.status !== "presente" && left > term("CONFIRM_FROM") && <li>Confirme sua presença a partir de {confirmOpens(mission, term("CONFIRM_FROM"))}, e até {moment(mission, -term("CONFIRM_UNTIL"))}. Sem isso, você perde o lugar.</li>}
+            {mine?.status !== "presente" && <li>{left > checkin ? `O check-in abre ${moment(mission, -checkin)}, no Início.` : "O check-in está aberto, no Início."} Peça o código à loja.</li>}
             <li>Faça o check-out {moment(mission, agreed(mission, mine))}. Quem sai antes recebe pelos minutos trabalhados.</li>
             <li>A loja confirma as horas e o valor entra no próximo repasse.</li>
           </ol>
@@ -220,7 +255,7 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
       )}
       {more.length > 0 && (
         <div className={styles.about}>
-          <h3>Mais vagas nesta loja</h3>
+          <h3>Mais missões nesta loja</h3>
           <ul className={styles.more}>{more.map((m) => <li key={m.id}><button type="button" onClick={() => onPick(m)}><RoleArt role={m.role} /><span><strong>{role(m.role).name}</strong>{dayShort(m.date)}, {time(m)}</span><b>{brl(pay(m))}</b></button></li>)}</ul>
         </div>
       )}
@@ -234,13 +269,13 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
               <p className={styles.state}><BrandMark state={["falta", "barrada"].includes(mine.status) ? "empty" : "join"} />{statusName(mission, mine)}</p>
               {mine.status === "falta" && (pause?.mission === mission.id ? (
                 <>
-                  <p className={styles.remind}>{mine.denied?.decisao ? "A equipe manteve a falta." : "A loja registrou que você não foi."} Suas reservas estão suspensas até {shortDate(pause.until)}.</p>
+                  <p className={styles.remind}>{!mine.denied?.decisao && "A loja registrou que você não foi. "}Suas reservas estão suspensas até {when(pause)}.</p>
                   <Button full as={Link} href="/autonomo/pausa">{pause.appeal || pause.denied ? "Ver justificativa" : "Ver e justificar"}</Button>
                 </>
               ) : !mine.denied?.decisao && <p className={styles.remind}>A loja registrou que você não foi. Se não foi isso, toque em Relatar problema.</p>)}
-              {canConfirm(mission, mine) && <ConfirmPresence mission={mission} />}
+              {canConfirm(mission, mine) && <ConfirmPresence mission={mission} me={mine} />}
               {active && (late
-                ? leftOf(mission, mine) > 0 && <p className={styles.remind}>{left > 0 ? `Faltam menos de ${CANCEL_UNTIL} horas` : "A missão já começou"}, então não dá mais para cancelar por aqui. Se algo aconteceu, avise a loja.</p>
+                ? leftOf(mission, mine) > 0 && <p className={styles.remind}>{left > 0 ? `Faltam menos de ${horas(term("CANCEL_UNTIL"))}` : "A missão já começou"}, então não dá mais para cancelar por aqui. Se algo aconteceu, avise a loja.</p>
                 : asking ? (
                   <div className={styles.ask}>
                     <p>Cancelar esta reserva? O lugar fica livre para outra pessoa.</p>
@@ -249,25 +284,30 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
                   </div>
                 ) : <Button variant="quiet" full onClick={() => setAsking(true)}>Cancelar reserva</Button>)}
             </>
-          ) : gone ? <p className={styles.remind}>Esta missão já começou. Veja outras vagas abertas.</p>
-            : refused ? <p className={styles.remind}>Esta empresa não está recebendo reservas suas. Há vagas em outras lojas.</p>
+          ) : gone ? <p className={styles.remind}>Esta missão já começou. Veja outras missões abertas.</p>
+            : refused ? <p className={styles.remind}>Esta empresa não está recebendo reservas suas. Há missões em outras lojas.</p>
+            : early ? <p className={styles.remind}>{opensText(mission)}{onSave && !saved && " Salve para achar fácil depois."}</p>
             : full ? <Waitlist id={mission.id} />
             : pause ? (
               <>
-                <p className={styles.remind}>Suas reservas estão suspensas até {shortDate(pause.until)}. Você pode salvar esta vaga para depois.</p>
+                <p className={styles.remind}>Suas reservas estão suspensas até {when(pause)}. Você pode salvar esta missão para depois.</p>
                 <Button full variant="secondary" as={Link} href="/autonomo/pausa">Ver motivo</Button>
               </>
             )
+            : review ? <InReview review={review} mission={mission} data={data} onTrain={onTrain} onHelp={() => setSheet("suporte")} />
             : !fit ? <Missing mission={mission} data={data} onTrain={onTrain} />
             : clash ? <p className={styles.remind}>Você já tem uma missão neste horário: {role(clash.role).name}, {fullTime(clash)}.</p>
+            : lesson ? <p className={styles.remind}>Você tem uma turma neste horário: {saysClass(lesson)}. Para reservar, cancele a inscrição.</p>
+            : row ? <p className={styles.remind}>{rowText(row)}</p>
               : (
                 <>
                   <SlideToReserve net onComplete={book} />
-                  {!late && <p className={styles.small}>Dá para cancelar até {CANCEL_UNTIL} horas antes.</p>}
+                  {!late && <p className={styles.small}>Dá para cancelar até {horas(term("CANCEL_UNTIL"))} antes.</p>}
                 </>
               )}
       </div>
       {sheet === "problema" && <SupportSheet kind="problema" where={`${r.name}, ${mission.place}. ${dayShort(mission.date)}`} onClose={() => setSheet("")} />}
+      {sheet === "suporte" && <SupportSheet kind="suporte" onClose={() => setSheet("")} />}
       {sheet === "seguro" && <Insurance mission={mission} onClose={() => setSheet("")} />}
       {sheet === "loja" && <HideSheet mission={mission} waits={missions.filter((m) => m.place === mission.place).map((m) => m.id)} booked={booked} onHide={onDone} onClose={() => setSheet("")} />}
     </div>

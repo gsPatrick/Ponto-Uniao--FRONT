@@ -1,6 +1,6 @@
 const DONE = "As horas já foram confirmadas.";
 const conflicts = {
-  publish: ["valor-diferente", "O valor por hora mudou. Confira o novo total e publique de novo."],
+  publish: ["regra-mudou", "O valor mudou. Confira o novo total e publique de novo."],
   saveModel: ["modelos-demais", "São até 100 modelos. Apague um para guardar outro.", 422],
   dropModel: ["nao-existe", "Não encontramos este modelo.", 404],
   editDetails: ["ja-comecou", "Esta missão já começou. Agora não dá para mudar.", 422],
@@ -15,7 +15,7 @@ const conflicts = {
   undoAbsent: ["situacao", "Esta pessoa não tem falta para desfazer.", 422],
   letIn: ["situacao", "A entrada desta pessoa já foi resolvida.", 422],
   letOut: ["situacao", "Esta pessoa não está na loja.", 422],
-  offerExtra: ["extra-pedida", "Você já pediu mais tempo a esta pessoa.", 422],
+  offerExtra: ["sem-disponibilidade", "A pessoa não tem disponibilidade neste horário.", 422],
   answerDenied: ["situacao", "Você já respondeu sobre esta entrada.", 422],
   ratePerson: ["ja-avaliou", "Você já avaliou esta pessoa.", 422],
   toggleFavorite: ["bloqueada", "Esta pessoa está bloqueada. Desbloqueie antes de favoritar.", 422],

@@ -1,6 +1,6 @@
 "use client";
 /**
- * SiteSteps: a rolagem leva o ponto da vaga até o pagamento.
+ * SiteSteps: a rolagem leva o ponto da missão até o pagamento.
  *
  * Ancoragem: o palco fica preso (sticky) enquanto a seção passa por trás.
  *            Nenhum ancestral pode ter overflow: hidden, senão ele solta.
@@ -9,13 +9,14 @@
  * Mobile:    desenho em cima, etapas embaixo, na mesma tela
  */
 import { useEffect, useRef, useState } from "react";
+import { useLive } from "@/lib/regras-agora";
 import styles from "./SiteSteps.module.css";
 
 const STEPS = [
   { title: "A loja publica", text: "Função, horário e valor já aparecem na missão." },
   { title: "Você reserva", text: "Compara a distância, o horário e o valor. Só aceita o que quiser." },
   { title: "Você faz o check-in", text: "Ao chegar, lê o QR Code da loja e começa." },
-  { title: "Você recebe", text: "A loja confirma as horas e o Pix cai no repasse da semana. Se preferir, antecipe." },
+  { title: "Você recebe", text: "A loja confirma as horas e o Pix cai no repasse da semana.", early: true },
 ];
 const LAST = STEPS.length - 1;
 const HEADER = 76;
@@ -29,6 +30,7 @@ const at = (t, k) => {
 };
 
 export default function SiteSteps() {
+  const fee = useLive().ADVANCE_FEE;
   const section = useRef(null);
   const dot = useRef(null);
   const trail = useRef(null);
@@ -67,7 +69,7 @@ export default function SiteSteps() {
   return (
     <section ref={section} id="como-funciona" className={styles.section}>
       <div className={styles.stage}>
-        <h2 className={styles.title}>Da vaga ao Pix.</h2>
+        <h2 className={styles.title}>Da missão ao Pix.</h2>
         <svg viewBox="0 0 114 92" className={`${styles.scene} ${active === LAST ? styles.joined : ""}`} aria-hidden="true">
           <path className={styles.path} d={PATH} />
           <path ref={trail} className={styles.trail} d={PATH} pathLength="1" />
@@ -80,7 +82,7 @@ export default function SiteSteps() {
           {STEPS.map((s, i) => (
             <li key={s.title} className={`${styles.step} ${i === active ? styles.active : ""}`}>
               <h3><button type="button" className={styles.name} aria-current={i === active ? "step" : undefined} onClick={() => goTo(i)}>{s.title}</button></h3>
-              <div className={styles.fold}><p>{s.text}</p></div>
+              <div className={styles.fold}><p>{s.text}{s.early && ` Se preferir, antecipe${fee ? ", com uma taxa" : ""}.`}</p></div>
             </li>
           ))}
         </ol>

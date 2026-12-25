@@ -2,10 +2,13 @@
  * Pedidos de suporte e a conversa de cada um. Nada aqui conhece a tela.
  *
  * settings.chamados: { id, tipo, assunto, texto, onde, data } e, depois da primeira
- * resposta, situacao e conversa: [{ de: "voce" | "suporte", texto, em, auto }].
+ * resposta, situacao e conversa: [{ de: "voce" | "suporte", texto, em, auto, anexos }].
+ * anexos: [{ id, tipo, nome, tamanho }], no pedido e em cada mensagem. O conteúdo fica em services/attachments.
  * As outras telas continuam gravando só o começo; o que falta vale "enviado", sem respostas.
  */
+import { attachText } from "@/lib/attach";
 import { clock, today } from "@/lib/missions";
+import { dropAttachments } from "@/services/attachments";
 
 export const STAGES = { enviado: "Enviado", atendimento: "Em atendimento", respondido: "Respondido", encerrado: "Encerrado" };
 export const stageOf = (c) => (STAGES[c.situacao] ? c.situacao : "enviado");
@@ -13,7 +16,9 @@ export const isOpen = (c) => c.stage !== "encerrado";
 export const stamp = () => { const d = new Date(); return `${today()}T${clock(d.getHours() + d.getMinutes() / 60)}`; };
 
 /** Mensagens na ordem: o texto do pedido e o que veio depois. */
-export const talkOf = (c) => [{ de: "voce", texto: c.texto, em: c.data }, ...(c.conversa || [])].filter((m) => m.texto);
+export const talkOf = (c) => [{ de: "voce", texto: c.texto, em: c.data, ...(c.anexos?.length && { anexos: c.anexos }) }, ...(c.conversa || [])].filter((m) => m.texto || m.anexos?.length);
+/** A última mensagem em uma linha, para a lista. */
+export const lastText = (c) => { const m = talkOf(c).at(-1); return m?.texto || attachText(m?.anexos); };
 const lastOf = (c) => talkOf(c).at(-1)?.em || c.data || "";
 
 /**
@@ -35,7 +40,12 @@ export function findTicket(settings, key) {
 
 /** Muda um pedido onde ele está gravado. change recebe o pedido como está agora. */
 export const editTicket = (store, { list, id }, change) => store.save({ [list]: store.get()[list].map((c) => (c.id === id ? { ...c, ...change(c) } : c)) });
-export const dropTicket = (store, { list, id }) => store.save({ [list]: store.get()[list].filter((c) => c.id !== id) });
+export function dropTicket(store, { list, id }) {
+  const old = store.get()[list].find((c) => c.id === id);
+  const ok = store.save({ [list]: store.get()[list].filter((c) => c.id !== id) });
+  if (ok !== false && old) dropAttachments(talkOf(old).flatMap((m) => m.anexos || []).map((a) => a.id));
+  return ok;
+}
 export const say = (store, ticket, message, situacao) => editTicket(store, ticket, (c) => ({ situacao, conversa: [...(c.conversa || []), { em: stamp(), ...message }] }));
 
 /** Demonstração: ninguém do outro lado, então a resposta diz isso. */

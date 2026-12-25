@@ -26,6 +26,7 @@ import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { ALL, byUnit, can, companyNotices, costMonths, isLive, monthCost, numbers, prepaid, roleOpen, seenBills, teamOf, toRate, unitsOf, walletOf } from "@/lib/company";
 import { ROLES, addDays, monthKey, monthName } from "@/lib/missions";
+import { BILLING } from "@/lib/rules";
 import { brl } from "@/lib/themes";
 import { Balance, Limit, Months, Rate, Today, Units } from "./Cards";
 import RolesSheet from "./RolesSheet";
@@ -64,7 +65,7 @@ export default function CompanyHome() {
   const worked = list.reduce((t, m) => t + m.people.reduce((x, p) => x + (p.hoursOk ? counted(m, p) : 0), 0), 0);
   // Quem começou ontem à noite e ainda está na loja também vem hoje.
   const team = [...teamOf(list, addDays(day, -1)).filter(({ m }) => isLive(m)), ...teamOf(list, day)];
-  const bill = money && seenBills(company.invoices, settings).find((f) => f.status === "Em aberto");
+  const bill = BILLING && money && seenBills(company.invoices, settings).find((f) => f.status === "Em aberto");
   const mission = open && every.find((m) => m.id === open);
   const whole = monthCost(every, day);
   // O sino só leva o que a pessoa pode ver e resolver.
@@ -119,7 +120,7 @@ export default function CompanyHome() {
                 </button></li>
               ))}
             </ul>}</Paged>
-          ) : <div className={styles.calm}><BrandMark state="join" /><p>Nenhuma hora para confirmar e nenhuma vaga urgente.</p></div>}
+          ) : <div className={styles.calm}><BrandMark state="join" /><p>Nenhuma hora para confirmar e nenhum lugar urgente.</p></div>}
         </section>}
         <div className={styles.today}><Today team={team} onMission={setOpen} /></div>
         </div>
@@ -135,7 +136,8 @@ export default function CompanyHome() {
         </section>}
 
         {money && <section className={`${styles.bill} ${styles.card}`}>
-          {prepaid(settings) ? <Balance units={unidades.filter((u) => unit === ALL || u.id === unit).map((u) => ({ ...u, value: walletOf(data, u.id) }))} /> : <>
+          {prepaid(settings) && <Balance units={unidades.filter((u) => unit === ALL || u.id === unit).map((u) => ({ ...u, value: walletOf(data, u.id) }))} />}
+          {!prepaid(settings) && <>
             <div>
               <h2 className={styles.label}>{monthName(monthKey(day))}, até agora</h2>
               <p className={styles.value} style={fit(done)}><Counter value={done} /></p>

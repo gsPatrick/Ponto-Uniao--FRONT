@@ -11,7 +11,7 @@ import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
-import { TOLERANCE } from "@/lib/rules";
+import { useRules } from "@/services/rules";
 import { finds, isSending, settledOnly } from "@/lib/worker";
 import { act } from "@/services/act";
 import { exportStatement, withdrawEarning } from "@/services/money";
@@ -23,14 +23,16 @@ import { Card, List, Money, PixRow } from "./parts";
 import styles from "./Extract.module.css";
 
 const KINDS = [["tudo", "Tudo"], ["repasse", "Repasses"], ["antes", "Antecipados"]];
-const FAQ = [
+/** Lida na hora: a equipe pode trocar as regras. */
+const faq = (rules) => [
   ["Quando o Pix cai?", "Uma vez por semana, com as missões que a loja já confirmou."],
-  ["Por que um valor está com a loja?", "Depois do check-out, a loja confere as horas. Quando ela confirma, o valor passa para o próximo Pix."],
-  ["Entrei depois ou saí antes. E agora?", `O valor segue as horas entre o check-in e o check-out. Até ${Math.round(TOLERANCE * 60)} minutos de diferença não mudam nada.`],
+  ["Por que um valor está a confirmar?", "Depois do check-out, a loja confere as horas. Quando ela confirma, ele fica disponível e entra no próximo Pix."],
+  ["Entrei depois ou saí antes. E agora?", `O valor segue as horas entre o check-in e o check-out. Até ${Math.round(rules.TOLERANCE * 60)} minutos de diferença não mudam nada.`],
   ["Algumas missões pagam adicional?", "Sim. A loja pode oferecer uma porcentagem a mais sobre a hora, por exemplo de madrugada ou no domingo. O valor da missão já mostra tudo somado."],
-  ["Antecipar tem taxa?", "A taxa aparece antes de você confirmar. Nesta demonstração, ela é zero."],
-  ["O Pix não saiu. E agora?", "O valor volta sozinho para o próximo Pix. Confira a sua chave no Resumo de Ganhos."],
-  ["Minha chave Pix está errada. E agora?", "Troque no Resumo de Ganhos, em Chave Pix, antes do dia do repasse."],
+  ["Antecipar tem taxa?", rules.ADVANCE_FEE ? `Sim, de ${rules.ADVANCE_FEE.toLocaleString("pt-BR")}% sobre o que você escolher. Você vê quanto custa, quanto recebe e até quando cai antes de confirmar.` : "Não. Você recebe o valor inteiro."],
+  ["A taxa ou o dia do Pix pode mudar?", "Pode, mas só para o que vier depois. O que já foi confirmado ou pedido continua como estava."],
+  ["O Pix foi devolvido. E agora?", "O valor volta sozinho para o próximo Pix. Confira a sua chave no Resumo de Ganhos."],
+  ["Minha chave Pix está errada. E agora?", "Troque no Resumo de Ganhos, em Chave Pix. A nova vale para todo Pix que ainda não foi enviado."],
 ];
 const FEW = 4;
 const paid = (list) => list.reduce((t, p) => t + p.total, 0);
@@ -39,7 +41,7 @@ const PAGE = 10;
 const CASES = 4;
 const DONE = { aceita: "Aceita", negada: "Não aceita" };
 /** O que a pessoa contestou e a resposta da equipe. Respondida, não dá mais para retirar. */
-function Cases({ list }) {
+function Cases({ list, off }) {
   const { run, problem } = useAction();
   const drop = async (c) => { if (await run(() => act("withdrawEarning", withdrawEarning, c.id))) notify("Contestação retirada."); };
   return (
@@ -50,7 +52,7 @@ function Cases({ list }) {
             <div><strong>{c.motivo}</strong><p>{role(c.item.role).name}, {shortDate(c.item.date)}. {DONE[c.situacao] ? `${DONE[c.situacao]}.` : `Em análise desde ${shortDate(c.data)}.`}</p>
               {c.situacao === "aceita" && c.credito > 0 && <p><b><Money value={c.credito} /></b> a mais, em um Pix próprio.</p>}
               {c.resposta && <p>{c.resposta}</p>}</div>
-            {!DONE[c.situacao] && <button type="button" onClick={() => drop(c)}>Retirar</button>}
+            {!DONE[c.situacao] && !off && <button type="button" onClick={() => drop(c)}>Retirar</button>}
           </li>
         ))}
       </ul>}</Paged>
@@ -68,13 +70,14 @@ export default function Extract({ data, settings, money, onSheet }) {
   const [open, setOpen] = useState(-1);
   const all = useAction();
   const doc = useAction();
+  const { values: rules } = useRules();
   const csv = (how, list, name) => how.run(() => act("exportStatement", exportStatement, name, list));
   const months = [...new Set(pixes.map((p) => monthKey(p.date)))];
   const q = query.trim();
   const list = pixes.filter((p) => (kind === "tudo" || (kind === "antes") === !!p.early) && (month === "todos" || monthKey(p.date) === month) && (!q || p.items.some((i) => finds({ ...i, unit: "" }, q))));
   const clear = () => { setQuery(""); setKind("tudo"); setMonth("todos"); };
   const flagged = (p) => settings.contestados.some((c) => c.pix === p.id && !DONE[c.situacao]);
-  // No informe entra só o que o banco confirmou.
+  // No informe entra só o que já foi enviado.
   const sure = settledOnly(pixes);
   const year = sure[0]?.date.slice(0, 4);
   const thisYear = sure.filter((p) => p.date.startsWith(year));
@@ -86,7 +89,7 @@ export default function Extract({ data, settings, money, onSheet }) {
           <Blank title="Seu primeiro Pix vai aparecer aqui." text="Cada repasse entra com a data, as missões que ele pagou e um comprovante para baixar." />
           {holds.length > 0 && <section className={styles.main}><HoldList holds={holds} onOpen={openHold} /></section>}
           <FirstSteps />
-          <section className={styles.main}><Openings title="Comece por estas vagas" /></section>
+          <section className={styles.main}><Openings title="Comece por estas missões" /></section>
         </div>
       ) : <section className={styles.main}>
         <HoldList holds={holds} onOpen={openHold} />
@@ -125,18 +128,18 @@ export default function Extract({ data, settings, money, onSheet }) {
             </dl>
             <Problem problem={doc.problem} onRetry={() => csv(doc, thisYear, `informe-${year}`)} />
             <Button full variant="secondary" status={doc.status} onClick={() => csv(doc, thisYear, `informe-${year}`)}>Baixar informe</Button>
-            {pixes.some(isSending) && <p className={styles.note}>O Pix em processamento entra quando o banco confirmar.</p>}
+            {pixes.some(isSending) && <p className={styles.note}>O Pix que ainda não foi enviado entra aqui depois do envio.</p>}
             <p className={styles.note}>Demonstração, sem valor fiscal.</p>
           </Card>
         )}
-        {!holds.some(isHeld) && <Card title="Quando um valor é retido"><HoldHelp holds={holds} items={money.items} next={data.next} /></Card>}
+        {!holds.some(isHeld) && <Card title="Quando um valor é retido"><HoldHelp holds={holds} items={money.items} next={{ ...data.next, date: money.next.date }} /></Card>}
         <Card title="Contestações">
-          {settings.contestados.length ? <Cases list={settings.contestados} /> : <p>Se um valor vier errado, você diz aqui qual missão e o que aconteceu.</p>}
-          {pixes.length > 0 && <Button full variant="quiet" onClick={() => onSheet({ id: "contestar" })}>Contestar um valor</Button>}
+          {settings.contestados.length ? <Cases list={settings.contestados} off={money.off} /> : <p>{money.off ? "Nenhuma contestação." : "Se um valor vier errado, você diz aqui qual missão e o que aconteceu."}</p>}
+          {pixes.length > 0 && !money.off && <Button full variant="quiet" onClick={() => onSheet({ id: "contestar" })}>Contestar um valor</Button>}
         </Card>
         <Card title="Dúvidas">
           <ul className={styles.faq}>
-            {FAQ.map(([ask, answer], i) => (
+            {faq(rules).map(([ask, answer], i) => (
               <li key={ask} className={i === open ? styles.open : ""}>
                 <h3><button type="button" aria-expanded={i === open} aria-controls={`pix-${i}`} onClick={() => setOpen(i === open ? -1 : i)}>{ask}<Icon name="down" size={18} /></button></h3>
                 <div id={`pix-${i}`} className={styles.answer}><p>{answer}</p></div>

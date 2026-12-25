@@ -13,10 +13,6 @@
 .news { display: grid; gap: 14px; }
 .news li { position: relative; padding-left: 26px; }
 .news li::before { content: ""; position: absolute; left: 0; top: 0.4em; width: 12px; height: 12px; border-radius: 99px; background: var(--accent); }
-.long { overflow-wrap: anywhere; }
-.pair { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; }
-.link { min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; font-variant-numeric: tabular-nums; }
-.link:disabled { color: var(--ink-soft); text-decoration: none; cursor: default; }
 .held { display: grid; gap: 10px; }
 .held li { padding: 14px 18px 6px; border-radius: 20px; background: var(--surface-2); overflow-wrap: anywhere; }
 .held a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }

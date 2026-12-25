@@ -13,3 +13,5 @@
 @keyframes nega { 25% { transform: translateX(-6px); } 60% { transform: translateX(4px); } }
 @media (max-width: 560px), (min-width: 861px) and (max-width: 1180px) { .root { grid-template-columns: auto minmax(0, 1fr); } .pick { grid-column: 1 / -1; } }
 .again { justify-self: start; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+/* Em coluna estreita, o botão desce, como no celular. */
+@container (max-width: 430px) { .root { grid-template-columns: auto minmax(0, 1fr); } .pick { grid-column: 1 / -1; } }

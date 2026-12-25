@@ -54,7 +54,7 @@ export default function PersonSheet({ id, name, onClose }) {
       <Sheet title="Perfil" onClose={onClose}>
         <div className={styles.root}>
           <div className={styles.who}>
-            <Avatar name={card.name} src={photoOf(card)} className={styles.face} />
+            <Avatar name={card.name} src={gone ? "" : photoOf(card)} className={styles.face} />
             <h3>{card.name}</h3>
             {can(settings, "publicar") && !blocked && !gone && (
               <button type="button" className={styles.like} aria-pressed={favorite} aria-label={favorite ? "Tirar dos favoritos" : "Favoritar"} onClick={like}><Icon key={String(favorite)} name="heart" size={26} /></button>

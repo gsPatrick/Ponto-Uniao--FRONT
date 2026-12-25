@@ -11,6 +11,8 @@ import useSettings from "@/hooks/useSettings";
 import useAction from "@/hooks/useAction";
 import Problem from "@/components/app/Problem/Problem";
 import { VERSION } from "@/components/app/OldApp/version";
+import AttachField, { pasteInto } from "@/components/app/Support/AttachField";
+import useAttachments from "@/components/app/Support/useAttachments";
 import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
 import styles from "./Sheets.module.css";
@@ -50,7 +52,7 @@ const SUBJECTS = {
     problema: ["Horas erradas", "Falta de segurança", "Fui maltratado", "A loja cancelou"],
   },
   empresa: {
-    suporte: ["Fatura", "Cadastro", "Aplicativo", "Outro assunto"],
+    suporte: ["Pagamento", "Cadastro", "Aplicativo", "Outro assunto"],
     problema: ["Ninguém reservou", "A pessoa não veio", "Horas erradas", "Conduta ou segurança"],
   },
 };
@@ -61,9 +63,10 @@ export function SupportSheet({ kind, where = "", onClose }) {
   const { run, status, problem } = useAction();
   const [subject, setSubject] = useState("");
   const [text, setText] = useState("");
-  const ready = subject && text.trim().length > 9;
-  const open = () => mustSave(store.save({ chamados: [{ id: Date.now(), tipo: kind, assunto: subject, texto: text.trim(), onde: where, data: today() }, ...store.get().chamados] }));
-  const send = async (close) => { if (ready && await run(() => act("openTicket", open))) { notify("Pedido enviado. Acompanhe em Ajuda."); close(); } };
+  const files = useAttachments();
+  const ready = subject && text.trim().length > 9 && !files.waiting && !files.failed;
+  const open = () => mustSave(store.save({ chamados: [{ id: Date.now(), tipo: kind, assunto: subject, texto: text.trim(), onde: where, data: today(), ...(files.ready.length && { anexos: files.ready }) }, ...store.get().chamados] }));
+  const send = async (close) => { if (ready && await run(() => act("openTicket", open))) { files.sent(); notify("Pedido enviado. Acompanhe em Ajuda."); close(); } };
   return (
     <Sheet title={kind === "problema" ? "Relatar problema" : "Falar com o suporte"} onClose={onClose}>
       {(close) => (
@@ -74,11 +77,12 @@ export function SupportSheet({ kind, where = "", onClose }) {
           </div>
           <div className={styles.area}>
             <label htmlFor={id}>O que aconteceu?</label>
-            <textarea id={id} rows={5} maxLength={800} value={text} onChange={(e) => setText(e.target.value)} />
+            <textarea id={id} rows={5} maxLength={800} value={text} onChange={(e) => setText(e.target.value)} onPaste={pasteInto(files)} />
           </div>
+          <AttachField files={files} disabled={status !== "idle"} />
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full type="submit" status={status} disabled={!ready} className={ready ? "" : styles.off}>Enviar</Button>
-          <p className={styles.note}>{ready ? "Você acompanha a resposta em Ajuda. Demonstração: ninguém recebe ainda." : "Escolha um assunto e escreva pelo menos 10 letras."}</p>
+          <p className={styles.note}>{subject && text.trim().length > 9 ? "Você acompanha a resposta em Ajuda. Demonstração: ninguém recebe ainda." : "Escolha um assunto e escreva pelo menos 10 letras."}</p>
         </form>
       )}
     </Sheet>

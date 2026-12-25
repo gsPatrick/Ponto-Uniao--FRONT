@@ -7,7 +7,7 @@ export default function Avatar({ name, src, className = "" }) {
   return (
     <span className={`${styles.avatar} ${className}`} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src ? <img key={src.length} src={src} alt="" draggable={false} /> : <span>{initials(name)}</span>}
+      {src ? <img key={src.length} src={src} alt="" draggable={false} /> : <span data-initials={initials(name)} />}
     </span>
   );
 }

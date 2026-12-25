@@ -76,6 +76,11 @@
   .sub { display: none; }
 }
 @media (min-width: 701px) and (max-width: 1180px) { .quick li > * { flex-direction: column; justify-content: center; gap: 8px; min-height: 120px; text-align: center; } }
+/* O cartão olha a própria largura: sem espaço ao lado do ícone, o nome vai para baixo dele. */
+@media (min-width: 1181px) {
+  .quick li { container-type: inline-size; }
+  @container (max-width: 15rem) { .quick li > * { flex-direction: column; justify-content: center; gap: 8px; min-height: 120px; padding: 14px 12px; text-align: center; } }
+}
 @media (max-width: 700px) {
   .money, .steps, .numbers, .pays { padding: 22px; border-radius: 28px; }
   .value { font-size: 2.75rem; }

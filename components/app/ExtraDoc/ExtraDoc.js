@@ -1,6 +1,7 @@
 "use client";
 /** ExtraDoc: o documento que falta, no alto de Documentos. Diz por que, até quando, e recebe o arquivo. */
 import { useState } from "react";
+import Link from "next/link";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import FilePick from "@/components/molecules/FilePick/FilePick";
@@ -41,10 +42,10 @@ export default function ExtraDoc({ area }) {
       <div className={styles.lead}>
         <BrandMark key={`${sent}${status}`} state={sent || status === "loading" ? "loading" : "empty"} />
         <div role="status">
-          <h2>{sent ? "Documento em análise" : refused ? "Precisamos de outro envio" : "Precisamos de um documento"}</h2>
+          <h2>{sent ? "Documento em análise" : ask.suporte ? "Documento não aceito" : refused ? "Precisamos de outro envio" : "Precisamos de um documento"}</h2>
           <p>{sent ? `${doc.name}, enviado em ${shortDate(ask.enviado)}. Você não precisa fazer nada agora.` : refused ? `${doc.name}${ask.enviado ? `, enviado em ${shortDate(ask.enviado)},` : ""} não foi aceito.` : ask.motivo}</p>
-          {refused && <p><strong>Motivo: </strong>{ask.motivo}</p>}
-          {!sent && ask.ate && <p className={styles.until}>{late ? `O prazo terminou em ${shortDate(ask.ate)}. Envie assim que puder.` : `Envie até ${shortDate(ask.ate)}.`}</p>}
+          {refused && <p>{!ask.suporte && <strong>Motivo: </strong>}{ask.motivo}</p>}
+          {!sent && !ask.suporte && ask.ate && <p className={styles.until}>{late ? `O prazo terminou em ${shortDate(ask.ate)}. Envie assim que puder.` : `Envie até ${shortDate(ask.ate)}.`}</p>}
         </div>
       </div>
       {sent ? (
@@ -55,6 +56,8 @@ export default function ExtraDoc({ area }) {
             <Button variant="quiet" onClick={() => { store.save({ docPedido: { ...ask, situacao: "", recusado: true, motivo: "A imagem enviada não estava legível." } }); notify("Outro envio foi pedido."); }}>Pedir outro</Button>
           </div>
         </div>
+      ) : ask.suporte ? (
+        <div className={styles.side}><Button full as={Link} href={`/${area}/configuracoes?topico=ajuda`}>Falar com o suporte</Button></div>
       ) : (
         <form className={styles.side} noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
           {doc.photo ? <PhotoPick label={doc.name} hint={doc.hint} value={file} onPick={pick} camera="user" round missing={tried} />

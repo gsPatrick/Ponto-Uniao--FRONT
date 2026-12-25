@@ -12,9 +12,12 @@ import Problem from "@/components/app/Problem/Problem";
 import { canCheckIn, extraAsked, extraClash, fullTime, leftOf, moment, nameOf } from "@/components/worker/WorkerMission/say";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
-import { hoursUntil, role, spanText } from "@/lib/missions";
+import useSettings from "@/hooks/useSettings";
+import { classAt, saysClass } from "@/lib/classes";
+import { hoursUntil, role, ruleOf, spanText } from "@/lib/missions";
 import { notify } from "@/lib/notify";
-import { CANCEL_UNTIL, DENIED, TOLERANCE } from "@/lib/rules";
+import { termOf } from "@/lib/booking";
+import { DENIED } from "@/lib/rules";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { answerDenied, answerExtra, ME, reportDenied, teamDecidesDenied, warnLate } from "@/services/missions";
@@ -39,7 +42,7 @@ function LateSheet({ mission, late, onClose }) {
           <div className={styles.field}><h3>Quanto tempo, mais ou menos?</h3>
             <Chips label="Tempo de atraso" options={LATE.map((n) => [n, `${n} min`])} value={min} onChange={setMin} />
             {tried && !min && <p className={styles.error} role="alert">Escolha um tempo.</p>}</div>
-          <p className={styles.soft}>O horário da missão não muda. Passando de {spanText(TOLERANCE)} de atraso, o valor conta a partir do seu check-in.</p>
+          <p className={styles.soft}>O horário da missão não muda. Passando de {spanText(ruleOf(mission, "TOLERANCE"))} de atraso, o valor conta a partir do seu check-in.</p>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full status={status} onClick={() => send(close)}>Avisar a loja</Button>
           {mission.company !== "modelo" && <p className={styles.soft}>Demonstração: esta loja é um exemplo e não recebe o aviso.</p>}
@@ -80,7 +83,7 @@ function DeniedSheet({ mission, onDenied, onClose }) {
 /** Botões de aviso. O atraso abre quando o prazo para cancelar fecha; a entrada negada, com o check-in. */
 export function TellStore({ mission, me, onDenied }) {
   const [sheet, setSheet] = useState("");
-  const late = me.status === "confirmada" && !mission.canceled && hoursUntil(mission) <= CANCEL_UNTIL && leftOf(mission, me) > 0;
+  const late = me.status === "confirmada" && !mission.canceled && hoursUntil(mission) <= termOf(me, "CANCEL_UNTIL") && leftOf(mission, me) > 0;
   if (!late && !sheet) return null;
   return (
     <div className={styles.tell}>
@@ -98,6 +101,7 @@ export function TellStore({ mission, me, onDenied }) {
 /** Pedido de hora extra: a loja pede, a pessoa decide. Depois da resposta, mostra o que ficou combinado. */
 export function ExtraAsk({ mission: m, me }) {
   const { missions } = useDemo();
+  const [{ turmas }] = useSettings();
   const { run, problem } = useAction();
   if (!me.extra || !["reservada", "confirmada", "presente"].includes(me.status)) return null;
   const { hours, stage } = me.extra;
@@ -106,15 +110,17 @@ export function ExtraAsk({ mission: m, me }) {
   if (stage === "recusada") return <p className={styles.told}><Icon name="clock" /><span>Você preferiu não ficar mais tempo. Vale o horário combinado.</span></p>;
   if (!extraAsked(m, me)) return m.canceled ? null : <p className={styles.told}><Icon name="clock" /><span>O pedido de mais {span} venceu sem resposta. Vale o horário combinado.</span></p>;
   const clash = extraClash(m, me, missions);
+  const lesson = !clash && classAt({ ...m, hours: m.hours + hours }, turmas);
   const answer = async (ok) => { if (await run(() => act("answerExtra", answerExtra, m.id, ok))) notify(ok ? "Combinado. O novo horário já vale." : "Tudo certo. Vale o horário combinado."); };
   return (
     <section className={styles.extra} aria-label="Pedido de hora extra">
       <h3>A loja pediu mais {span}</h3>
       <p>Você sairia {moment(m, m.hours + hours)}, e receberia mais {brl(hours * m.rate)}. A escolha é sua, e recusar não conta como falta.</p>
-      {clash && <p><strong>Atenção:</strong> bate com a sua missão de {role(clash.role).name}, {fullTime(clash)}.</p>}
+      {clash && <p><strong>Você já tem uma missão neste horário:</strong> {role(clash.role).name}, {fullTime(clash)}. Para ficar mais, cancele a outra antes.</p>}
+      {lesson && <p><strong>Você tem uma turma neste horário:</strong> {saysClass(lesson)}. Para ficar mais, cancele a inscrição antes.</p>}
       <Problem problem={problem} />
       <div className={styles.pair}>
-        <button type="button" className={styles.yes} onClick={() => answer(true)}>Quero ficar</button>
+        {!clash && !lesson && <button type="button" className={styles.yes} onClick={() => answer(true)}>Quero ficar</button>}
         <button type="button" onClick={() => answer(false)}>Não quero</button>
       </div>
     </section>

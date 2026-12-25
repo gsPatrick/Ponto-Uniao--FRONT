@@ -17,8 +17,8 @@ import styles from "./Sheets.module.css";
 const STEP = 50;
 const PAGE = 10;
 
-/** `fresh` são os que ainda não tinham sido vistos quando a folha abriu. */
-export function NoticesSheet({ area, list, fresh, onMission, onClose }) {
+/** `fresh` são os que ainda não tinham sido vistos quando a folha abriu. `onTurnOn` só vem com o sino desligado nas configurações. */
+export function NoticesSheet({ area, list, fresh, onTurnOn, onMission, onClose }) {
   return (
     <Sheet title="Avisos" onClose={onClose}>
       {list.length ? (
@@ -28,7 +28,8 @@ export function NoticesSheet({ area, list, fresh, onMission, onClose }) {
             return <li key={n.id} style={{ "--i": i }}>{n.mission ? <button type="button" onClick={() => onMission(n.mission)}>{body}</button> : <div>{body}</div>}</li>;
           })}
         </ul>}</Paged>
-      ) : <p>Nenhum aviso por aqui.</p>}
+      ) : onTurnOn ? <><p><strong>O sino está desligado.</strong> Enquanto isso, nenhum aviso aparece aqui.</p><Button full onClick={onTurnOn}>Ligar o sino</Button></>
+        : <p>Nenhum aviso por aqui.</p>}
       <Link href={`/${area}/configuracoes?topico=avisos`} className={styles.link}>Escolher o que receber</Link>
     </Sheet>
   );

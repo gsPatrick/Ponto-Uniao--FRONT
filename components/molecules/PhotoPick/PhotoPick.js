@@ -15,7 +15,7 @@ import styles from "./PhotoPick.module.css";
 
 const MIN = 400; // abaixo disso as letras do documento não ficam legíveis
 
-export default function PhotoPick({ label, hint, value, onPick, camera = "environment", round = false, flip = false, missing, sent, busy: sending, hold, fault, onRetry }) {
+export default function PhotoPick({ label, hint, value, onPick, camera = "environment", round = false, flip = false, missing, sent, busy: sending, hold, fault, onRetry, retryName = "Tentar de novo" }) {
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
@@ -60,7 +60,7 @@ export default function PhotoPick({ label, hint, value, onPick, camera = "enviro
       <div className={styles.text}>
         <strong>{label}</strong>
         <p id={`${id}-n`} role={note ? "alert" : sending ? "status" : undefined} className={note ? styles.error : ""}>{note || said}</p>
-        {fault && !error && onRetry && <button type="button" className={styles.again} onClick={onRetry}>Tentar de novo</button>}
+        {fault && !error && onRetry && <button type="button" className={styles.again} onClick={onRetry}>{retryName}</button>}
         <div className={styles.picks}>
           {inside
             ? <button ref={opener} type="button" className={styles.main} onClick={() => { setError(""); setLive(true); }}><Icon name="camera" size={18} />{had ? "Tirar outra" : "Tirar foto"}</button>

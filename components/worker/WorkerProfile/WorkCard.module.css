@@ -1,0 +1,12 @@
+.card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px 20px; margin-top: 16px; padding: clamp(20px, 2vw, 32px); border-radius: 28px; background: var(--surface); }
+.card > svg { font-size: 52px; }
+.card h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1.2; }
+.card p { margin-top: 4px; max-width: 70ch; color: var(--ink-soft); overflow-wrap: anywhere; }
+.card > :nth-child(3) { grid-column: 1 / -1; }
+.roles { display: grid; gap: 4px 16px; border: 0; padding: 0; }
+.roles legend { margin-bottom: 8px; font-weight: 700; }
+.error { color: var(--bad); font-weight: 650; }
+.note { font-size: var(--text-caption); color: var(--ink-soft); }
+@container (min-width: 760px) { .card { grid-template-columns: auto minmax(0, 1fr) auto; } .card > :nth-child(3) { grid-column: auto; } }
+.warn { padding: 16px 18px; border-radius: var(--radius-sm); background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); overflow-wrap: anywhere; }
+.warn strong { display: block; }

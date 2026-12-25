@@ -71,7 +71,7 @@ export default function CompanyMissions() {
   const [job, setJob] = useState(ALL);
   const [day, setDay] = useState(null);
   const [month, setMonth] = useState(ALL); // só em Encerradas
-  const [lack, setLack] = useState(false); // só as que ainda têm vaga
+  const [lack, setLack] = useState(false); // só as que ainda têm lugar
   const [picked, setPicked] = useState(params.get("missao"));
   const [kept, setKept] = useState(params.get("missao")); // a missão aberta não some do painel quando muda de aba
   const [sheet, setSheet] = useState(!!params.get("missao"));
@@ -126,7 +126,7 @@ export default function CompanyMissions() {
   );
 
   const nothing = {
-    proximas: day ? `Nenhuma missão ${lack ? "com vaga " : ""}em ${dayShort(day).toLowerCase()}.` : lack ? "Todos os lugares estão ocupados." : null,
+    proximas: day ? `Nenhuma missão ${lack ? "com lugar " : ""}em ${dayShort(day).toLowerCase()}.` : lack ? "Todos os lugares estão ocupados." : null,
     conferir: null, encerradas: null,
   }[tab];
   const calm = {
@@ -153,8 +153,8 @@ export default function CompanyMissions() {
           {tab === "proximas" && (
             <div className={grid.days}>
               <DayStrip label="Escolha o dia" days={days} selected={day} on={days.filter(full)} dim={(d) => !on(d).length} onPick={(d) => narrow(setDay)(d === day ? null : d)}
-                tag={(d) => (!on(d).length ? "Livre" : !starts(d).length ? `Até ${endsAt(on(d)[0])}` : lacking(d) ? plural(lacking(d), "vaga", "vagas") : full(d) ? "Cheio" : "Hoje")}
-                hint={(d) => (on(d).length ? `${count(on(d).length)}, ${lacking(d) ? plural(lacking(d), "vaga aberta", "vagas abertas") : "sem vaga aberta"}` : "sem missões")} />
+                tag={(d) => (!on(d).length ? "Livre" : !starts(d).length ? `Até ${endsAt(on(d)[0])}` : lacking(d) ? plural(lacking(d), "lugar", "lugares") : full(d) ? "Cheio" : "Hoje")}
+                hint={(d) => (on(d).length ? `${count(on(d).length)}, ${lacking(d) ? plural(lacking(d), "lugar aberto", "lugares abertos") : "sem lugar aberto"}` : "sem missões")} />
             </div>
           )}
           <div className={styles.bar}>
@@ -164,7 +164,7 @@ export default function CompanyMissions() {
             </div>
             {(tab === "proximas" ? day || next.length > 0 : tab === "encerradas") && <div className={`${styles.acts} ${tab === "encerradas" ? styles.past : ""}`}>
               {tab === "proximas" && day && <button type="button" className={grid.link} onClick={() => narrow(setDay)(null)}>Todos os dias</button>}
-              {tab === "proximas" && next.length > 0 && <button type="button" className={styles.toggle} aria-pressed={lack} onClick={() => narrow(setLack)(!lack)}>Só com vaga</button>}
+              {tab === "proximas" && next.length > 0 && <button type="button" className={styles.toggle} aria-pressed={lack} onClick={() => narrow(setLack)(!lack)}>Só com lugar</button>}
               {tab === "encerradas" && months.length > 1 && <Select label="Mês" value={month} onChange={narrow(setMonth)} options={[[ALL, "Meses"], ...months.map((k) => [k, monthName(k)])]} />}
               {tab === "encerradas" && list.length > 0 && <button type="button" className={styles.toggle} aria-disabled={sheetFile.on("planilha") !== "idle"} onClick={save}><Icon name="download" />Planilha</button>}
             </div>}

@@ -9,6 +9,7 @@
 import { useState } from "react";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import useReveal from "@/hooks/useReveal";
+import { useLive } from "@/lib/regras-agora";
 import QUESTIONS from "./questions";
 import styles from "./SiteFaq.module.css";
 
@@ -16,6 +17,7 @@ const GROUPS = [{ id: "trabalhar", name: "Quero trabalhar" }, { id: "empresa", n
 
 export default function SiteFaq() {
   const [section, seen] = useReveal();
+  useLive();
   const [group, setGroup] = useState("trabalhar");
   const [open, setOpen] = useState(0);
 

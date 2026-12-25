@@ -8,15 +8,12 @@ import useInstall from "@/hooks/useInstall";
 import useOnline from "@/hooks/useOnline";
 import { APPS } from "@/lib/apps";
 import { notify } from "@/lib/notify";
-import { isOld } from "@/components/app/OldApp/version";
-import useSettings from "@/hooks/useSettings";
 import styles from "./AppCard.module.css";
 
 export default function AppCard() {
   const { area } = useShell();
   const { device } = useInstall(area);
   const online = useOnline();
-  const [{ appMinimo }] = useSettings();
   const [busy, setBusy] = useState(false);
   const app = APPS[area];
   const look = async () => {
@@ -33,12 +30,11 @@ export default function AppCard() {
   };
   if (!device) return null;
   const inside = device === "app";
-  const old = isOld(appMinimo);
   return (
     <section className={styles.card}>
       <img src={`/icones/${area}-192.png`} alt="" width={72} height={72} />
-      <p><strong>{app.short}</strong>{old ? "Esta versão é antiga e parou de funcionar. Atualize para continuar." : inside ? "Instalado neste aparelho. As versões novas entram sozinhas." : "Você está no navegador. O aplicativo abre direto da tela inicial."}</p>
-      {old ? <Button onClick={() => window.location.reload()}>Atualizar agora</Button> : inside ? <Button variant="secondary" status={busy ? "loading" : "idle"} disabled={!online} onClick={look}>Procurar atualização</Button>
+      <p><strong>{app.short}</strong>{inside ? "Instalado neste aparelho. As versões novas entram sozinhas." : "Você está no navegador. O aplicativo abre direto da tela inicial."}</p>
+      {inside ? <Button variant="secondary" status={busy ? "loading" : "idle"} disabled={!online} onClick={look}>Procurar atualização</Button>
         : <Button as={Link} href={app.path}>Baixar o aplicativo</Button>}
     </section>
   );

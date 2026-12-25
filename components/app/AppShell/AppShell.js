@@ -24,6 +24,8 @@ import AccountMenu from "@/components/app/AccountMenu/AccountMenu";
 import Bar from "@/components/app/Bar/Bar";
 import Disabled from "@/components/app/Disabled/Disabled";
 import { docOf, inReview } from "@/components/app/ExtraDoc/docs";
+import OldApp from "@/components/app/OldApp/OldApp";
+import { isOld } from "@/components/app/OldApp/version";
 import Farewell from "@/components/app/Farewell/Farewell";
 import { PageHead } from "@/components/app/Page/Page";
 import AutoPush from "@/components/app/Push/AutoPush";
@@ -31,9 +33,12 @@ import { PushInvite } from "@/components/app/Push/Push";
 import Refused, { useRefused } from "@/components/app/Refused/Refused";
 import SessionEnd from "@/components/app/SessionEnd/SessionEnd";
 import Lost from "@/components/app/Lost/Lost";
+import { sawRules } from "@/lib/regras-vistas";
+import { owesTerms } from "@/components/app/Terms/now";
 import Terms from "@/components/app/Terms/Terms";
 import { BlockedBar } from "@/components/company/Blocked/Blocked";
 import NoAccess, { askText } from "@/components/company/NoAccess/NoAccess";
+import useOnline from "@/hooks/useOnline";
 import useDraft from "@/hooks/useDraft";
 import useDemo from "@/hooks/useDemo";
 import usePrefs from "@/hooks/usePrefs";
@@ -42,9 +47,9 @@ import useTrouble from "@/hooks/useTrouble";
 import useTheme from "@/hooks/useTheme";
 import { closeSession, route } from "@/lib/apps";
 import { ACCESS, actor, can, prepaid } from "@/lib/company";
-import { LEGAL_VERSION } from "@/lib/legal/meta";
-import { shortDate } from "@/lib/missions";
+import { shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
+import { useRules } from "@/services/rules";
 import { companyDraft, workerDraft } from "@/services/onboarding";
 import { ME } from "@/services/missions";
 import { setTrouble } from "@/services/trouble";
@@ -70,7 +75,7 @@ const AREAS = {
     { href: "/empresa", name: "Início", icon: "home" },
     { href: "/empresa/missoes", name: "Missões", icon: "list" },
     { href: "/empresa/nova", name: "Publicar", icon: "plus", need: "publicar" },
-    { href: "/empresa/faturas", name: "Faturas", icon: "wallet", need: "dinheiro" },
+    { href: "/empresa/faturas", name: "Saldo", bill: "Faturas", icon: "wallet", need: "dinheiro" },
     { href: "/empresa/conta", name: "Conta", icon: "user" },
     { href: "/empresa/configuracoes", name: "Configurações", icon: "settings", extra: true },
   ],
@@ -79,7 +84,7 @@ const AREAS = {
 /** Telas que não estão no menu e o item a que pertencem. */
 const HOME = {
   "/autonomo/pausa": "/autonomo", "/autonomo/documentos": "/autonomo/perfil", "/autonomo/camiseta": "/autonomo/perfil",
-  "/autonomo/comunidade": "/autonomo/perfil", "/autonomo/vida": "/autonomo/perfil", "/empresa/documentos": "/empresa/conta",
+  "/autonomo/comunidade": "/autonomo/perfil", "/autonomo/vida": "/autonomo/perfil", "/autonomo/regras": "/autonomo/configuracoes", "/empresa/regras": "/empresa/configuracoes", "/empresa/documentos": "/empresa/conta",
 };
 const inside = (path, href) => path === href || path.startsWith(`${href}/`);
 /** Item aceso no menu; -1 em um endereço que não é de nenhum. O Início só vale para ele mesmo. */
@@ -105,12 +110,16 @@ export default function AppShell({ area, children }) {
   const company = area === "empresa";
   const off = settings.conta === "desativada";
   const me = company && actor(settings);
-  const items = AREAS[area].filter((it, i) => (!it.need || can(settings, it.need) || (it.need === "dinheiro" && prepaid(settings))) && (!off || !i || it.extra || AFTER[area].includes(it.href)));
+  const { version: rules, values: { BILLING } } = useRules(); // a equipe pode trocar com o aplicativo aberto
+  const online = useOnline();
+  useEffect(() => { if (online) sawRules(); }, [online, rules]); // sem internet, Regras diz de quando são
+  const items = AREAS[area].map((it) => (it.bill && BILLING ? { ...it, name: it.bill } : it)).filter((it, i) => (!it.need || can(settings, it.need) || (it.need === "dinheiro" && prepaid(settings))) && (!off || !i || it.extra || AFTER[area].includes(it.href)));
   const index = placeOf(items, path);
   const room = company && ROOMS[Object.keys(ROOMS).find((k) => inside(path, k))];
   const shut = room && !can(settings, room.need);
   const settled = off && AFTER[area].some((k) => inside(path, k));
-  const old = settings.aceite !== LEGAL_VERSION;
+  const owes = owesTerms(settings, area);
+  const stale = isOld(settings.appMinimo); // versão que o servidor não atende mais
   const signs = !company || can(settings, "conta");
   const ask = signs && !inReview(settings.docPedido) && settings.docPedido;
   const data = useDemo();
@@ -206,8 +215,9 @@ export default function AppShell({ area, children }) {
   };
   const gone = () => { closeSession(area); try { sessionStorage.setItem("chegada", "tema"); } catch {} window.location.href = route("/entrar"); };
 
-  // Uma tela só no lugar da página: conta desativada ou papel sem acesso.
+  // Uma tela só no lugar da página: aplicativo antigo, conta desativada ou papel sem acesso.
   const view = trouble === "carregar" ? <Lost inside title="Esta tela não abriu." text="Pode ser a conexão ou algo do nosso lado. Nada do que você fez se perdeu."><Button onClick={again}>Tentar de novo</Button></Lost>
+    : stale ? <OldApp area={area} />
     : off && !settled ? <Disabled area={area} onLeave={leave} />
     : shut ? <><PageHead title={room.name} /><NoAccess settings={settings} what={room.need} title={room.title}><Button as={Link} href={`/${area}`}>Ir para o Início</Button></NoAccess></>
       : children;
@@ -217,8 +227,8 @@ export default function AppShell({ area, children }) {
     settled && <Bar key="off" href={`/${area}`} title="Conta desativada">Ver o motivo e o que ainda dá para fazer</Bar>,
     // Sempre montada: ela decide quando aparece, e o comprovante continua aberto depois do pagamento.
     company && <BlockedBar key="blocked" />,
-    !off && old && !signs && <Bar key="terms" title="Os termos mudaram">{askText(settings, "conta")} O novo aceite é de quem responde pela conta.</Bar>,
-    !off && ask && !path.endsWith("/documentos") && <Bar key="doc" href={`/${area}/documentos`} title={`Falta um documento: ${docOf(area, ask.doc).name}`}>{ask.ate ? `Envie até ${shortDate(ask.ate)}.` : "Veja como enviar."}</Bar>,
+    !off && owes && !signs && <Bar key="terms" title="Os termos mudaram">{askText(settings, "conta")} O novo aceite é de quem responde pela conta.</Bar>,
+    !off && ask && !path.endsWith("/documentos") && <Bar key="doc" href={`/${area}/documentos`} title={`${ask.suporte ? "Documento não aceito" : ask.recusado ? "Envie de novo" : "Falta um documento"}: ${docOf(area, ask.doc).name}`}>{ask.suporte ? "Fale com o suporte para saber o que fazer." : !ask.ate ? "Veja como enviar." : ask.ate < today() ? `O prazo terminou em ${shortDate(ask.ate)}.` : `Envie até ${shortDate(ask.ate)}.`}</Bar>,
     invites && <PushInvite key="push" area={area} />,
   ].filter(Boolean);
 
@@ -245,7 +255,7 @@ export default function AppShell({ area, children }) {
           </nav>
         </div>
         <div className={`${styles.account} ${drawer ? styles.shown : ""}`}>
-          <AccountMenu name={person} src={photo} kind={KIND[area]} who={me && [me.nome, ACCESS[me.papel][0]]} papers={signs} off={off} base={items.at(-1).href} active={!!items[index]?.extra} open={account} narrow={prefs.menu === "recolhido" && !wide}
+          <AccountMenu name={person} src={photo} kind={KIND[area]} who={me && [me.nome, ACCESS[me.papel][0]]} papers={signs} off={off} base={items.at(-1).href} active={!!items[index]?.extra} open={account} known={demo} wide={wide}
             onOpen={setAccount} onLeave={leave} onPoint={point} onUnpoint={unpoint} />
         </div>
         {tip && <div className={styles.tip} style={{ transform: `translateY(${tip.y}px)` }} aria-hidden="true"><span>{tip.name}</span></div>}
@@ -253,13 +263,13 @@ export default function AppShell({ area, children }) {
         {ready && <AutoPush area={area} />}
         <PullRefresh />
         <main className={styles.main}>
-          {ready && bars.length > 0 && trouble !== "carregar" && <div className={styles.bars}>{bars}</div>}
+          {ready && !stale && bars.length > 0 && trouble !== "carregar" && <div className={styles.bars}>{bars}</div>}
           {ready ? <div key={`${path}${off}`} className={styles.page}>{view}</div> : <Wait />}
         </main>
         <div className={styles.toasts} role="status">
           {toast && <p key={toast.id} className={styles.toast}><BrandMark state="join" />{toast.text}</p>}
         </div>
-        {ready && old && !off && signs && !exit && <Terms area={area} who={me ? me.nome : ""} onLeave={leave} />}
+        {ready && owes && !stale && !off && signs && !exit && <Terms area={area} who={me ? me.nome : ""} onLeave={leave} />}
         <div className={styles.cover} aria-hidden="true" />
         {ended && !exit && <SessionEnd area={area} />}
         {exit && <Farewell from={exit} name={person} src={photo} theme={theme} onEnd={gone} />}

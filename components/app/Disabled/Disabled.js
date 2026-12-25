@@ -13,6 +13,7 @@ import { STAGES, isOpen, ticketsOf } from "@/components/app/Support/tickets";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { shownBills } from "@/lib/bills";
 import { can, plural } from "@/lib/company";
 import { shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -22,9 +23,10 @@ import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
+import { useRules } from "@/services/rules";
 import styles from "./Disabled.module.css";
+import { REVIEW } from "./review";
 
-export const REVIEW = "revisao";
 const MIN = 10;
 
 function ReviewSheet({ onClose }) {
@@ -52,20 +54,33 @@ function ReviewSheet({ onClose }) {
 
 /** O que a pessoa tem a receber, inclusive o que ainda espera a loja ou uma análise. */
 function Receive({ data }) {
-  const { ready, waiting, held } = earnings(data);
+  const { ready, waiting, held, next } = earnings(data);
   const rest = [waiting > 0 && `${brl(waiting)} ainda esperam a loja confirmar.`, held > 0 && `${brl(held)} estão em análise.`].filter(Boolean);
   return (
     <section className={styles.card}>
       <h2>O que você já ganhou</h2>
       <p className={styles.sum}>{brl(ready)}</p>
-      <p>{ready > 0 ? `Cai no Pix de ${shortDate(data.next.date)}.` : "Nenhum valor confirmado para o próximo Pix."} {rest.join(" ")}</p>
+      <p>{ready > 0 ? [next, ...next.later].map((p) => `${next.later.length ? `${brl(p.total)} caem` : "Cai"} no Pix de ${shortDate(p.date)}.`).join(" ") : "Nenhum valor confirmado para o próximo Pix."} {rest.join(" ")}</p>
       <div className={styles.foot}><Button full as={Link} href="/autonomo/ganhos">Ver ganhos</Button></div>
+    </section>
+  );
+}
+/** Saldo que ficou. Os gastos e o que voltou continuam à vista. */
+function Left({ data, settings }) {
+  const money = can(settings, "dinheiro");
+  const sum = settings.unidades.reduce((t, u) => t + (data.company.wallet?.[u.id] || 0), 0);
+  return (
+    <section className={styles.card}>
+      <h2>Saldo da empresa</h2>
+      {money && <p className={styles.sum}>{brl(sum)}</p>}
+      <p>{money ? "O valor continua guardado. Para receber de volta, fale com a equipe na revisão." : "Quem cuida do saldo é o Responsável ou o Financeiro da conta."}</p>
+      {money && <div className={styles.foot}><Button full as={Link} href="/empresa/faturas">Ver saldo e gastos</Button></div>}
     </section>
   );
 }
 /** O que a empresa ainda deve. Pagar continua funcionando. */
 function Owe({ data, settings }) {
-  const open = data.company.invoices.filter((f) => f.status !== "Paga");
+  const open = shownBills(data.company.invoices, data.day).filter((f) => f.status !== "Paga");
   const sum = open.reduce((t, f) => t + f.total, 0);
   const money = can(settings, "dinheiro");
   return (
@@ -79,10 +94,12 @@ function Owe({ data, settings }) {
 }
 
 export default function Disabled({ area, onLeave }) {
+  const { BILLING } = useRules().values;
   const data = useDemo();
   const [settings, , store] = useSettings();
   const [sheet, setSheet] = useState("");
   const company = area === "empresa";
+  const owes = company && (BILLING || shownBills(data.company.invoices, data.day).length > 0); // dívida antiga aparece mesmo com a fatura desligada
   const owner = !company || can(settings, "conta");
   const copying = useAction();
   const copy = async () => { if (await copying.run(() => act("copyData", saveCopy, area, store))) notify("Cópia baixada."); };
@@ -101,7 +118,7 @@ export default function Disabled({ area, onLeave }) {
         <BrandMark state="empty" />
       </section>
       <div className={styles.cards}>
-        {company ? <Owe data={data} settings={settings} /> : <Receive data={data} />}
+        {!company ? <Receive data={data} /> : <>{owes && <Owe data={data} settings={settings} />}{!BILLING && <Left data={data} settings={settings} />}</>}
         <section className={styles.card}>
           <h2>{answered ? "A equipe respondeu" : review ? "Revisão pedida" : past ? "Revisão encerrada" : "Não concorda?"}</h2>
           <p>{answered ? "Leia a resposta. Se ainda não concorda, continue na mesma conversa." : review ? `${STAGES[review.stage]}. A conversa fica guardada.` : past && owner ? "Se surgiu algo novo, você pode pedir outra." : owner ? "Conte o que aconteceu e peça que uma pessoa da equipe reveja a decisão." : "Só o Responsável pela conta pode pedir a revisão."}</p>

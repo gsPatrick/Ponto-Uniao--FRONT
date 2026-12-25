@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
+import useFreeScreen from "@/hooks/useFreeScreen";
 import useSettings from "@/hooks/useSettings";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
@@ -18,7 +19,10 @@ import { act } from "@/services/act";
 import { termsNow } from "./now";
 import styles from "./Terms.module.css";
 
-export default function Terms({ area, who = "", onLeave }) {
+/** Espera a folha aberta fechar: por cima dela, a pessoa perderia o que estava fazendo. */
+export default function Terms(props) { return useFreeScreen() ? <Asking {...props} /> : null; }
+
+function Asking({ area, who = "", onLeave }) {
   const [settings, , store] = useSettings();
   const { version, changes } = termsNow(settings, area);
   const { run, status, problem } = useAction();
@@ -41,10 +45,10 @@ export default function Terms({ area, who = "", onLeave }) {
           </div>
         </header>
         {no ? (
-          <div className={styles.main}>
+          <div key="nao" className={styles.main}>
             <ul className={styles.plain}>
               <li>Sem o novo aceite, a área fica fechada.</li>
-              <li>{area === "empresa" ? "As faturas e as missões já publicadas continuam valendo." : "O que você já ganhou continua sendo seu."}</li>
+              <li>{area === "empresa" ? "O saldo e as missões já publicadas continuam valendo." : "O que você já ganhou continua sendo seu."}</li>
               <li>Nada é apagado. A pergunta volta quando você entrar de novo.</li>
             </ul>
             <div className={styles.acts}>
@@ -53,12 +57,12 @@ export default function Terms({ area, who = "", onLeave }) {
             </div>
           </div>
         ) : (
-          <div className={styles.main}>
+          <div key="mudou" className={styles.main} role="region" aria-label="O que mudou nos termos" tabIndex={0}>
             <h3>O que mudou</h3>
             <ul className={styles.changes}>{changes.map(([name, text]) => <li key={name}><strong>{name}</strong>{text}</li>)}</ul>
             <ul className={styles.links}>{legalFor(area).map((l) => <li key={l.href}><a href={l.href} target="_blank" rel="noopener"><Icon name="doc" /><span>{l.name}<span className="sr-only"> (abre em outra aba)</span></span></a></li>)}</ul>
             <div className={styles.acts}>
-              <Problem problem={problem} onRetry={problem?.code === "dado-invalido" ? () => window.location.reload() : accept} />
+              <Problem problem={problem?.code === "dado-invalido" ? { ...problem, title: "Saiu outra versão", next: "atualizar" } : problem} onRetry={accept} />
               <Button full status={status} onClick={accept}>Li e aceito</Button>
               <Button full variant="quiet" onClick={() => setNo(true)}>Não aceito agora</Button>
             </div>
