@@ -1,0 +1,18 @@
+.root { min-width: 0; padding: clamp(22px, 1.8vw, 36px); border: 0; border-radius: 32px; background: var(--surface); }
+/* float tira a legenda da borda do fieldset, para ela ficar dentro do cartão. */
+.root legend { float: left; width: 100%; margin-bottom: 16px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+.modes { clear: both; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.mode { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 18px; border-radius: 22px; background: var(--surface-2); line-height: 1.45; cursor: pointer; transition: background-color var(--tempo-entrada), color var(--tempo-entrada), transform var(--tempo-mola) var(--mola); }
+.mode:active { transform: scale(0.98); }
+.mode span { min-width: 0; overflow-wrap: anywhere; }
+.mode strong { display: block; margin-bottom: 2px; font-size: var(--text-body-lg); font-weight: 700; }
+/* O ponto entra no lugar escolhido. */
+.mode i { width: 26px; height: 26px; border: 3px solid currentColor; border-radius: 50%; display: grid; place-items: center; }
+.mode i::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); transform: translateY(-14px) scale(0); transition: transform var(--tempo-mola) var(--mola); }
+.mode:has(:checked) { background: var(--painel); color: var(--painel-u); }
+.mode:has(:checked) i::before { background: var(--painel-ponto); transform: none; }
+.mode:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.note { margin-top: 12px; font-size: var(--text-caption); line-height: 1.45; color: var(--ink-soft); }
+.note a { display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 650; color: var(--ink); text-underline-offset: 4px; }
+@container (min-width: 760px) { .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mode { padding: 22px 24px; } }
+@media (max-width: 360px) { .root { padding: 18px; } .mode { grid-template-columns: minmax(0, 1fr) auto; padding: 16px; } .mode > svg { display: none; } }

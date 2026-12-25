@@ -1,0 +1,8 @@
+.root { display: grid; gap: 26px; user-select: text; -webkit-user-select: text; }
+.root section { display: grid; gap: 8px; }
+.root h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.375rem; letter-spacing: -0.03em; line-height: 1.15; }
+.root li { position: relative; padding: 4px 0 4px 22px; }
+.root li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 9px; height: 9px; border-radius: 9px; background: var(--accent); }
+.root mark { padding: 0 6px; border-radius: 6px; background: var(--accent); color: var(--on-accent); }
+.sum { padding: 16px 18px; border-radius: 22px; background: var(--surface-2); }
+.soft { margin-top: -14px; font-size: var(--text-caption); color: var(--ink-soft); }

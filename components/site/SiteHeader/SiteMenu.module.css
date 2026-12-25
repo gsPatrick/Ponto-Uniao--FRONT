@@ -1,0 +1,31 @@
+/* Nasce do botão, no canto direito, e cobre a página abaixo do topo. */
+.panel {
+  position: fixed; inset: 76px 0 0; display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
+  padding: 20px var(--page-pad) max(28px, env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--painel); color: #ffffff; visibility: hidden; clip-path: circle(0 at calc(100% - 40px) 0);
+  transition: clip-path 380ms var(--ease-saida), visibility 0s 380ms;
+}
+.open { visibility: visible; clip-path: circle(150vmax at calc(100% - 40px) 0); transition: clip-path 620ms var(--ease-saida), visibility 0s; }
+.panel :focus-visible { outline-color: #ffffff; }
+
+.links { display: grid; }
+.links a { position: relative; display: flex; align-items: center; min-height: clamp(48px, 8.4svh, 72px); font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.625rem, 4.4svh, 2.5rem); letter-spacing: -0.03em; line-height: 1.1; text-decoration: none; }
+.links a + a { border-top: 2px solid color-mix(in srgb, #ffffff 16%, transparent); }
+/* Ao tocar, o ponto pousa no fim da linha. */
+.links a::after { content: ""; width: 14px; height: 14px; margin-left: auto; border-radius: 50%; background: var(--painel-ponto); opacity: 0; transform: translateY(-26px); transition: transform var(--tempo-mola) var(--mola), opacity 120ms; }
+.links a:active::after, .links a:focus-visible::after { opacity: 1; transform: none; }
+@media (hover: hover) { .links a:hover::after { opacity: 1; transform: none; } }
+
+.actions { display: grid; gap: 10px; }
+.actions > * { min-height: 56px; }
+.actions .enter { box-shadow: inset 0 0 0 2px #ffffff; color: #ffffff; }
+/* Do tablet em diante, "Entrar" já está no topo. */
+@media (min-width: 621px) { .actions .enter { display: none; } }
+@media (min-width: 621px) and (min-height: 980px) { .panel { padding-block: 32px 40px; } .links { flex: 1; grid-auto-rows: minmax(0, 120px); } .links a { font-size: clamp(2.5rem, 5svh, 3.5rem); } .actions > * { min-height: 68px; font-size: 1.25rem; } }
+/* Celular deitado: links em duas colunas, para caber sem rolar tanto. */
+@media (max-height: 480px) { .links { grid-template-columns: 1fr 1fr; column-gap: 32px; } .links a:nth-child(2) { border-top: 0; } }
+
+.links a, .actions { transition: transform 520ms var(--ease-saida), opacity 300ms; }
+.panel:not(.open) .links a, .panel:not(.open) .actions { opacity: 0; transform: translateY(28px); }
+.open .links a, .open .actions { transition-delay: calc(120ms + var(--i) * 40ms); }
+@media (min-width: 1181px) { .panel { display: none; } }

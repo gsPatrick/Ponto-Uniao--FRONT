@@ -1,0 +1,56 @@
+/* Todo bloco estica até a altura da linha, então nenhuma linha fica torta. */
+.home { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.home > * { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.now { grid-column: span 4 !important; }
+.money { grid-column: span 2 !important; order: 0; }
+.quick { order: 1; }
+.week { order: 2; }
+.near { order: 3; container-type: inline-size; scroll-margin: 20px 0 120px; }
+.near > section { margin-top: 8px; }
+.pays { container-type: inline-size; order: 4; grid-column: span 3 !important; }
+.steps { order: 5; grid-column: span 3 !important; }
+.numbers { order: 6; }
+.care { order: 7; }
+@media (max-width: 1180px) { .now, .money { grid-column: 1 / -1 !important; } }
+/* Celular: uma coluna, na ordem do código. */
+@media (max-width: 700px) { .home { gap: 14px; } .home > * { grid-column: 1 / -1 !important; order: 0; } }
+
+
+
+.order { max-width: 30rem; margin-bottom: 12px; }
+/* Todos os cartões têm o mesmo tamanho (linhas de 1fr) e nenhuma linha fica
+   com buraco: a quantidade acompanha as colunas e, se faltar vaga aberta para
+   fechar a conta, os últimos cartões ocupam o resto da linha. */
+.cards { --gap: 12px; display: grid; grid-auto-rows: 1fr; gap: var(--gap); animation: surge 420ms var(--ease-saida); }
+.cards > * { min-width: 0; }
+.cards > :nth-child(n + 4) { display: none; }
+@container (min-width: 460px) and (max-width: 659.98px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards > :nth-child(4) { display: grid; }
+  .cards > :last-child:nth-child(odd) { grid-column: span 2; }
+}
+@container (min-width: 660px) {
+  .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cards > * { grid-column: span 2; }
+  .cards > :nth-child(n) { display: grid; }
+  .cards > :last-child:nth-child(3n + 1) { grid-column: span 6; }
+  .cards > :last-child:nth-child(3n + 2), .cards > :nth-last-child(2):nth-child(3n + 1) { grid-column: span 3; }
+}
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+
+/* Telas largas: a primeira dobra traz missão, atalhos, vagas, Pix e semana. */
+@media (min-width: 1600px) {
+  .home { grid-template: "now now money" auto "now now week" minmax(0, 1fr) "quick quick week" auto "near near week" auto "pays steps numbers" auto "care care care" auto / minmax(0, 1fr) minmax(0, 1fr) clamp(26rem, 25vw, 46rem); gap: 20px; }
+  .home > * { order: 0; }
+  .now { grid-area: now !important; min-height: max(400px, 100svh - 58rem); }
+  .money { grid-area: money !important; }
+  .week { grid-area: week; }
+  .quick { grid-area: quick; }
+  .near { grid-area: near; }
+  .pays { grid-area: pays !important; }
+  .steps { grid-area: steps !important; }
+  .numbers { grid-area: numbers; }
+  .care { grid-area: care; }
+  .cards { --gap: 14px; }
+  .cards > * { padding: 1.25rem 1.375rem; }
+}

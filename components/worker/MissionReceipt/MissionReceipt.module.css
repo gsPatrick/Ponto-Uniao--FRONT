@@ -1,0 +1,5 @@
+.root { display: grid; gap: 8px; width: min(100%, 34rem); min-width: 0; font-size: var(--text-caption); line-height: 1.45; }
+.root dl { font-size: 1rem; border-top: 2px solid color-mix(in srgb, currentColor 30%, transparent); }
+.root dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.root dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.root .value { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.025em; line-height: 1.2; }

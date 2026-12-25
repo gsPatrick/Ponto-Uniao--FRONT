@@ -1,0 +1,19 @@
+.steps { display: grid; gap: 10px; list-style: none; }
+.steps li { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px; border-radius: 22px; background: var(--surface-2); animation: chega 520ms var(--ease-saida) calc(120ms + var(--i) * 110ms) backwards; }
+.steps li > span:last-child { display: grid; gap: 3px; }
+.steps strong { font-size: var(--text-body-lg); line-height: 1.25; }
+.steps strong + span { color: var(--ink-soft); line-height: 1.4; }
+.art { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 16px; background: var(--canvas); }
+.art svg { width: 40px; height: 40px; fill: var(--ink); overflow: visible; }
+.art .line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.steps li:last-child .art { background: var(--painel); }
+.mark path { fill: none; stroke: var(--painel-u); stroke-width: 12; stroke-linecap: round; }
+.mark circle { fill: var(--painel-ponto); animation: cai var(--tempo-mola) var(--mola) 620ms backwards; }
+.note { text-align: center; font-size: var(--text-caption); color: var(--ink-soft); }
+@media (max-width: 360px) {
+  .steps li { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }
+  .art { width: 52px; height: 52px; border-radius: 13px; }
+  .art svg { width: 30px; height: 30px; }
+}
+@keyframes chega { from { opacity: 0; transform: translateY(24px); } }
+@keyframes cai { from { opacity: 0; transform: translateY(-40px); } }

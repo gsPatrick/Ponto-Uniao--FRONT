@@ -1,0 +1,106 @@
+{
+  "id": "/autonomo",
+  "name": "Ponto União",
+  "short_name": "Ponto União",
+  "description": "Escolha missões perto de você e trabalhe por conta própria.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "start_url": "/autonomo/entrar",
+  "scope": "/autonomo",
+  "display": "standalone",
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "background_color": "#12235a",
+  "theme_color": "#f1f4fb",
+  "icons": [
+    {
+      "src": "/icones/autonomo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icones/autonomo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icones/autonomo-inteiro-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icones/aviso-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ver missões",
+      "url": "/autonomo/missoes",
+      "icons": [
+        {
+          "src": "/icones/autonomo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Meus ganhos",
+      "url": "/autonomo/ganhos",
+      "icons": [
+        {
+          "src": "/icones/autonomo-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/telas/autonomo-1.png",
+      "sizes": "800x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Sua missão do momento"
+    },
+    {
+      "src": "/telas/autonomo-2.png",
+      "sizes": "800x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Missões perto de você"
+    },
+    {
+      "src": "/telas/autonomo-3.png",
+      "sizes": "800x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Seus ganhos"
+    },
+    {
+      "src": "/telas/autonomo-largo-1.png",
+      "sizes": "1600x1000",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Seu dia no computador"
+    },
+    {
+      "src": "/telas/autonomo-largo-2.png",
+      "sizes": "1600x1000",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Vagas e detalhes lado a lado"
+    }
+  ]
+}

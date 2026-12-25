@@ -1,0 +1,2 @@
+.off { opacity: 0.45; cursor: default; }
+.note { font-size: var(--text-caption); color: var(--ink-soft); }

@@ -1,0 +1,48 @@
+.section {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "copy demo" "week demo";
+  column-gap: clamp(32px, 6vw, 96px); row-gap: clamp(28px, 5svh, 48px);
+  padding: clamp(56px, 11svh, 120px) var(--page-pad); scroll-margin-top: 76px;
+}
+.copy { grid-area: copy; display: grid; align-content: start; gap: var(--space-5); }
+.title { max-width: 11ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.5rem, min(5.6vw, 9.4svh), 5.25rem); letter-spacing: var(--display-tracking); line-height: 1; }
+.text { max-width: 40ch; font-size: var(--text-body-lg); color: var(--ink-soft); }
+
+/* Altura fixa: o cartão troca e cresce sem empurrar a página. */
+.demo { grid-area: demo; display: grid; place-items: center; min-height: 460px; padding: clamp(16px, 3vw, 40px); border-radius: 32px; background: var(--surface-2); overflow: clip; outline: none; }
+.pick > :nth-child(2) { background: var(--canvas); }
+.pick { display: grid; align-content: start; gap: 12px; width: 100%; max-width: 420px; min-height: 324px; animation: chega var(--tempo-mola) var(--mola); }
+.link { justify-self: center; min-height: 44px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.end { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.endMark { font-size: 120px; }
+.endTitle { margin-bottom: 6px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2rem; letter-spacing: -0.03em; line-height: 1; }
+
+.week { grid-area: week; align-self: end; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.day { display: grid; justify-items: center; gap: 6px; font-size: clamp(38px, 5.4vw, 80px); color: color-mix(in srgb, var(--ink) 22%, transparent); transition: color var(--tempo-entrada), transform var(--tempo-mola) var(--mola); }
+.day > span { font-size: var(--text-caption); font-weight: 600; color: var(--ink-soft); }
+.next { color: color-mix(in srgb, var(--ink) 55%, transparent); transform: translateY(-10px); }
+.on { color: var(--ink); }
+.next > span, .on > span { color: var(--ink); }
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: var(--space-5); font-weight: 600; }
+.total strong { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.25rem, 4vw, 3.5rem); letter-spacing: -0.035em; line-height: 1; }
+.note { margin-top: 10px; font-size: var(--text-caption); color: var(--ink-soft); }
+
+/* Chegada: texto sobe, cartão entra pelo lado, os dias se levantam em fila. */
+.copy > *, .demo, .day, .total { transition: transform 800ms var(--ease-saida), opacity 500ms; }
+.copy > :nth-child(2) { transition-delay: 90ms; }
+.demo { transition-delay: 140ms; }
+.day { transition: color var(--tempo-entrada), transform var(--tempo-mola) var(--mola), opacity 400ms; }
+.wait .copy > *, .wait .total { opacity: 0; transform: translateY(36px); }
+.wait .demo { opacity: 0; transform: translateX(60px); }
+.wait .day { opacity: 0; transform: translateY(50px); }
+.section:not(.wait) .day { animation: levanta var(--tempo-mola) var(--mola) calc(var(--i) * 55ms) backwards; }
+
+@keyframes chega { from { opacity: 0; transform: translateX(48px) rotate(2deg); } }
+@keyframes levanta { from { opacity: 0; transform: translateY(50px); } }
+
+@media (max-width: 860px) {
+  .section { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "demo" "week"; row-gap: var(--space-6); }
+  .demo { min-height: 372px; border-radius: 24px; }
+  .wait .demo { transform: translateY(40px); }
+  .next { transform: translateY(-6px); }
+}

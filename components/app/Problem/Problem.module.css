@@ -1,0 +1,7 @@
+.root { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 2px solid var(--bad); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; --mark-cup: var(--bad); animation: nega 360ms var(--ease-saida); scroll-margin: 90px; }
+.root > svg { flex-shrink: 0; font-size: 34px; }
+.root > div { flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.title { font-weight: 700; }
+.root button { min-height: 44px; margin-bottom: -8px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.wait { margin-top: 8px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+@keyframes nega { 0% { opacity: 0; } 25% { transform: translateX(-6px); } 60% { transform: translateX(4px); } }

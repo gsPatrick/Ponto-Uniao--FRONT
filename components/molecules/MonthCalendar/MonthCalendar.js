@@ -1,0 +1,38 @@
+"use client";
+import Icon from "@/components/atoms/Icon/Icon";
+import { addDays, dayName, monthKey, monthName, parse } from "@/lib/missions";
+import styles from "./MonthCalendar.module.css";
+
+const WEEK = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
+/**
+ * Mês inteiro. O ponto marca dias com missão; dia bloqueado fica riscado; dia escolhido (picked) fica cheio.
+ * month: "2026-12"; first e last: meses do começo e do fim; min: primeiro dia que dá para tocar; trim esconde as semanas que já passaram;
+ * fill estica os dias até a altura do cartão.
+ */
+export default function MonthCalendar({ month, first, last, min, blocked = [], picked = [], marked, trim = false, fill = false, onMonth, onPick }) {
+  const start = `${month}-01`;
+  const days = Array.from({ length: 31 }, (_, i) => addDays(start, i)).filter((d) => d.startsWith(month) && (!trim || d >= addDays(min, -parse(min).getDay())));
+  const move = (n) => onMonth(monthKey(start, -n));
+  return (
+    <div className={`${styles.root} ${fill ? styles.fill : ""}`}>
+      <div className={styles.head}>
+        <h2 aria-live="polite">{monthName(month)}</h2>
+        <button type="button" aria-label="Mês anterior" disabled={month <= first} onClick={() => move(-1)}><Icon name="back" /></button>
+        <button type="button" aria-label="Próximo mês" disabled={month >= last} onClick={() => move(1)}><Icon name="next" /></button>
+      </div>
+      <div className={styles.week} aria-hidden="true">{WEEK.map((w) => <span key={w}>{w}</span>)}</div>
+      <div key={month} className={styles.days} role="group" aria-label={monthName(month)}>
+        {days.map((d, i) => {
+          const [off, on, yes] = [blocked.includes(d), marked.includes(d), picked.includes(d)];
+          return (
+            <button key={d} type="button" disabled={d < min} aria-pressed={off || yes} aria-label={`${dayName(d)}${on ? ", com missão" : off ? ", indisponível" : ""}`}
+              className={`${off ? styles.off : ""} ${yes ? styles.yes : ""} ${on ? styles.on : ""} ${d === min ? styles.today : ""}`} style={i ? undefined : { gridColumnStart: parse(d).getDay() + 1 }} onClick={() => onPick(d)}>
+              {parse(d).getDate()}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

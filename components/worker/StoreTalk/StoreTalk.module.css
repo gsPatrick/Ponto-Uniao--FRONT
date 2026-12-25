@@ -1,0 +1,25 @@
+.field { display: grid; gap: 10px; }
+.field h3, .field strong { font-weight: 650; }
+.field textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); font: inherit; color: inherit; resize: vertical; }
+.error { color: var(--bad); font-weight: 600; font-size: var(--text-caption); }
+.soft { font-size: var(--text-caption); color: var(--ink-soft); }
+
+.tell { display: grid; gap: 10px; width: min(100%, 30rem); }
+/* Um botão ocupa a linha toda; dois dividem por igual. */
+.pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.pair button { min-height: 48px; padding: 8px 12px; border-radius: 24px; background: color-mix(in srgb, currentColor 13%, transparent); font-weight: 650; line-height: 1.25; transition: transform var(--tempo-mola) var(--mola); }
+.pair button:active { transform: scale(0.96); }
+.told { display: flex; gap: 10px; font-weight: 600; line-height: 1.4; }
+.told > span { min-width: 0; }
+
+.extra { display: grid; gap: 10px; width: min(100%, 34rem); padding: 16px 18px; border: 2px solid var(--accent); background: var(--surface); color: var(--ink); border-radius: var(--radius); animation: chega 420ms var(--ease-saida); }
+.extra h3, .denied h3 { font-weight: 700; font-size: 1.125rem; line-height: 1.25; }
+.extra .yes { background: var(--brand); color: var(--on-brand); }
+.denied { display: grid; gap: 12px; }
+.denied dl { border-top: 1px solid var(--line); }
+.denied dl > div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.denied dt { font-size: var(--text-caption); color: var(--ink-soft); }
+.denied dd { font-weight: 650; overflow-wrap: anywhere; }
+.demo { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--text-caption); }
+@keyframes chega { from { opacity: 0; transform: translateY(16px); } }
+@media (max-width: 359px) { .pair button { padding: 8px; font-size: var(--text-caption); } .extra { padding: 14px; } }

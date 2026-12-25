@@ -1,0 +1,6 @@
+.root { min-width: 0; }
+.root a { text-decoration: none; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+.head h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.375rem; letter-spacing: -0.03em; line-height: 1.1; }
+.head a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+@media (hover: hover) { .root li a:hover { background: var(--surface-2); } }

@@ -1,0 +1,24 @@
+.layer { display: contents; }
+.root { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.who h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: anywhere; }
+.face { font-size: 84px; }
+.like { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); transition: transform var(--tempo-mola) var(--mola); }
+.like:active { transform: scale(0.9); }
+.like[aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); animation: marca 420ms var(--mola); }
+.numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.numbers > div { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 14px 16px; border-radius: 20px; background: var(--surface-2); }
+.numbers dt { font-size: var(--text-caption); line-height: 1.3; }
+.numbers dd { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.title { margin-bottom: 12px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.375rem; letter-spacing: -0.03em; }
+.courses { display: flex; flex-wrap: wrap; gap: 8px; }
+.courses li { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 14px; border-radius: 99px; background: var(--surface-2); font-weight: 600; overflow-wrap: anywhere; }
+.soft { font-size: var(--text-caption); color: var(--ink-soft); line-height: 1.45; }
+.remind, .ask { padding: 16px 18px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.ask { display: grid; gap: 10px; animation: abre 360ms var(--ease-saida); }
+.ask p { overflow-wrap: anywhere; }
+.block { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 99px; color: var(--bad); font-weight: 650; }
+@media (hover: hover) { .block:hover { background: var(--surface-2); } }
+@media (max-width: 360px) { .face { font-size: 64px; } .who { gap: 12px; } .who h3 { font-size: 1.25rem; } }
+@keyframes marca { from { transform: translateY(-14px) scale(0.6); } }
+@keyframes abre { from { opacity: 0; transform: translateY(12px); } }

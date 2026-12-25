@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sem internet | Ponto União</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 32px 24px; background: #12235a; color: #fff; font-family: system-ui, sans-serif; text-align: center; }
+  main { display: grid; justify-items: center; gap: 18px; max-width: 22rem; }
+  svg { width: 140px; overflow: visible; }
+  circle { animation: espera 900ms cubic-bezier(.5, 0, .9, .6) infinite alternate; }
+  h1 { font-size: 2.25rem; letter-spacing: -.035em; line-height: 1.05; }
+  p { font-size: 1.125rem; line-height: 1.5; }
+  button { min-height: 52px; margin-top: 6px; padding: 0 28px; border: 0; border-radius: 99px; background: #ff7a2b; color: #12235a; font: 650 1.0625rem system-ui, sans-serif; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  @keyframes espera { from { transform: translateY(-16px); } to { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { circle { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 24v10a18 18 0 0 0 36 0V24" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><circle cx="32" cy="18" r="9" fill="#ff7a2b"/></svg>
+  <h1>Você está sem internet.</h1>
+  <p>Assim que a conexão voltar, a página abre sozinha.</p>
+  <button type="button" onclick="location.reload()">Tentar de novo</button>
+</main>
+<script>addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>

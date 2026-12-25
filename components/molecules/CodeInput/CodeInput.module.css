@@ -1,0 +1,15 @@
+.root { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.input { position: absolute; inset: 0; z-index: 1; width: 100%; opacity: 0; font-size: 16px; cursor: text; }
+/* Cada casa é um U: aberta em cima, espera o número cair. */
+.cell { position: relative; height: 66px; display: grid; place-items: center; overflow: hidden; border: 3px solid var(--ink-soft); border-top-color: transparent; border-radius: 10px 10px 22px 22px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.875rem; transition: border-color var(--tempo-entrada), background-color var(--tempo-entrada), transform var(--tempo-mola) var(--mola); }
+.filled { border-color: var(--ink); border-top-color: transparent; background: var(--surface); }
+.input:focus ~ .current { border-color: var(--ink); border-top-color: transparent; transform: translateY(-5px); }
+.input:focus ~ .current:not(.filled)::after { content: ""; width: 10px; height: 10px; border-radius: 9px; background: var(--accent); }
+.digit { animation: cai var(--tempo-mola) var(--mola); }
+.error .cell { border-color: var(--bad); border-top-color: transparent; }
+.error { animation: nega 360ms var(--ease-saida); }
+.done .cell { background: var(--accent); color: var(--on-accent); border-color: var(--accent); animation: ola 420ms var(--ease-saida) var(--d); }
+.note { min-height: 1.5em; margin-top: 8px; font-size: var(--text-caption); font-weight: 600; color: var(--bad); }
+@keyframes cai { from { transform: translateY(-52px); } to { transform: none; } }
+@keyframes nega { 25% { transform: translateX(-9px); } 55% { transform: translateX(6px); } 80% { transform: translateX(-3px); } }
+@keyframes ola { 40% { transform: translateY(-12px); } }

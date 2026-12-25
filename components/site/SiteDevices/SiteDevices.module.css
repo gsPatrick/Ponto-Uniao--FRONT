@@ -1,0 +1,99 @@
+.section {
+  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; column-gap: clamp(32px, 6vw, 112px);
+  --col: clamp(440px, 21vw, 560px);
+  min-height: min(calc(100svh - 76px), 1000px, 66vw); padding: clamp(48px, 7svh, 104px) var(--page-pad); scroll-margin-top: 76px; overflow: clip;
+  background: var(--canvas);
+}
+.copy { order: 1; display: grid; justify-items: start; gap: clamp(18px, 3.2svh, 32px); }
+.title { max-width: 9ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.75rem, min(5.6vw, 10.5svh), 6.5rem); letter-spacing: var(--display-tracking); line-height: 0.98; text-wrap: balance; }
+.text { max-width: 34ch; font-size: clamp(1.125rem, 1.4vw, 1.5rem); line-height: 1.4; text-wrap: balance; }
+.text span { display: block; text-wrap: balance; }
+.picker { display: grid; gap: 10px; width: 100%; max-width: var(--col); }
+.picker p { color: var(--ink-soft); }
+.go { width: 100%; max-width: var(--col); min-height: 60px; padding-inline: 30px; font-size: 1.125rem; }
+
+.stage { container-type: size; display: grid; place-items: end center; width: 100%; height: min(68svh, 780px, 44vw); }
+
+/* Tudo aqui dentro é medido pela altura do aparelho (--u), então cresce junto. */
+.device {
+  --wide: min(calc(var(--w) * 100cqw), calc(var(--h) * 100cqh * var(--a)));
+  --u: calc(var(--wide) / var(--a) / 100);
+  --t: 760ms var(--mola-tela); --mola-tela: cubic-bezier(0.3, 1.16, 0.4, 1);
+  position: relative; width: var(--wide); height: calc(var(--u) * 100); padding: calc(var(--u) * 2); border-radius: calc(var(--u) * 9);
+  background: var(--painel); transition: width var(--t), height var(--t), padding var(--t), border-radius var(--t), margin var(--t), transform 900ms var(--ease-saida);
+}
+.pulling { transition: height var(--t), padding var(--t), border-radius var(--t), margin var(--t); }
+.tablet { border-radius: calc(var(--u) * 6); }
+.computador { margin-bottom: calc(var(--u) * 5); border-radius: calc(var(--u) * 5) calc(var(--u) * 5) 0 0; }
+.screen { position: relative; height: 100%; overflow: hidden; border-radius: calc(var(--u) * 7); background: var(--painel); transition: border-radius var(--t); }
+/* O fundo claro para onde o menu começa: sem fio nos cantos. */
+.screen::before { content: ""; position: absolute; inset: 0 0 11.5% 0; background: var(--surface-2); transition: inset var(--t); }
+.computador .screen::before { inset: 0 0 0 15.5%; }
+.tablet .screen { border-radius: calc(var(--u) * 4); }
+.computador .screen { border-radius: calc(var(--u) * 3); }
+/* A base só existe no computador. */
+.base { position: absolute; top: 100%; left: 50%; width: 113%; height: calc(var(--u) * 5); border-radius: 0 0 calc(var(--u) * 5) calc(var(--u) * 5); background: var(--ink-soft); transform: translateX(-50%) scale(0.6, 0); transform-origin: top; transition: transform 300ms var(--ease-saida); }
+.computador .base { transform: translateX(-50%); transition: transform 560ms var(--ease-saida) 260ms; }
+
+/* Peças da tela: cada aparelho diz onde cada uma fica. */
+.screen > * { position: absolute; left: var(--x); top: var(--y); width: var(--l); height: var(--c); transition: left var(--t), top var(--t), width var(--t), height var(--t), border-radius var(--t); }
+.hello { --x: 7%; --y: 6%; --l: 44%; --c: 4%; border-radius: 99px; background: var(--ink); }
+.now { --x: 7%; --y: 13.5%; --l: 86%; --c: 38%; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--u) * 3.6); border-radius: calc(var(--u) * 5); background: var(--painel); color: var(--on-brand); }
+.mark { --mark-cup: var(--painel-u); --mark-dot: var(--painel-ponto); display: block; align-self: center; font-size: calc(var(--u) * 19); line-height: 0; }
+.role { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: calc(var(--u) * 5.2); letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+.role b { font: inherit; color: var(--accent); }
+.tile { display: grid; place-items: center; border-radius: calc(var(--u) * 4); background: var(--surface); --mark-cup: color-mix(in srgb, var(--ink) 30%, transparent); font-size: calc(var(--u) * 9); line-height: 0; }
+.t0 { --x: 7%; --y: 53.5%; --l: 41.5%; --c: 15%; }
+.t1 { --x: 51.5%; --y: 53.5%; --l: 41.5%; --c: 15%; }
+.t2 { --x: 7%; --y: 70.5%; --l: 41.5%; --c: 15%; }
+.t3 { --x: 51.5%; --y: 70.5%; --l: 41.5%; --c: 15%; }
+.menu { --x: 0%; --y: 88%; --l: 100%; --c: 12%; background: var(--painel); }
+.menu i { position: absolute; left: calc(12.5% + 25% * var(--i)); top: 50%; width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); border-radius: 50%; translate: -50% -50%; background: color-mix(in srgb, var(--on-brand) 42%, transparent); transition: left var(--t), top var(--t); }
+.menu i:first-child { background: var(--accent); }
+
+.tablet .hello { --x: 5%; --y: 5%; --l: 32%; }
+.tablet .now { --x: 5%; --y: 12.5%; --l: 57%; --c: 46%; }
+.tablet .t0 { --x: 65%; --y: 12.5%; --l: 30%; --c: 21.5%; }
+.tablet .t1 { --x: 65%; --y: 37%; --l: 30%; --c: 21.5%; }
+.tablet .t2 { --x: 5%; --y: 61.5%; --l: 43.5%; --c: 22.5%; }
+.tablet .t3 { --x: 51.5%; --y: 61.5%; --l: 43.5%; --c: 22.5%; }
+
+.computador .hello { --x: 20%; --y: 7%; --l: 20%; --c: 5%; }
+.computador .now { --x: 20%; --y: 17%; --l: 48%; --c: 47%; }
+.computador .role { font-size: calc(var(--u) * 7); }
+.computador .t0 { --x: 70.5%; --y: 17%; --l: 25.5%; --c: 21.5%; }
+.computador .t1 { --x: 70.5%; --y: 42.5%; --l: 25.5%; --c: 21.5%; }
+.computador .t2 { --x: 20%; --y: 68%; --l: 36.75%; --c: 25%; }
+.computador .t3 { --x: 59.25%; --y: 68%; --l: 36.75%; --c: 25%; }
+.computador .menu { --y: 0%; --l: 16%; --c: 100%; }
+.computador .menu i { left: 50%; top: calc(14% + 12% * var(--i)); }
+
+/* O ponto que puxa a tela. */
+.handle { position: absolute; top: 50%; right: -28px; display: grid; place-items: center; width: 56px; height: 56px; margin-top: -28px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.handle::before { content: ""; width: 34px; height: 34px; border: 5px solid var(--canvas); border-radius: 50%; background: var(--accent); transition: transform var(--tempo-mola) var(--mola); }
+.pulling .handle::before { transform: scale(1.25); }
+@media (hover: hover) { .handle:hover::before { transform: scale(1.25); } }
+
+.copy > * { transition: transform 900ms var(--ease-saida), opacity 500ms; }
+.copy > :nth-child(n + 2) { transition-delay: 90ms; }
+.wait .copy > * { opacity: 0; transform: translateY(36px); }
+.wait .device { transform: translateY(40%); }
+
+@media (max-width: 1180px) { .stage { place-items: center; } }
+@media (max-width: 1000px) {
+  .section { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 32px; }
+  .copy { gap: 20px; }
+  .picker button { font-size: 0.8125rem; letter-spacing: -0.01em; }
+  .go { padding-inline: 14px; font-size: 1rem; }
+}
+@media (max-width: 700px) {
+  .section { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-height: 0; padding-block: 40px; }
+  /* As peças do texto entram direto na seção: a escolha fica presa no topo, com o aparelho logo abaixo. */
+  .copy { display: contents; }
+  .stage { order: 1; flex: none; height: clamp(220px, 36svh, 340px); margin-block: 6px; }
+  .title, .text, .picker { order: 0; }
+  .picker { position: sticky; top: 76px; z-index: 2; width: auto; max-width: none; margin-inline: calc(-1 * var(--page-pad)); padding: 8px var(--page-pad); background: var(--canvas); }
+  .go { order: 2; max-width: none; }
+  .title { max-width: none; font-size: clamp(2.375rem, 11.6vw, 4.25rem); }
+  .go { font-size: 1.125rem; }
+}

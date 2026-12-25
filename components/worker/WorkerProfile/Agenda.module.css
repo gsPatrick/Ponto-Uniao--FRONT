@@ -1,0 +1,25 @@
+.screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.left { min-width: 0; display: grid; align-content: start; gap: 20px; }
+.main { min-width: 0; padding: clamp(18px, 2.4vw, 40px); border-radius: 32px; background: var(--surface); animation: surge 560ms var(--ease-saida) backwards; }
+.main > p { max-width: 60ch; color: var(--ink-soft); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 10px; font-weight: 600; font-size: var(--text-caption); }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+.legend li:last-child i { border-radius: 5px; background: var(--brand); }
+.side { min-width: 0; display: grid; gap: 20px; animation: surge 560ms var(--ease-saida) 90ms backwards; }
+.list { display: grid; gap: 8px; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 8px 8px 16px; border-radius: 18px; background: var(--surface-2); animation: entra 380ms var(--ease-saida); }
+.list span { font-size: var(--text-caption); }
+.list strong { display: block; font-size: 1rem; font-weight: 650; }
+.list button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: transform var(--tempo-mola) var(--mola); }
+@media (hover: hover) { .list button:hover { transform: rotate(90deg); } }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.form > :last-child { grid-column: 1 / -1; }
+.form input { padding-right: 10px; }
+.form [aria-hidden="true"] { display: none; }
+@media (min-width: 1000px) { .screen { grid-template-columns: minmax(0, 1fr) clamp(21rem, 30vw, 40rem); } .side { grid-template-rows: auto auto 1fr; } }
+@media (min-width: 1600px) { .screen, .left, .side { gap: 24px; } }
+@media (max-width: 699px) { .main { border-radius: 28px; padding: 18px 14px; } }
+@media (max-width: 400px) { .form { grid-template-columns: minmax(0, 1fr); } }
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+@keyframes entra { from { opacity: 0; transform: translateY(14px); } }

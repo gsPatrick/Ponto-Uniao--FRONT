@@ -1,0 +1,29 @@
+.tabs { max-width: 34rem; margin-bottom: 12px; }
+.tools { display: flex; gap: 10px; margin-bottom: 22px; }
+.tools > :first-child { flex: 1.5 1 0; }
+.tools > :not(:first-child) { flex: 1 1 0; }
+.tools select { background: var(--surface); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 14px; }
+.bar > div:first-child { flex: 1 1 11rem; min-width: 0; }
+.bar h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.375rem, 2vw, 1.75rem); letter-spacing: -0.03em; line-height: 1.1; }
+.bar p { margin-top: 4px; color: var(--ink-soft); font-size: var(--text-caption); line-height: 1.4; }
+.fail > * { margin-bottom: 16px; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 99px; background: var(--surface); font-weight: 650; transition: transform var(--tempo-mola) var(--mola), background-color var(--tempo-entrada), color var(--tempo-entrada); }
+.toggle:active { transform: scale(0.95); }
+.toggle[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+.detail { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.seats { color: var(--ink-soft); white-space: nowrap; }
+.marks { display: inline-flex; gap: 3px; font-size: 20px; color: var(--ink); --mark-cup: color-mix(in srgb, var(--ink) 45%, transparent); }
+@container (max-width: 859.98px) {
+  .tools { flex-wrap: wrap; }
+  .tools > :first-child { flex: 1 0 100%; }
+}
+@media (max-width: 480px) { .tools select { padding: 0 38px 0 16px; } .tools svg { right: 12px; } .tools label:first-child svg { right: auto; } }
+@media (min-width: 1600px) { .tools select { min-height: 56px; } }
+
+.past { gap: 8px 10px; }
+.past select { min-height: 48px; background: var(--surface); }
+@media (max-width: 480px) { .past { width: 100%; } .past > * { flex: 1 1 9.5rem; justify-content: center; } .past > button { padding: 0 12px; } }
+
+.first { margin-top: 16px; }

@@ -1,0 +1,18 @@
+.root { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.drop { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: min(320px, 40dvh); padding: 24px; border: 3px dashed var(--ink-soft); border-radius: 28px; background: var(--surface); transition: transform var(--tempo-mola) var(--mola), border-color var(--tempo-entrada), background-color var(--tempo-entrada); }
+.drop svg { font-size: 104px; }
+.drop strong { font-size: 1.25rem; }
+.drop:active { transform: scale(0.98); }
+.over .drop { transform: scale(1.02); border-color: var(--accent); background: var(--surface-2); }
+.tip, .mouse { color: var(--ink-soft); }
+.preview { display: flex; align-items: center; gap: 14px; }
+.big, .small { position: relative; flex-shrink: 0; overflow: hidden; border-radius: 50%; container-type: size; }
+.big { width: 72px; height: 72px; }
+.small { width: 40px; height: 40px; }
+.other { justify-self: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.error { color: var(--bad); font-weight: 600; }
+/* Câmera só onde ela faz sentido; arrastar arquivo, só com mouse. */
+@media (hover: hover) and (pointer: fine) { .camera { display: none; } }
+@media (hover: none) { .mouse { display: none; } }
+/* Celular deitado: a foto de um lado, o resto do outro. */
+@media (max-height: 520px) and (min-width: 560px) { .root { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-content: start; } .root > :nth-child(3) { grid-row: span 5; } }

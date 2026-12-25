@@ -1,0 +1,21 @@
+const conflicts = {
+  advance: ["ja-paga", "Uma destas missões já foi paga. Atualize a tela."],
+  saveKey: ["chave-de-outro", "A chave precisa estar no seu CPF.", 422],
+  contestEarning: ["ja-contestado", "Este valor já está em análise."],
+  withdrawEarning: ["ja-respondida", "A equipe já respondeu esta contestação.", 422],
+  appealHold: ["ja-contestado", "Você já contestou este valor. A equipe vai responder."],
+  saveCost: ["nao-existe", "Não encontramos este gasto.", 404],
+  removeCost: ["nao-existe", "Não encontramos este gasto.", 404],
+  exportStatement: ["nao-existe", "Não encontramos este Pix.", 404],
+  saveProfile: ["conta-desativada", "Sua conta está desativada.", 403],
+  saveAgenda: ["dia-com-missao", "Você tem missão em alguns destes dias. Cancele antes em Missões.", 422],
+  sendContactCode: ["email-ocupado", "Este e-mail já tem conta."],
+  confirmContact: ["codigo-venceu", "Este código não vale mais. Peça outro.", 410],
+  contestReview: ["ja-contestada", "O pedido sobre esta avaliação já foi respondido."],
+  withdrawReview: ["ja-respondida", "Este pedido já foi respondido.", 422],
+  orderShirt: ["ja-pedida", "Você já tem uma camiseta a caminho."],
+  cancelShirt: ["ja-separada", "A sua camiseta já foi separada, então não dá mais para cancelar.", 422],
+  sendTip: ["muitas-tentativas", "Você mandou muitas dicas hoje. Volte amanhã.", 429],
+  withdrawTip: ["nao-existe", "Não encontramos esta dica.", 404],
+};
+export default conflicts;

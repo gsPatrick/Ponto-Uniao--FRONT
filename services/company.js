@@ -1,0 +1,90 @@
+/** Unidades, gestores e jeito de pagar da empresa. Recusa com os mesmos códigos da API; ligar a API muda só este arquivo. */
+import { ownMissions } from "@/lib/company";
+import { isOver } from "@/lib/missions";
+import { getSnapshot } from "@/services/missions";
+import { companyStore } from "@/services/settings";
+
+const INVITE_DAYS = 7;
+const DAY = 864e5;
+const LAST = "É a única pessoa com este papel, então não dá para remover nem trocar. Antes, torne outro gestor Responsável.";
+const refuse = (code, message, status = 409) => Object.assign(new Error(message), { code, status });
+const get = () => companyStore.get();
+const until = () => new Date(Date.now() + INVITE_DAYS * DAY).toISOString();
+const owners = () => get().gestores.filter((g) => g.papel === "dono" && !g.convite);
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export async function saveUnit(u) {
+  const { unidades } = get();
+  if (unidades.some((x) => x.id !== u.id && same(x.nome, u.nome))) throw refuse("nome-repetido", "Já existe uma unidade com este nome.");
+  if (u.id) return companyStore.save({ unidades: unidades.map((x) => (x.id === u.id ? u : x)) });
+  // O autônomo lê o id junto com a loja, então ele é o próprio nome, sem repetir.
+  let id = u.nome;
+  for (let n = 2; unidades.some((x) => x.id === id); n++) id = `${u.nome} ${n}`;
+  companyStore.save({ unidades: [...unidades, { ...u, id }] });
+}
+/** O que impede de remover a unidade; vazio, dá para remover. */
+export function unitStop(id, { missions, company }, { unidades }) {
+  const open = ownMissions(missions, unidades).filter((m) => m.unitId === id && !isOver(m)).length;
+  if (unidades.length === 1) return ["ultima-unidade", "A empresa precisa de pelo menos uma unidade."];
+  if (open) return ["missao-aberta", `Para remover, espere terminar ou cancele ${open === 1 ? "a missão aberta" : `${open} missões abertas`} aqui.`];
+  if ((company.recargas || []).some((r) => r.unit === id && r.situacao === "aberta" && (r.informadaEm || new Date(r.venceEm) > new Date()))) return ["recarga-aberta", "Há uma recarga esperando pagamento nesta unidade. Espere pagar ou vencer."];
+  if (company.wallet?.[id]) return ["com-saldo", "Esta unidade ainda tem saldo. Use o saldo ou fale com o suporte antes de remover."];
+  return null;
+}
+export async function removeUnit(id) {
+  const stop = unitStop(id, getSnapshot(), get());
+  if (stop) throw refuse(...stop, 422);
+  const { unidades, gestores } = get();
+  // Quem cuidava só desta unidade passa a cuidar de todas, em vez de ficar sem nenhuma.
+  companyStore.save({ unidades: unidades.filter((x) => x.id !== id), gestores: gestores.map((g) => (g.unidade === id ? { ...g, unidade: "" } : g)) });
+}
+
+const free = (g) => { if (get().gestores.some((x) => x.id !== g.id && same(x.email, g.email))) throw refuse("email-repetido", "Este e-mail já tem acesso."); };
+const edit = (id, change) => companyStore.save({ gestores: get().gestores.map((g) => (g.id === id ? { ...g, ...change } : g)) });
+/** Convite novo. Trocar o e-mail ou reenviar também gera outro, e o endereço antigo deixa de valer. */
+export async function inviteManager(g) {
+  free(g);
+  const made = { ...g, id: `g${Date.now()}`, convite: true, conviteVenceEm: until() };
+  companyStore.save({ gestores: [...get().gestores, made] });
+  return made;
+}
+export async function resendInvite(id) {
+  const g = get().gestores.find((x) => x.id === id);
+  if (!g?.convite) throw refuse("convite-usado", "Esta pessoa já entrou.", 422);
+  const made = { ...g, id: `g${Date.now()}`, conviteVenceEm: until() };
+  edit(id, made);
+  return made;
+}
+/** Devolve o gestor; com `novo`, o e-mail do convite mudou e há outro endereço para mandar. */
+export async function saveManager(g) {
+  const old = get().gestores.find((x) => x.id === g.id);
+  if (!old) throw refuse("nao-existe", "Não encontramos este gestor.", 404);
+  if (old.papel === "dono" && g.papel !== "dono" && owners().length === 1) throw refuse("unico-responsavel", LAST, 422);
+  if (!same(old.email, g.email)) {
+    if (!old.convite) throw refuse("email-da-pessoa", "Só a própria pessoa muda o e-mail com que entra, em Configurações.", 422);
+    free(g);
+    edit(g.id, { nome: g.nome, email: g.email, papel: g.papel, unidade: g.unidade });
+    return { ...(await resendInvite(g.id)), novo: true };
+  }
+  edit(g.id, { nome: g.nome, papel: g.papel, unidade: g.unidade });
+  return g;
+}
+export async function removeManager(id, wasInvite) {
+  const { gestores, quem } = get();
+  const g = gestores.find((x) => x.id === id);
+  if (!g) throw refuse("nao-existe", "Não encontramos este gestor.", 404);
+  if (wasInvite && !g.convite) throw refuse("ja-entrou", "Esta pessoa acabou de entrar. Atualize e tente de novo.");
+  const others = owners().filter((x) => x.id !== id);
+  if (g.papel === "dono" && !others.length) throw refuse("unico-responsavel", LAST, 422);
+  // Quem se remove deixa a conta com outro Responsável.
+  companyStore.save({ gestores: gestores.filter((x) => x.id !== id), ...(quem === id && { quem: others[0]?.id || "" }) });
+}
+export async function savePayMode(modo) { companyStore.save({ modo }); }
+
+/** Simular: um convite que ninguém aceitou a tempo. */
+const LATE = "g900";
+export const hasLateInvite = (s) => s.gestores.some((g) => g.id === LATE);
+export function demoLateInvite(on) {
+  const rest = get().gestores.filter((g) => g.id !== LATE);
+  companyStore.save({ gestores: on ? [...rest, { id: LATE, nome: "Otávio Lins", email: "otavio@exemplo.com", papel: "financeiro", unidade: "", convite: true, conviteVenceEm: new Date(Date.now() - DAY).toISOString() }] : rest });
+}

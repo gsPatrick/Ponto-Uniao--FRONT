@@ -1,0 +1,9 @@
+.root { min-width: 0; border: 0; }
+.legend { font-weight: 600; }
+.stars { display: flex; gap: 2px; margin: 8px 0 4px -6px; }
+.star { flex: 0 1 48px; min-width: 0; height: 48px; display: grid; place-items: center; }
+.star path { fill: var(--surface-2); stroke: var(--ink-soft); stroke-width: 1.5; stroke-linejoin: round; }
+.on path { fill: var(--accent); stroke: var(--ink); }
+.on svg { animation: salta var(--tempo-mola) var(--mola) var(--d) both; }
+.word { font-size: var(--text-caption); color: var(--ink-soft); }
+@keyframes salta { from { transform: scale(0.4) rotate(-25deg); } to { transform: none; } }

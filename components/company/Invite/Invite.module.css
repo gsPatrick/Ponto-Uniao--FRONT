@@ -1,0 +1,7 @@
+/* A empresa que convidou, com o papel de quem chega. */
+.company { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: var(--radius); background: var(--surface-2); }
+.company > :first-child { font-size: 60px; }
+.company p { min-width: 0; font-size: var(--text-caption); line-height: 1.45; overflow-wrap: anywhere; }
+.company strong { display: block; font-size: 1.125rem; }
+.company p span { display: block; color: var(--ink-soft); }
+.other { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--text-caption); }

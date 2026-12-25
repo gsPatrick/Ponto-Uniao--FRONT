@@ -1,0 +1,30 @@
+.sheet { position: fixed; inset: 0 0 0 auto; width: min(30rem, 100vw); height: 100dvh; max-width: none; max-height: none; border: 0; background: var(--canvas); color: var(--ink); overflow: hidden auto; overscroll-behavior: contain; animation: lado 460ms var(--ease-saida); }
+.wide { width: min(76rem, 94vw); }
+.sheet::backdrop { background: color-mix(in srgb, var(--painel) 62%, transparent); animation: escurece 300ms; }
+.body { display: grid; align-content: start; gap: 22px; min-height: 100%; padding: 28px 32px 36px; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.title { padding-top: 4px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.125rem; letter-spacing: var(--display-tracking); line-height: 1.05; }
+.close { flex-shrink: 0; width: 48px; height: 48px; margin-right: -12px; display: grid; place-items: center; border-radius: 99px; transition: transform var(--tempo-mola) var(--mola); }
+@media (hover: hover) { .close:hover { transform: rotate(90deg); } }
+.closing { animation: lado 260ms cubic-bezier(0.5, 0, 0.8, 0.4) reverse both; }
+.closing::backdrop { opacity: 0; transition: opacity 240ms; }
+@keyframes lado { from { transform: translateX(100%); } }
+@keyframes escurece { from { opacity: 0; } }
+@media (max-width: 860px) {
+  .sheet, .wide { inset: auto 0 0 0; width: 100%; height: auto; max-height: 92dvh; border-radius: 28px 28px 0 0; animation-name: baixo; }
+  .closing { animation-name: baixo; }
+  /* Sobe junto com o teclado do iPhone; no Android a própria tela encolhe. */
+  :global(html[data-teclado]) .sheet { bottom: var(--teclado, 0px); max-height: calc(100dvh - var(--teclado, 0px) - 12px); }
+  :global(html[data-teclado]) .body { padding-bottom: 20px; }
+  .body { gap: 18px; min-height: 0; padding: 22px 20px calc(28px + env(safe-area-inset-bottom)); }
+  .title { font-size: 1.875rem; }
+  .top { position: relative; touch-action: none; }
+  .top::before { content: ""; position: absolute; top: -12px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 24%, transparent); }
+}
+@keyframes baixo { from { transform: translateY(100%); } }
+:global(html:has(dialog[open])) .sheet { display: block; }
+/* Com a folha aberta, só ela rola. */
+:global(html):has(.sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.body { overflow-wrap: break-word; }
+.body > * { min-width: 0; max-width: 100%; }
+.body { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,22 @@
+.root { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: clamp(22px, 2vw, 36px); border-radius: 32px; background: var(--surface); line-height: 1.45; }
+.root > div:first-child { flex: 1 1 16rem; min-width: 0; }
+.root h2 { margin-bottom: 6px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+.root h3 { font-weight: 700; }
+.block { flex: 1 1 100%; display: grid; gap: 12px; min-width: 0; }
+.ask, .demo { min-height: 48px; font-weight: 650; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.ask { color: var(--bad); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.list { display: grid; gap: 14px; }
+.list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; font-size: 1rem; line-height: 1.45; }
+.list svg { font-size: 30px; }
+.list span { min-width: 0; overflow-wrap: anywhere; }
+.list a { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 650; text-underline-offset: 4px; }
+.what { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: var(--surface-2); line-height: 1.45; }
+.what li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+.money { flex: 1 1 100%; display: grid; gap: 10px; }
+.money > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-top: 10px; border-top: 1px solid var(--line); }
+.money dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.end { display: grid; justify-items: center; gap: 14px; padding-top: 6svh; text-align: center; }
+.end > svg { font-size: 160px; margin-bottom: 12px; }
+@media (max-width: 860px) { .root { border-radius: 28px; } }
+.first { order: -1; } /* com o pedido feito, vem antes de tudo */

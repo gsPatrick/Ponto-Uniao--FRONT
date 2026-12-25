@@ -1,0 +1,29 @@
+.root { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.stage { position: relative; justify-self: center; width: min(100%, 50dvh); aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; border-radius: 28px; background: var(--painel); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; animation: abre 520ms var(--ease-saida); }
+.stage:active { cursor: grabbing; }
+.stage:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.frame { position: relative; width: 86%; aspect-ratio: 1; container-type: size; }
+.photo { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; transition: transform 320ms var(--ease-saida); }
+.held .photo { transition: none; }
+
+/* O resto da foto continua visível, só que apagado. */
+.mask { position: absolute; width: 86%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; outline: 100vmax solid color-mix(in srgb, var(--painel) 66%, transparent); box-shadow: inset 0 0 0 3px var(--accent); pointer-events: none; transition: outline-color var(--tempo-entrada); }
+.held .mask { outline-color: color-mix(in srgb, var(--painel) 40%, transparent); }
+/* Linhas de apoio, só enquanto a pessoa mexe. */
+.mask i { position: absolute; border: 0 solid rgb(255 255 255 / 0.55); opacity: 0; transition: opacity var(--tempo-entrada); }
+.mask i:first-child { inset: 0 33.33%; border-width: 0 1px; }
+.mask i:last-child { inset: 33.33% 0; border-width: 1px 0; }
+.held .mask i { opacity: 1; }
+
+.tools { display: flex; align-items: center; gap: 6px; }
+.tools button { flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 99px; transition: transform var(--tempo-mola) var(--mola), opacity var(--tempo-entrada); }
+.tools button:active { transform: scale(0.86); }
+.tools button:disabled { opacity: 0.35; }
+.tools .turn { margin-left: 6px; background: var(--surface); }
+.tools .turn:active { transform: rotate(60deg); }
+.tools input { --t: 26px; flex: 1; min-width: 0; height: 48px; margin: 0; appearance: none; background: linear-gradient(var(--ink), var(--ink)) 0 50% / calc(var(--t) / 2 + var(--p) * (100% - var(--t))) 6px no-repeat, linear-gradient(var(--line), var(--line)) 0 50% / 100% 6px no-repeat; cursor: pointer; }
+.tools input::-webkit-slider-thumb { appearance: none; width: var(--t); height: var(--t); border: 0; border-radius: 99px; background: var(--accent); transition: transform var(--tempo-mola) var(--mola); }
+.tools input::-moz-range-thumb { width: var(--t); height: var(--t); border: 0; border-radius: 99px; background: var(--accent); }
+.tools input:active::-webkit-slider-thumb { transform: scale(1.25, 0.85); }
+.tools input:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; border-radius: 12px; }
+@keyframes abre { from { opacity: 0; transform: scale(0.9); } }

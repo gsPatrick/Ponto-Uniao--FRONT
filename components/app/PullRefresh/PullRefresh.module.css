@@ -1,0 +1,2 @@
+.root { --mark-cup: var(--painel-u); --mark-dot: var(--painel-ponto); position: fixed; z-index: 35; top: env(safe-area-inset-top); left: calc(50% + var(--off, 0px) / 2); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 56px; background: var(--painel); font-size: 34px; pointer-events: none; transition: transform 420ms var(--ease-saida); }
+.held { transition: none; }

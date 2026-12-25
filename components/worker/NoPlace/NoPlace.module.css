@@ -1,0 +1,2 @@
+.root { margin-bottom: 14px; font-size: var(--text-caption); line-height: 1.45; color: var(--ink-soft); }
+.root a { color: var(--ink); font-weight: 650; text-underline-offset: 3px; }

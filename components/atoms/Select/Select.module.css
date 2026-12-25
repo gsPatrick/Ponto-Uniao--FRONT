@@ -1,0 +1,4 @@
+.pick { position: relative; display: flex; align-items: center; min-width: 0; }
+.pick select { appearance: none; width: 100%; min-height: 52px; padding: 0 48px 0 22px; border: 0; border-radius: 99px; background: var(--surface-2); font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
+.pick option { background: var(--surface); color: var(--ink); }
+.pick svg { position: absolute; right: 18px; pointer-events: none; }

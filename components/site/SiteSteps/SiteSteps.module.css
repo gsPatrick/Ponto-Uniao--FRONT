@@ -1,0 +1,36 @@
+/* Uma tela para o palco e mais 70% de tela para cada etapa. */
+.section { height: calc(100svh - 76px + 4 * 70svh); scroll-margin-top: 76px; }
+.stage {
+  position: sticky; top: 76px; height: calc(100svh - 76px); overflow: clip;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "title steps" "scene steps";
+  column-gap: clamp(32px, 6vw, 96px); row-gap: 8px; padding: clamp(28px, 7svh, 80px) var(--page-pad) clamp(20px, 5svh, 56px);
+}
+.title { grid-area: title; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.5rem, min(6vw, 11svh), 5.75rem); letter-spacing: var(--display-tracking); line-height: 1; }
+.scene { grid-area: scene; width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.path { fill: none; stroke: color-mix(in srgb, var(--ink) 34%, transparent); stroke-width: 1; stroke-dasharray: 0.1 3.4; stroke-linecap: round; }
+.trail { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.cup { fill: none; stroke: var(--ink); stroke-width: 12; stroke-linecap: round; transform-origin: 86px 84px; }
+/* O ponto pulsa a cada etapa e o U recebe na última. */
+.dot { fill: var(--accent); animation: pulsa 420ms var(--ease-saida); }
+.joined .cup { animation: recebe 520ms var(--ease-saida); }
+
+.steps { grid-area: steps; align-self: center; display: grid; }
+.step { border-top: 2px solid var(--line); }
+.step:first-child { border-top: 0; }
+.name { width: 100%; padding: clamp(10px, 2svh, 20px) 0; text-align: left; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, min(3vw, 5.4svh), 2.75rem); letter-spacing: -0.03em; line-height: 1.1; color: color-mix(in srgb, var(--ink) 52%, var(--canvas)); transition: color var(--tempo-entrada), transform var(--tempo-mola) var(--mola); }
+.active .name { color: var(--ink); transform: translateX(10px); }
+@media (hover: hover) { .name:hover { color: var(--ink); } }
+.fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 420ms var(--ease-saida), opacity var(--tempo-entrada); }
+.fold > p { min-height: 0; overflow: hidden; max-width: 42ch; margin-left: 10px; font-size: var(--text-body-lg); color: var(--ink-soft); }
+.active .fold { grid-template-rows: 1fr; opacity: 1; }
+.active .fold > p { padding-bottom: clamp(12px, 2.4svh, 24px); }
+
+@keyframes pulsa { 40% { transform: scale(1.22); } }
+@keyframes recebe { 35% { transform: scale(1.09, 0.87); } }
+
+@media (max-width: 860px) {
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "title" "scene" "steps"; row-gap: 12px; padding-top: clamp(20px, 4svh, 40px); }
+  /* Altura reservada para uma etapa aberta: o desenho não muda de tamanho. */
+  .steps { align-self: end; align-content: start; min-height: calc(4 * (1.65rem + 2 * clamp(10px, 2svh, 20px)) + 6px + 3 * 1.6875rem + clamp(12px, 2.4svh, 24px)); }
+  .name { font-size: 1.5rem; }
+}

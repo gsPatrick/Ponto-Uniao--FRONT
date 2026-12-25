@@ -1,0 +1,2 @@
+.art { flex-shrink: 0; width: 1em; height: 1em; overflow: visible; fill: currentColor; }
+.art circle { transition: transform 620ms var(--ease-saida) calc(var(--i) * 9ms); }

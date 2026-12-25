@@ -1,0 +1,80 @@
+"use client";
+/** Documentos e dados do autônomo: monta as listas; o desenho é do DataCenter. */
+import DataCenter from "@/components/app/DataCenter/DataCenter";
+import { DOCUMENTS } from "@/components/worker/WorkerProfile/content";
+import { mask, pixName } from "@/components/worker/WorkerEarnings/parts";
+import useDemo from "@/hooks/useDemo";
+import useSettings from "@/hooks/useSettings";
+import download from "@/lib/download";
+import contaPropria from "@/lib/legal/contaPropria";
+import { LEGAL_VERSION } from "@/lib/legal/meta";
+import privacidade from "@/lib/legal/privacidade";
+import termos from "@/lib/legal/termos";
+import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
+import { acceptance, paper } from "@/lib/papers";
+import statement from "@/lib/statement";
+import { brl } from "@/lib/themes";
+import { isSending, ownCopy, received, settledOnly } from "@/lib/worker";
+import { getSnapshot } from "@/services/missions";
+
+const LAST = 3;
+const LEGAL = [[termos, "/termos"], [privacidade, "/privacidade"], [contaPropria, "/conta-propria"]];
+const SHARES = {
+  yes: ["A loja vê", ["Nome e foto", "Nota e missões feitas", "Funções liberadas", "Sua apresentação"]],
+  no: ["A loja não vê", ["CPF e documentos", "Telefone, e-mail e endereço", "Chave Pix e ganhos", "Contato de emergência"]],
+};
+
+export default function WorkerData() {
+  const data = useDemo();
+  const [s] = useSettings();
+  const name = s.apelido || data.worker.name;
+  const pixes = received(data);
+  const sum = pixes.reduce((t, p) => t + p.total, 0);
+  const line = (i) => [`${role(i.role).name}, ${i.place}, ${shortDate(i.date)}`, brl(i.pay)];
+  // Comprovante e informe, só do que o banco confirmou.
+  const sure = settledOnly(pixes);
+  const year = sure[0]?.date.slice(0, 4);
+  const mine = sure.filter((p) => p.date.startsWith(year));
+  const months = [...new Set(mine.map((p) => monthKey(p.date)))];
+  const yearSum = mine.reduce((t, p) => t + p.total, 0);
+
+  const money = pixes.length ? [
+    { id: "extrato", icon: "wallet", name: "Extrato completo", text: `${count(pixes.length, "Pix", "Pix")}, ${brl(sum)}`, status: "Atualizado hoje", details: [["Repasses", String(pixes.length)], ["Total", brl(sum)]],
+      make: () => paper({ title: "Extrato de repasses", fields: [["Nome", name], ["Total", brl(sum)]], rows: pixes.map((p) => [`${pixName(p)} de ${shortDate(p.date)}, ${isSending(p) ? "em processamento" : count(p.items.length)}`, brl(p.total)]) }),
+      extra: [{ name: "Baixar planilha", onClick: () => download("ponto-uniao-extrato.csv", `\ufeff${statement(pixes)}`, "text/csv;charset=utf-8") }] },
+    ...(year ? [{ id: `informe-${year}`, icon: "calendar", name: `Informe de ${year}`, text: "Quanto você recebeu em cada mês", details: [["Ano", year], ["Total", brl(yearSum)]],
+      make: () => paper({ title: `Informe de ${year}`, fields: [["Nome", name], ["Total do ano", brl(yearSum)]], rows: months.map((m) => [monthName(m), brl(mine.filter((p) => monthKey(p.date) === m).reduce((t, p) => t + p.total, 0))]) }) }] : []),
+    ...sure.slice(0, LAST).map((p) => ({ id: `pix-${p.id}`, name: `Comprovante de ${shortDate(p.date)}`, text: `${count(p.items.length)}, ${brl(p.total)}`, status: "Pix enviado", details: [["Data", shortDate(p.date)], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(p.idBanco ? [["Código no banco", p.idBanco]] : [])],
+      make: () => paper({ title: "Comprovante de Pix", fields: [["Para", name], ["Data", shortDate(p.date)], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(p.idBanco ? [["Código no banco", p.idBanco]] : [])], rows: p.items.map(line) }) })),
+  ] : [];
+
+  const groups = [
+    { title: "Enviados por você", items: DOCUMENTS.map((d) => ({ ...d, icon: d.id === "selfie" ? "user" : "doc" })) },
+    { title: "Pagamentos", items: money, link: pixes.length > 0 && ["/autonomo/ganhos?aba=extrato", "Ver extrato"], empty: "Depois do primeiro Pix, os comprovantes, o extrato e o informe do ano ficam aqui." },
+    { title: "Termos aceitos", items: LEGAL.map(([doc, href]) => ({ id: `aceite-${href.slice(1)}`, icon: "check", name: doc.title, text: `Versão ${LEGAL_VERSION}, aceita no cadastro`, status: "Aceito no cadastro", details: [["Versão", LEGAL_VERSION], ["Conta", name]], make: () => acceptance(doc, name), extra: [{ name: "Ler o texto completo", href }] })) },
+  ];
+  const fields = [
+    { title: "Quem é você", href: "/autonomo/perfil#dados", items: [
+      { name: "Nome", value: name, why: "Aparece para a loja da missão." },
+      { name: "CPF", none: "Só no seu documento", why: "Confirma quem você é e evita conta repetida." },
+      { name: "Foto de perfil", value: s.foto ? "Adicionada" : "", why: "Ajuda a loja a reconhecer você." },
+    ] },
+    { title: "Contato", href: "/autonomo/perfil#dados", items: [
+      { name: "Celular", value: s.telefone, secret: true, why: "Avisos e suporte." },
+      { name: "E-mail", value: s.email, secret: true, why: "Entrar na conta e receber comprovantes." },
+      { name: "Endereço", value: s.endereco, secret: true, why: "Calcular a distância das missões." },
+      { name: "Contato de emergência", value: [s.contatoNome, s.contatoTelefone].filter(Boolean).join(", "), secret: true, why: "Usado só se algo acontecer com você." },
+    ] },
+    { title: "Pagamento", href: "/autonomo/ganhos", items: [
+      { name: "Chave Pix", value: s.pix, secret: true, why: "Enviar os seus repasses." },
+      { name: "Repasses", value: count(pixes.length, "Pix", "Pix"), why: "Guardados para o extrato e o informe do ano." },
+      { name: "Gastos anotados", value: count(s.gastos.length, "gasto", "gastos"), why: "Só você vê." },
+    ] },
+    { title: "Mais protegidos", href: "/autonomo/configuracoes?topico=privacidade", items: [
+      { name: "Selfie", value: "Guardada", why: "Comparada com o documento. Com reconhecimento facial, a lei trata como dado sensível." },
+      { name: "Documento com foto", value: "Guardado", why: "Confirma a sua identidade. A loja não vê." },
+      { name: "Localização", value: s.localizacao === "uso" ? "Só durante o uso" : "Desligada", why: "Mostra missões perto de você." },
+    ] },
+  ];
+  return <DataCenter name={name} groups={groups} fields={fields} shares={SHARES} settingsHref="/autonomo/configuracoes" backup={() => ({ dados: ownCopy(getSnapshot()) })} />;
+}

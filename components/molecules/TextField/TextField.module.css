@@ -1,0 +1,19 @@
+.root { display: grid; gap: 6px; }
+.label { font-weight: 600; }
+.box { position: relative; display: block; }
+.input { width: 100%; height: 54px; padding: 0 52px 0 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); transition: border-color var(--tempo-toque), box-shadow var(--tempo-entrada); }
+.input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
+.mark { position: absolute; right: 12px; top: 12px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 99px; background: var(--ok); color: var(--surface); transform: translateY(-20px) scale(0); transition: transform var(--tempo-mola) var(--mola); }
+.ok .mark { transform: none; }
+.ok .input { border-color: var(--ok); }
+.error .input { border-color: var(--bad); }
+.error .box { animation: nega 320ms var(--ease-saida); }
+.error .note { color: var(--bad); font-weight: 600; }
+.note { min-height: 1.5em; font-size: var(--text-caption); color: var(--ink-soft); }
+@keyframes nega { 25% { transform: translateX(-6px); } 60% { transform: translateX(4px); } }
+.busy .busy { position: absolute; right: 12px; top: 12px; font-size: 30px; line-height: 0; }
+.input:read-only { background: var(--surface-2); }
+.tight .note:empty { min-height: 0; margin-bottom: -2px; }
+
+/* O aparelho preenche e pinta o campo com a cor dele; aqui a cor continua a do tema. */
+.input:-webkit-autofill { -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 99999s, border-color var(--tempo-toque), box-shadow var(--tempo-entrada); }

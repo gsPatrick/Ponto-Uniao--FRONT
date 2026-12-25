@@ -1,0 +1,6 @@
+.root { position: fixed; z-index: 60; top: calc(12px + env(safe-area-inset-top)); left: 0; right: 0; display: grid; justify-items: center; pointer-events: none; }
+.root p { padding: 12px 22px; border-radius: 99px; background: var(--ink); color: var(--canvas); font-weight: 650; animation: cai 480ms var(--mola); }
+@keyframes cai { from { transform: translateY(-80px); } }
+/* No computador, o topo é do título: a faixa vai para o canto de baixo. */
+@media (min-width: 861px) { .root { top: auto; bottom: 24px; justify-items: end; padding-right: 28px; } .root p { animation-name: sobe; } }
+@keyframes sobe { from { transform: translateY(80px); } }

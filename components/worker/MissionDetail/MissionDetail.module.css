@@ -1,0 +1,51 @@
+.root { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+.hero { container-type: inline-size; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 26px; background: var(--painel); color: var(--painel-u); }
+.art { flex-shrink: 0; font-size: min(92px, 26cqw); color: var(--painel-ponto); }
+.pay { font-family: var(--font-display); font-weight: var(--display-weight); font-size: min(2.375rem, 12cqw); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pay > span:last-child { display: block; margin-top: 8px; font: 500 var(--text-caption)/1.4 var(--font-body); letter-spacing: 0; }
+.facts { display: grid; gap: 10px; }
+.facts li { display: flex; gap: 10px; }
+.facts svg { margin-top: 2px; }
+.seats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.marks { display: flex; gap: 6px; font-size: 30px; --mark-cup: color-mix(in srgb, var(--ink) 45%, transparent); }
+.about { display: grid; gap: 6px; }
+.about h3 { font-weight: 700; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links:empty { display: none; }
+.links :is(button, a) { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px 0 16px; border-radius: 99px; background: var(--surface-2); font-weight: 650; transition: transform var(--tempo-mola) var(--mola); }
+.links :is(button, a):active { transform: scale(0.95); }
+.links [aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
+.foot { position: sticky; z-index: 1; bottom: 0; display: grid; gap: 10px; margin-top: auto; padding: 14px 0 16px; background: var(--foot, var(--canvas)); }
+.steps { display: grid; margin-top: 4px; }
+.steps li { position: relative; padding: 0 0 14px 28px; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before { content: ""; position: absolute; left: 0; top: 0.35em; width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.steps li:last-child::before { background: var(--accent); }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: calc(0.35em + 14px); bottom: -0.35em; width: 2px; background: var(--line); }
+.more { display: grid; gap: 8px; margin-top: 4px; }
+.more button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 16px; border-radius: 18px; background: var(--surface-2); text-align: left; transition: transform var(--tempo-mola) var(--mola); }
+.more button:active { transform: scale(0.98); }
+.more svg { font-size: 32px; }
+.more span { flex: 1; min-width: 0; font-size: var(--text-caption); }
+.more strong { display: block; font-size: 1rem; font-weight: 650; }
+.more b { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .more button:hover svg { transform: translateY(-3px); } .more svg { transition: transform var(--tempo-mola) var(--mola); } }
+.remind { padding: 16px 18px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.remind a { font-weight: 650; text-underline-offset: 3px; }
+.small { text-align: center; font-size: var(--text-caption); color: var(--ink-soft); }
+.state { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.state svg { font-size: 32px; }
+.ask { display: grid; gap: 10px; animation: abre 360ms var(--ease-saida); }
+@keyframes abre { from { opacity: 0; transform: translateY(12px); } }
+.links a { text-decoration: none; color: inherit; }
+@media (max-width: 370px) { .hero { gap: 10px; padding: 20px 18px; } .art { font-size: min(60px, 22cqw); } .pay { font-size: min(1.875rem, 11cqw); } }
+.facts span { min-width: 0; overflow-wrap: anywhere; }
+/* Duas colunas; quando sobra um, ele ocupa a linha inteira. */
+.acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.acts:empty { display: none; }
+.acts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.acts > * { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 14px; border-radius: 26px; background: var(--surface-2); color: inherit; font-weight: 650; line-height: 1.2; text-align: left; text-decoration: none; transition: transform var(--tempo-mola) var(--mola); }
+.acts > :active { transform: scale(0.96); }
+.acts [aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
+.wrap { padding-block: 12px; white-space: normal; line-height: 1.3; }
+@media (max-width: 370px) { .acts > * { gap: 8px; padding: 8px 12px; font-size: var(--text-caption); } }

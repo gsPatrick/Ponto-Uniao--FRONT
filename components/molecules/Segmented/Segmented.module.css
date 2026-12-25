@@ -1,0 +1,6 @@
+.root { font-variant-ligatures: none; /* a fonte do modo escuro troca (4) por um 4 em círculo */ position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 4px; border-radius: var(--radius-control); background: var(--surface-2); }
+.thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: calc(var(--radius-control) - 2px); background: var(--brand); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--tempo-mola) var(--mola), opacity var(--tempo-entrada); }
+.none { opacity: 0; }
+.option { position: relative; min-height: 44px; padding: 0 4px; font-weight: 600; font-size: var(--text-caption); white-space: nowrap; border-radius: var(--radius-control); transition: color var(--tempo-entrada); }
+.active { color: var(--on-brand); }
+@media (max-width: 400px) { .option { font-size: 0.8125rem; letter-spacing: -0.01em; } }

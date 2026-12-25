@@ -1,0 +1,19 @@
+.units { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* Mesma altura em toda linha; sem espaço ao lado, o valor desce para baixo do nome. */
+.rows li > * { min-height: 76px; }
+.rows b { font-size: 1rem; }
+/* O + fica preso à direita, mesmo quando o valor desce. */
+.rows li > button { position: relative; padding-right: 36px; }
+.rows li > button > svg { position: absolute; right: 6px; top: calc(50% - 10px); }
+.zero { color: var(--bad); }
+.plus { color: var(--ok); }
+.soft { color: var(--ink-soft); }
+.link { justify-self: start; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.form > p { overflow-wrap: anywhere; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.field h3 { font-weight: 700; }
+/* Valores prontos em 2 ou 4 colunas: nenhum fica sozinho na linha. */
+.field [role="group"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 480px) { .field [role="group"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } .field [role="group"] button { padding-inline: 6px; } }
+@container (max-width: 400px) { .rows li > * > :first-child { display: none; } .rows li > * { flex-wrap: wrap; align-content: center; gap: 2px 12px; padding-inline: 8px; } .rows li > * > :nth-child(2) { flex: 1 1 8rem; } }

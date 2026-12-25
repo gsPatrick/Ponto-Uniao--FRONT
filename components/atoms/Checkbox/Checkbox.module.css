@@ -1,0 +1,8 @@
+.row { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; padding: 4px 0; font-size: var(--text-caption); line-height: 1.45; cursor: pointer; }
+.box { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--ink-soft); border-radius: 9px; background: var(--surface); overflow: hidden; transition: border-color var(--tempo-entrada); }
+.dot { width: 14px; height: 14px; border-radius: 99px; background: var(--accent); box-shadow: 0 0 0 2px var(--ink); transform: translateY(-30px); transition: transform var(--tempo-mola) var(--mola); }
+.row input:checked + .box { border-color: var(--ink); }
+.row input:checked + .box .dot { transform: none; }
+.row input:focus-visible + .box { outline: 3px solid var(--accent); outline-offset: 3px; }
+.error .box { border-color: var(--bad); }
+.note { display: block; color: var(--bad); font-weight: 600; }

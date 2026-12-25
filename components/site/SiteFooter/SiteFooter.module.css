@@ -1,0 +1,67 @@
+.footer { padding: clamp(32px, 6svh, 72px) var(--page-pad) 28px; overflow: clip; }
+.links { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2.6vw, 40px); }
+.links a { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+.links a::before { content: ""; position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--painel-ponto); opacity: 0; transform: translateY(-18px); transition: transform var(--tempo-mola) var(--mola), opacity 120ms; }
+.links a:focus-visible::before { opacity: 1; transform: none; }
+@media (hover: hover) { .links a:hover::before { opacity: 1; transform: none; } }
+.word { margin: clamp(28px, 7svh, 88px) 0 clamp(20px, 4svh, 40px); font-family: var(--font-display); font-weight: var(--display-weight); font-size: 16.5vw; letter-spacing: -0.045em; line-height: 0.95; white-space: nowrap; }
+/* Mesma altura das letras minúsculas, apoiado na mesma linha. */
+.u { display: inline-block; width: 0.83em; height: 0.83em; margin: 0 -0.05em -0.08em -0.1em; vertical-align: baseline; }
+.u { overflow: visible; }
+.cup { fill: none; stroke: currentColor; stroke-width: 12; stroke-linecap: round; transform-origin: 32px 58px; }
+.dot { fill: var(--accent); }
+.letter { display: inline-block; transform-origin: 50% 82%; }
+.wait .dot { opacity: 0; }
+/* Um relógio só: o ponto toca o U em 28%, 60%, 82% e 94%. */
+.drop .dot { animation: pinga 1500ms linear both; }
+.drop .cup { animation: amassa 1500ms linear both; }
+.drop .letter { animation: pula 560ms var(--ease-saida) calc(400ms + var(--d) * 42ms) both; }
+@keyframes pinga {
+  0% { opacity: 0; transform: translateY(-84px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.55); }
+  8% { opacity: 1; }
+  28% { transform: none; animation-timing-function: cubic-bezier(0.1, 0.45, 0.5, 1); }
+  44% { transform: translateY(-34px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.55); }
+  60% { transform: none; animation-timing-function: cubic-bezier(0.1, 0.45, 0.5, 1); }
+  71% { transform: translateY(-13px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.55); }
+  82% { transform: none; animation-timing-function: cubic-bezier(0.1, 0.45, 0.5, 1); }
+  88% { transform: translateY(-4px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.55); }
+  94%, 100% { opacity: 1; transform: none; }
+}
+@keyframes amassa {
+  0%, 27% { transform: none; }
+  32% { transform: scale(1.12, 0.8); }
+  42%, 59% { transform: none; }
+  63% { transform: scale(1.06, 0.9); }
+  71%, 81% { transform: none; }
+  85% { transform: scale(1.02, 0.96); }
+  92%, 100% { transform: none; }
+}
+@keyframes pula { 0%, 100% { transform: none; } 38% { transform: translateY(-0.13em) rotate(-1.5deg); } 72% { transform: scaleY(0.94); } }
+.base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; font-size: var(--text-caption); color: var(--ink-soft); }
+.credit { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+/* O ponto da marca pousa sobre o nome ao apontar. */
+.credit::before { content: ""; position: absolute; left: 50%; top: -2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 99px; background: var(--accent); transform: translateY(-16px) scale(0); transition: transform var(--tempo-mola) var(--mola); }
+.credit:focus-visible::before { transform: none; }
+@media (hover: hover) { .credit:hover::before { transform: none; } }
+.legal a { font-size: var(--text-caption); }
+
+/* Tablet: nove links em três colunas certas. */
+@media (max-width: 1100px) {
+  .links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 20px; }
+  .links a { justify-self: start; }
+}
+/* O nome vai de uma margem à outra: medido pela largura do rodapé, não da janela. */
+@media (max-width: 860px) {
+  .footer { container-type: inline-size; }
+  .word { font-size: calc(100cqw / 5.5); }
+}
+/* Celular: links em pares, "Entrar" de ponta a ponta e textos legais em lista. */
+@media (max-width: 620px) {
+  .footer { padding-block: 36px 24px; }
+  .links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .links:not(.legal) a:last-child { grid-column: 1 / -1; justify-self: stretch; justify-content: center; min-height: 52px; margin-top: 16px; border: 2px solid var(--ink); border-radius: 99px; }
+  .word { margin: 44px 0 28px; }
+  .legal { grid-template-columns: minmax(0, 1fr); border-top: 2px solid var(--line); }
+  .legal a { justify-self: stretch; min-height: 48px; border-bottom: 2px solid var(--line); }
+  .base { flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 20px; }
+}

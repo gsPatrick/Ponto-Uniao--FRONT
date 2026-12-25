@@ -1,0 +1,9 @@
+.root { display: grid; gap: 4px; margin-bottom: 14px; padding: 20px; border-radius: 24px; background: var(--surface); }
+.head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 16px; }
+.head p, .list span { min-width: 0; font-size: var(--text-caption); color: var(--ink-soft); overflow-wrap: anywhere; }
+.head strong, .list strong { display: block; font-size: var(--text-body); color: var(--ink); }
+.icon { display: grid; }
+.list { margin-top: 10px; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-top: 1px solid var(--line); }
+.list button { flex: none; min-height: 44px; padding: 0 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) { .head { grid-template-columns: auto 1fr; } .head > button { grid-column: 1 / -1; width: 100%; } }

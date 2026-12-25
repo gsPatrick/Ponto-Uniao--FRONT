@@ -1,0 +1,63 @@
+.section {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: clamp(32px, 6vw, 96px);
+  padding: clamp(48px, 6svh, 120px) var(--page-pad); scroll-margin-top: 76px; overflow: clip;
+}
+.copy { display: grid; gap: var(--space-5); }
+.title { max-width: 14ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.5rem, min(5vw, 9svh), 5rem); letter-spacing: var(--display-tracking); line-height: 1; }
+.title > span { display: block; text-wrap: balance; }
+.text { max-width: 42ch; text-wrap: pretty; font-size: var(--text-body-lg); }
+.note { max-width: 56ch; text-wrap: pretty; font-size: var(--text-caption); color: var(--ink-soft); }
+.note a { font-weight: 600; text-underline-offset: 3px; white-space: nowrap; }
+
+.demo { display: grid; gap: var(--space-5); padding: clamp(16px, 2.2vw, 40px); border-radius: 32px; background: var(--surface-2); outline: none; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.picker { flex: 0 1 260px; }
+.picker > * { background: var(--canvas); }
+
+/* Cada coluna é um dia; a altura é o movimento. */
+.week { --lado: clamp(38px, min(6vw, 8.6svh), 88px); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; }
+.day { display: grid; justify-items: center; gap: 8px; min-width: 0; }
+.places { display: flex; flex-direction: column-reverse; align-items: center; height: calc(var(--lado) * 4); }
+.place { --mark-dot: color-mix(in srgb, var(--ink) 62%, var(--surface-2)); display: grid; place-items: center; width: var(--lado); height: var(--lado); font-size: calc(var(--lado) * 0.86); }
+.place path { transition: stroke var(--tempo-entrada); }
+.name { font-size: var(--text-caption); font-weight: 650; }
+
+.open { --mark-cup: color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 16px; transition: transform var(--tempo-mola) var(--mola); }
+.open circle { transition-delay: calc(var(--i) * 110ms); }
+.on { --mark-cup: var(--ink); --mark-dot: var(--accent); }
+.open:active { transform: scale(0.9); }
+@media (hover: hover) { .open:hover { --mark-cup: var(--ink); transform: translateY(-4px); } }
+.done .on { animation: ola 560ms var(--ease-saida) calc(260ms + var(--i) * 80ms); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: var(--text-caption); font-weight: 600; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend li::before { content: ""; width: 12px; height: 12px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 62%, var(--surface-2)); }
+.legend .mission::before { background: var(--accent); }
+
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.status { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.375rem, 1.9vw, 1.875rem); letter-spacing: -0.03em; line-height: 1.1; }
+.status > span { display: block; animation: surge 360ms var(--ease-saida); }
+
+/* Chegada: texto sobe, a semana entra pelo lado. */
+.copy > *, .demo { transition: transform 800ms var(--ease-saida), opacity 500ms; }
+.copy > :nth-child(2) { transition-delay: 90ms; }
+.copy > :nth-child(3) { transition-delay: 160ms; }
+.wait .copy > * { opacity: 0; transform: translateY(36px); }
+.wait .demo { opacity: 0; transform: translateX(60px); }
+
+@keyframes ola { 40% { transform: translateY(-14px); } }
+@keyframes surge { from { opacity: 0; transform: translateY(12px); } }
+
+@media (max-width: 1000px) {
+  .section { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .title { max-width: 16ch; }
+  .week { --lado: clamp(32px, 10vw, 84px); }
+  .wait .demo { transform: translateY(40px); }
+}
+@media (max-width: 560px) {
+  .demo { display: flex; flex-direction: column; border-radius: 24px; }
+  .top { position: sticky; top: 76px; z-index: 1; margin-block: -8px; padding-block: 8px; background: var(--surface-2); }
+  .picker { flex-basis: 100%; }
+  .foot { grid-template-columns: minmax(0, 1fr); }
+  .foot > :last-child { padding-inline: 12px; }
+}

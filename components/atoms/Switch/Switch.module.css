@@ -1,0 +1,6 @@
+.row { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; min-height: 48px; text-align: left; }
+.track { width: 60px; height: 34px; flex-shrink: 0; border-radius: 99px; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--ink-soft); padding: 5px; transition: background-color var(--tempo-entrada), box-shadow var(--tempo-entrada); }
+.dot { display: block; width: 24px; height: 24px; border-radius: 99px; background: var(--ink-soft); transition: transform var(--tempo-mola) var(--mola), background-color var(--tempo-entrada); }
+.on { background: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
+.on .dot { transform: translateX(26px); background: var(--on-brand); }
+.row:active .dot { scale: 1.12 0.9; }

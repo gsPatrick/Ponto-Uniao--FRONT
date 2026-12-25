@@ -1,0 +1,8 @@
+.root { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 12px 8px 10px; background: var(--surface); }
+.runner { position: absolute; top: 5px; left: 8px; width: calc((100% - 16px) / 4); display: grid; place-items: center; transform: translateX(calc(var(--i) * 100%)); transition: transform var(--tempo-mola) var(--mola); }
+.dot { width: 8px; height: 8px; border-radius: 9px; background: var(--accent); box-shadow: 0 0 0 1.5px var(--ink); animation: pula 380ms var(--ease-saida); }
+.item { display: grid; justify-items: center; gap: 2px; min-height: 52px; align-content: center; font-size: 0.8125rem; font-weight: 550; color: var(--ink-soft); transition: color var(--tempo-entrada); }
+.item svg { transition: transform var(--tempo-mola) var(--mola); }
+.active { color: var(--ink); font-weight: 700; }
+.active svg { transform: translateY(1px) scale(1.1); }
+@keyframes pula { 40% { transform: translateY(-9px); } }

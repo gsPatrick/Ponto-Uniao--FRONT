@@ -1,0 +1,27 @@
+.field { display: grid; gap: 10px; }
+.field h3, .field strong { font-weight: 700; }
+.field textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); font: inherit; color: inherit; resize: vertical; }
+.field textarea::placeholder { color: var(--ink-soft); opacity: 1; }
+.note { font-size: var(--text-caption); color: var(--ink-soft); }
+.card { display: grid; justify-items: center; gap: 14px; padding: 32px 24px 24px; border-radius: 28px; background: var(--painel); color: var(--painel-u); text-align: center; }
+.card > :first-child { font-size: 132px; background: var(--painel-u); color: var(--painel); }
+.card h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.25rem; letter-spacing: -0.035em; line-height: 1.05; }
+.card dl { display: flex; justify-content: space-around; gap: 16px; width: 100%; }
+.card dt { font-size: var(--text-caption); }
+.card dd { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1.15; }
+.sum { display: grid; gap: 14px; padding: 22px 24px; border-radius: 26px; background: var(--painel); color: var(--painel-u); }
+.sum strong { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 3rem; letter-spacing: -0.04em; line-height: 1; }
+.sum i, .badges i { display: block; height: 10px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, currentColor 20%, transparent); }
+.sum i::before, .badges i::before { content: ""; display: block; width: calc(var(--v) * 100%); height: 100%; border-radius: 99px; background: var(--painel-ponto); animation: abre 760ms var(--ease-saida) 160ms backwards; }
+.badges h3 { margin-bottom: 10px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.375rem; letter-spacing: -0.03em; }
+.badges ul { display: grid; grid-auto-rows: 1fr; gap: 8px; }
+.badges li { --mark-cup: color-mix(in srgb, var(--ink) 32%, transparent); display: flex; align-items: center; gap: 18px; min-height: 104px; padding: 14px 20px 14px 16px; border-radius: 22px; background: var(--surface); font-size: var(--text-caption); }
+.badges svg { flex-shrink: 0; font-size: 52px; }
+.badges div { flex: 1; min-width: 0; }
+.badges strong { font-size: 1.0625rem; font-weight: 650; }
+.badges i { margin: 8px 0 4px; height: 8px; }
+.badges i::before { background: var(--brand); }
+.badges .got { --mark-cup: currentColor; --mark-dot: var(--painel-ponto); background: var(--painel); color: var(--painel-u); }
+@keyframes abre { from { width: 0; } }
+.form { display: grid; gap: 18px; }
+.wrap { overflow-wrap: anywhere; }

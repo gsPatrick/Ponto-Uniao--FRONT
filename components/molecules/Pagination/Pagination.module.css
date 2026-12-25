@@ -1,0 +1,10 @@
+.root { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.root p { font-size: var(--text-caption); color: var(--ink-soft); }
+.root div { display: flex; align-items: center; gap: 4px; }
+.root button { display: grid; place-items: center; min-width: 44px; height: 44px; border-radius: 99px; font-weight: 650; font-variant-numeric: tabular-nums; transition: background-color var(--tempo-entrada), transform var(--tempo-mola) var(--mola); }
+.root button:active { transform: scale(0.88); }
+.root button:disabled { opacity: 0.3; }
+.root [aria-current] { background: var(--brand); color: var(--on-brand); animation: pousa 420ms var(--mola); }
+@media (hover: hover) { .root button:not(:disabled, [aria-current]):hover { background: var(--surface-2); } }
+@keyframes pousa { from { transform: translateY(-14px) scale(0.8); } }
+@media (max-width: 380px) { .root div { gap: 0; } .root button { min-width: 38px; } }

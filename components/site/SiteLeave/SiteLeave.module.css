@@ -1,0 +1,16 @@
+.cover, .back { --bl: 0%; --bw: 100%; --bh: 100%; --lean: 0deg; position: fixed; inset: 0 auto 0 0; width: 100vw; z-index: 100; }
+.cover { animation: cobre 700ms cubic-bezier(0.5, 0, 0.2, 1) both; }
+@keyframes cobre { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--r) at var(--x) var(--y)); } }
+
+/* Volta: escondido até o layout marcar a página. O fim do círculo é a logo. */
+.back { display: none; pointer-events: none; }
+:global(html[data-volta]) .back { display: block; }
+:global(html[data-volta="noite"]) .back { --accent: #ffcf5c; --on-accent: #2b1510; --surface: #33211c; }
+:global(html[data-volta="abrindo"]) .back { animation: recolhe 760ms cubic-bezier(0.6, 0, 0.3, 1) both; }
+:global(html[data-volta]) .back * { animation: none; }
+/* A abertura do site espera a cor começar a se recolher. */
+:global(html[data-volta="dia"]) .back ~ main *, :global(html[data-volta="noite"]) .back ~ main * { animation-play-state: paused !important; }
+@keyframes recolhe {
+  from { clip-path: circle(120vmax at calc(var(--page-pad) + 16px) 38px); }
+  to { clip-path: circle(0 at calc(var(--page-pad) + 16px) 38px); }
+}

@@ -1,0 +1,9 @@
+.root { display: grid; gap: 8px; }
+.label { font-weight: 600; }
+.box { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; height: 60px; padding: 4px; border-radius: 99px; background: var(--surface); }
+.box button { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 99px; background: var(--surface-2); transition: transform var(--tempo-toque) var(--ease-saida), opacity var(--tempo-entrada); }
+.box button:active { transform: scale(0.88); }
+.box button:disabled { opacity: 0.4; cursor: default; }
+.value { overflow: hidden; text-align: center; font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.value span { display: inline-block; animation: cai 360ms var(--ease-saida); }
+@keyframes cai { from { opacity: 0; transform: translateY(-18px); } }

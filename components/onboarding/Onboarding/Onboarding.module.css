@@ -1,0 +1,134 @@
+/* --bw é o lado da marca; no celular, --bh é a altura dele. */
+.gate {
+  --tempo-gate: 900ms; --mola-gate: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --bw: 40%; --bh: 148px;
+  --bg: var(--painel); --u: var(--painel-u); --p: var(--painel-ponto);
+  position: relative; height: 100svh; overflow: hidden; background: var(--canvas);
+}
+.endereco { --bw: 44%; }
+.documento, .recebimento, .corrigir, .recusado { --bw: 50%; }
+.selfie { --bw: 54%; --bg: var(--accent); --u: var(--on-accent); --p: var(--surface); }
+.trabalho { --bw: 40%; }
+.responsavel { --bw: 44%; }
+.documentos, .cobranca { --bw: 50%; }
+.unidade { --bw: 54%; --bg: var(--accent); --u: var(--on-accent); --p: var(--surface); }
+.equipe { --bw: 44%; }
+.revisao { --bw: 44%; }
+.analise { --bw: 56%; --bh: 34svh; --bg: var(--accent); --u: var(--on-accent); --p: var(--surface); }
+.corrigir, .recusado { --bg: var(--surface-2); --u: var(--ink); --p: var(--accent); }
+/* Começa e termina com a cor inteira: é a mesma da confirmação do e-mail. */
+.espera, .aprovado, .gate.cover { --bw: 100%; --bh: 100svh; --bg: var(--accent); --u: var(--on-accent); --p: var(--surface); }
+
+.panel {
+  --mark-cup: var(--u); --mark-dot: var(--p);
+  position: absolute; z-index: 2; left: 0; top: 0; width: var(--bw); height: 100%;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 24px clamp(24px, 3vw, 48px) clamp(20px, 3vw, 44px);
+  overflow: hidden; background: var(--bg); color: var(--u);
+  transition: width var(--tempo-gate) var(--mola-gate), height var(--tempo-gate) var(--mola-gate), background-color 480ms, color 480ms;
+}
+.top { display: flex; justify-content: space-between; align-items: center; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 32px; color: inherit; text-decoration: none; }
+.brand span { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.375rem; letter-spacing: -0.03em; white-space: nowrap; }
+.brand:focus-visible { outline-color: currentColor; }
+
+.mark { place-self: center; width: auto; height: min(100%, 24vw, 400px); aspect-ratio: 1; overflow: visible; }
+.cup, .line { fill: none; stroke: var(--u); stroke-width: 12; stroke-linecap: round; transition: stroke 480ms, stroke-dashoffset var(--tempo-gate) var(--ease-saida), opacity 300ms; }
+.cup { opacity: 0.24; }
+.line { stroke-dasharray: 1 2; }
+.zero { opacity: 0; }
+.dot { offset-path: path("M14 24v10a18 18 0 0 0 36 0V24"); offset-rotate: 0deg; fill: var(--p); transition: offset-distance var(--tempo-gate) var(--ease-saida), translate var(--tempo-mola) var(--mola) 420ms, fill 480ms; }
+/* O tamanho muda por dentro: no grupo de fora, a escala também moveria o ponto. */
+.size { transition: transform var(--tempo-mola) var(--mola); }
+.home { translate: -18px -6px; }
+.face .size { transform: scale(1.4); }
+.face.home .size { transform: scale(1.15); }
+.dot image { animation: surge 480ms var(--ease-saida); }
+.no { animation: nega 420ms var(--ease-saida); }
+.analise .mark { animation: respira 3.2s ease-in-out infinite; }
+
+.copy { min-height: 0; }
+.phrase { max-width: 12ch; text-wrap: balance; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.25rem, 4vw, 4.5rem); letter-spacing: var(--display-tracking); line-height: var(--display-leading); }
+.phrase span { display: inline-block; white-space: pre; animation: chega 620ms var(--ease-saida) var(--d) backwards; }
+.where { display: none; }
+.steps { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 18px; }
+.steps button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: inherit; }
+.steps button:disabled { opacity: 0.72; font-weight: 500; cursor: default; }
+.steps button[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--p); }
+.steps button:focus-visible { outline-color: currentColor; }
+.tick { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 50%; }
+.tick svg { animation: pousa var(--tempo-mola) var(--mola); }
+.end { display: grid; justify-items: start; gap: 18px; margin-top: 16px; font-size: var(--text-body-lg); animation: chega 620ms var(--ease-saida) 520ms backwards; }
+.small { max-width: 56ch; font-size: var(--text-caption); }
+.aprovado .phrase { max-width: none; }
+
+.side { position: absolute; z-index: 1; left: var(--bw); top: 0; width: calc(100% - var(--bw)); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; transition: left var(--tempo-gate) var(--mola-gate), width var(--tempo-gate) var(--mola-gate), top var(--tempo-gate) var(--mola-gate); }
+.scroll { display: flex; overflow: hidden auto; scrollbar-gutter: stable; padding: 36px clamp(24px, 4vw, 72px); }
+.inner { display: grid; gap: 16px; width: 100%; max-width: 40rem; margin: auto; }
+.inner > * { min-width: 0; animation: surge 480ms var(--ease-saida) backwards; }
+.inner > :nth-child(2) { animation-delay: 60ms; }
+.inner > :nth-child(3) { animation-delay: 110ms; }
+.inner > :nth-child(4) { animation-delay: 160ms; }
+.inner > :nth-child(n + 5) { animation-delay: 210ms; }
+.inner h1 { margin-bottom: 8px; text-wrap: balance; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.25rem, 3.4vw, 3.25rem); letter-spacing: var(--display-tracking); line-height: 1; outline: none; }
+.foot { overflow: hidden; scrollbar-gutter: stable; padding: 14px clamp(24px, 4vw, 72px) calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--canvas); }
+.foot > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 40rem; margin: auto; }
+.go { flex: 0 1 18rem; margin-left: auto; }
+
+.cover .copy, .cover .top, .espera .copy { visibility: hidden; }
+.cover .inner > * { animation: none; opacity: 0; }
+.cover .foot { visibility: hidden; }
+.cover .cup { opacity: 1; }
+.out .copy, .out .top { opacity: 0; transition: opacity 240ms; }
+.out .mark { opacity: 0; transform: scale(0.7); transition: opacity 240ms, transform 300ms ease-in; }
+
+@keyframes surge { from { opacity: 0; transform: translateY(22px); } }
+@keyframes chega { from { opacity: 0; filter: blur(5px); transform: translateY(14px); } }
+@keyframes nega { 20% { transform: translateX(-3px); } 50% { transform: translateX(2.4px); } 78% { transform: translateX(-1px); } }
+@keyframes respira { 50% { transform: translateY(-10px); } }
+@keyframes pousa { from { transform: translateY(-14px); opacity: 0; } }
+
+@media (min-width: 1800px) { .inner, .foot > div { max-width: 52rem; } .inner { gap: 20px; } }
+@media (min-width: 861px) and (max-height: 700px) { .phrase { display: none; } }
+@media (max-width: 860px) {
+  .gate { height: 100dvh; }
+  .panel { width: 100%; height: var(--bh); grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 10px 20px 14px; }
+  .top { grid-column: 1 / -1; }
+  .mark { grid-area: 2 / 2; height: min(100%, 64px); }
+  .copy { grid-area: 2 / 1; }
+  .phrase { max-width: none; font-size: 1.5rem; line-height: 1.05; }
+  .where { display: block; margin-top: 2px; font-size: var(--text-caption); }
+  .steps { display: none; }
+  .side { left: 0; width: 100%; top: var(--bh); height: calc(100% - var(--bh)); }
+  .scroll { padding: 24px 20px; }
+  .inner { margin: 0 auto auto; }
+  .inner h1 { font-size: 2rem; }
+  .foot { padding: 10px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .analise .mark { height: min(100%, 150px); }
+  .espera .panel, .aprovado .panel, .cover .panel { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); padding-bottom: 32px; }
+  .espera .mark, .aprovado .mark, .cover .mark { grid-area: 2 / 1; height: min(34svh, 60vw); }
+  .aprovado .copy, .cover .copy { grid-area: 3 / 1; }
+  .aprovado .phrase { font-size: 2.5rem; }
+}
+@media (max-width: 360px) { .foot > div { gap: 4px; } .phrase { font-size: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { .analise .mark { animation: none; } }
+/* Celular deitado: a marca vira só a barra de cima, e o formulário ganha a altura. */
+@media (max-width: 860px) and (max-height: 480px) {
+  .gate:not(.cover, .espera, .aprovado) { --bh: 64px; }
+  .gate:not(.cover, .espera, .aprovado) .mark, .gate:not(.cover, .espera, .aprovado) .copy { display: none; }
+  .gate:not(.cover, .espera, .aprovado) .panel { padding-block: 8px; }
+  .scroll { padding-block: 14px; }
+  .foot { padding-block: 8px; }
+  .aprovado .panel { overflow-y: auto; }
+  .aprovado .mark { height: 96px; }
+}
+/* Ultrawide: o formulário e a marca crescem junto com a tela. */
+@media (min-width: 1800px) { .inner, .foot > div { zoom: 1.3; } .mark { height: min(100%, 26vw, 46svh); } }
+@media (max-width: 480px) { .foot .back { flex: none; padding-inline: 16px; } .foot .go { flex: 1 1 0; min-width: 0; padding-inline: 12px; } }
+.foot .back { flex: none; }
+/* Teclado aberto: a marca vira uma barra, e o botão fica logo acima das teclas. */
+@media (max-width: 860px) {
+  .panel { padding-top: calc(10px + env(safe-area-inset-top)); }
+  :global(html[data-teclado]) .gate { height: calc(100dvh - var(--teclado, 0px)); --bh: calc(64px + env(safe-area-inset-top)); --tempo-gate: 420ms; }
+  :global(html[data-teclado]) .mark, :global(html[data-teclado]) .copy { display: none; }
+  :global(html[data-teclado]) .foot { padding-block: 8px; }
+}

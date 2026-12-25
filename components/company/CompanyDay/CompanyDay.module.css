@@ -1,0 +1,64 @@
+.root { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); margin: 0; padding: 6px 0 4px; overflow: visible; }
+.days > div > button { max-width: none; }
+
+.board { flex: 1; container-type: inline-size; display: flex; flex-direction: column; padding: clamp(22px, 2.6vw, 40px); border-radius: 32px; background: var(--painel); color: var(--painel-u); --mark-cup: var(--painel-u); --mark-dot: var(--painel-ponto); animation: surge 560ms var(--ease-saida); }
+.board :focus-visible { outline-color: var(--painel-u); }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 18px; }
+.head h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.875rem, 3.2vw, 3.25rem); letter-spacing: var(--display-tracking); line-height: 1; }
+
+.time { position: relative; flex: 1; display: grid; }
+.time ul { display: grid; grid-auto-rows: 1fr; gap: 10px; }
+.time li { position: relative; display: grid; min-width: 0; }
+.time li > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: 10px 14px; width: 100%; padding: 16px 18px; border-radius: 24px; background: color-mix(in srgb, var(--painel-u) 15%, var(--painel)); text-align: left; line-height: 1.25; transition: transform var(--tempo-mola) var(--mola), background-color var(--tempo-entrada); animation: cresce 620ms var(--ease-saida) calc(var(--n) * 110ms) backwards; }
+.time li > button:active { transform: scale(0.98); }
+.time .live { --mark-cup: var(--on-accent); --mark-dot: var(--surface); background: var(--accent); color: var(--on-accent); }
+.name strong { display: block; font-size: 1.1875rem; font-weight: 700; }
+.unit { justify-self: end; font-size: var(--text-caption); }
+.seats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 30px; }
+.seats > span { display: grid; animation: chega 420ms var(--ease-saida) var(--d) backwards; }
+.seats b { font-size: 1rem; }
+.status { align-self: end; justify-self: end; text-align: right; font-weight: 650; font-size: var(--text-caption); }
+.ruler, .now { display: none; }
+@media (hover: hover) { .time li > button:not(.live):hover { background: color-mix(in srgb, var(--painel-u) 25%, var(--painel)); } }
+
+.none { flex: 1; display: grid; align-content: center; justify-items: start; gap: 16px; min-height: 200px; }
+.none svg { font-size: 88px; }
+.none p { max-width: 38ch; }
+
+/* Régua de horas: cada missão ocupa a própria largura de tempo. */
+@container (min-width: 760px) {
+  .time { padding-top: 40px; min-height: calc(var(--rows) * 140px + 40px); }
+  .time ul { grid-template-rows: repeat(var(--rows), minmax(128px, 1fr)); grid-template-columns: minmax(0, 1fr); gap: 12px 0; }
+  .time li { grid-area: var(--row) / 1; margin-left: var(--l); width: calc(var(--w) - 4px); }
+  .time li > button { grid-template-columns: minmax(0, 1fr); transform-origin: left; padding: 14px 16px; }
+  .unit { justify-self: start; order: 1; margin-top: -8px; }
+  .seats { order: 2; }
+  .status { order: 3; justify-self: start; text-align: left; }
+  .ruler { display: block; position: absolute; inset: 0; }
+  .ruler span { position: absolute; top: 0; bottom: 0; font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+  .ruler span:not(:first-child, :last-child) { translate: -50%; }
+  .ruler span:last-child { translate: -100%; }
+  .ruler span::after { content: ""; position: absolute; top: 34px; bottom: 0; left: 50%; border-left: 1px solid color-mix(in srgb, var(--painel-u) 16%, transparent); }
+  .ruler span:first-child::after { left: 0; }
+  .ruler span:last-child::after { left: 100%; }
+  .now { display: block; position: absolute; top: 34px; bottom: 0; left: var(--x); border-left: 2px solid var(--painel-ponto); pointer-events: none; animation: corre 1100ms var(--ease-saida) 200ms backwards; }
+  .now::before { content: ""; position: absolute; top: -9px; left: -10px; width: 18px; height: 18px; border-radius: 50%; background: var(--painel-ponto); }
+}
+@container (min-width: 1200px) { .time li > button { padding: 18px 22px; } .name strong { font-size: 1.4375rem; } .seats { font-size: 38px; } .time { min-height: calc(var(--rows) * 160px + 40px); } }
+
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+@keyframes cresce { from { opacity: 0; transform: translateX(-28px) scaleX(0.7); } }
+@keyframes chega { from { opacity: 0; transform: translateY(-16px); } }
+@keyframes corre { from { left: 0; } }
+@media (max-width: 420px) { .days button { padding-inline: 0; } .days button > :last-child { font-size: 0.6875rem; letter-spacing: -0.02em; } }
+/* Celular bem estreito: "2 vagas" quebra em duas linhas em vez de sair do cartão. */
+@media (max-width: 370px) { .days button > :last-child { white-space: normal; text-align: center; line-height: 1.15; } }
+/* Nome de unidade comprido: no máximo duas linhas, sem empurrar o resto. */
+.unit { align-self: start; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-align: right; }
+@container (max-width: 759.98px) { .time li > button { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .unit { width: 100%; } }
+@container (min-width: 760px) { .unit { text-align: left; } }
+.pages { --ink-soft: currentColor; --brand: var(--accent); --on-brand: var(--on-accent); --line: color-mix(in srgb, var(--painel-u) 25%, transparent); --surface-2: color-mix(in srgb, var(--painel-u) 20%, var(--painel)); flex: 1; display: flex; flex-direction: column; }
+/* Três algarismos não cabem em uma linha no celular. */
+@media (max-width: 430px) { .days button > :last-child { white-space: normal; text-align: center; line-height: 1.15; word-spacing: 100vw; } }
+@container (max-width: 300px) { .time li > button { grid-template-columns: minmax(0, 1fr); } .unit { justify-self: start; text-align: left; } }

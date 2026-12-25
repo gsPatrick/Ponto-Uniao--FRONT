@@ -1,0 +1,25 @@
+.text { max-width: 46ch; font-size: var(--text-body-lg); color: var(--ink-soft); }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); gap: 12px; }
+.checks li { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 18px; border-radius: var(--radius); background: var(--surface); font-size: 40px; }
+.checks span { display: grid; font-size: var(--text-body); font-weight: 650; line-height: 1.3; }
+.checks em { font-style: normal; font-weight: 400; font-size: var(--text-caption); color: var(--ink-soft); }
+.demo { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius); background: var(--surface-2); font-size: var(--text-caption); }
+.demo > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.demo > div > * { flex: 1 1 auto; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: 12px; }
+.ways section { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 20px; border-radius: var(--radius); background: var(--surface); }
+.ways h2 { font-size: 1.25rem; font-weight: 650; }
+.ways p { margin-bottom: 8px; color: var(--ink-soft); }
+@media (max-width: 560px) { .checks { grid-template-columns: 1fr 1fr; gap: 8px; } .checks li { padding: 12px; gap: 10px; font-size: 32px; } }
+@media (max-width: 360px) { .checks { grid-template-columns: 1fr; } }
+.when { font-size: var(--text-caption); color: var(--ink-soft); }
+.leave { justify-self: start; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+/* Um pedido só ocupa a largura; vários dividem as colunas. */
+.one, .fixes { display: grid; align-items: start; gap: 14px; }
+.fixes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.file { display: grid; gap: 8px; min-width: 0; }
+.file > p { font-weight: 600; overflow-wrap: anywhere; }
+.step { display: grid; gap: 8px; min-width: 0; padding: 20px; border-radius: var(--radius); background: var(--surface); }
+.step h2 { font-size: 1.25rem; font-weight: 650; }
+.step p { margin-bottom: 8px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.step .bad { color: var(--bad); font-weight: 600; }

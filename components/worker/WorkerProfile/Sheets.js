@@ -1,0 +1,124 @@
+"use client";
+/** Folhas do Perfil: sobre você, documento, conquistas, contestar avaliação e como a loja vê. */
+import { useState } from "react";
+import Avatar from "@/components/atoms/Avatar/Avatar";
+import BrandMark from "@/components/atoms/BrandMark/BrandMark";
+import Button from "@/components/atoms/Button/Button";
+import Problem from "@/components/app/Problem/Problem";
+import Chips from "@/components/molecules/Chips/Chips";
+import Sheet from "@/components/molecules/Sheet/Sheet";
+import useAction from "@/hooks/useAction";
+import { role, shortDate } from "@/lib/missions";
+import { notify } from "@/lib/notify";
+import { grade, presence, seals } from "@/lib/worker";
+import { act } from "@/services/act";
+import { contestReview, saveProfile } from "@/services/profile";
+import badges, { GROUPS } from "./badges";
+import { EXPERIENCE, TRANSPORT } from "./content";
+import { freeRoles } from "./sealData";
+import styles from "./Sheets.module.css";
+
+const BIO = 160;
+
+export function AboutSheet({ settings, onClose }) {
+  const [bio, setBio] = useState(settings.bio);
+  const [did, setDid] = useState(settings.experiencias);
+  const [way, setWay] = useState(settings.transporte);
+  const { run, status, problem } = useAction();
+  const send = async (close) => {
+    if (!(await run(() => act("saveProfile", saveProfile, { bio: bio.trim(), experiencias: did, transporte: way })))) return;
+    notify("Perfil salvo.");
+    close();
+  };
+  return (
+    <Sheet title="Sobre você" onClose={onClose}>
+      {(close) => (
+        <>
+          <label className={styles.field}><strong>Apresentação</strong>
+            <textarea rows={4} maxLength={BIO} value={bio} placeholder="Por exemplo: gosto de atender bem e chego sempre antes da hora." onChange={(e) => setBio(e.target.value)} />
+            <span className={styles.note}>{BIO - bio.length} letras restantes. Não coloque telefone nem endereço.</span></label>
+          <div className={styles.field}><h3>Já trabalhou com</h3><Chips label="Experiência" all="Ainda nada" options={EXPERIENCE.map((x) => [x, x])} value={did} onChange={setDid} /></div>
+          <div className={styles.field}><h3>Como costuma ir</h3><Chips label="Transporte" options={TRANSPORT} value={way} onChange={(v) => setWay(v === way ? "" : v)} /></div>
+          <Problem problem={problem} onRetry={() => send(close)} />
+          <Button full status={status} onClick={() => send(close)}>Salvar</Button>
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+const KINDS = [["todas", "Todas"], ["sim", "Conquistadas"], ["nao", "Faltam"]];
+export function BadgesSheet({ data, settings, onClose }) {
+  const [show, setShow] = useState("todas");
+  const all = badges(data, settings);
+  const list = all.filter((b) => show === "todas" || b.ok === (show === "sim"));
+  const got = all.filter((b) => b.ok).length;
+  return (
+    <Sheet title="Conquistas" onClose={onClose}>
+      <div className={styles.sum} style={{ "--v": got / all.length }}><p><strong>{got}</strong> de {all.length} conquistadas</p><i aria-hidden="true" /></div>
+      <Chips label="Quais conquistas" options={KINDS} value={show} onChange={setShow} />
+      {GROUPS.filter((g) => list.some((b) => b.group === g)).map((g) => (
+        <section key={`${g}${show}`} className={styles.badges}>
+          <h3>{g}</h3>
+          <ul>
+            {list.filter((b) => b.group === g).map((b) => (
+              <li key={b.name} className={b.ok ? styles.got : ""} style={{ "--v": b.now / b.max }}>
+                <BrandMark state={b.ok ? "join" : "empty"} />
+                <div><strong>{b.name}</strong><p>{b.text}</p>{!b.ok && <><i aria-hidden="true" /><span>{b.left}</span></>}</div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </Sheet>
+  );
+}
+
+const REASONS = ["Não trabalhei neste dia", "A nota foi por engano", "O comentário não é verdade", "Fui tratado mal"].map((r) => [r, r]);
+export function ContestSheet({ review, onClose }) {
+  const [reason, setReason] = useState(null);
+  const [text, setText] = useState("");
+  const { run, status, problem } = useAction();
+  const send = async (close) => {
+    if (!reason) return notify("Escolha um motivo.");
+    if (!(await run(() => act("contestReview", contestReview, review, reason, text.trim())))) return;
+    notify("Pedido registrado.");
+    close();
+  };
+  return (
+    <Sheet title="Contestar avaliação" onClose={onClose}>
+      {(close) => (
+        <>
+          <p>{role(review.role).name}, {review.place}, {shortDate(review.date)}. {review.stars} de 5 estrelas.</p>
+          <div className={styles.field}><h3>O que aconteceu?</h3><Chips label="Motivo" options={REASONS} value={reason} onChange={setReason} /></div>
+          <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} /></label>
+          <Problem problem={problem} onRetry={() => send(close)} />
+          <Button full status={status} aria-disabled={!reason} onClick={() => send(close)}>Enviar</Button>
+          <p className={styles.note}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+export function PublicSheet({ data, settings, name, onClose }) {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  const short = rest.length ? `${first} ${rest.at(-1)[0]}.` : first;
+  const free = freeRoles(data);
+  const won = seals(data).filter((s) => s.ok);
+  const { rate, isNew } = presence(data);
+  return (
+    <Sheet title="Como a loja vê" onClose={onClose}>
+      <div className={styles.card}>
+        <Avatar name={name} src={settings.fotoLojas ? settings.foto : ""} />
+        <h3>{short}</h3>
+        <dl><div><dt>Nota</dt><dd>{grade(data.worker)}</dd></div><div><dt>Missões</dt><dd>{data.worker.done}</dd></div><div><dt>Presença</dt><dd>{isNew ? "–" : `${Math.round(rate * 100)}%`}</dd></div></dl>
+      </div>
+      {settings.bio && <p>{settings.bio}</p>}
+      <div className={styles.field}><h3>Funções</h3><p>{free.map((r) => r.name).join(", ")}</p></div>
+      {won.length > 0 && <div className={styles.field}><h3>Conquistas</h3><p>{won.map((s) => s.name).join(", ")}</p></div>}
+      {settings.experiencias.length > 0 && <div className={styles.field}><h3>Já trabalhou com</h3><p>{settings.experiencias.join(", ")}</p></div>}
+      <p className={styles.note}>Telefone, endereço, documentos e chave Pix não aparecem aqui.{!settings.fotoLojas && " Sua foto está escondida em Privacidade."}</p>
+    </Sheet>
+  );
+}

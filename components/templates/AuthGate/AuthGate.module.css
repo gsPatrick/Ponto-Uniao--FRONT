@@ -1,0 +1,31 @@
+.gate {
+  --tempo-gate: 900ms;
+  --mola-gate: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --bl: 0%; --bw: 60%; --fl: 60%; --fw: 40%; --bh: 27svh; /* celular: login, cadastro e senha nova têm a mesma altura */ --lean: 5deg;
+  position: relative; height: 100svh; min-height: 640px; overflow: hidden; background: var(--canvas);
+}
+.inicio { --bh: min(54svh, 100svh - 300px); }
+.cadastro { --bl: 60%; --bw: 40%; --fl: 0%; --fw: 60%; --lean: -5deg; }
+.esqueci { --bw: 50%; --fl: 50%; --fw: 50%; --bh: 44svh; }
+.codigo { --bw: 60%; --fl: 60%; --fw: 40%; --bh: 32svh; }
+.nova { --bw: 50%; --fl: 50%; --fw: 50%; }
+.sucesso { --bw: 100%; --fl: 100%; --fw: 40%; --bh: 100svh; }
+.side { position: absolute; z-index: 1; left: var(--fl); top: 0; width: var(--fw); height: 100%; display: flex; overflow: hidden auto; padding: 28px clamp(24px, 3vw, 56px); transition: left var(--tempo-gate) var(--mola-gate), width var(--tempo-gate) var(--mola-gate), top var(--tempo-gate) var(--mola-gate); }
+.inner { width: 100%; max-width: 420px; margin: auto; transition: opacity 150ms, transform 170ms ease-in; }
+.cadastro .inner { max-width: 540px; }
+.leaving { opacity: 0; transform: translateY(-14px); }
+/* Voltando ao site: a marca toma a tela antes de trocar de página. */
+.gate.saindo { --bl: 0%; --bw: 100%; --fl: 100%; --bh: 100svh; }
+:global(html[data-chegada]) .gate { --bl: 0%; --bw: 100%; --bh: 100svh; }
+:global(html[data-chegada]) .inner { visibility: hidden; }
+:global(html[data-chegada]) .inner * { animation: none; }
+@media (max-width: 860px) {
+  .gate { min-height: 0; height: 100dvh; }
+  .side { left: 0; width: 100%; top: var(--bh); height: calc(100% - var(--bh)); padding: 20px 20px 28px; }
+  .inner { margin: 0 auto auto; }
+}
+/* Teclado aberto: a marca encolhe para o formulário caber inteiro. */
+@media (max-width: 860px) {
+  :global(html[data-teclado]) .gate { height: calc(100dvh - var(--teclado, 0px)); --bh: calc(72px + env(safe-area-inset-top)); --tempo-gate: 420ms; }
+  .side { padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+}

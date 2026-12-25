@@ -1,0 +1,17 @@
+.section { padding: 0 var(--page-pad) var(--space-section); }
+.heading { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: var(--text-heading); letter-spacing: var(--display-tracking); line-height: 1.05; }
+.lead { margin: 12px 0 var(--space-6); font-size: var(--text-body-lg); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-7) clamp(28px, 4vw, 64px); }
+.cell { display: grid; align-content: start; gap: 18px; min-width: 0; }
+.name { font-weight: 700; font-size: var(--text-body-lg); }
+.note { font-size: var(--text-caption); color: var(--ink-soft); }
+.demo { display: grid; gap: 12px; }
+.wide { grid-column: 1 / -1; grid-template-columns: 1fr 2fr; gap: 18px clamp(28px, 4vw, 64px); padding: clamp(20px, 3vw, 40px); border-radius: var(--radius); background: var(--surface-2); }
+.wide .demo { --surface-2: var(--canvas); }
+/* Altura do estado reservado, para a página não pular quando o cartão cresce. */
+.reserve { display: grid; align-content: start; gap: 12px; width: 100%; max-width: 440px; min-height: 324px; }
+.link { justify-self: center; min-height: 44px; padding: 0 12px; text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
+.balance { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: 3rem; line-height: 1.1; letter-spacing: -0.03em; }
+.nav { overflow: hidden; border-radius: var(--radius); }
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .grid, .wide { grid-template-columns: minmax(0, 1fr); } }

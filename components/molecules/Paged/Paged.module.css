@@ -1,0 +1,4 @@
+.root { min-width: 0; scroll-margin-top: 24px; outline: none; }
+.foot { margin-top: 18px; }
+.more { display: grid; justify-items: center; gap: 12px; margin-top: 28px; }
+.more p { font-size: var(--text-caption); color: var(--ink-soft); font-variant-numeric: tabular-nums; }

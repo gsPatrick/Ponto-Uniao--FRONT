@@ -1,0 +1,59 @@
+.panel { --bg: var(--painel); --u: var(--painel-u); --p: var(--painel-ponto); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; min-height: 340px; padding: clamp(24px, 3.6vw, 48px); padding-right: clamp(24px, 4.4vw, 64px); border-radius: 32px; overflow: hidden; background: var(--bg); color: var(--u); transition: background-color 560ms, color 560ms; animation: surge 680ms var(--ease-saida) backwards; }
+.panel > .copy :focus-visible { outline-color: var(--u); }
+.presente, .finalizada { --bg: var(--accent); --u: var(--on-accent); --p: var(--surface); }
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-weight: 650; }
+.count { padding: 3px 12px; border-radius: 99px; background: var(--p); color: var(--on-accent); font-variant-numeric: tabular-nums; }
+.more { min-height: 44px; justify-self: start; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.title { margin: 6px 0 8px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.5rem, 4vw, 3.75rem); letter-spacing: var(--display-tracking); line-height: 0.98; }
+.action { display: grid; justify-items: start; gap: 14px; margin-top: 24px; animation: chega 560ms var(--ease-saida); }
+.action :disabled { opacity: 0.45; cursor: default; }
+.text { max-width: 34ch; }
+/* As estrelas seguem a cor do painel. */
+.finalizada { --ink-soft: var(--on-accent); --surface-2: transparent; }
+.finalizada fieldset { --accent: var(--on-accent); --ink: var(--on-accent); }
+.mark { width: clamp(140px, 14vw, 200px); overflow: visible; }
+.cup { fill: none; stroke: var(--u); stroke-width: 12; stroke-linecap: round; transform-origin: 32px 58px; transition: stroke 560ms; }
+.presente .cup, .finalizada .cup { animation: recebe 520ms var(--ease-saida) 160ms; }
+.dot { fill: var(--p); transition: transform 760ms var(--mola), fill 560ms; }
+.confirmada .dot, .free .dot { animation: flutua 2.6s ease-in-out infinite alternate; }
+.demo { padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--text-caption); }
+@keyframes surge { from { opacity: 0; transform: translateY(26px) scale(0.98); } }
+@keyframes chega { from { opacity: 0; transform: translateY(16px); } }
+@keyframes recebe { 35% { transform: scale(1.09, 0.87); } }
+@keyframes flutua { to { translate: 0 3px; } }
+@media (max-width: 600px) {
+  .panel { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 26px 22px 22px; border-radius: 28px; }
+  /* No celular a marca vem primeiro, com espaço dos lados para o ponto andar. */
+  .mark { order: -1; justify-self: center; width: 128px; margin: 8px 0 -14px; }
+  .title { font-size: clamp(2.25rem, 11vw, 3rem); margin: 2px 0 4px; }
+  .action { margin-top: 16px; justify-items: stretch; }
+}
+@media (min-width: 1600px) {
+  .panel { padding: clamp(48px, 3.4vw, 96px); padding-right: 6vw; }
+  .title { font-size: clamp(3.75rem, 4.7vw, 8rem); margin-block: 0.12em; }
+  .copy > p, .action { font-size: 1.25rem; }
+  .action { margin-top: 2.25rem; gap: 1.25rem; }
+  .action > :is(button, a):not(.more) { min-height: 4rem; padding-inline: 2.25rem; }
+  .mark { width: min(15.5vw, 38svh); }
+}
+/* Problema: o ponto escorrega para fora do U e espera alguém resolver. */
+.problema { --bg: var(--surface-2); --u: var(--ink); --p: var(--accent); }
+.problema .dot { animation: escorrega 900ms var(--ease-saida) backwards; }
+@keyframes escorrega { 0% { translate: -31px -31px; } 35% { translate: -8px -52px; } 78% { translate: 0 0; } 88% { translate: 2px -5px; } }
+.stuck { justify-self: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.manual { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-sm); background: var(--surface-2); animation: chega 360ms var(--ease-saida); }
+.text { overflow-wrap: anywhere; }
+/* A folha tem o fundo dela: o foco volta à cor normal. */
+.panel > .copy dialog :focus-visible { outline-color: var(--accent); }
+.barrada .dot { animation: escorrega 900ms var(--ease-saida) backwards; }
+.barrada { --bg: var(--surface-2); --u: var(--ink); --p: var(--accent); }
+.where > span { display: block; font-size: var(--text-caption); }
+.where { overflow-wrap: anywhere; }
+.extra { display: grid; justify-items: start; gap: 6px; margin-top: 10px; }
+.extra:empty { display: none; }
+.trial { min-height: 44px; text-align: left; font-size: var(--text-caption); text-decoration: underline; text-underline-offset: 4px; }
+.early { display: grid; border-top: 1px solid var(--line); }
+.early > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.early dt { color: var(--ink-soft); }
+.early dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .extra { justify-items: stretch; } .extra > .more, .extra > .trial { justify-self: start; } }

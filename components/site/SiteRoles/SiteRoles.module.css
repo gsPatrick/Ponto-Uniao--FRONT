@@ -1,0 +1,50 @@
+.section {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "title panel" "side panel";
+  column-gap: clamp(32px, 6vw, 96px); row-gap: clamp(24px, 5svh, 56px);
+  padding: clamp(48px, 6.4svh, 110px) var(--page-pad); scroll-margin-top: 76px; overflow: clip; background: var(--surface-2);
+}
+.title { grid-area: title; max-width: 17ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.25rem, min(4.2vw, 7.4svh), 4rem); letter-spacing: var(--display-tracking); line-height: 1; }
+
+.panel { grid-area: panel; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(20px, 4svh, 40px); padding: clamp(24px, 3.4vw, 52px); border-radius: 32px; background: var(--painel); color: var(--painel-u); }
+.art { width: 100%; max-width: 380px; max-height: 46svh; margin: auto; overflow: visible; }
+.dot { fill: var(--painel-ponto); transition: transform 700ms var(--mola) calc(var(--i) * 14ms); }
+.text { min-height: 3lh; font-size: var(--text-body-lg); }
+.text > span { display: block; animation: surge 420ms var(--ease-saida); }
+
+.side { grid-area: side; align-self: end; }
+.list { position: relative; display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; }
+.list > li { display: grid; align-items: center; }
+.list > .rider { position: absolute; left: 0; top: 0; width: 50%; height: calc(100% / var(--rows)); transform: translate(calc(var(--col) * 100%), calc(var(--row) * 100%)); transition: transform var(--tempo-mola) var(--mola); pointer-events: none; }
+.rider > span { width: clamp(16px, 1.5vw, 24px); aspect-ratio: 1; border-radius: 99px; background: var(--accent); animation: estica 420ms var(--ease-saida); }
+.name { display: block; width: 100%; padding: 0.24em 0; text-align: left; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, min(2.1vw, 4.6svh), 3rem); letter-spacing: -0.035em; line-height: 1.12; color: color-mix(in srgb, var(--ink) 58%, var(--surface-2)); transition: color var(--tempo-entrada); }
+.name > span { display: block; transition: transform var(--tempo-mola) var(--mola); }
+.active { color: var(--ink); }
+.active > span { transform: translateX(clamp(28px, 2.4vw, 40px)); }
+.note { padding-right: 12px; font-size: var(--text-caption); line-height: 1.3; color: var(--ink-soft); text-wrap: pretty; }
+
+/* Chegada */
+.title, .panel, .side { transition: transform 800ms var(--ease-saida), opacity 500ms; }
+.side { transition-delay: 120ms; }
+.wait .title, .wait .side { opacity: 0; transform: translateY(36px); }
+.wait .panel { opacity: 0; transform: translateX(60px); }
+
+@keyframes surge { from { opacity: 0; transform: translateY(14px); } }
+@keyframes estica { 40% { transform: scale(0.8, 1.5); } }
+
+@media (max-width: 1180px) {
+  .section { display: flex; flex-direction: column; }
+  .side { align-self: stretch; }
+  .panel { grid-template-columns: minmax(96px, 0.8fr) 1fr; grid-template-rows: auto; align-items: center; gap: 20px; padding: 20px; border-radius: 24px; }
+  .art { max-width: 200px; margin: 0 auto; }
+  .text { min-height: 5lh; display: grid; align-items: center; font-size: 1rem; }
+  .wait .panel { transform: translateY(40px); }
+}
+@media (max-width: 620px) {
+  .list { grid-template: repeat(var(--all), minmax(0, 1fr)) / minmax(0, 1fr); }
+  .list > .rider { width: 100%; height: calc(100% / var(--all)); transform: translateY(calc(var(--at) * 100%)); }
+  .art { margin: 0; }
+}
+/* Lista comprida em uma coluna: o desenho acompanha, preso sob o topo. */
+@media (max-width: 620px) and (min-height: 560px) {
+  .panel { position: sticky; top: 88px; z-index: 1; box-shadow: 0 0 0 20px var(--surface-2); }
+}

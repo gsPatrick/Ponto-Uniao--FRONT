@@ -1,0 +1,22 @@
+.root { width: 1em; height: 1em; flex-shrink: 0; overflow: visible; }
+.cup {
+  fill: none; stroke: var(--mark-cup, currentColor); stroke-width: 12; stroke-linecap: round;
+  transform-origin: 32px 58px;
+}
+.dot { fill: var(--mark-dot, var(--accent)); transform-origin: 32px 18px; transition: transform var(--tempo-mola) var(--mola); }
+
+.empty .dot { transform: translateY(-22px) scale(0); }
+
+.loading .dot { animation: quica 720ms cubic-bezier(0.5, 0, 0.9, 0.6) infinite alternate; }
+.loading .cup { animation: apoio 720ms ease-in infinite alternate; }
+@keyframes quica { from { transform: translateY(-12px); } to { transform: translateY(11px); } }
+@keyframes apoio { 0%, 70% { transform: none; } 100% { transform: scale(1.05, 0.93); } }
+
+.join .dot { animation: cai var(--tempo-mola) var(--mola) both; }
+.join .cup { animation: recebe 420ms var(--ease-saida) 130ms both; }
+@keyframes cai { from { transform: translateY(-44px); } to { transform: none; } }
+@keyframes recebe { 0% { transform: none; } 35% { transform: scale(1.1, 0.86); } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .loading .dot, .loading .cup { animation: none; }
+}

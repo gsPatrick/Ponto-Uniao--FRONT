@@ -1,0 +1,45 @@
+.screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.hero { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: center; gap: 28px clamp(32px, 6vw, 120px); padding: clamp(24px, 3.4vw, 56px); border-radius: 32px; background: var(--painel); color: var(--painel-u); animation: surge 560ms var(--ease-saida) backwards; }
+.gauge { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 44px); }
+.gauge svg { width: clamp(120px, 14vw, 260px); overflow: visible; }
+.gauge path { fill: none; stroke: color-mix(in srgb, var(--painel-u) 22%, transparent); stroke-width: 12; stroke-linecap: round; }
+.gauge .fill { stroke: var(--painel-u); animation: enche 1100ms var(--ease-saida) 160ms backwards; }
+.gauge circle { fill: var(--painel-ponto); animation: cai 640ms var(--mola) 980ms backwards; }
+.gauge p { min-width: 0; font-size: var(--text-body-lg); line-height: 1.35; }
+.gauge strong { display: block; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(3.5rem, 6.4vw, 8rem); letter-spacing: -0.05em; line-height: 0.95; white-space: nowrap; }
+.parts h2 { font-weight: 650; font-size: var(--text-body-lg); }
+.parts ul { display: grid; gap: 16px; margin: 18px 0; }
+.parts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: end; font-size: var(--text-caption); }
+.parts li strong { display: block; font-size: 1rem; font-weight: 650; }
+.parts b { font-weight: 650; white-space: nowrap; }
+.parts i { display: block; height: 10px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--painel-u) 22%, transparent); }
+.parts i { grid-column: 1 / -1; }
+.parts i::before { content: ""; display: block; width: calc(var(--v) * 100%); height: 100%; border-radius: 99px; background: var(--painel-ponto); animation: abre 760ms var(--ease-saida) calc(var(--n, 0) * 90ms + 300ms) backwards; }
+.parts > p { font-size: var(--text-caption); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; animation: surge 560ms var(--ease-saida) 90ms backwards; }
+.side { min-width: 0; display: grid; gap: 20px; }
+.contest { min-height: 44px; font-size: var(--text-caption); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.start { display: grid; justify-items: start; gap: 16px; padding-top: 22px; border-top: 1px solid var(--line); }
+.jobs { padding-top: 18px; border-top: 1px solid var(--line); }
+.start h3 { font-weight: 700; }
+.soft { font-size: var(--text-caption); color: var(--ink-soft); }
+.nums { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.nums dt { font-size: var(--text-caption); color: var(--ink-soft); }
+.nums dd { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1.2; }
+.events { display: grid; gap: 8px; }
+.events li { padding: 12px 16px; border-radius: 18px; background: var(--surface-2); font-size: var(--text-caption); }
+.events strong { display: block; font-size: 1rem; font-weight: 650; }
+.rules { display: grid; gap: 10px; }
+.rules li { position: relative; padding-left: 24px; }
+.rules li::before { content: ""; position: absolute; left: 0; top: 0.4em; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+@media (min-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr) clamp(21rem, 30vw, 40rem); } .side { grid-template-rows: auto auto 1fr; } }
+@media (min-width: 700px) and (max-width: 999px) { .side { grid-template-columns: repeat(2, minmax(0, 1fr)); } .side > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 1600px) { .screen, .cols, .side { gap: 24px; } }
+@media (max-width: 1100px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 699px) { .hero { padding: 24px 20px; border-radius: 28px; } }
+@media (max-width: 360px) { .gauge { gap: 14px; } .gauge svg { width: 96px; } .gauge strong { font-size: 3rem; } }
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+@keyframes entra { from { opacity: 0; transform: translateY(18px); } }
+@keyframes abre { from { width: 0; } }
+@keyframes enche { from { stroke-dasharray: 0 200; } }
+@keyframes cai { from { transform: translateY(-60px); opacity: 0; } }

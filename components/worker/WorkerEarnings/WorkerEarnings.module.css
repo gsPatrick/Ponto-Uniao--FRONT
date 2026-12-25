@@ -1,0 +1,92 @@
+.tools { display: flex; gap: 8px; }
+.tools button { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px 0 16px; border-radius: 99px; background: var(--surface); font-weight: 650; transition: transform var(--tempo-mola) var(--mola); }
+.tools button:active { transform: scale(0.95); }
+.tools [aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+
+.tabs { width: min(36rem, 100%); margin: -8px 0 22px; animation: surge 560ms var(--ease-saida) 40ms backwards; }
+
+.screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 72px); padding: clamp(24px, 3vw, 48px); border-radius: 32px; background: var(--painel); color: var(--painel-u); animation: surge 620ms var(--ease-saida) backwards; }
+.copy { align-self: center; }
+.copy h2 { font-weight: 600; font-size: var(--text-body-lg); }
+.value { margin: 4px 0 8px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.75rem, 3.7vw, 5.5rem); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
+.act { margin-top: 24px; }
+
+/* O caminho: uma linha com quatro paradas. O ponto anda até a escolhida. */
+.flow { min-width: 0; padding: clamp(18px, 2vw, 32px); border-radius: 32px; background: var(--surface); animation: surge 620ms var(--ease-saida) 80ms backwards; }
+.stages { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stages::before { content: ""; position: absolute; left: 24px; right: calc(25% - 28px); top: 17px; height: 3px; border-radius: 9px; background: var(--line); }
+.lane { position: absolute; inset: 0 auto 0 0; width: 25%; pointer-events: none; transform: translate(calc(var(--i) * 100%), 0); transition: transform var(--tempo-mola) var(--mola); }
+.lane i { position: absolute; left: 16px; top: 7px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); animation: pulsa 520ms var(--mola); }
+.stages button { position: relative; display: grid; grid-template-rows: 1fr auto; gap: 6px; padding: 44px 12px 14px 16px; border-radius: 22px; text-align: left; transition: background-color var(--tempo-entrada); }
+.stages button::before { content: ""; position: absolute; left: 21px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 3px var(--ink-soft); }
+.stages .on::before { opacity: 0; }
+@media (min-width: 1100px) and (max-width: 1250px) { .stages button { padding-inline: 12px 4px; } .stages strong { font-size: 0.9375rem; letter-spacing: -0.02em; } }
+.stages b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.25rem, 1.9vw, 2.125rem); letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.stages button:not(.on) b { color: var(--ink-soft); }
+@media (hover: hover) { .stages button:hover { background: var(--surface-2); } }
+
+.list { margin-top: 16px; padding-top: 10px; border-top: 2px solid var(--line); }
+.list a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-underline-offset: 4px; }
+.last { margin-top: 20px; }
+.head { display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 0 12px 6px 8px; }
+.head h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+.head button { margin-left: auto; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.side { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; animation: surge 620ms var(--ease-saida) 160ms backwards; }
+.soft { color: var(--ink-soft); }
+.big { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.5rem; letter-spacing: -0.035em; line-height: 1.1; white-space: nowrap; }
+.stack { display: flex; height: 20px; border-radius: 99px; overflow: hidden; background: var(--surface-2); }
+.stack i { transition: width var(--tempo-mola) var(--ease-saida); }
+.stack i:nth-child(1), .legend div:nth-child(1) i { background: var(--accent); }
+.stack i:nth-child(2), .legend div:nth-child(2) i { background: var(--brand); }
+.stack i:nth-child(3), .legend div:nth-child(3) i { background: color-mix(in srgb, var(--brand) 58%, var(--surface)); }
+.stack i:nth-child(4), .legend div:nth-child(4) i { background: color-mix(in srgb, var(--brand) 30%, var(--surface)); }
+.legend { display: grid; gap: 10px; }
+.legend div { display: flex; justify-content: space-between; gap: 16px; }
+.legend div:last-child { padding-top: 10px; border-top: 2px solid var(--line); font-weight: 700; }
+.legend dt { display: flex; align-items: center; gap: 10px; }
+.legend i { width: 14px; height: 14px; border-radius: 50%; }
+.legend dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip a { font-weight: 650; text-underline-offset: 4px; }
+.key { overflow-wrap: anywhere; }
+.tax { display: grid; justify-items: start; align-content: start; gap: 8px; padding: clamp(22px, 1.8vw, 32px); border-radius: 32px; background: var(--accent); color: var(--on-accent); }
+.tax h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+.tax button { min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.tax button:focus-visible { outline-color: currentColor; }
+
+@media (min-width: 1180px) {
+  .screen { grid-template-columns: minmax(0, 1fr) clamp(21rem, 26vw, 34rem); grid-template-rows: auto 1fr; }
+  .side { grid-row: 1 / 3; grid-column: 2; grid-template-rows: auto 1fr auto auto; }
+}
+@media (min-width: 700px) and (max-width: 1179px) { .side { grid-template-columns: repeat(2, minmax(0, 1fr)); } .side > :nth-child(-n + 2) { grid-column: 1 / -1; } }
+@media (min-width: 1600px) { .screen, .side { gap: 24px; } .panel { min-height: 34svh; } .panel > :last-child { height: 100%; min-height: 270px; } .stages b { font-size: 2.25rem; } }
+@media (max-width: 860px) {
+  .tools button { width: 48px; min-height: 48px; padding: 0; justify-content: center; }
+  .tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 699px) {
+  .panel { grid-template-columns: minmax(0, 1fr); padding: 24px 20px 18px; border-radius: 28px; }
+  .act > * { width: 100%; }
+  .flow, .tax { border-radius: 28px; }
+  .flow { padding: 12px; }
+  .stages { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+  .stages::before { left: 21px; right: auto; top: 12.5%; bottom: 12.5%; width: 3px; height: auto; }
+  .lane { width: 100%; height: 25%; bottom: auto; transform: translate(0, calc(var(--i) * 100%)); }
+  .lane i { left: 11px; top: 50%; margin-top: -12px; }
+  .stages button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 8px 10px 8px 48px; }
+  .stages button::before { left: 16px; top: 50%; margin-top: -7px; }
+  .stages b { font-size: 1.25rem; }
+}
+@media (max-width: 360px) { .value { font-size: 2.25rem; } }
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+@keyframes pulsa { 40% { transform: scale(1.35, 0.8); } }
+/* Valor de quatro algarismos ou mais: a letra encolhe e continua em uma linha. */
+@media (min-width: 700px) { .stages.rich button { padding-inline: 12px 4px; } .stages.rich b { font-size: clamp(1rem, 1.35vw, 2rem); } }
+.last:empty { display: none; }
+.flow .last > section { background: var(--surface-2); }
+.head button { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 370px) { .stages button { gap: 8px; padding-left: 42px; } .stages b { font-size: 1.0625rem; } .stages strong { font-size: 0.9375rem; letter-spacing: -0.02em; } .head { padding-inline: 0; gap: 8px; } .head h2 { font-size: 1.25rem; } }
+
+.rule { padding: 12px 8px 4px; font-size: var(--text-caption); color: var(--ink-soft); }
+/* Com um valor retido, o aviso entra entre o Pix e o caminho do dinheiro. */
+@media (min-width: 1180px) { .screen:has(> :nth-child(4)) { grid-template-rows: auto auto 1fr; } .screen:has(> :nth-child(4)) .side { grid-row: 1 / 4; } }

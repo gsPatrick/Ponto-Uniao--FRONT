@@ -1,0 +1,16 @@
+.root { --bl: 0%; --bw: 100%; --bh: 100%; --lean: 0deg; position: fixed; inset: 0 auto 0 0; width: 100vw; z-index: 100; }
+.panel { position: absolute; inset: 0; animation: cobre 700ms cubic-bezier(0.5, 0, 0.2, 1) both; }
+/* O ponto só aparece quando a foto se transforma nele. */
+.root:not(.ponto) .panel circle { opacity: 0; }
+.flyer { position: fixed; margin: -0.5em 0 0 -0.5em; line-height: 1; }
+.pouso .flyer > * { animation: acomoda 460ms var(--ease-saida); }
+.ponto .flyer { opacity: 0; transition: opacity 240ms; }
+.pouso .panel path { animation: recebe 460ms var(--ease-saida), acena 700ms ease-in-out 240ms; transform-origin: 32px 52px; }
+.bye { position: fixed; left: 0; width: 100vw; padding: clamp(12px, 3svh, 36px) 20px 0; text-align: center; color: var(--on-accent); font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2rem, 4.4vw, 4rem); letter-spacing: var(--display-tracking); line-height: 1.05; }
+.pouso .bye { animation: sobe 520ms var(--ease-saida) 60ms backwards; }
+.ponto .bye { opacity: 0; transform: translateY(-14px); transition: opacity 220ms, transform 260ms; }
+@keyframes cobre { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--r) at var(--x) var(--y)); } }
+@keyframes recebe { 35% { transform: scale(1.1, 0.86); } }
+@keyframes acomoda { 35% { transform: translateY(12%) scale(1.08, 0.92); } }
+@keyframes acena { 25% { transform: rotate(-9deg); } 55% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@keyframes sobe { from { opacity: 0; transform: translateY(30px); } }

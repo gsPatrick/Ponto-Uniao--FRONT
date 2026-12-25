@@ -1,0 +1,25 @@
+.chart { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 270px; padding-top: 40px; }
+.lane { position: absolute; top: 40px; bottom: 0; left: 0; width: calc(100% / var(--n)); transform: translateX(calc(var(--at) * 100%)); transition: transform var(--tempo-mola) var(--mola); pointer-events: none; }
+.dot { position: absolute; left: 50%; width: 26px; height: 26px; margin-left: -13px; border-radius: 99px; background: var(--painel-ponto); transition: bottom var(--tempo-mola) var(--mola); }
+.col { display: grid; grid-template-rows: 1fr 26px; gap: 8px; justify-items: center; min-width: 0; font-size: var(--text-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
+.col:focus-visible { outline-color: var(--painel-u); }
+.track { display: flex; align-items: flex-end; width: min(46px, 72%); height: 100%; }
+.bar { width: 100%; border-radius: 12px 12px 99px 99px; background: var(--painel-u); opacity: 0.32; transform-origin: bottom; transition: opacity var(--tempo-entrada), height var(--tempo-mola) var(--mola); animation: cresce 700ms var(--ease-saida) calc(var(--i) * 60ms) backwards; }
+.on .bar { opacity: 1; }
+/* Período sem valor: o lugar continua lá, só o contorno. */
+.empty .bar { background: transparent; border: 2px dashed var(--painel-u); opacity: 0.45; }
+.empty.on .bar { opacity: 0.9; }
+.many { container-type: inline-size; }
+.many .track { width: min(46px, 78%); }
+@container (max-width: 270px) { .many .col { font-size: 0.5625rem !important; } }
+@container (max-width: 520px) { .many .col { font-size: 0.6875rem; letter-spacing: -0.03em; } .many .dot { width: 20px; height: 20px; margin-left: -10px; } .many .bar { border-radius: 6px 6px 99px 99px; } }
+@media (hover: hover) { .col:not(.on):hover .bar { opacity: 0.55; } }
+@keyframes cresce { from { transform: scaleY(0); } }
+@media (max-width: 860px) { .chart { height: 220px; } }
+@media (max-width: 360px) { .col { font-size: 0.75rem; letter-spacing: -0.03em; } }
+.paged { padding-top: 92px; min-height: 290px !important; }
+.paged .lane { top: 92px; }
+.turn { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; font-size: var(--text-caption); font-weight: 600; }
+.turn button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); transition: transform var(--tempo-mola) var(--mola); }
+.turn button:active { transform: scale(0.88); }
+.turn button:disabled { opacity: 0.35; }

@@ -1,0 +1,35 @@
+.warn { padding: 16px 18px; border-radius: 20px; background: var(--accent); color: var(--on-accent); line-height: 1.45; }
+.time { display: grid; gap: 14px; padding: 22px 20px; border-radius: 26px; background: var(--painel); color: var(--painel-u); }
+.time h3, .part h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.375rem; letter-spacing: -0.03em; line-height: 1.15; }
+.track, .time ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.track > * { height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--painel-u) 34%, transparent); }
+.track > :first-child { border-radius: 99px 8px 8px 99px; } .track > :last-child { border-radius: 8px 99px 99px 8px; }
+.track > b { display: grid; place-items: center; background: var(--painel-u); }
+/* O ponto é a pessoa: ela sai do caminho e chega na missão. */
+.track b i { width: 18px; height: 18px; border-radius: 50%; background: var(--painel-ponto); animation: chega 900ms var(--ease-saida) 260ms backwards; }
+.time li { min-width: 0; font-size: var(--text-caption); line-height: 1.35; }
+.time strong { display: block; font-size: 1rem; font-weight: 650; }
+.part { display: grid; gap: 12px; }
+.part > ul:not(.asks), .part ol { display: grid; gap: 10px; }
+.part > ul:not(.asks) li, .part ol li { position: relative; padding-left: 28px; }
+.part > ul:not(.asks) li::before { content: ""; position: absolute; left: 0; top: 0.34em; width: 13px; height: 13px; border: 3px solid var(--ink-soft); border-radius: 50%; }
+.part > .yes li::before { border-color: var(--accent) !important; background: var(--accent); }
+.part ol { counter-reset: passo; }
+.part ol li { counter-increment: passo; padding-left: 40px; min-height: 28px; }
+.part ol li::before { content: counter(passo); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); font-size: var(--text-caption); font-weight: 700; }
+.call, .asks button { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.part dl { display: grid; gap: 10px; }
+.part dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.part dd { font-weight: 650; }
+.asks { display: grid; gap: 8px; }
+.asks li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--surface); }
+.asks div { min-width: 0; overflow-wrap: anywhere; }
+.asks button { flex-shrink: 0; }
+.form { display: grid; gap: 18px; }
+.field { display: grid; gap: 10px; min-width: 0; }
+.field > * { min-width: 0; max-width: 100%; }
+.field h4, .field label[for] { font-weight: 700; }
+.field textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); font: inherit; color: inherit; resize: vertical; }
+.soft { font-size: var(--text-caption); color: var(--ink-soft); }
+.bad { font-size: var(--text-caption); font-weight: 600; color: var(--bad); }
+@keyframes chega { from { transform: translateX(-90px); } }

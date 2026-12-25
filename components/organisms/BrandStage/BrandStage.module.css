@@ -1,0 +1,28 @@
+.stage { --cx: 72%; --cy: 50%; position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--space-6); min-height: min(calc(100svh - 76px), 820px); padding: var(--space-6) var(--page-pad); transition: color 300ms; }
+.joined { color: var(--on-accent); }
+.wave { position: absolute; inset: 0; z-index: -1; background: var(--accent); clip-path: circle(0 at var(--cx) var(--cy)); transition: clip-path 700ms var(--ease-saida); }
+.joined .wave { clip-path: circle(140% at var(--cx) var(--cy)); transition-delay: 90ms; }
+.copy { display: grid; justify-items: start; gap: var(--space-5); }
+.title { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: var(--text-display); letter-spacing: var(--display-tracking); line-height: var(--display-leading); min-height: 3em; min-height: 3lh; max-width: 10ch; }
+.text { max-width: 42ch; font-size: var(--text-body-lg); }
+.markBox { display: grid; place-items: center; }
+.mark { width: min(30vw, 54svh, 440px); height: auto; overflow: visible; }
+.cup { fill: none; stroke: currentColor; stroke-width: 12; stroke-linecap: round; transform-origin: 32px 58px; }
+.joined .cup { animation: recebe 520ms var(--ease-saida) 60ms; }
+.target { fill: none; stroke: currentColor; stroke-width: 0.8; stroke-dasharray: 2 2.4; stroke-linecap: round; opacity: 0.7; transform-origin: 32px 18px; }
+.pulling .target { animation: chama 500ms ease-in-out infinite alternate; }
+.joined .target { opacity: 0; animation: none; }
+.dot { cursor: grab; touch-action: none; transition: transform var(--tempo-mola) var(--mola); }
+.dot[data-dragging] { transition: none; cursor: grabbing; }
+.joined .dot { cursor: default; }
+.hit { fill: transparent; }
+.dotFill { fill: var(--accent); transition: fill 200ms; }
+.joined .dotFill { fill: var(--surface); }
+@keyframes recebe { 35% { transform: scale(1.08, 0.88); } }
+@keyframes chama { from { transform: scale(0.9); } to { transform: scale(1.08); } }
+@media (max-width: 760px) {
+  .stage { --cx: 50%; --cy: 74%; grid-template-columns: 1fr; align-content: space-between; min-height: calc(100svh - 76px); }
+  .title { min-height: 0; }
+  .markBox { padding-block: var(--space-5) var(--space-6); }
+  .mark { width: min(44vw, 30svh); }
+}

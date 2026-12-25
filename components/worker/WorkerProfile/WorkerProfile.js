@@ -1,0 +1,69 @@
+"use client";
+/**
+ * WorkerProfile: quem a pessoa é na plataforma, em quatro abas.
+ *
+ * perfil     apresentação, documentos, conquistas e dados pessoais
+ * reputacao  pontuação, avaliações das lojas e presença
+ * cursos     funções liberadas e treinamentos
+ * agenda     dias em que a pessoa não quer trabalhar
+ * Dados pessoais ficam na primeira aba; senha e avisos, em Configurações.
+ */
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Icon from "@/components/atoms/Icon/Icon";
+import { PageHead } from "@/components/app/Page/Page";
+import Segmented from "@/components/molecules/Segmented/Segmented";
+import PhotoSheet from "@/components/organisms/PhotoSheet/PhotoSheet";
+import WorkerTraining from "@/components/worker/WorkerTraining/WorkerTraining";
+import useDemo from "@/hooks/useDemo";
+import useSettings from "@/hooks/useSettings";
+import { saveSettings } from "@/services/settings";
+import DocumentSheet from "@/components/organisms/DocumentSheet/DocumentSheet";
+import Insurance from "@/components/worker/Insurance/Insurance";
+import About from "./About";
+import Agenda from "./Agenda";
+import Courses from "./Courses";
+import { ReviewsSheet } from "@/components/organisms/Reviews/Reviews";
+import Reputation, { contest, storeReviews } from "./Reputation";
+import { AboutSheet, BadgesSheet, ContestSheet, PublicSheet } from "./Sheets";
+import DataSheet from "./EditSheets";
+import { SealsSheet } from "./Seals";
+import styles from "./WorkerProfile.module.css";
+
+const TABS = [{ id: "perfil", name: "Perfil", View: About }, { id: "reputacao", name: "Reputação", View: Reputation }, { id: "cursos", name: "Cursos", View: Courses }, { id: "agenda", name: "Agenda", View: Agenda }];
+
+export default function WorkerProfile() {
+  const data = useDemo();
+  const [settings] = useSettings();
+  const [sheet, setSheet] = useState(null);
+  const wanted = useSearchParams().get("aba");
+  const tab = TABS.find((t) => t.id === wanted) || TABS[0];
+  const go = (id) => { window.history.replaceState(null, "", id === TABS[0].id ? "/autonomo/perfil" : `/autonomo/perfil?aba=${id}`); window.scrollTo({ top: 0 }); };
+  const close = () => setSheet(null);
+  const name = settings.apelido || data.worker.name;
+  const { foto, fotoBase, fotoCorte } = settings;
+
+  return (
+    <>
+      <PageHead title="Perfil">
+        <button type="button" className={styles.see} onClick={() => setSheet({ id: "publico" })}><Icon name="eye" size={22} /><span>Como a loja vê</span></button>
+      </PageHead>
+      <div>
+        <div className={styles.tabs}><Segmented label="Partes do Perfil" options={TABS} value={tab.id} onChange={go} /></div>
+        <tab.View key={tab.id} data={data} settings={settings} name={name} onSheet={setSheet} onTab={go} />
+      </div>
+
+      {sheet?.id === "foto" && <PhotoSheet start={foto ? { photo: fotoBase, crop: fotoCorte } : null} onClose={close} onSave={({ photo, crop, image }) => saveSettings({ foto: image, fotoBase: photo, fotoCorte: crop })} />}
+      {sheet?.id === "editar" && <DataSheet item={sheet.item} settings={settings} onClose={close} />}
+      {sheet?.id === "sobre" && <AboutSheet settings={settings} onClose={close} />}
+      {sheet?.id === "documento" && <DocumentSheet item={sheet.item} name={name} onClose={close} />}
+      {sheet?.id === "conquistas" && <BadgesSheet data={data} settings={settings} onClose={close} />}
+      {sheet?.id === "especiais" && <SealsSheet data={data} onClose={close} />}
+      {sheet?.id === "seguro" && <Insurance onClose={close} />}
+      {sheet?.id === "contestar" && <ContestSheet review={sheet.review} onClose={close} />}
+      {sheet?.id === "avaliacoes" && <ReviewsSheet title="Avaliações das lojas" list={storeReviews(data)} extra={contest(settings, setSheet)} onClose={close} />}
+      {sheet?.id === "publico" && <PublicSheet data={data} settings={settings} name={name} onClose={close} />}
+      {sheet?.id === "curso" && <WorkerTraining roleId={sheet.course} done={data.worker.trainings.includes(sheet.course)} onClose={close} />}
+    </>
+  );
+}

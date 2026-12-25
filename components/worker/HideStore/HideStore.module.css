@@ -1,0 +1,7 @@
+.soft { font-size: var(--text-caption); color: var(--ink-soft); }
+.list { display: grid; gap: 10px; }
+.list h3 { font-weight: 700; }
+.list ul { display: grid; gap: 8px; }
+.list li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 16px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.list li > span { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.list button { flex-shrink: 0; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }

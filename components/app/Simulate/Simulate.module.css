@@ -1,0 +1,13 @@
+.group { padding: 18px 18px 6px; border-radius: 24px; background: var(--surface); }
+.group h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.25rem; letter-spacing: -0.02em; }
+.group li { padding: 10px 0; }
+.group li + li { border-top: 1px solid var(--line); }
+.text { display: block; min-width: 0; overflow-wrap: anywhere; font-size: 0.9375rem; line-height: 1.4; }
+.text strong { display: block; font-size: 1.0625rem; font-weight: 650; }
+.once, .start { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 56px; text-align: left; }
+.once button, .see { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.see { animation: surge 320ms var(--ease-saida); }
+.start svg { transition: transform var(--tempo-entrada) var(--ease-saida); }
+@media (hover: hover) { .start:hover svg { transform: translateX(4px); } }
+@keyframes surge { from { opacity: 0; transform: translateY(-8px); } }
+.hint { padding: 4px 0 6px; font-size: 0.9375rem; color: var(--ink-soft); }

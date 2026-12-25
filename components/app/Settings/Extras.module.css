@@ -1,0 +1,28 @@
+/* Blocos do mesmo tamanho: texto em cima, ação embaixo. */
+.tiles { display: grid; align-content: start; grid-auto-rows: 1fr; gap: 12px; }
+.tile { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 88px; padding: 16px 20px; border-radius: 24px; background: var(--surface); }
+.tile strong { display: block; font-size: var(--text-body-lg); font-weight: 700; line-height: 1.3; }
+.tile > a, .tile > button:not([role]) { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+/* Como o aviso chega: o ponto sai do U quando está desligado. */
+.sample { display: none; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 20px; background: var(--surface-2); font-weight: 600; transition: opacity var(--tempo-entrada); }
+.sample svg { font-size: 36px; }
+.off { opacity: 0.45; }
+.points { display: none; gap: 12px; }
+.points li { position: relative; padding-left: 24px; }
+.points li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 11px; height: 11px; border-radius: 99px; background: var(--accent); }
+@container (min-width: 640px) {
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .two, .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile { min-height: clamp(180px, 24cqw, 300px); padding: 24px; flex-direction: column; align-items: flex-start; }
+  .four .tile { min-height: 0; align-items: stretch; }
+  .sample { display: flex; }
+  .points { display: grid; }
+}
+/* Exemplos e resumos só onde há espaço; no celular a lista fica curta. */
+@media (min-width: 1600px) {
+  .tile { padding: 36px; border-radius: 32px; }
+  .tile strong { font-size: 1.5rem; letter-spacing: -0.02em; }
+  .sample { padding: 24px 28px; font-size: 1.25rem; }
+  .sample svg { font-size: 52px; }
+  .points { font-size: 1.1875rem; gap: 20px; }
+}

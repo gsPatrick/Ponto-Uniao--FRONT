@@ -1,0 +1,4 @@
+.note { font-size: var(--text-caption); color: var(--ink-soft); }
+.doc { display: flex; align-items: center; gap: 20px; padding: 24px; border-radius: 26px; background: var(--painel); color: var(--painel-u); --mark-dot: var(--painel-ponto); font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.15; }
+.doc svg { font-size: 72px; }
+.error { font-weight: 650; color: var(--bad); }

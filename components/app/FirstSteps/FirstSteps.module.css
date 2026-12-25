@@ -1,0 +1,20 @@
+.root { container-type: inline-size; height: 100%; padding: clamp(22px, 2.2vw, 36px); border-radius: 32px; background: var(--surface); }
+.root h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+.root ol { display: grid; margin-top: 24px; }
+.root li { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 16px; padding-bottom: 22px; }
+.root li:last-child { padding-bottom: 0; }
+.root li::before { content: ""; position: absolute; left: 11px; top: 14px; bottom: -14px; width: 4px; background: var(--surface-2); }
+.root li:last-child::before { display: none; }
+.root i { position: relative; width: 26px; height: 26px; border: 6px solid var(--surface-2); border-radius: 50%; background: var(--surface); }
+.done i { border-color: var(--brand); background: var(--brand); }
+.done::before { background: var(--brand) !important; }
+.now i { border-color: var(--accent); background: var(--accent); animation: pulsa 2.2s var(--ease-saida) infinite; }
+.root strong { font-weight: 700; }
+.root p { margin-top: 2px; font-size: var(--text-caption); line-height: 1.45; color: var(--ink-soft); }
+@container (min-width: 760px) {
+  .root ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .root li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 0 24px 0 0; }
+  .root li::before { left: 26px; right: 0; top: 11px; bottom: auto; width: auto; height: 4px; }
+}
+@media (max-width: 699px) { .root { border-radius: 28px; } }
+@keyframes pulsa { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 14px transparent; } }

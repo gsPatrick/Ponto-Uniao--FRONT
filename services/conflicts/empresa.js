@@ -1,0 +1,20 @@
+const conflicts = {
+  chargeBill: ["ja-paga", "Esta fatura já foi paga."],
+  payBill: ["ja-paga", "Esta fatura já foi paga."],
+  informPaid: ["ja-paga", "Este pagamento já foi confirmado."],
+  chargeTopUp: ["empresa-encerrando", "A empresa está sendo encerrada, então não dá para pôr saldo.", 422],
+  payTopUp: ["ja-paga", "Este pagamento já foi confirmado."],
+  contest: ["ja-contestada", "Esta missão já foi contestada."],
+  withdrawContest: ["ja-respondida", "A equipe já respondeu esta contestação.", 422],
+  saveUnit: ["nome-repetido", "Já existe uma unidade com este nome."],
+  removeUnit: ["recarga-aberta", "Há uma recarga esperando pagamento nesta unidade. Espere pagar ou vencer.", 422],
+  inviteManager: ["email-repetido", "Este e-mail já tem acesso."],
+  resendInvite: ["convite-usado", "Esta pessoa já entrou.", 422],
+  saveManager: ["unico-responsavel", "É a única pessoa com este papel, então não dá para remover nem trocar. Antes, torne outro gestor Responsável.", 422],
+  removeManager: ["ja-entrou", "Esta pessoa acabou de entrar. Atualize e tente de novo."],
+  savePayMode: ["sem-permissao", "Você não tem permissão para isso.", 403],
+  exportBills: ["nao-existe", "Não encontramos esta fatura.", 404],
+  requestClose: ["empresa-com-pendencia", "A empresa tem missão publicada ou em andamento.", 422],
+  giveUpClose: ["sem-pedido", "O encerramento não foi pedido.", 422],
+};
+export default conflicts;

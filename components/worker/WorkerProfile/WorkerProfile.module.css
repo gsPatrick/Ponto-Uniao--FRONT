@@ -1,0 +1,6 @@
+.see { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px 0 16px; border-radius: 99px; background: var(--surface); font-weight: 650; transition: transform var(--tempo-mola) var(--mola); }
+.see:active { transform: scale(0.95); }
+.tabs { width: min(36rem, 100%); margin: -8px 0 22px; animation: surge 560ms var(--ease-saida) 40ms backwards; }
+@media (max-width: 400px) { .see { width: 48px; min-height: 48px; padding: 0; justify-content: center; } .see span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 360px) { .tabs button { padding-inline: 0; font-size: 0.75rem; } }
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }

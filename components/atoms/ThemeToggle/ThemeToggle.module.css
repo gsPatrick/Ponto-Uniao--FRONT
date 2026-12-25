@@ -1,0 +1,9 @@
+.button { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 99px; transition: transform var(--tempo-toque) var(--ease-saida); }
+.button:active { transform: scale(0.88); }
+.button:focus-visible { outline-color: currentColor; }
+.shade { transform: translate(16px, -16px); transition: transform var(--tempo-mola) var(--mola); }
+.sun, .rays { transform-origin: 16px 16px; transition: transform var(--tempo-mola) var(--mola); }
+.rays { transition: transform var(--tempo-mola) var(--mola), opacity 200ms; }
+.dark .shade { transform: translate(5px, -4px); }
+.dark .sun { transform: scale(1.45); }
+.dark .rays { transform: rotate(60deg) scale(0.4); opacity: 0; }

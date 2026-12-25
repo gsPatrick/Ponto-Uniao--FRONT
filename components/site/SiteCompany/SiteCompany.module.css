@@ -1,0 +1,60 @@
+.section {
+  --ink: #ffffff; --mark-dot: var(--painel-ponto);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); grid-template-areas: "card copy" "card result";
+  column-gap: clamp(32px, 6vw, 96px); row-gap: clamp(28px, 5svh, 56px);
+  min-height: min(calc(100svh - 76px), 860px); align-content: center;
+  padding: clamp(56px, 9svh, 110px) var(--page-pad); scroll-margin-top: 76px; overflow: clip;
+  background: var(--painel); color: var(--ink);
+}
+.copy { grid-area: copy; display: grid; align-content: start; gap: var(--space-5); }
+.title { max-width: 15ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.5rem, min(5.2vw, 9svh), 5rem); letter-spacing: var(--display-tracking); line-height: 1; }
+.text { max-width: 40ch; font-size: var(--text-body-lg); }
+
+.result { grid-area: result; align-self: end; display: grid; gap: 14px; }
+.seats { display: flex; align-items: flex-end; height: clamp(84px, 9vw, 128px); }
+.seat { flex: 0 1 clamp(84px, 9vw, 128px); min-width: 0; animation: brota var(--tempo-mola) var(--mola); transform-origin: 50% 90%; }
+.seat svg { width: 100%; height: auto; }
+.status { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, 2.4vw, 2.125rem); letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+/* Equipe fechada: todos comemoram, um depois do outro. */
+.full .seat { animation: ola 560ms var(--ease-saida) calc(var(--i) * 80ms); }
+
+.card { grid-area: card; align-self: center; display: grid; gap: var(--space-5); padding: clamp(20px, 2.4vw, 36px); border-radius: 32px; background: var(--canvas); color: var(--ink); outline: none; }
+.fields { display: grid; gap: var(--space-5); min-width: 0; border: 0; transition: opacity var(--tempo-entrada); }
+.fields:disabled { opacity: 0.45; }
+.fields:disabled button { cursor: default; }
+.field { display: grid; gap: 8px; }
+.label { font-weight: 650; }
+.stepper { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; padding: 4px; border-radius: 99px; background: var(--surface-2); }
+.stepper button { display: grid; place-items: center; width: 52px; height: 48px; border-radius: 99px; background: var(--surface); transition: transform var(--tempo-toque) var(--ease-saida), opacity var(--tempo-toque); }
+.stepper button:active:not(:disabled) { transform: scale(0.88); }
+.fields:not(:disabled) .stepper button:disabled { opacity: 0.4; cursor: default; }
+.value { display: block; overflow: clip; text-align: center; font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.value > span { display: block; animation: troca 320ms var(--ease-saida); }
+.actions { display: grid; align-content: start; justify-items: center; gap: 4px; min-height: 100px; }
+.link { min-height: 44px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.note { font-size: var(--text-caption); color: var(--ink-soft); }
+
+/* Chegada: o cartão entra pela esquerda, o texto sobe. */
+.copy > *, .card, .result { transition: transform 800ms var(--ease-saida), opacity 500ms; }
+.copy > :nth-child(2) { transition-delay: 90ms; }
+.result { transition-delay: 180ms; }
+.wait .copy > *, .wait .result { opacity: 0; transform: translateY(36px); }
+.wait .card { opacity: 0; transform: translateX(-60px); }
+
+@keyframes brota { from { opacity: 0; transform: scale(0.3) translateY(30px); } }
+@keyframes troca { from { opacity: 0; transform: translateY(60%); } }
+@keyframes ola { 40% { transform: translateY(-16px); } }
+
+@media (max-width: 860px) {
+  .section { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "result" "card"; row-gap: var(--space-6); min-height: 0; }
+  .seats { height: clamp(56px, 16vw, 110px); }
+  .seat { flex-basis: clamp(56px, 16vw, 110px); }
+  .card { border-radius: 24px; }
+  .wait .card { transform: translateY(40px); }
+}
+/* Celular: os lugares ficam presos no topo enquanto a pessoa mexe no cartão. */
+@media (max-width: 620px) and (min-height: 600px) {
+  .section { display: flex; flex-direction: column; gap: 20px; }
+  .card, .result { align-self: stretch; }
+  .result { position: sticky; top: 76px; z-index: 1; gap: 8px; margin-inline: calc(-1 * var(--page-pad)); padding: 10px var(--page-pad) 12px; background: var(--painel); }
+}

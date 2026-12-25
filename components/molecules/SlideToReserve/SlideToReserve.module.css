@@ -1,0 +1,18 @@
+.track { position: relative; height: 64px; border-radius: 99px; background: var(--surface-2); overflow: hidden; user-select: none; transition: opacity var(--tempo-entrada); }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--brand); transition: width var(--tempo-mola) var(--mola); }
+.fill[data-dragging], .dot[data-dragging] { transition: none; }
+.label, .doneLabel { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 650; pointer-events: none; }
+.label { padding: 0 60px 0 66px; text-align: center; line-height: 1.2; transition: opacity 120ms; }
+.doneLabel { color: var(--on-brand); }
+.free { opacity: 0; transition: opacity 120ms; }
+.armed { opacity: 1; }
+.socket { position: absolute; top: 6px; right: 6px; width: 52px; height: 52px; border: 5px solid var(--ink-soft); border-left-color: transparent; border-radius: 99px; opacity: 0.55; transform: rotate(0deg); }
+.dot { position: absolute; top: 6px; left: 6px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 99px; background: var(--accent); color: var(--on-accent); touch-action: none; cursor: grab; transition: transform var(--tempo-mola) var(--mola); }
+.dot:active { cursor: grabbing; }
+.done .dot { cursor: default; }
+.done { animation: encaixe 420ms var(--ease-saida); }
+.disabled { opacity: 0.45; }
+.disabled .dot { cursor: not-allowed; }
+@keyframes encaixe { 40% { transform: scale(1.03, 0.95); } }
+.late { animation: surge 200ms 250ms backwards; }
+@keyframes surge { from { opacity: 0; } }

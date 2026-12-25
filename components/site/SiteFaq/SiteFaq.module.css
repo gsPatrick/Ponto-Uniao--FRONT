@@ -1,0 +1,49 @@
+.section {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; gap: clamp(32px, 6vw, 96px);
+  --pad: clamp(56px, 9svh, 120px); padding: var(--pad) var(--page-pad); scroll-margin-top: 76px; overflow: clip;
+}
+.head { display: grid; gap: clamp(20px, 4svh, 36px); }
+.title { max-width: 9ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.5rem, min(5.6vw, 10svh), 5.25rem); letter-spacing: var(--display-tracking); line-height: 1; }
+.picker { max-width: 380px; }
+
+/* Espaço de uma resposta sempre reservado: trocar de pergunta não puxa a página. */
+.list { min-height: 780px; }
+.item { border-bottom: 2px solid var(--line); animation: entra 520ms var(--ease-saida) calc(var(--i) * 45ms) backwards; }
+.question { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; width: 100%; padding: 14px 0; text-align: left; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.25rem, 1.9vw, 1.625rem); letter-spacing: -0.02em; line-height: 1.2; }
+.question > span { transition: transform var(--tempo-mola) var(--mola); }
+.mark { width: 40px; height: 40px; overflow: visible; }
+.cup { fill: none; stroke: color-mix(in srgb, var(--ink) 34%, transparent); stroke-width: 12; stroke-linecap: round; transform-origin: 32px 32px; transform: rotate(180deg); transition: transform var(--tempo-mola) var(--mola), stroke var(--tempo-entrada); }
+.dot { fill: var(--accent); opacity: 0; transform: translateY(-34px); transition: transform var(--tempo-mola) var(--mola), opacity 120ms; }
+.open .cup { stroke: var(--ink); transform: none; }
+.open .dot { opacity: 1; transform: none; transition-delay: 140ms; }
+@media (hover: hover) {
+  .question:hover > span { transform: translateX(8px); }
+  .question:hover .cup { stroke: var(--ink); }
+}
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows 420ms var(--ease-saida), opacity var(--tempo-entrada), visibility 0s 420ms; }
+.fold > div { min-height: 0; overflow: hidden; }
+.fold p { max-width: 52ch; padding: 0 56px 22px 0; font-size: var(--text-body-lg); color: var(--ink-soft); }
+.open .fold { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s; }
+
+.head, .list { transition: transform 800ms var(--ease-saida), opacity 500ms; }
+.list { transition-delay: 120ms; }
+.wait .head, .wait .list { opacity: 0; transform: translateY(40px); }
+@keyframes entra { from { opacity: 0; transform: translateX(36px); } }
+
+/* O título acompanha a leitura e para junto com a última pergunta. */
+@media (min-width: 861px) { .head { position: sticky; top: calc(76px + var(--pad)); } }
+
+@media (max-width: 860px) {
+  .section { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+  .title { max-width: none; font-size: clamp(1.75rem, 8.6vw, 3.5rem); }
+  .head { gap: 14px; margin-inline: calc(-1 * var(--page-pad)); padding: 14px var(--page-pad); background: var(--canvas); }
+  .picker { max-width: none; }
+  .list { min-height: 580px; }
+  .fold p { padding-right: 0; font-size: 1rem; }
+}
+@media (max-width: 860px) and (min-height: 560px) {
+  .item { scroll-margin-top: 224px; }
+  .head { position: sticky; top: 76px; z-index: 1; }
+  /* As perguntas somem aos poucos embaixo do título, sem corte seco. */
+  .head::after { content: ""; position: absolute; inset: 100% 0 auto; height: 18px; background: linear-gradient(var(--canvas), transparent); pointer-events: none; }
+}

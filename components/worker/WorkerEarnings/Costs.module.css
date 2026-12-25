@@ -1,0 +1,34 @@
+.screen { --a: var(--accent); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.period { width: min(28rem, 100%); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 28px clamp(28px, 4vw, 72px); padding: clamp(24px, 3vw, 48px); border-radius: 32px; background: var(--painel); color: var(--painel-u); animation: surge 560ms var(--ease-saida) backwards; }
+.lead h2 { font-weight: 600; font-size: var(--text-body-lg); }
+.lead p { margin: 2px 0 20px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.75rem, 4vw, 5.5rem); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
+.bar { display: flex; height: 28px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--painel-u) 18%, transparent); }
+.bar i { transition: width var(--tempo-mola) var(--ease-saida); }
+.bar i:nth-child(1), .hero dl > :nth-child(2) dt i { background: var(--painel-ponto); }
+.bar i:nth-child(2), .hero dl > :nth-child(3) dt i { background: color-mix(in srgb, var(--painel-u) 50%, var(--painel)); }
+.bar i:nth-child(3) { background: var(--painel-u); }
+.hero dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 24px; margin-top: 20px; }
+.hero dt { display: flex; align-items: center; gap: 8px; font-size: var(--text-caption); }
+.hero dt i { width: 12px; height: 12px; border-radius: 50%; }
+.hero dd { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.375rem, 2.1vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; animation: surge 560ms var(--ease-saida) 90ms backwards; }
+.side { min-width: 0; display: grid; align-content: start; gap: 20px; }
+.link { min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.note { font-size: var(--text-caption); color: var(--ink-soft); }
+@media (min-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr) clamp(21rem, 34vw, 44rem); } .side > :last-child { height: 100%; } .side { align-content: stretch; } }
+@media (min-width: 1600px) { .screen, .cols, .side { gap: 24px; } }
+@media (max-width: 899px) { .hero { grid-template-columns: minmax(0, 1fr); border-radius: 28px; } }
+@media (max-width: 560px) { .hero dl { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; } .hero dd { font-size: 1.125rem; } .hero dt { gap: 5px; } .hero dt i { width: 10px; height: 10px; } }
+@media (max-width: 360px) { .lead p { font-size: 2.25rem; } .hero dl { grid-template-columns: minmax(0, 1fr); } .hero dl > div { display: flex; justify-content: space-between; } }
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+.quick button { position: relative; display: grid; align-content: end; gap: 2px; width: 100%; height: 100%; min-height: 116px; padding: 18px 56px 18px 20px; border-radius: 24px; background: var(--surface-2); text-align: left; font-size: var(--text-caption); line-height: 1.35; transition: transform var(--tempo-mola) var(--mola); }
+.quick button:active { transform: scale(0.97); }
+.quick strong { font-size: 1.0625rem; font-weight: 700; }
+.quick svg { position: absolute; top: 14px; right: 14px; box-sizing: content-box; padding: 7px; border-radius: 50%; background: var(--accent); color: var(--on-accent); transition: transform var(--tempo-mola) var(--mola); }
+@media (max-width: 360px) { .quick { grid-template-columns: minmax(0, 1fr); } .quick button { min-height: 84px; } }
+@media (max-width: 560px) { .quick button { padding: 56px 14px 16px; min-height: 132px; } }
+@media (hover: hover) { .quick button:hover svg { transform: rotate(90deg); } }
+/* Celular: cada valor na própria linha, com espaço para qualquer tamanho. */
+@media (max-width: 480px) { .hero dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .hero dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; } }

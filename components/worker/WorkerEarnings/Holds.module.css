@@ -1,0 +1,29 @@
+.card { min-width: 0; display: grid; gap: 22px; padding: clamp(20px, 2vw, 32px); border-radius: 32px; background: var(--surface); box-shadow: inset 0 0 0 3px var(--accent); animation: surge 560ms var(--ease-saida) 40ms backwards; }
+.one { display: flex; align-items: center; gap: 16px clamp(16px, 2vw, 32px); }
+.one + .one { padding-top: 22px; border-top: 1px solid var(--line); }
+.one > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.one h2, .block h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.15; }
+.one p { margin-top: 4px; }
+.mark { flex-shrink: 0; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.block { margin-bottom: 26px; padding-bottom: 14px; border-bottom: 2px solid var(--line); }
+.block h2 { margin: 4px 8px 8px; }
+.soft { font-size: var(--text-caption); color: var(--ink-soft); }
+.head { display: grid; gap: 10px; padding: 24px; border-radius: 26px; background: var(--painel); color: var(--painel-u); --mark-dot: var(--painel-ponto); }
+.value { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.75rem; letter-spacing: -0.035em; line-height: 1.1; }
+.state { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+.state svg { font-size: 30px; }
+.facts { display: grid; gap: 12px; }
+.facts dt { font-size: var(--text-caption); color: var(--ink-soft); }
+.facts dd { font-weight: 650; overflow-wrap: anywhere; }
+.next { display: grid; gap: 10px; }
+.next p { overflow-wrap: anywhere; }
+.next h3, .form label { font-weight: 700; }
+.next ul { display: grid; gap: 10px; }
+.next li { position: relative; padding-left: 24px; }
+.next li::before { content: ""; position: absolute; left: 0; top: 0.4em; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+.form { display: grid; gap: 12px; }
+.form textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); font: inherit; color: inherit; resize: vertical; }
+.demo { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: var(--surface-2); font-size: var(--text-caption); }
+@media (max-width: 699px) { .card { border-radius: 28px; } .one { flex-wrap: wrap; } .one > div { flex-basis: 12rem; } .one > button { width: 100%; } }
+@media (max-width: 380px) { .mark { display: none; } .one > div { flex-basis: 100%; } }
+@keyframes surge { from { opacity: 0; transform: translateY(26px); } }

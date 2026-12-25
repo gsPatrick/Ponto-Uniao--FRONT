@@ -1,0 +1,87 @@
+.section { padding: clamp(8px, 1.1vw, 20px); scroll-margin-top: 76px; background: var(--canvas); }
+.panel {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(32px, 5vw, 96px);
+  min-height: min(calc(100svh - 76px - 2 * clamp(8px, 1.1vw, 20px)), 1000px, 70vw); padding: 0 clamp(24px, 5vw, 104px);
+  border-radius: clamp(32px, 3.4vw, 56px); overflow: clip; background: var(--painel-ponto); color: var(--painel);
+}
+/* Sobre o laranja, o botão principal é azul. */
+.copy { --accent: var(--painel); --on-accent: #ffffff; align-self: center; display: grid; justify-items: start; gap: clamp(18px, 3.2svh, 32px); padding: clamp(40px, 6svh, 96px) 0; }
+.copy :focus-visible { outline-color: var(--painel); }
+.title { max-width: 11ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(3rem, min(7.2vw, 13svh), 8rem); letter-spacing: var(--display-tracking); line-height: 0.96; text-wrap: balance; }
+.text { max-width: 38ch; min-height: 2lh; font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; text-wrap: pretty; }
+.picker { width: 100%; max-width: 380px; color: var(--ink); }
+.picker > * { background: var(--canvas); }
+.note { font-size: var(--text-caption); font-weight: 600; }
+
+/* Altura reservada: o caminho de cada aparelho entra sem empurrar a página. */
+.get { display: flex; align-items: center; gap: 24px; width: 100%; min-height: 64px; }
+.main { width: 100%; max-width: 380px; min-height: 68px; padding-inline: 24px; font-size: 1.25rem; }
+.where { font-weight: 650; font-size: var(--text-body-lg); }
+.qr { flex: none; width: clamp(148px, 22svh, 232px); border-radius: 22px; background: #ffffff; }
+.qr rect { fill: #ffffff; }
+.qr path { fill: var(--painel); }
+.how { display: grid; justify-items: start; gap: 14px; max-width: 30ch; }
+.how p { display: grid; gap: 4px; }
+.how strong { font-size: 1.25rem; line-height: 1.25; }
+@media (min-width: 861px) and (hover: hover) and (pointer: fine) { .get { min-height: clamp(148px, 22svh, 232px); } }
+
+/* O celular nasce da borda de baixo, cortado de propósito. */
+.stage { align-self: end; display: grid; justify-items: center; }
+.phone { width: min(100%, 500px, 60svh); aspect-ratio: 0.74; padding: 14px 14px 0; border-radius: 64px 64px 0 0; background: var(--painel); }
+.screen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: clamp(22px, 3.4svh, 36px) 7%; height: 100%; padding: 13% 9% 0; border-radius: 51px 51px 0 0; background: var(--canvas); }
+.slot { aspect-ratio: 1; border-radius: 26%; background: var(--surface-2); }
+.free { position: relative; aspect-ratio: 1; border-radius: 26%; outline: 2px dashed color-mix(in srgb, var(--painel) 45%, transparent); outline-offset: -2px; }
+/* O ícone é igual ao que vai aparecer no aparelho. */
+.app { position: absolute; inset: 0; width: 100%; overflow: visible; transform: translateY(-62%) scale(1.5) rotate(-6deg); animation: paira 2600ms ease-in-out infinite alternate; }
+.app rect { fill: var(--painel-ponto); }
+.app path { fill: none; stroke: var(--painel); stroke-width: 12; stroke-linecap: round; }
+.app circle { fill: #ffffff; }
+.autonomo .app rect { fill: var(--painel); }
+.autonomo .app path { stroke: #ffffff; }
+.autonomo .app circle { fill: var(--painel-ponto); }
+.label { position: absolute; top: calc(100% + 4px); left: 50%; translate: -50% 0; font-size: 0.75rem; font-weight: 650; white-space: nowrap; opacity: 0; transition: opacity 300ms 500ms; }
+@keyframes paira { to { transform: translateY(-80%) scale(1.5) rotate(4deg); } }
+
+/* Instalado: o ícone cai no lugar e os vizinhos sentem. */
+.done .free { outline-color: transparent; }
+.done .app { transform: none; animation: encaixa var(--tempo-mola) var(--mola); }
+.done .label { opacity: 1; }
+.done .slot { animation: sente 480ms var(--ease-saida) calc(180ms + var(--i) * 14ms); }
+@keyframes encaixa { from { transform: translateY(-120%) scale(1.5) rotate(-6deg); } }
+@keyframes sente { 40% { transform: translateY(5px) scale(0.94); } }
+
+/* Chegada: o painel cresce, o texto sobe e o celular vem por último. */
+.panel, .copy > *, .phone { transition: transform 900ms var(--ease-saida), opacity 500ms; }
+.copy > :nth-child(2) { transition-delay: 80ms; }
+.copy > :nth-child(n + 3) { transition-delay: 150ms; }
+.phone { transition-delay: 180ms; }
+.wait .panel { transform: translateY(60px) scale(0.93); }
+.wait .copy > * { opacity: 0; transform: translateY(36px); }
+.wait .phone { transform: translateY(70%); }
+
+/* Tablet: continua lado a lado, só mais justo. */
+@media (max-width: 860px) {
+  .panel { column-gap: 24px; padding-inline: 32px; }
+  .copy { gap: 22px; padding: 44px 0 40px; }
+  .title { font-size: clamp(2.75rem, 7.4vw, 4rem); }
+  .get { gap: 18px; }
+  .qr { width: 132px; border-radius: 18px; }
+  .get { min-height: 0; }
+  .phone { padding: 10px 10px 0; border-radius: 44px 44px 0 0; }
+  .screen { border-radius: 34px 34px 0 0; gap: 20px 7%; }
+}
+/* Celular: uma tela só. Do aparelho, aparecem as linhas de baixo, onde o ícone cai. */
+@media (max-width: 620px) {
+  .panel { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 32px 20px 0; }
+  /* As peças entram direto no painel: a escolha fica presa no topo até o fim dele. */
+  .copy { display: contents; }
+  .title { font-size: clamp(2.5rem, 12vw, 4.25rem); }
+  .text { min-height: 0; max-width: none; }
+  .picker { position: sticky; top: 76px; z-index: 2; width: auto; max-width: none; margin-inline: -20px; padding: 8px 20px; background: var(--painel-ponto); }
+  .main { max-width: none; min-height: 60px; padding-inline: 16px; font-size: 1.125rem; }
+  .stage { width: 100%; margin-top: 10px; }
+  .phone { width: min(100%, 360px); aspect-ratio: auto; height: clamp(170px, 27svh, 230px); }
+  .slot:nth-child(-n + 8) { display: none; }
+  .screen { padding-top: 11%; }
+}
+@media (prefers-reduced-motion: reduce) { .app { animation: none; } }

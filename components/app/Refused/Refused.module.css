@@ -1,0 +1,4 @@
+.bar { width: 100%; text-align: left; }
+.list li { display: grid; gap: 2px; padding: 14px 0; overflow-wrap: anywhere; }
+.list li + li { border-top: 1px solid var(--line); }
+.list small { color: var(--ink-soft); font-size: var(--text-caption); }

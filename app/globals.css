@@ -1,0 +1,195 @@
+/* Ponto União: tokens.
+   Encontro é o tema principal. Fim de tarde é o modo escuro. Os dois definem os
+   MESMOS nomes, então um componente nunca sabe em qual modo está. */
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-section: clamp(72px, 10vw, 152px);
+
+  --text-caption: 0.875rem;
+  --text-body: 1rem;
+  --text-body-lg: 1.125rem;
+  --text-heading-sm: 1.375rem;
+  --text-heading: clamp(2rem, 4.4vw, 3.5rem);
+  --text-display: clamp(2.75rem, 8vw, 6.75rem);
+
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --tempo-toque: 140ms;
+  --tempo-entrada: 280ms;
+
+  --page-pad: clamp(20px, 4vw, 56px);
+}
+
+/* Encontro, principal: claro, azul-escuro e laranja. */
+:root,
+[data-theme="encontro"] {
+  color-scheme: light;
+  --canvas: #f1f4fb;
+  --surface: #ffffff;
+  --surface-2: #dfe7f7;
+  --ink: #12235a;
+  --ink-soft: #52608c;
+  --line: #c9d4ec;
+  --brand: #12235a;
+  --on-brand: #ffffff;
+  --accent: #ff7a2b;
+  --on-accent: #12235a;
+  --ok: #12704f;
+  --bad: #b3261e;
+
+  /* Painel da marca: fundo, U e ponto */
+  --painel: #12235a;
+  --painel-u: #ffffff;
+  --painel-ponto: #ff7a2b;
+
+  --font-display: var(--f-bricolage), system-ui, sans-serif;
+  --font-body: var(--f-instrument), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-stretch: 100%;
+  --display-tracking: -0.035em;
+  --display-leading: 0.98;
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-control: 999px;
+
+  --mola: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --tempo-mola: 620ms;
+}
+
+/* Fim de tarde, modo escuro: quente e calmo. */
+[data-theme="tarde"] {
+  color-scheme: dark;
+  --canvas: #211512;
+  --surface: #33211c;
+  --surface-2: #4a3029;
+  --ink: #ffeee2;
+  --ink-soft: #d3b0a0;
+  --line: #5e4037;
+  --brand: #ff9d6c;
+  --on-brand: #2b1510;
+  --accent: #ffcf5c;
+  --on-accent: #2b1510;
+  --ok: #8fd9a8;
+  --bad: #ff9a90;
+
+  --painel: #4a2a20;
+  --painel-u: #ff9d6c;
+  --painel-ponto: #ffcf5c;
+
+  --font-display: var(--f-rethink), system-ui, sans-serif;
+  --font-body: var(--f-rethink), system-ui, sans-serif;
+  --display-weight: 500;
+  --display-stretch: 100%;
+  --display-tracking: -0.045em;
+  --display-leading: 1;
+
+  --radius: 28px;
+  --radius-sm: 18px;
+  --radius-control: 999px;
+
+  --mola: cubic-bezier(0.22, 1.1, 0.36, 1);
+  --tempo-mola: 820ms;
+}
+
+/* Molas reais (oscilador amortecido) onde o navegador aceita linear(). */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root,
+  [data-theme="encontro"] {
+    --mola: linear(0, 0.065, 0.218, 0.406, 0.593, 0.758, 0.888, 0.981, 1.041, 1.073, 1.083, 1.08, 1.068, 1.053, 1.037, 1.023, 1.011, 1.003, 0.997, 0.994, 0.993, 0.993, 0.994, 0.995, 0.997, 0.998, 0.999, 1, 1);
+  }
+  [data-theme="tarde"] {
+    --mola: linear(0, 0.039, 0.13, 0.246, 0.369, 0.487, 0.593, 0.685, 0.762, 0.825, 0.875, 0.913, 0.942, 0.963, 0.979, 0.989, 0.996, 1.001, 1.003, 1.005, 1.005, 1.005, 1.005, 1.004, 1.003, 1.003, 1.002, 1.002, 1);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+
+body {
+  overflow-x: clip;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-size: inherit; font-weight: inherit; text-wrap: balance; }
+p { text-wrap: pretty; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+/* Sem o quadrado cinza nem o zoom de dois toques; cada peça tem a própria resposta. */
+a, button, input, label, summary, select, textarea, [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Troca de tema: o novo tema abre em círculo a partir do toque. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: no-preference) { html:not([data-movimento="menos"]) { scroll-behavior: smooth; } }
+
+/* Alto contraste, escolhido em Configurações. */
+html[data-contraste="alto"] { --ink-soft: var(--ink); --line: color-mix(in srgb, var(--ink) 55%, transparent); }
+html[data-contraste="alto"][data-theme="encontro"] { --ink: #050d2e; --canvas: #ffffff; --surface: #eaf0fc; --painel: #050d2e; --brand: #050d2e; }
+html[data-contraste="alto"][data-theme="tarde"] { --ink: #ffffff; --canvas: #000000; }
+
+/* Menos movimento, escolhido em Configurações. */
+html[data-movimento="menos"] *, html[data-movimento="menos"] *::before, html[data-movimento="menos"] *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+/* Palavra maior que o cartão quebra em vez de vazar. */
+body { overflow-wrap: break-word; }
+/* Só palavras muito compridas ganham hífen, na sílaba certa. */
+h1, h2, h3, strong { hyphens: auto; hyphenate-limit-chars: 14 5 5; }
+
+/* Aberto como aplicativo: segurar o dedo não seleciona texto nem abre menu, e a
+   página não estica nas pontas. Campos e textos longos continuam selecionáveis. */
+html[data-app] { overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html[data-app] body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html[data-app] :is(input, textarea, [data-copiar]) { user-select: text; -webkit-user-select: text; }
+html[data-app] :is(img, a) { -webkit-user-drag: none; }
+@media (hover: none) { html[data-app] a:active { opacity: 0.72; } }
+/* Quem já está no aplicativo não precisa baixar. */
+html[data-app] [data-item="aplicativo"] { display: none; }
+
+/* Barra de rolagem: um traço fino, sem trilho, na cor do texto de onde está.
+   Engrossa com o mouse em cima e fica na cor de destaque ao arrastar. No toque,
+   vale a do próprio celular. Quem usa scrollbar-width: none segue sem barra. */
+@media (hover: hover) and (pointer: fine) {
+  html { color: var(--ink); }
+  ::-webkit-scrollbar { width: 14px; height: 14px; background: transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; border: 0; }
+  ::-webkit-scrollbar-track { margin-block: 8px; }
+  ::-webkit-scrollbar-button { display: none; }
+  ::-webkit-scrollbar-thumb { min-height: 56px; border: 5px solid transparent; border-radius: 14px; background: color-mix(in srgb, currentColor 32%, transparent) padding-box; }
+  ::-webkit-scrollbar-thumb:hover { border-width: 3px; background-color: color-mix(in srgb, currentColor 62%, transparent); }
+  ::-webkit-scrollbar-thumb:active { border-width: 3px; background-color: var(--accent); }
+  :is([data-contraste="alto"], [data-contraste="alto"] *)::-webkit-scrollbar-thumb { background-color: currentColor; }
+  /* Firefox não tem as peças acima. */
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 32%, transparent) transparent; } }
+}
