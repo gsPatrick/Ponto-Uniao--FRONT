@@ -13,7 +13,8 @@ import { act } from "@/services/act";
 import { checkCnpj, checkCpf, CNPJ_TAKEN, CPF_TAKEN, DEMO, DEMO_CODE, DEMO_CPF, DEMO_MAIL, DEMO_OFF, DEMO_OLD, DEMO_TAKEN, DEMO_TAKEN_CNPJ, login, register, resetPassword, sendCode, verifyCode, keepKind, lastKind } from "@/services/auth";
 import useCheck from "@/hooks/useCheck";
 import { backArea } from "@/lib/back";
-import { whatsLink } from "@/lib/contact";
+import { contactsOf } from "@/lib/contact";
+import { useConfig } from "@/services/config";
 import { LEGAL_VERSION } from "@/lib/legal/meta";
 import { EMAIL_MAX, hideCpf, PASSWORD_MAX, isCnpj, isCpf, isEmail, isFullName, isName, isPassword, maskCnpj, maskCpf, isCep, maskCep } from "@/lib/validate";
 import { canAutofill, enterWithKey, isKnown } from "@/services/passkeys";
@@ -118,16 +119,19 @@ function useWait(ms) {
   }, [ms]);
   return left;
 }
+const HELP = { whats: () => "Falar pelo WhatsApp", telefone: (c) => `Ligar para ${c.text}`, email: (c) => `Escrever para ${c.text}` };
 /** O que houve, em quanto tempo dá para repetir e a saída. quiet: o texto já está no campo. */
 function Fail({ error, quiet, go, email }) {
   const left = useWait(error?.wait);
+  const { contatos } = useConfig();
   if (!error) return null;
-  const chat = error.code === "conta-suspensa" && whatsLink("Oi! Minha conta está suspensa e preciso de ajuda.");
+  // Quem não consegue entrar não chega ao suporte do aplicativo. Sem contato nenhum, fica só a mensagem.
+  const contacts = error.code === "conta-suspensa" ? contactsOf(contatos).filter((c) => HELP[c.id]) : [];
   return (
     <>
       {!quiet && <p className={styles.fail} role="alert">{error.message || "Não deu certo. Tente de novo."}</p>}
       {left > 0 && <p className={styles.wait}>Tente de novo em {span(left)}.</p>}
-      {chat && <a className={styles.link} href={chat} target="_blank" rel="noopener">Falar com o suporte</a>}
+      {contacts.length > 0 && <p className={styles.help}>{contacts.map((c) => <a key={c.id} href={c.href} {...(c.out && { target: "_blank", rel: "noopener" })}>{HELP[c.id](c)}{c.out && <span className="sr-only"> (abre em outra aba)</span>}</a>)}</p>}
       {error.code === "permissao-venceu" && <button type="button" className={styles.link} onClick={() => go("esqueci", email)}>Pedir outro código</button>}
       {error.campo === "aceite" && <button type="button" className={styles.link} onClick={() => window.location.reload()}>Abrir a versão nova</button>}
     </>

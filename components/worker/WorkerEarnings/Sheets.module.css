@@ -2,13 +2,14 @@
 .pick { display: grid; gap: 8px; }
 .pick > label { padding: 14px 16px; border-radius: 20px; background: var(--surface); }
 .pick > label > span:last-child { flex: 1; min-width: 0; }
-.line { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--text-caption); }
+.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--text-caption); }
+.line > span { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
 .line strong { font-size: 1rem; }
-.line b { font-size: 1rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.line b { margin-left: auto; font-size: 1rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sum { display: grid; gap: 8px; }
 .sum > div { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
-.sum > div:last-child { align-items: baseline; padding-top: 12px; border-top: 2px solid var(--line); font-weight: 700; }
-.sum > div:last-child dd { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1.1; }
+.sum > div:last-child { flex-wrap: wrap; column-gap: 16px; row-gap: 2px; align-items: baseline; padding-top: 12px; border-top: 2px solid var(--line); font-weight: 700; }
+.sum > div:last-child dd { margin-left: auto; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1.1; }
 .key { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: var(--text-caption); }
 .key span { min-width: 0; }
 .key strong { display: block; font-size: 1rem; overflow-wrap: anywhere; }
@@ -23,6 +24,8 @@
 .head { position: relative; padding: 24px; border-radius: 26px; background: var(--painel); color: var(--painel-u); --mark-dot: var(--painel-ponto); }
 .head > svg { position: absolute; right: 22px; top: 50%; margin-top: -32px; font-size: 64px; }
 @media (max-width: 380px) { .head > svg { display: none; } .value { font-size: 2rem; } }
+.value.long { font-size: 1.5rem; }
+.head:has(.long) > svg { display: none; }
 @keyframes sobe { from { opacity: 0; transform: translateY(24px); } }
 .form { display: grid; gap: 18px; }
 .field { display: grid; gap: 10px; }

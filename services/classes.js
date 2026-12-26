@@ -7,6 +7,7 @@ import { addDays, parse, role, time, today } from "@/lib/missions";
 import { clashOf } from "@/lib/worker";
 import { keep } from "@/services/money";
 import { editData, getSnapshot, ME } from "@/services/missions";
+import { needPart } from "@/services/parts";
 import { rulesNow, rulesOf } from "@/services/rules";
 import { workerStore } from "@/services/settings";
 
@@ -33,6 +34,7 @@ const until = (me) => rulesOf(me.ruleVersion).CLASS_CANCEL_UNTIL;
 export function joinClass(id) {
   const t = find(id);
   if (meIn(t)) return;
+  needPart(rulesNow().values.CLASSES);
   if (workerStore.get().verificacao && !rulesNow().values.CHECKING_JOINS_CLASS) throw refuse("conta-em-verificacao", "Sua conta está em verificação. Por enquanto não dá para se inscrever. Se precisar, fale com o suporte.", 422);
   if (t.canceled) throw refuse("turma-cancelada", "Esta turma foi cancelada.", 422);
   if (!t.date) throw refuse("turma-sem-data", "Esta turma ainda não tem dia marcado.", 422);
@@ -78,7 +80,7 @@ export function markClass(id, marks) {
 export const doneInClass = (settings, id) => (settings.turmas || []).some((t) => t.curso === id && meIn(t)?.stage === "concluiu");
 
 /* Situações de exemplo, para Simular: "vazio", "muitas", "minhas" ou "" para voltar aos exemplos. */
-const MANY = ["Padaria", "Estoque", "Atendimento", "Limpeza", "Hortifruti", "Segurança na loja"];
+const MANY = ["Padaria", "Estoque", "Atendimento", "Limpeza", "Hortifrúti", "Segurança na loja"];
 const mine = (more) => ({ id: ME, name: "Você", stage: null, on: addDays(today(), -9), at: "", ruleVersion: 1, ...more });
 const CASES = {
   vazio: () => [],
@@ -86,7 +88,7 @@ const CASES = {
   minhas: () => {
     const [a, b] = START(), t = (id, name, more) => ({ ...a, id, name, curso: "", text: "Aula com prática, em turma pequena.", people: [...others(4), mine()], ...more });
     return [t("m1", "Operador de caixa", { date: addDays(today(), 4) }), t("m2", "Estoque", { date: addDays(today(), 1), start: 0, hours: 1 }), t("m3", "Padaria", { date: addDays(today(), 6), canceled: true, reason: "O instrutor não pode ir neste dia." }),
-      t("m4", "Limpeza", { date: addDays(today(), -3), people: [mine({ stage: "concluiu" })] }), t("m5", "Atendimento", { date: addDays(today(), -5), people: [mine({ stage: "faltou" })] }), t("m6", "Hortifruti", { date: addDays(today(), -1), people: [mine()] }), { ...b, people: others(b.seats) }];
+      t("m4", "Limpeza", { date: addDays(today(), -3), people: [mine({ stage: "concluiu" })] }), t("m5", "Atendimento", { date: addDays(today(), -5), people: [mine({ stage: "faltou" })] }), t("m6", "Hortifrúti", { date: addDays(today(), -1), people: [mine()] }), { ...b, people: others(b.seats) }];
   },
 };
 export const classCase = (s) => s.turmasCaso || "";

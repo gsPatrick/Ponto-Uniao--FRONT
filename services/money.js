@@ -2,7 +2,7 @@
  * O dinheiro da pessoa que depende da loja, do banco ou da nossa equipe: chave Pix, contestações, gastos e planilhas.
  * Os dados têm o formato da API; ligar a API muda só este arquivo.
  *
- * Pix: { id, date, total, fee, items, early, situacao: "enviando" | "pago" | "falhou", motivo, chave, idBanco, credito }
+ * Pix: { id, date, total, fee, items, early, situacao: "enviando" | "pago" | "falhou", paidOn, motivo, chave, idBanco, credito }
  * contestados: { id, pix, item, motivo, texto, data, situacao: "analise" | "aceita" | "negada", resposta, credito }
  */
 import download from "@/lib/download";
@@ -28,7 +28,7 @@ export function removeCost(id) { keep({ gastos: list("gastos").filter((g) => g.i
 export function exportStatement(name, pixes) { download(`ponto-uniao-${name}.csv`, `\ufeff${statement(pixes)}`, "text/csv;charset=utf-8"); }
 
 /* Situações de exemplo, para Simular. */
-const tell = (title, text) => { const d = new Date(); return { id: `e${Date.now()}`, to: "voce", title, text, at: `${today()}T${clock(d.getHours() + d.getMinutes() / 60)}` }; };
+const tell = (title, text) => { const d = new Date(); return { id: `e${Date.now()}`, to: "voce", must: true, title, text, at: `${today()}T${clock(d.getHours() + d.getMinutes() / 60)}` }; };
 const last = (paid, change) => paid.map((w, i) => (i === paid.length - 1 ? change(w) : w));
 const plain = ({ situacao, ...w }) => w;
 /** "enviando", "falhou" ou "" conforme o Pix de exemplo. */
@@ -41,6 +41,17 @@ export const demoPix = (kind) => editData((s) => ({
   falhou: kind === "falhou" ? { id: "pix-falhou", date: today(), total: s.next.items.reduce((t, i) => t + i.pay, 0), fee: 0, early: true, items: [], situacao: "falhou", motivo: "O banco não encontrou esta chave.", chave: workerStore.get().pix } : null,
   ...(kind === "falhou" && { events: [tell("Seu Pix foi devolvido", "Confira a sua chave Pix em Ganhos. O valor não se perdeu."), ...(s.events || [])] }),
 }));
+/** Só uma parte do último Pix voltou: ele fica com o que a pessoa recebeu, e o resto é outro ganho da mesma missão, com id e key próprios. */
+const BACK = "voltou-exemplo";
+export const partBack = (data) => data.next.items.some((i) => i.id === BACK);
+export const demoPartBack = (on) => editData((s) => {
+  const old = s.next.items.find((i) => i.id === BACK);
+  if (on === !!old || !s.paid.length) return {};
+  const [i, ...rest] = s.paid.at(-1).items, mission = i.mission || `${BACK}-missao`, half = Math.round(i.pay * 50) / 100;
+  const first = on ? { ...i, mission, pay: i.pay - half } : { ...i, pay: i.pay + old.pay };
+  const back = { id: BACK, key: BACK, mission, role: i.role, place: i.place, date: i.date, pay: half, note: "Voltou de um Pix" };
+  return { paid: last(s.paid, (w) => ({ ...w, items: [first, ...rest] })), next: { ...s.next, items: on ? [...s.next.items, back] : s.next.items.filter((x) => x.id !== BACK) } };
+});
 /** Valor retido que terminou com desconto. */
 export const demoDiscount = (on) => editData((s) => {
   const i = s.paid.at(-1)?.items[0];

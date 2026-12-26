@@ -12,18 +12,26 @@ import useSettings from "@/hooks/useSettings";
 import { FREE, blockedAs, byDebt } from "@/lib/blocked";
 import { ACCESS, SOON, actor, can } from "@/lib/company";
 import { notify } from "@/lib/notify";
+import { horas } from "@/lib/regras-texto/escrever";
+import { demoMany } from "@/services/many";
 import { emptyCompany, resetDemo } from "@/services/missions";
 import { useRules } from "@/services/rules";
 import { elsewhereFor, topicsFor } from "./topics";
 
-const notices = (billing) => [
-  { id: "vagas", name: "Lugares vazios perto do início", text: `Quando faltar gente a menos de ${SOON} horas.`, sample: "Faltam 2 pessoas para Operador de caixa, amanhã, 14h às 18h." },
+/** limit: a pessoa vê o limite do mês, que é da empresa inteira. */
+const notices = (billing, limit) => [
+  { id: "vagas", name: "Lugares vazios perto do início", text: `Quando faltar gente a menos de ${horas(SOON)}.`, sample: "Faltam 2 pessoas para Operador de caixa, amanhã, 14h às 18h." },
   { id: "chegadas", name: "Chegadas", text: "Quando alguém fizer o check-in.", sample: "Caio chegou. Operador de caixa, Vila Nova." },
   { id: "horas", name: "Horas para confirmar", text: "Quando uma missão terminar.", sample: "Confirme as horas de 3 pessoas. Limpeza, Centro." },
-  billing ? { id: "faturas", name: "Faturas e limite", text: "Fatura aberta e limite do mês.", sample: "A fatura de novembro está em aberto." }
-    : { id: "faturas", name: "Saldo e limite", text: "Saldo acabando e limite do mês.", sample: "Saldo baixo. Unidade Centro. Recarregue para continuar publicando." },
+  billing ? { id: "faturas", name: limit ? "Faturas e limite" : "Faturas", text: limit ? "Fatura aberta e limite do mês." : "Fatura aberta.", sample: "A fatura de novembro está em aberto." }
+    : { id: "faturas", name: limit ? "Saldo e limite" : "Saldo", text: limit ? "Saldo acabando e limite do mês." : "Saldo acabando.", sample: "Saldo baixo. Unidade Centro. Recarregue para continuar publicando." },
 ];
-const Notices = () => <NoticeTiles list={notices(useRules().values.BILLING)} />;
+function Notices() {
+  const [settings] = useSettings();
+  const { BILLING } = useRules().values, money = can(settings, "dinheiro");
+  // Os avisos de dinheiro só saem para quem cuida dele.
+  return <NoticeTiles list={notices(BILLING, money && !actor(settings).unidade).filter((n) => money || n.id !== "faturas")} />;
+}
 const TOPS = { avisos: Notices };
 const SHEETS = { deixar: LeaveSheet };
 
@@ -36,7 +44,7 @@ export default function CompanySettings() {
   const topics = useMemo(() => topicsFor(owner, BILLING), [owner, BILLING]);
   const elsewhere = useMemo(() => elsewhereFor(BILLING).filter((x) => !x.need || can(settings, x.need)), [settings, BILLING]);
   const me = actor(settings);
-  const starts = [{ id: "vazia", name: "Empresa nova", text: BILLING ? "Sem missões e sem faturas." : "Sem missões e sem saldo.", run: () => { emptyCompany(); router.push("/empresa/missoes"); } }];
+  const starts = [{ id: "vazia", name: "Empresa nova", text: BILLING ? "Sem missões e sem faturas." : "Sem missões e sem saldo.", run: () => { demoMany(false); emptyCompany(); router.push("/empresa/missoes"); } }];
   const cases = [
     ...(BILLING ? [{ id: "bloquear", name: "Bloqueada por falta de pagamento", text: "Publicar para até a fatura ser paga.", on: byDebt(settings), href: "/empresa/faturas",
       set: (on) => store.save(on ? blockedAs("divida") : FREE) }] : []),

@@ -2,14 +2,17 @@
 /** O que a loja decide sobre uma pessoa da equipe. Cada painel abre embaixo do nome dela. */
 import { useState } from "react";
 import Button from "@/components/atoms/Button/Button";
+import Chips from "@/components/molecules/Chips/Chips";
 import Stepper from "@/components/molecules/Stepper/Stepper";
 import TextField from "@/components/molecules/TextField/TextField";
 import { reasonName } from "@/components/worker/WorkerIssue/IssueSheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { late, priced, walletOf } from "@/lib/company";
-import { agreed, between, cutShort, endOf, hoursUntil, nowAt, pay, ruleOf, spanText, workedHours } from "@/lib/missions";
-import { DENIED } from "@/lib/rules";
+import { agreed, cutShort, endOf, hoursUntil, nowAt, pay, ruleOf, spanText, workedHours } from "@/lib/missions";
+import { dayOptions, readReport, withDay } from "@/lib/relato";
+import { nameIn } from "@/lib/config/listas";
+import { useConfig } from "@/services/config";
 import { brl } from "@/lib/themes";
 import { ME, acceptOffer, answerDenied, answerExtra, askReview, confirmHours, fillHours, letIn, letOut, markAbsent, offerExtra, proposeHours, settleIssue, storeDisagrees } from "@/services/missions";
 import { rulesOf } from "@/services/rules";
@@ -23,19 +26,20 @@ const MINUTE = 1 / 60;
 export const goes = (m) => (m.prepaid ? "O valor sai do saldo da unidade." : "O valor vai para a próxima fatura.");
 
 /** Entrada e saída digitadas pela loja. fixed: a entrada já é conhecida e não muda. */
-function Times({ m, start, end, fixed, max, same, ask, send, task, reason = false, onSend, onBack }) {
+function Times({ m, p, start, end, fixed, max, same, ask, send, task, reason = false, onSend, onBack }) {
   const [from, setFrom] = useState(start);
   const [to, setTo] = useState(end);
   const [text, setText] = useState("");
   const [tried, setTried] = useState(false);
-  const hours = from && to ? between(from, to) : 0;
+  const [outDay, setOutDay] = useState(null); // só quando a missão passa de 24 horas
+  const { span: hours, left, days } = readReport(m, p, { from, to, outDay }, max);
   const equal = same != null && Math.abs(hours - same) < MINUTE / 2;
   const ok = hours > 0 && hours <= max + MINUTE / 2 && !equal;
-  const why = equal ? "Esse já é o tempo contado." : `A saída vem depois da entrada, e o total vai até ${spanText(max)}.`;
+  const why = days.length && !hours ? "Escolha o dia da saída." : equal ? "Esse já é o tempo contado." : `A saída vem depois da entrada, e o total vai até ${spanText(max)}.`;
   const submit = (e) => {
     e.preventDefault();
     if (!ok) return setTried(true);
-    onSend(from, to, text.trim());
+    onSend(from, to, text.trim(), withDay(m, p, left).outDay);
   };
   const state = tried && !ok ? "error" : "idle";
   return (
@@ -45,6 +49,7 @@ function Times({ m, start, end, fixed, max, same, ask, send, task, reason = fals
         {!fixed && <TextField tight label="Entrada" type="time" name="entrada" value={from} state={state} onChange={(e) => setFrom(e.target.value)} action={<span />} />}
         <TextField tight label="Saída" type="time" name="saida" value={to} state={state} onChange={(e) => setTo(e.target.value)} action={<span />} />
       </div>
+      {days.length > 0 && <div className={styles.field}><strong>Dia da saída</strong><Chips label="Dia da saída" options={dayOptions(days)} value={days.includes(outDay) ? outDay : null} onChange={setOutDay} /></div>}
       {state === "error" ? <p role="alert" className={styles.error}>{why}</p> : ok && <p className={styles.soft}>{spanText(hours)}, {brl(hours * m.rate)}.</p>}
       {reason && <label className={styles.field}><strong>Explique, se quiser</strong><textarea rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} /></label>}
       {task.trouble}
@@ -62,15 +67,15 @@ export function Told({ m, p }) {
   return (
     <>
       <dl className={styles.told}>
-        <div><dt>Trabalhou</dt><dd>{range(issue.from, issue.to)}</dd></div>
+        <div><dt>Trabalhou</dt><dd>{range(issue.from, issue.to, issue.outDay)}</dd></div>
         <div><dt>Horas</dt><dd>{spanText(issue.hours)}</dd></div>
         <div><dt>Valor</dt><dd>{brl(issue.hours * m.rate)}</dd></div>
         {reasonName(issue.reason) && <div><dt>Motivo</dt><dd>{reasonName(issue.reason)}</dd></div>}
       </dl>
       {issue.text && <p className={styles.quote}>“{issue.text}”</p>}
       {stillIn(m, p) ? <p role="status"><strong>{first(p)} ainda está trabalhando.</strong> Confira depois das {range(issue.to, issue.to).split(" às ")[0]}, a hora de sair.</p> : other ? (
-        <Times m={m} task={task} fixed start={issue.from} end={issue.to} max={issue.hours} same={issue.hours} ask={`A que horas ${first(p)} saiu? A pessoa pode aceitar ou pedir revisão.`} send="Enviar horário"
-          onSend={(_, to) => task.go("horario", `Horário enviado para ${first(p)}.`, "storeDisagrees", storeDisagrees, m.id, to, p.id)} onBack={() => setOther(false)} />
+        <Times m={m} p={p} task={task} fixed start={issue.from} end={issue.to} max={issue.hours} same={issue.hours} ask={`A que horas ${first(p)} saiu? A pessoa pode aceitar ou pedir revisão.`} send="Enviar horário"
+          onSend={(_, to, __, day) => task.go("horario", `Horário enviado para ${first(p)}.`, "storeDisagrees", storeDisagrees, m.id, to, p.id, day)} onBack={() => setOther(false)} />
       ) : (
         <div className={styles.pair}>
           {task.trouble}
@@ -114,8 +119,8 @@ export function Hours({ m, p }) {
       </dl>
       <p className={styles.soft}>{!real ? `Sem os dois registros, vale o combinado: ${spanText(max)}.` : cutShort(m, p) ? `O combinado era ${spanText(max)}. Conta só o tempo trabalhado.` : "Conta o tempo combinado."}{p.manual ? " A pessoa entrou sem código." : ""}{alone && ` Sem a sua resposta, as horas se confirmam sozinhas ${alone}.`}</p>
       {other ? (
-        <Times m={m} task={task} reason start={field(Math.max(p.in ?? m.start, m.start))} end={field(Math.min(p.out ?? m.start + max, m.start + max))} max={max} same={hours} ask={`Informe o horário certo. ${first(p)} pode aceitar ou pedir revisão.`} send="Enviar horário"
-          onSend={(from, to, text) => task.go("horario", `Horário enviado para ${first(p)}.`, "proposeHours", proposeHours, m.id, p.id, from, to, text)} onBack={() => setOther(false)} />
+        <Times m={m} p={p} task={task} reason start={field(Math.max(p.in ?? m.start, m.start))} end={field(Math.min(p.out ?? m.start + max, m.start + max))} max={max} same={hours} ask={`Informe o horário certo. ${first(p)} pode aceitar ou pedir revisão.`} send="Enviar horário"
+          onSend={(from, to, text, day) => task.go("horario", `Horário enviado para ${first(p)}.`, "proposeHours", proposeHours, m.id, p.id, from, to, text, day)} onBack={() => setOther(false)} />
       ) : (
         <div className={styles.pair}>
           {task.trouble}
@@ -131,7 +136,7 @@ function AskAbsent({ m, p, onBack }) {
   const task = useTask();
   return (
     <div className={styles.pair}>
-      <p>Registrar a falta de {first(p)}? Você não paga por este lugar, e as reservas da pessoa ficam suspensas por {pauseText(p)}, conforme as faltas recentes. Foi engano? Você tem {spanText(rulesOf(p.ruleVersion).UNDO_ABSENCE)} para desfazer.</p>
+      <p>Registrar a falta de {first(p)}? Você não paga por este lugar, e as reservas da pessoa ficam suspensas por {pauseText(m, p)}, conforme as faltas recentes. Foi engano? Você tem {spanText(rulesOf(p.ruleVersion, m.role).UNDO_ABSENCE)} para desfazer.</p>
       {task.trouble}
       <Button full variant="secondary" status={task.on("falta")} onClick={() => task.go("falta", "Falta registrada.", "markAbsent", markAbsent, m.id, p.id)}>Registrar falta</Button>
       <Button full variant="quiet" onClick={onBack}>Voltar</Button>
@@ -146,8 +151,8 @@ export function Missing({ m, p }) {
   const task = useTask();
   if (way === "falta") return <AskAbsent m={m} p={p} onBack={() => setWay("")} />;
   if (way === "horas") return (
-    <Times m={m} task={task} start={field(Math.max(p.in ?? m.start, m.start))} end={field(endOf(m))} max={m.hours} ask={came ? `${first(p)} não fez o check-out. Informe os horários, e as horas já ficam confirmadas.` : `Que horas ${first(p)} chegou e saiu? As horas já ficam confirmadas.`} send="Salvar horários"
-      onSend={(from, to) => task.go("horario", `Horários salvos. ${goes(m)}`, "fillHours", fillHours, m.id, p.id, from, to)} onBack={came ? undefined : () => setWay("")} />
+    <Times m={m} p={p} task={task} start={field(Math.max(p.in ?? m.start, m.start))} end={field(m.start + agreed(m, p))} max={agreed(m, p)} ask={came ? `${first(p)} não fez o check-out. Informe os horários, e as horas já ficam confirmadas.` : `Que horas ${first(p)} chegou e saiu? As horas já ficam confirmadas.`} send="Salvar horários"
+      onSend={(from, to, _, day) => task.go("horario", `Horários salvos. ${goes(m)}`, "fillHours", fillHours, m.id, p.id, from, to, day)} onBack={came ? undefined : () => setWay("")} />
   );
   return (
     <div className={styles.pair}>
@@ -228,12 +233,13 @@ export function Inside({ m, p }) {
 /** A pessoa disse que não deixaram entrar: a loja confirma ou discorda. */
 export function Denied({ m, p }) {
   const { reason, text } = p.denied;
+  const { motivos, desligados } = useConfig();
   const task = useTask();
   const answer = (ok) => task.go(ok ? "sim" : "nao", ok ? "Resposta salva. Não conta como falta." : "O caso foi para revisão.", "answerDenied", answerDenied, m.id, p.id, ok);
   return (
     <div className={styles.pair}>
       <p>{first(p)} disse que veio e não conseguiu entrar.</p>
-      <dl className={styles.told}><div><dt>Motivo</dt><dd>{DENIED.find(([id]) => id === reason)?.[1] || "Não informado"}</dd></div></dl>
+      <dl className={styles.told}><div><dt>Motivo</dt><dd>{nameIn(motivos.entradaNegada, reason, desligados.entradaNegada, "Não informado")}</dd></div></dl>
       {text && <p className={styles.quote}>“{text}”</p>}
       <p className={styles.soft}>Se foi isso mesmo, não conta como falta. Se não foi, o Ponto União revisa o caso.</p>
       {task.trouble}
@@ -247,8 +253,8 @@ export function Denied({ m, p }) {
 export function summary(m, p) {
   if (p.status === "analise") {
     const { issue } = p;
-    if (issue.offer) return `Você informou ${range(issue.offer.from || issue.from, issue.offer.to)}: ${spanText(issue.offer.hours)}, ${brl(issue.offer.hours * m.rate)}`;
-    return `${range(issue.from, issue.to)}. ${spanText(issue.hours)}, ${brl(issue.hours * m.rate)}`;
+    if (issue.offer) return `Você informou ${range(issue.offer.from || issue.from, issue.offer.to, issue.offer.outDay)}: ${spanText(issue.offer.hours)}, ${brl(issue.offer.hours * m.rate)}`;
+    return `${range(issue.from, issue.to, issue.outDay)}. ${spanText(issue.hours)}, ${brl(issue.hours * m.rate)}`;
   }
   if (p.status !== "finalizada") return "";
   const times = p.in != null && p.out != null ? `${hourAt(p.in)} às ${hourAt(p.out)}. ` : "";

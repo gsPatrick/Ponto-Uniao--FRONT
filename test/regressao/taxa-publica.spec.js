@@ -6,8 +6,8 @@ import { abrir, abrirTela, expect, guardar, publicarRegras, reagiu, test } from 
 import { RASCUNHOS, TELAS } from "../apoio/telas-do-site.js";
 
 const NOVA = 13.37;
-/** O HTML sem estilo, desenho e código do Next: 10% também é medida de CSS, e curva de ícone tem número de todo tipo. */
-const limpo = (html) => html.replace(/<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>| style="[^"]*"/g, "");
+/** O HTML sem estilo, desenho e código do Next: 10% também é medida de CSS, e curva de ícone tem número de todo tipo. As opções de quanto guardar dos ganhos (`reserva`) vão na configuração e não são a taxa. */
+const limpo = (html) => html.replace(/\\*"reserva\\*":\[\[.*?\]\]/g, "").replace(/<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>| style="[^"]*"/g, "");
 /** O que a pessoa lê, mais o que só o leitor de tela e o buscador leem. */
 const tudo = async (page) => limpo(await page.content());
 const semTaxa = async (page, onde) => { await reagiu(page); expect(await tudo(page), onde).not.toMatch(/(?<!\d)13[.,]37|(?<!\d)10\s?%|Taxa de \d/); };

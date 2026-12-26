@@ -1,0 +1,23 @@
+/* Cores do botão: --fundo atrás, --risco no contorno. O laranja sozinho não tem contraste no claro; por isso o ponto de fora leva contorno, e o de dentro fica sobre o painel da marca. */
+.point, .text { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 650; }
+.point { --fundo: var(--surface-2); --risco: var(--ink); --ponto: var(--accent); min-height: 48px; padding: 4px 20px 4px 14px; border-radius: 99px; background: var(--fundo); color: var(--risco); transition: transform var(--tempo-mola) var(--mola), background-color var(--tempo-entrada), color var(--tempo-entrada); }
+.in { --fundo: var(--painel); --risco: var(--painel-u); --ponto: var(--painel-ponto); }
+.point:active { transform: scale(0.94); }
+.mark { position: relative; display: block; font-size: 32px; line-height: 0; }
+.mark svg + svg { position: absolute; inset: 0; }
+.mark path { stroke: var(--risco); transition: stroke var(--tempo-entrada), stroke-width var(--tempo-entrada) var(--ease-saida) 120ms; }
+.mark circle { fill: var(--risco); transition: transform var(--tempo-mola) var(--mola), fill var(--tempo-entrada); }
+.mark svg + svg circle { fill: var(--ponto); }
+.in .mark circle { fill: var(--ponto); }
+/* Fora: o ponto inteiro acima do U, com espaço entre os dois. */
+.out .mark { top: 3px; }
+.out circle { transform: translateY(-14px); }
+.out svg + svg circle { transform: translateY(-14px) scale(0.7); }
+.out svg + svg path { stroke: var(--fundo); stroke-width: 6; }
+.text svg { font-size: 28px; }
+/* Em linha com o nome: a marca desce até a base das letras. */
+.total { margin-left: 8px; font-size: 0.9375em; font-weight: 650; color: var(--ink-soft); white-space: nowrap; }
+.total svg { display: inline-block; margin-right: 4px; font-size: 1.15em; vertical-align: -0.12em; }
+@media (prefers-reduced-motion: reduce) { .point, .mark path, .mark circle { transition: none; } }
+/* No escuro, o painel é quase da cor do botão vazio: o contorno separa os dois. */
+:global([data-theme="tarde"]) .in { box-shadow: inset 0 0 0 2px var(--risco); }

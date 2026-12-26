@@ -41,11 +41,11 @@ test("folha fechada pelo voltar do aparelho libera os termos", async ({ page }) 
   await page.keyboard.press("Escape"); await aceitar(page); // o voltar do Android chega à folha como Esc
 });
 test("folha que abre outra folha: os termos esperam a segunda fechar", async ({ page }) => {
-  await abrir(page, "/empresa/configuracoes?topico=ajuda");
-  await page.locator('[data-item="whats"]').getByRole("button").filter({ visible: true }).first().click();
-  await expect(page.getByRole("dialog")).toBeVisible(); await mudar(page); await esperando(page);
-  await page.getByRole("dialog").getByRole("button", { name: /suporte|escrever|aplicativo/i }).first().click();
-  const segunda = page.getByRole("dialog", { name: "Falar com o suporte" });
+  await abrir(page, "/autonomo/ganhos");
+  await page.getByRole("button", { name: /antecipar/i }).filter({ visible: true }).first().click();
+  const primeira = page.getByRole("dialog", { name: "Antecipar" }), segunda = page.getByRole("dialog", { name: "Trocar chave Pix" });
+  await expect(primeira).toBeVisible(); await mudar(page); await esperando(page);
+  await primeira.getByRole("button", { name: "Trocar", exact: true }).click();
   await expect(segunda).toBeVisible(); await esperando(page); await expect(segunda).toBeVisible();
   await segunda.getByRole("button", { name: "Fechar" }).click(); await aceitar(page);
 });

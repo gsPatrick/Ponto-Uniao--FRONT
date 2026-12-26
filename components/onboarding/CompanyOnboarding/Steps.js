@@ -4,14 +4,17 @@ import { useState } from "react";
 import Avatar from "@/components/atoms/Avatar/Avatar";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
-import { ABOUT, BILLING as BILLS } from "@/components/company/CompanyAccount/fields";
+import { BILLING as BILLS } from "@/components/company/CompanyAccount/fields";
 import Chips from "@/components/molecules/Chips/Chips";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import PhotoPick from "@/components/molecules/PhotoPick/PhotoPick";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import TextField from "@/components/molecules/TextField/TextField";
 import { ACCESS, GIVE } from "@/lib/company";
+import { choices, nameIn } from "@/lib/config/listas";
+import { papersOf, sentDocs, signupDocs } from "@/lib/docs";
 import { BILLING } from "@/lib/rules";
+import { configNow, useConfig } from "@/services/config";
 import { EMAIL_MAX, hideCpf, isEmail } from "@/lib/validate";
 import { Endereco, Field, Group, Review } from "../Onboarding/parts";
 import look from "../Onboarding/Steps.module.css";
@@ -20,7 +23,6 @@ import styles from "./Steps.module.css";
 
 /** As mesmas opções da Conta da empresa. */
 const optionsOf = (groups, id) => groups.flatMap((g) => g.items).find((x) => x.id === id).options;
-const KINDS = optionsOf(ABOUT, "segmento");
 const LIMITS = optionsOf(BILLS, "limite");
 const nameOf = (options, id) => options.find(([x]) => x === id)?.[1];
 const PEOPLE_MAX = 30; // o mesmo limite da API
@@ -30,12 +32,13 @@ const WAYS = [{ id: "boleto", name: "Boleto" }, { id: "pix", name: "Pix" }];
 export function Empresa(p) {
   const { d, save, tried } = p;
   const miss = tried && !d.segmento;
+  const { opcoes, desligados } = useConfig();
   return (
     <>
       <div className={styles.known}><BrandMark state="join" /><p><strong>{d.razao}</strong>CNPJ {d.cnpj}{d.atividade && <span>{d.atividade}</span>}</p></div>
       <div className={look.two}><Field id="nome" {...p} /><Field id="telefone" {...p} /></div>
       <div data-falta={miss || undefined} tabIndex={miss ? -1 : undefined}>
-        <Group title="Que tipo de negócio é?"><Chips label="Tipo de negócio" options={KINDS} value={d.segmento} onChange={(segmento) => save({ segmento })} />
+        <Group title="Que tipo de negócio é?"><Chips label="Tipo de negócio" options={choices(opcoes.segmentos, d.segmento, desligados.segmentos)} value={d.segmento} onChange={(segmento) => save({ segmento })} />
           {miss && <p role="alert" className={styles.miss}>Escolha um tipo.</p>}</Group>
       </div>
     </>
@@ -53,11 +56,19 @@ export function Responsavel(p) {
     </>
   );
 }
+/** No cadastro, estes dois dizem também o que serve no lugar. Vale enquanto a equipe não troca a ajuda no painel. */
+const HINTS = { "contrato-social": ["A última versão registrada.", "Ou estatuto, ou certificado MEI. PDF ou foto."], procuracao: ["Se quem usa a conta não for sócio da empresa.", "Em nome de quem responde pela empresa."] };
+const hintOf = ({ id, hint, exigido }) => { const text = HINTS[id]?.[0] === hint ? HINTS[id][1] : hint; return exigido ? text : `Opcional. ${text}`.trim(); };
+/** "Contrato social, procuração e documento": o que foi enviado, com o do responsável no fim. */
+function papersText(d) {
+  const sent = sentDocs("empresa", d), names = signupDocs("empresa", d).filter((x) => sent[x.id] && x.id !== "responsavel").map((x, i) => (i ? x.name.charAt(0).toLowerCase() + x.name.slice(1) : x.name));
+  return names.length ? `${names.join(", ")} e documento` : "Documento de quem responde";
+}
 export function Documentos({ d, pick }) {
+  const field = (x) => { const [paper] = papersOf(x), p = { label: x.name, hint: hintOf(x), ...pick(paper) }; return x.exigido ? p : { ...p, missing: false }; };
   return (
     <>
-      <FilePick label="Contrato social" hint="Ou estatuto, ou certificado MEI. PDF ou foto." {...pick("contrato")} />
-      {d.vinculo === "procurador" && <FilePick label="Procuração" hint="Em nome de quem responde pela empresa." {...pick("procuracao")} />}
+      {signupDocs("empresa", d).filter((x) => x.id !== "responsavel").map((x) => (x.photo ? <PhotoPick key={x.id} {...field(x)} /> : <FilePick key={x.id} {...field(x)} />))}
       <Group title={`RG ou CNH de ${d.respNome.trim().split(" ")[0] || "quem responde"}`}>
         <div className={look.photos}><PhotoPick label="Frente" hint="O lado com a foto." {...pick("frente")} /><PhotoPick flip label="Verso" hint="O lado com os números." {...pick("verso")} /></div>
       </Group>
@@ -130,9 +141,9 @@ export function Cobranca(p) {
 export function Revisao(p) {
   const { d, kit } = p;
   return <Review {...p} sureText="Confirmo que os dados estão certos e que posso responder por esta empresa." rows={{
-    empresa: [d.nome, `CNPJ ${d.cnpj}`, `${nameOf(KINDS, d.segmento)}, ${d.telefone}`],
+    empresa: [d.nome, `CNPJ ${d.cnpj}`, `${nameIn(configNow().opcoes.segmentos, d.segmento, configNow().desligados.segmentos)}, ${d.telefone}`],
     responsavel: [d.respNome, `CPF ${hideCpf(d.respCpf)}`, `${TIES.find((t) => t.id === d.vinculo).name}, ${d.respCelular}`],
-    documentos: [`Contrato social${d.vinculo === "procurador" ? ", procuração" : ""} e documento`],
+    documentos: [papersText(d)],
     unidade: [d.unidade, `${d.rua}, ${d.numero}${d.complemento ? `, ${d.complemento}` : ""}`, `${d.bairro}, ${d.cidade}, ${d.uf}`],
     equipe: d.gestores.length ? [d.gestores.length === 1 ? `${d.respNome.split(" ")[0]} e ${d.gestores[0].nome.split(" ")[0]}` : `${d.respNome.split(" ")[0]} e mais ${d.gestores.length} pessoas`] : [`Só ${d.respNome.trim().split(" ")[0] || "você"}, por enquanto`],
     cobranca: [kit.valueOf("emailFatura", d), `${BILLING ? nameOf(WAYS.map((w) => [w.id, w.name]), d.pagamento) : "Saldo por Pix"}. ${d.limite === "0" ? "Sem limite" : `Limite de ${nameOf(LIMITS, d.limite)}`}`],

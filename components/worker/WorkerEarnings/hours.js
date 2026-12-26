@@ -1,9 +1,12 @@
 /** Horas por trás de um ganho. Só lê o que a missão guardou; as contas ficam em lib/. */
 import { agreed, ruleOf, spanText } from "@/lib/missions";
+import { horas } from "@/lib/regras-texto/escrever";
 import { hoursOf } from "@/lib/worker";
 import { ME } from "@/services/missions";
 
 const MINUTE = 1 / 60;
+/** A diferença que não mexe no valor, em horas, pela regra do painel. Zero: não existe folga. */
+export const slackText = (tolerance) => { const t = horas(tolerance); return tolerance > 0 ? `Até ${t} de diferença não ${/^1 \D+$/.test(t) ? "muda" : "mudam"} nada.` : "Cada minuto conta para o valor."; };
 /** Um ganho com a missão ainda guardada usa as horas reais; os antigos, as que vieram junto dele ou o valor da função. */
 export function workOf(item, missions) {
   const m = item.id && missions.find((x) => x.id === item.id);

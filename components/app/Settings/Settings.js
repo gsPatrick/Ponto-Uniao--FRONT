@@ -21,12 +21,12 @@ import { PageHead } from "@/components/app/Page/Page";
 import useSettings from "@/hooks/useSettings";
 import { saveCopy } from "@/components/app/DataCenter/copy";
 import Simulate from "@/components/app/Simulate/Simulate";
-import Support, { WhatsSheet } from "@/components/app/Support/Support";
-import { whatsLink } from "@/lib/contact";
+import Support from "@/components/app/Support/Support";
 import useAction from "@/hooks/useAction";
 import { needNet, notify } from "@/lib/notify";
 import { setTwoSteps } from "@/services/account";
 import { act as ask } from "@/services/act";
+import { useConfig } from "@/services/config";
 import { Legal } from "./Extras";
 import Items from "./Items";
 import AppCard from "@/components/app/AppCard/AppCard";
@@ -35,19 +35,21 @@ import Look from "./Look";
 import DeleteSheet from "./Delete";
 import PasswordSheet from "./Password";
 import { EditSheet, NewsSheet, SupportSheet } from "./Sheets";
-import { fits, makeSearch } from "./topics";
+import { fits, makeSearch, withContacts, withNotices } from "./topics";
 import styles from "./Settings.module.css";
 
 const COMMON = { seguranca: Keys, aplicativo: AppCard, personalizacao: Look, termos: Legal, ajuda: Support };
 const FIRST = "personalizacao";
 const FOUND = 2400;
 
-export default function Settings({ topics: TOPICS, tops, person, account, elsewhere, who = "Ver a conta", demo, sheets = {}, onDelete }) {
+export default function Settings({ topics, tops, person, account, elsewhere, who = "Ver a conta", demo, sheets = {}, onDelete }) {
+  const { contatos, avisos } = useConfig();
+  const { area, leave, setPref, setTheme } = useShell();
+  const TOPICS = useMemo(() => withNotices(withContacts(topics, contatos), avisos, area), [topics, contatos, avisos, area]);
   const read = (params = new URLSearchParams(window.location.search)) => { const id = params.get("topico"); return TOPICS.some((t) => t.id === id) ? id : null; };
   const sections = [...new Set(TOPICS.map((t) => t.section))];
   const router = useRouter();
   const search = useMemo(() => makeSearch(TOPICS, elsewhere), [TOPICS, elsewhere]);
-  const { area, leave, setPref, setTheme } = useShell();
   const [settings, save, store] = useSettings();
   // null é a lista no celular; no computador, abre um tópico.
   const params = useSearchParams();
@@ -159,7 +161,6 @@ export default function Settings({ topics: TOPICS, tops, person, account, elsewh
       } catch {}
     },
     recomecar: demo.onReset,
-    whats: () => { const link = whatsLink(); if (link) window.open(link, "_blank", "noopener"); else setSheet({ id: "whats" }); },
   };
   // O que não é ação direta abre uma folha.
   const act = (id, item, on) => {
@@ -231,7 +232,6 @@ export default function Settings({ topics: TOPICS, tops, person, account, elsewh
 
       {sheet?.id === "editar" && <EditSheet item={sheet.item} value={settings[sheet.item.id]} onSave={save} onClose={closeSheet} />}
       {(sheet?.id === "suporte" || sheet?.id === "problema") && <SupportSheet kind={sheet.id} onClose={closeSheet} />}
-      {sheet?.id === "whats" && <WhatsSheet onWrite={() => setSheet({ id: "suporte" })} onClose={closeSheet} />}
       {sheet?.id === "simular" && <Simulate {...demo} onClose={closeSheet} />}
       {sheet?.id === "novo" && <NewsSheet onClose={closeSheet} />}
       {sheet?.id === "duasEtapas" && (

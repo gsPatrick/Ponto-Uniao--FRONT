@@ -11,7 +11,10 @@ import { useRef, useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import useInstall from "@/hooks/useInstall";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteHero.module.css";
+
+const { abertura, botoes } = SITE;
 
 const TAKEN = 4;
 
@@ -43,23 +46,23 @@ export default function SiteHero() {
       <div className={styles.wave} aria-hidden="true" />
       <div className={styles.copy}>
         <h1 className={styles.title} aria-live="polite">
-          {(joined ? ["Pronto.", "Esse lugar é seu."] : ["Escolha uma missão.", "Ocupe o seu lugar."]).map((line, i) => (
-            <span key={line} className={styles.line}><span style={{ "--i": i }}>{line} </span></span>
+          {(joined ? abertura.depois : abertura.antes).map((line, i) => (
+            <span key={`${i} ${line}`} className={styles.line}><span style={{ "--i": i }}>{line} </span></span>
           ))}
         </h1>
         <div className={styles.side}>
-          <p className={styles.text}>Lojas perto de você precisam de gente. Você vê a função, o horário e o valor, e decide se vai.</p>
+          <p className={styles.text}>{abertura.texto}</p>
           <div className={styles.actions}>
-            <Button href="/entrar?etapa=cadastro">Quero trabalhar</Button>
-            <Button variant="quiet" className={styles.quiet} href="/entrar?etapa=cadastro&tipo=empresa">Sou empresa</Button>
-            <Button className={styles.app} status={status} doneLabel="Instalado" onClick={start}><Icon name="download" />Baixar o aplicativo</Button>
+            <Button href="/entrar?etapa=cadastro">{botoes.autonomo}</Button>
+            <Button variant="quiet" className={styles.quiet} href="/entrar?etapa=cadastro&tipo=empresa">{botoes.empresa}</Button>
+            <Button className={styles.app} status={status} doneLabel="Instalado" onClick={start}><Icon name="download" />{botoes.baixar}</Button>
           </div>
         </div>
       </div>
       <div className={styles.row}>
         {Array.from({ length: TAKEN }, (_, i) => <Place key={i} index={i} />)}
         <button type="button" className={styles.free} onClick={toggle} aria-pressed={joined} aria-label="Toque aqui para ocupar o lugar livre">
-          <span className={styles.hint} aria-hidden="true">Toque aqui</span>
+          <span className={styles.hint} aria-hidden="true">{abertura.toque}</span>
           <Place index={TAKEN} free />
         </button>
       </div>

@@ -1,5 +1,5 @@
 /** A cópia dos dados que a pessoa leva embora, igual em Configurações, em Documentos e na conta desativada. */
-import { actor, can, ownMissions, unitsOf } from "@/lib/company";
+import { actor, can, ownMissions, seenBills, unitsOf } from "@/lib/company";
 import download from "@/lib/download";
 import { ownCopy } from "@/lib/worker";
 import { getSnapshot, personCard } from "@/services/missions";
@@ -13,8 +13,8 @@ function worker() {
 }
 const BILLING = ["emailFatura", "pagamento", "pedido", "limite", "separar", "autoHoras", "contestadas", "modo"];
 /** O saldo sai só das unidades que a pessoa cuida. */
-const billing = (c, units) => ({
-  faturas: c.invoices, saldo: Object.fromEntries(Object.entries(c.wallet || {}).filter(([id]) => units.some((u) => u.id === id))),
+const billing = (c, units, faturas) => ({
+  faturas, saldo: Object.fromEntries(Object.entries(c.wallet || {}).filter(([id]) => units.some((u) => u.id === id))),
   movimentos: (c.moves || []).filter((m) => units.some((u) => u.id === m.unit)),
 });
 /** Quem não responde pela conta leva o próprio cadastro, as unidades que cuida e, se cuida do dinheiro, a cobrança. */
@@ -22,7 +22,7 @@ function manager(s) {
   const { id, nome, email, papel } = actor(s);
   return {
     gestor: { id, nome, email, papel }, unidades: unitsOf(s),
-    ...(can(s, "dinheiro") && { cobranca: Object.fromEntries(BILLING.map((k) => [k, s[k]])), ...billing(getSnapshot().company, unitsOf(s)) }),
+    ...(can(s, "dinheiro") && { cobranca: Object.fromEntries(BILLING.filter((k) => k !== "limite" || !actor(s).unidade).map((k) => [k, s[k]])), ...billing(getSnapshot().company, unitsOf(s), seenBills(getSnapshot().company.invoices, s)) }),
   };
 }
 /** Empresa inteira: cadastro, missões, cobrança e o que ela marcou sobre a equipe. */

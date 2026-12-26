@@ -45,28 +45,30 @@ function Asking({ area, who = "", onLeave }) {
           </div>
         </header>
         {no ? (
-          <div key="nao" className={styles.main}>
-            <ul className={styles.plain}>
+          <div key="nao" className={styles.side}>
+            <div className={styles.main}><ul className={styles.plain}>
               <li>Sem o novo aceite, a área fica fechada.</li>
               <li>{area === "empresa" ? "O saldo e as missões já publicadas continuam valendo." : "O que você já ganhou continua sendo seu."}</li>
               <li>Nada é apagado. A pergunta volta quando você entrar de novo.</li>
-            </ul>
+            </ul></div>
             <div className={styles.acts}>
               <Button full onClick={() => setNo(false)}>Voltar aos termos</Button>
               <Button full variant="quiet" onClick={onLeave}>Sair da conta</Button>
             </div>
           </div>
         ) : (
-          <div key="mudou" className={styles.main} role="region" aria-label="O que mudou nos termos" tabIndex={0}>
+          <div key="mudou" className={styles.side}>
+            <div className={styles.main} role="region" aria-label="O que mudou nos termos" tabIndex={0}>
             <h3>O que mudou</h3>
             <ul className={styles.changes}>{changes.map(([name, text]) => <li key={name}><strong>{name}</strong>{text}</li>)}</ul>
             <ul className={styles.links}>{legalFor(area).map((l) => <li key={l.href}><a href={l.href} target="_blank" rel="noopener"><Icon name="doc" /><span>{l.name}<span className="sr-only"> (abre em outra aba)</span></span></a></li>)}</ul>
+            <p className={styles.soft}>Demonstração: os textos são uma minuta e o aceite fica só neste aparelho.</p>
+            </div>
             <div className={styles.acts}>
               <Problem problem={problem?.code === "dado-invalido" ? { ...problem, title: "Saiu outra versão", next: "atualizar" } : problem} onRetry={accept} />
               <Button full status={status} onClick={accept}>Li e aceito</Button>
               <Button full variant="quiet" onClick={() => setNo(true)}>Não aceito agora</Button>
             </div>
-            <p className={styles.soft}>Demonstração: os textos são uma minuta e o aceite fica só neste aparelho.</p>
           </div>
         )}
       </div>

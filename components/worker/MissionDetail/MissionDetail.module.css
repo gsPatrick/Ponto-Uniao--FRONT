@@ -1,7 +1,7 @@
 .root { flex: 1; display: flex; flex-direction: column; gap: 22px; }
 .hero { container-type: inline-size; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 26px; background: var(--painel); color: var(--painel-u); }
 .art { flex-shrink: 0; font-size: min(92px, 26cqw); color: var(--painel-ponto); }
-.pay { font-family: var(--font-display); font-weight: var(--display-weight); font-size: min(2.375rem, 12cqw); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pay { flex: 1; min-width: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: min(2.375rem, 12cqw, calc(120cqw / var(--n, 1))); letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .pay > span:last-child { display: block; margin-top: 8px; font: 500 var(--text-caption)/1.4 var(--font-body); letter-spacing: 0; }
 .facts { display: grid; gap: 10px; }
 .facts li { display: flex; gap: 10px; }
@@ -16,6 +16,8 @@
 .links :is(button, a):active { transform: scale(0.95); }
 .links [aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
 .foot { position: sticky; z-index: 1; bottom: 0; display: grid; gap: 10px; margin-top: auto; padding: 14px 0 16px; background: var(--foot, var(--canvas)); }
+/* O que passa por baixo do rodapé some aos poucos: um corte seco parecia defeito. */
+.foot::before { content: ""; position: absolute; inset: auto 0 100%; height: 22px; background: linear-gradient(to top, var(--foot, var(--canvas)), transparent); pointer-events: none; }
 .steps { display: grid; margin-top: 4px; }
 .steps li { position: relative; padding: 0 0 14px 28px; }
 .steps li:last-child { padding-bottom: 0; }
@@ -38,7 +40,7 @@
 .ask { display: grid; gap: 10px; animation: abre 360ms var(--ease-saida); }
 @keyframes abre { from { opacity: 0; transform: translateY(12px); } }
 .links a { text-decoration: none; color: inherit; }
-@media (max-width: 370px) { .hero { gap: 10px; padding: 20px 18px; } .art { font-size: min(60px, 22cqw); } .pay { font-size: min(1.875rem, 11cqw); } }
+@media (max-width: 370px) { .hero { gap: 10px; padding: 20px 18px; } .art { font-size: min(60px, 22cqw); } .pay { font-size: min(1.875rem, 11cqw, calc(120cqw / var(--n, 1))); } }
 .facts span { min-width: 0; overflow-wrap: anywhere; }
 /* Duas colunas; quando sobra um, ele ocupa a linha inteira. */
 .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

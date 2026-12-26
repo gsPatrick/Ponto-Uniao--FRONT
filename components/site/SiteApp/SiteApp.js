@@ -22,13 +22,11 @@ import useMedia from "@/hooks/useMedia";
 import useReveal from "@/hooks/useReveal";
 import { APPS } from "@/lib/apps";
 import { QR_LINK_SIDE, qrLink } from "@/lib/qr";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteApp.module.css";
 
-const SIDES = [{ id: "autonomo", name: "Quero trabalhar" }, { id: "empresa", name: "Sou empresa" }];
-const TEXT = {
-  autonomo: "Veja as missões, faça o check-in e acompanhe o seu Pix, direto da tela inicial.",
-  empresa: "Publique missões, veja quem chegou e confirme as horas, direto da tela inicial.",
-};
+const { aplicativo: t, botoes } = SITE;
+
 /** Tela inicial de 4 por 5. O lugar do aplicativo fica onde o polegar alcança. */
 const SLOTS = 20;
 const FREE = 13;
@@ -58,9 +56,9 @@ export default function SiteApp({ side = "autonomo", page = false }) {
     <section ref={section} id="aplicativo" className={`${styles.section} ${styles[id]} ${seen ? "" : styles.wait} ${done ? styles.done : ""}`}>
       <div className={styles.panel}>
       <div className={styles.copy}>
-        <Title className={styles.title}>{done ? "Pronto. Ele já está no lugar." : "Leve o Ponto União no bolso."}</Title>
-        <div className={styles.picker}><Segmented label="Qual aplicativo" options={SIDES} value={id} onChange={setId} /></div>
-        <p className={styles.text}>{TEXT[id]}</p>
+        <Title className={styles.title}>{done ? t.pronto : t.titulo}</Title>
+        <div className={styles.picker}><Segmented label="Qual aplicativo" options={["autonomo", "empresa"].map((k) => ({ id: k, name: botoes[k] }))} value={id} onChange={setId} /></div>
+        <p className={styles.text}>{t[id]}</p>
 
         <div className={styles.get}>
           {device === "app" ? <Button href={app.home}>Abrir minha área</Button>
@@ -69,16 +67,16 @@ export default function SiteApp({ side = "autonomo", page = false }) {
               <>
                 {qr && <svg className={styles.qr} viewBox={`0 0 ${QR_LINK_SIDE} ${QR_LINK_SIDE}`} shapeRendering="crispEdges" role="img" aria-label="QR Code para baixar no celular"><rect width={QR_LINK_SIDE} height={QR_LINK_SIDE} /><path d={qr} /></svg>}
                 <div className={styles.how}>
-                  <p><strong>{qr ? "Aponte a câmera do celular" : "Abra no celular"}</strong><span>{qr ? "A página abre e o botão de baixar aparece." : `Abra ${window.location.host}${app.path} no navegador.`}</span></p>
+                  <p><strong>{qr ? t.qr : "Abra no celular"}</strong><span>{qr ? t.qrTexto : `Abra ${window.location.host}${app.path} no navegador.`}</span></p>
                   {ready || status === "loading"
                     ? <Button className={styles.other} status={status} onClick={install}><Icon name="download" />Instalar neste computador</Button>
                     : !page && <Button className={styles.other} href={app.path}>Ir para a página<Icon name="arrow" /></Button>}
                 </div>
               </>
             )
-            : <Button className={styles.main} status={status} onClick={start}><Icon name="download" size={24} />Baixar o aplicativo</Button>}
+            : <Button className={styles.main} status={status} onClick={start}><Icon name="download" size={24} />{botoes.baixar}</Button>}
         </div>
-        <p className={styles.note}>Grátis. Funciona em iPhone, Android e computador.</p>
+        <p className={styles.note}>{t.nota}</p>
       </div>
 
       <div className={styles.stage} aria-hidden="true">

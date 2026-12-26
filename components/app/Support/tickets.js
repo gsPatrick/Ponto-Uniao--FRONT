@@ -6,12 +6,13 @@
  * anexos: [{ id, tipo, nome, tamanho }], no pedido e em cada mensagem. O conteúdo fica em services/attachments.
  * As outras telas continuam gravando só o começo; o que falta vale "enviado", sem respostas.
  */
+import { AJUDA } from "@/lib/config/ajuda";
 import { attachText } from "@/lib/attach";
 import { clock, today } from "@/lib/missions";
 import { dropAttachments } from "@/services/attachments";
 
-export const STAGES = { enviado: "Enviado", atendimento: "Em atendimento", respondido: "Respondido", encerrado: "Encerrado" };
-export const stageOf = (c) => (STAGES[c.situacao] ? c.situacao : "enviado");
+/** Os nomes estão em useConfig().suporte.situacoes: a equipe troca o nome, nunca a situação. */
+export const stageOf = (c) => (AJUDA.suporte.situacoes[c.situacao] ? c.situacao : "enviado");
 export const isOpen = (c) => c.stage !== "encerrado";
 export const stamp = () => { const d = new Date(); return `${today()}T${clock(d.getHours() + d.getMinutes() / 60)}`; };
 

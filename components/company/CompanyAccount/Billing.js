@@ -12,12 +12,13 @@ import Paged from "@/components/molecules/Paged/Paged";
 import { Bars, Card } from "@/components/worker/WorkerEarnings/parts";
 import Problem from "@/components/app/Problem/Problem";
 import useExport from "@/hooks/useExport";
-import { can, costSheet, monthCost, seenBills, unitsOf } from "@/lib/company";
+import { actor, can, costSheet, limitOf, monthCost, seenBills, unitsOf } from "@/lib/company";
 import { count, monthKey, monthName } from "@/lib/missions";
 import { balances, deadline, fit, hoursText, readBill, unitName } from "@/lib/bills";
 import { brl } from "@/lib/themes";
 import { BILLING as ON } from "@/lib/rules";
-import { billingFields } from "./fields";
+import { askText } from "@/components/company/NoAccess/NoAccess";
+import { billingFields, readOnly } from "./fields";
 import styles from "./Billing.module.css";
 
 const FEW = 6;
@@ -26,7 +27,7 @@ export default function Billing({ data, list: every, settings, onEdit }) {
   const out = useExport();
   if (!can(settings, "dinheiro")) return <NoMoney settings={settings} />;
   // Quem cuida de uma unidade vê o gasto dela.
-  const own = unitsOf(settings);
+  const own = unitsOf(settings), all = !actor(settings).unidade;
   const list = own.length === settings.unidades.length ? every : every.filter((m) => own.some((u) => u.id === m.unitId));
   const bills = seenBills(company.invoices, settings).map((f) => readBill(f, day));
   const whole = monthCost(list, day);
@@ -41,9 +42,9 @@ export default function Billing({ data, list: every, settings, onEdit }) {
         <Card title={monthName(monthKey(day))}>
           <div>
             <p className={styles.big} style={fit(whole.done)}><Counter value={whole.done} /></p>
-            <p className={styles.soft}>Já trabalhado. Mais <Counter value={whole.booked} /> em missões reservadas.</p>
+            <p className={styles.soft}>{whole.booked ? <>Já trabalhado. Mais <Counter value={whole.booked} /> em missões reservadas.</> : whole.done ? "Já trabalhado. Nada reservado." : "Nenhuma missão neste mês ainda."}</p>
           </div>
-          {settings.limite !== "0" ? <Limit limit={Number(settings.limite)} {...whole} /> : <p className={styles.soft}>Sem limite por mês. Você pode definir um abaixo.</p>}
+          {limitOf(settings) ? <Limit limit={limitOf(settings)} {...whole} /> : all && <p className={styles.soft}>Sem limite por mês. Você pode definir um abaixo.</p>}
         </Card>
         <Card title="Por unidade">{!places.length ? <p className={styles.soft}>Com uma unidade cadastrada, você vê aqui o gasto de cada endereço. <Link href="/empresa/conta?aba=unidades">Cadastrar unidade</Link></p> : <Paged items={places} size={FEW} label="Páginas de unidades">{(part, page) => <Bars key={page} rows={part} max={places[0]?.value} />}</Paged>}</Card>
         {!ON ? <Card title="Saldo" action={<Link href="/empresa/faturas">Ver saldo</Link>}><Balances rows={balances(company, own, false)} /></Card> : <Card title="Últimas faturas" action={bills.length > 0 && <Link href="/empresa/faturas">Ver todas</Link>}>
@@ -58,9 +59,9 @@ export default function Billing({ data, list: every, settings, onEdit }) {
           </ul>
         </Card>}
       </div>
-      {ON && <PayMode company={company} settings={settings} />}
+      {ON && all && <PayMode company={company} settings={settings} />}
       <Problem problem={out.problem} onRetry={() => run("gastos")} />
-      <Items groups={billingFields(ON)} run={run} note="Demonstração: valores de exemplo, e nada é cobrado ou enviado. O limite avisa, mas não impede de publicar." />
+      <Items groups={all ? billingFields(ON, true) : readOnly(billingFields(ON, false), settings)} run={run} note={`Demonstração: valores de exemplo, e nada é cobrado ou enviado.${all ? " O limite avisa, mas não impede de publicar." : ` Estas escolhas valem para a empresa inteira. Quer mudar algo? ${askText(settings, "dinheiro", "")}`}`} />
     </>
   );
 }

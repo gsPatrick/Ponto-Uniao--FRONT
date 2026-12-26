@@ -36,6 +36,7 @@ import Lost from "@/components/app/Lost/Lost";
 import { sawRules } from "@/lib/regras-vistas";
 import { owesTerms } from "@/components/app/Terms/now";
 import Terms from "@/components/app/Terms/Terms";
+import { publishStop } from "@/lib/blocked";
 import { BlockedBar } from "@/components/company/Blocked/Blocked";
 import NoAccess, { askText } from "@/components/company/NoAccess/NoAccess";
 import useOnline from "@/hooks/useOnline";
@@ -122,6 +123,9 @@ export default function AppShell({ area, children }) {
   const stale = isOld(settings.appMinimo); // versão que o servidor não atende mais
   const signs = !company || can(settings, "conta");
   const ask = signs && !inReview(settings.docPedido) && settings.docPedido;
+  // A faixa que diz por que não dá para publicar já conta do documento: não sai outra igual.
+  const stop = company && publishStop(settings)?.id;
+  const told = ask && ((stop === "verificacao" && ask.suporte) || (stop === "procuracao" && ask.doc === "procuracao"));
   const data = useDemo();
   const demo = data !== null;
   // O convite dos avisos só faz sentido para quem já tem missão marcada.
@@ -228,7 +232,7 @@ export default function AppShell({ area, children }) {
     // Sempre montada: ela decide quando aparece, e o comprovante continua aberto depois do pagamento.
     company && <BlockedBar key="blocked" />,
     !off && owes && !signs && <Bar key="terms" title="Os termos mudaram">{askText(settings, "conta")} O novo aceite é de quem responde pela conta.</Bar>,
-    !off && ask && !path.endsWith("/documentos") && <Bar key="doc" href={`/${area}/documentos`} title={`${ask.suporte ? "Documento não aceito" : ask.recusado ? "Envie de novo" : "Falta um documento"}: ${docOf(area, ask.doc).name}`}>{ask.suporte ? "Fale com o suporte para saber o que fazer." : !ask.ate ? "Veja como enviar." : ask.ate < today() ? `O prazo terminou em ${shortDate(ask.ate)}.` : `Envie até ${shortDate(ask.ate)}.`}</Bar>,
+    !off && ask && !told && !path.endsWith("/documentos") && <Bar key="doc" href={`/${area}/documentos`} title={`${ask.suporte ? "Documento não aceito" : ask.recusado ? "Envie de novo" : "Falta um documento"}: ${docOf(area, ask.doc).name}`}>{ask.suporte ? "Fale com o suporte para saber o que fazer." : !ask.ate ? "Veja como enviar." : ask.ate < today() ? `O prazo terminou em ${shortDate(ask.ate)}.` : `Envie até ${shortDate(ask.ate)}.`}</Bar>,
     invites && <PushInvite key="push" area={area} />,
   ].filter(Boolean);
 

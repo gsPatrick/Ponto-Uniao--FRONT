@@ -1,5 +1,6 @@
 /** Campos e etapas do cadastro da empresa. */
 import { isCpf, isEmail, isFullName, isHiddenCpf, isMobile, isName, isPhone, maskCpf, maskPhone } from "@/lib/validate";
+import { neededPapers } from "@/lib/docs";
 import { BILLING } from "@/lib/rules";
 import { ADDRESS } from "../Onboarding/fields";
 import { makeKit } from "../Onboarding/kit";
@@ -29,7 +30,7 @@ export { MAIL_ERROR };
 export const STEPS = [
   { id: "empresa", name: "Empresa", phrase: "Que bom ter vocês aqui.", fields: ["nome", "segmento", "telefone"] },
   { id: "responsavel", name: "Responsável", phrase: "Toda loja tem alguém.", fields: ["respNome", "respCpf", "respCelular"] },
-  { id: "documentos", name: "Documentos", phrase: "Papel em dia.", fields: [], files: (d) => ["contrato", "frente", "verso", ...(d.vinculo === "socio" ? [] : ["procuracao"])] },
+  { id: "documentos", name: "Documentos", phrase: "Papel em dia.", fields: [], files: (d) => neededPapers("empresa", d) },
   { id: "unidade", name: "Unidade", phrase: "É aqui que a equipe chega.", fields: ["unidade", ...Object.keys(ADDRESS), "chegada"] },
   { id: "equipe", name: "Equipe", phrase: "Ninguém cuida sozinho.", fields: ["novoNome", "novoEmail"] },
   { id: "cobranca", get name() { return BILLING ? "Cobrança" : "Pagamento"; }, get phrase() { return BILLING ? "Uma fatura por mês." : "Você paga pelas horas feitas."; }, fields: ["emailFatura", "pedido"] },

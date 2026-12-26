@@ -10,6 +10,7 @@
  */
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import { PageHead } from "@/components/app/Page/Page";
 import Segmented from "@/components/molecules/Segmented/Segmented";
@@ -17,8 +18,11 @@ import PhotoSheet from "@/components/organisms/PhotoSheet/PhotoSheet";
 import WorkerTraining from "@/components/worker/WorkerTraining/WorkerTraining";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import Blank from "@/components/app/Blank/Blank";
+import myParts from "@/components/worker/myParts";
 import { act } from "@/services/act";
 import { saveProfile } from "@/services/profile";
+import { useRules } from "@/services/rules";
 import DocumentSheet from "@/components/organisms/DocumentSheet/DocumentSheet";
 import Insurance from "@/components/worker/Insurance/Insurance";
 import About from "./About";
@@ -32,13 +36,15 @@ import { SealsSheet } from "./Seals";
 import { WorkCardSheet } from "./WorkCard";
 import styles from "./WorkerProfile.module.css";
 
-const TABS = [{ id: "perfil", name: "Perfil", View: About }, { id: "reputacao", name: "Reputação", View: Reputation }, { id: "cursos", name: "Cursos", View: Courses }, { id: "agenda", name: "Agenda", View: Agenda }];
+const TABS = [{ id: "perfil", name: "Perfil", View: About }, { id: "reputacao", name: "Reputação", View: Reputation }, { id: "cursos", name: "Cursos", View: Courses, part: "aprender" }, { id: "agenda", name: "Agenda", View: Agenda }];
 
 export default function WorkerProfile() {
   const data = useDemo();
   const [settings] = useSettings();
   const [sheet, setSheet] = useState(null);
   const wanted = useSearchParams().get("aba");
+  const parts = myParts(useRules().values, data, settings);
+  const tabs = TABS.filter((t) => !t.part || parts[t.part]);
   const tab = TABS.find((t) => t.id === wanted) || TABS[0];
   const go = (id) => { window.history.replaceState(null, "", id === TABS[0].id ? "/autonomo/perfil" : `/autonomo/perfil?aba=${id}`); window.scrollTo({ top: 0 }); };
   const close = () => setSheet(null);
@@ -51,8 +57,9 @@ export default function WorkerProfile() {
         <button type="button" className={styles.see} onClick={() => setSheet({ id: "publico" })}><Icon name="eye" size={22} /><span>Como a loja vê</span></button>
       </PageHead>
       <div>
-        <div className={styles.tabs}><Segmented label="Partes do Perfil" options={TABS} value={tab.id} onChange={go} /></div>
-        <tab.View key={tab.id} data={data} settings={settings} name={name} onSheet={setSheet} onTab={go} />
+        <div className={styles.tabs}><Segmented label="Partes do Perfil" options={tabs} value={tab.id} onChange={go} /></div>
+        {tabs.includes(tab) ? <tab.View key={tab.id} data={data} settings={settings} parts={parts} name={name} onSheet={setSheet} onTab={go} />
+          : <Blank title="Os cursos não estão disponíveis agora." text="Você pode reservar sem eles. O que você já concluiu continua valendo."><Button variant="secondary" onClick={() => go("perfil")}>Ver o Perfil</Button></Blank>}
       </div>
 
       {sheet?.id === "foto" && <PhotoSheet start={foto ? { photo: fotoBase, crop: fotoCorte } : null} onClose={close} onSave={({ photo, crop, image }) => act("saveProfile", saveProfile, { foto: image, fotoBase: photo, fotoCorte: crop })} />}

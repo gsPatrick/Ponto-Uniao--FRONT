@@ -11,21 +11,22 @@ import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
-import { dayName, dayShort, role, shortDate } from "@/lib/missions";
+import { dayName, dayShort, role, sentence, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
+import { useConfig } from "@/services/config";
 import { appealHold, demoHold, releaseHold } from "@/services/missions";
 import { List, Money, part } from "./parts";
 import styles from "./Holds.module.css";
 
 export const isHeld = (h) => !["liberado", "descontado"].includes(h.stage);
 const STAGE = { analise: "Em análise", contestado: "Contestação em análise", liberado: "Liberado", descontado: "Terminou com desconto" };
-const NEXT = {
-  analise: ["Alguém da equipe confere o que foi registrado na missão.", "Enquanto isso, o valor não entra no Pix e não pode ser antecipado.", "Se estiver tudo certo, ele volta para o próximo Pix.", "Se houver desconto, você recebe o motivo e pode contestar."],
+const NEXT = (advance) => ({
+  analise: ["Alguém da equipe confere o que foi registrado na missão.", `Enquanto isso, o valor não entra no Pix${advance ? " e não pode ser antecipado" : ""}.`, "Se estiver tudo certo, ele volta para o próximo Pix.", "Se houver desconto, você recebe o motivo e pode contestar."],
   contestado: ["A equipe lê o que você contou junto com o registro da missão.", "O valor continua fora do Pix até a resposta.", "Se você tiver razão, ele volta para o próximo Pix."],
-  liberado: ["A análise terminou e o valor voltou para o próximo Pix.", "Ele já pode ser antecipado, se a loja confirmou as horas."],
+  liberado: ["A análise terminou e o valor voltou para o próximo Pix.", ...(advance ? ["Ele já pode ser antecipado, se a loja confirmou as horas."] : [])],
   descontado: ["A equipe conferiu a missão e tirou uma parte do valor. O motivo está acima.", "O restante foi para o próximo Pix.", "Não concorda? Depois que esse Pix sair, conteste o valor no Extrato."],
-};
+});
 const LEAST = 10; // letras para a contestação dizer alguma coisa
 
 export function HoldCard({ off, holds, onOpen }) {
@@ -57,7 +58,7 @@ export function HoldList({ holds, onOpen }) {
         {holds.map((h) => (
           <li key={h.id}><button type="button" onClick={() => onOpen(h.id)}>
             <span className={part.art}><RoleArt role={h.role} /></span>
-            <span className={part.name}><strong>{role(h.role).name}</strong><span>{STAGE[h.stage]}. {h.reason} {isHeld(h) ? "Retido" : "Terminou"} em {shortDate(isHeld(h) ? h.on : h.freed || h.on)}.</span></span>
+            <span className={part.name}><strong>{role(h.role).name}</strong><span>{STAGE[h.stage]}. {sentence(h.reason)} {isHeld(h) ? "Retido" : "Terminou"} em {shortDate(isHeld(h) ? h.on : h.freed || h.on)}.</span></span>
             <b><Money value={h.value} /></b><Icon name="next" size={18} />
           </button></li>
         ))}
@@ -75,14 +76,14 @@ export function HoldHelp({ holds, items, next }) {
     <>
       <p>Se algo no registro da missão não bater, o valor pode ficar em análise. Você vê o motivo e pode contestar.</p>
       {can && <Button full variant="quiet" onClick={() => { demoHold(); window.scrollTo({ top: 0 }); notify("Um valor ficou em análise."); }}>Simular valor retido</Button>}
-      <p className={styles.soft}>Demonstração: a regra oficial ainda será definida.</p>
     </>
   );
 }
 
-export function HoldSheet({ off, hold, onClose }) {
+export function HoldSheet({ off, hold, advance, onClose }) {
   const id = useId();
   const [text, setText] = useState("");
+  const { limites } = useConfig();
   const ready = text.trim().length >= LEAST;
   const { run, status, problem } = useAction();
   const send = async () => {
@@ -100,12 +101,12 @@ export function HoldSheet({ off, hold, onClose }) {
         {hold.freed && <div><dt>Terminou em</dt><dd>{dayName(hold.freed)}</dd></div>}
         {hold.discount > 0 && <div><dt>Desconto</dt><dd><Money value={hold.discount} /></dd></div>}
       </dl>
-      <section className={styles.next}><h3>{isHeld(hold) ? "O que acontece agora" : "Como terminou"}</h3><ul>{NEXT[hold.stage].map((t) => <li key={t}>{t}</li>)}</ul></section>
+      <section className={styles.next}><h3>{isHeld(hold) ? "O que acontece agora" : "Como terminou"}</h3><ul>{NEXT(advance)[hold.stage].map((t) => <li key={t}>{t}</li>)}</ul></section>
       {hold.stage === "analise" && off && <p className={styles.soft}>Com a conta desativada, a contestação é com o suporte.</p>}
       {hold.stage === "analise" && !off && (
         <form className={styles.form} onSubmit={(e) => { e.preventDefault(); send(); }}>
           <label htmlFor={id}>Não concorda? Conte o que aconteceu</label>
-          <textarea id={id} rows={4} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea id={id} rows={4} maxLength={limites.contestacaoDoGanho} value={text} onChange={(e) => setText(e.target.value)} />
           <Problem problem={problem} onRetry={send} />
           <Button full type="submit" status={status} aria-disabled={!ready}>Contestar</Button>
         </form>

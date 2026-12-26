@@ -19,7 +19,7 @@ export default function StoreRating({ mission, me, later = false }) {
   const send = async (stars, text) => { if (await run(() => act("rateStore", rateStore, mission.id, stars, text)) && stars) notify("Avaliação enviada. Obrigado!"); };
   return (
     <>
-      <Review label={<span className="sr-only">Sua nota para a loja</span>} ideas={IDEAS} onSend={send} onSkip={later ? () => send(0) : undefined} />
+      <Review label={later ? <span className={styles.ask}>Como foi trabalhar nessa loja?</span> : <span className="sr-only">Sua nota para a loja</span>} ideas={IDEAS} onSend={send} onSkip={later ? () => send(0) : undefined} />
       <Problem problem={problem} />
     </>
   );

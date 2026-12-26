@@ -20,6 +20,7 @@
 .text { font-size: var(--text-body-lg); }
 .actions { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 10px; }
 /* De ponta a ponta: a largura dos dois botões de cima. */
+.actions > * { white-space: normal; text-align: center; line-height: 1.2; }
 .actions .app { grid-column: 1 / -1; background: #ffffff; color: var(--painel); }
 @media (hover: hover) { .quiet:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); } }
 

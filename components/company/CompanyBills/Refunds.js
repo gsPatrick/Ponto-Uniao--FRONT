@@ -13,10 +13,12 @@ import { Bars, Card, List, part } from "@/components/worker/WorkerEarnings/parts
 import look from "@/components/worker/WorkerEarnings/Extract.module.css";
 import Problem from "@/components/app/Problem/Problem";
 import useExport from "@/hooks/useExport";
-import { byReason, fit, notCharged, partsText, refunded, refundSheet, stamp, unitName } from "@/lib/bills";
+import { byReason, fit, joined, notCharged, partsText, refunded, refundSheet, stamp, unitName } from "@/lib/bills";
 import { ALL, plural, prepaid, unitsOf } from "@/lib/company";
 import { BILLING } from "@/lib/rules";
+import { hasFee } from "@/lib/fee";
 import { brl } from "@/lib/themes";
+import { useRules } from "@/services/rules";
 import Faq from "./Faq";
 import styles from "./CompanyBills.module.css";
 
@@ -26,12 +28,13 @@ const SAYS = {
   saldo: ["Voltou para o saldo", "O valor voltou para a unidade que publicou a missão."],
   fatura: ["Deixou de ser cobrado", "Estes valores não entram na fatura. Você não precisa pedir nada de volta."],
 };
-const FAQ = [
+/** fee: há taxa hoje ou em alguma missão da lista. */
+const faqOf = (fee) => [
   ["O lugar ficou vazio", "Ninguém reservou até a missão terminar. O valor desse lugar não é cobrado."],
   ["A pessoa faltou", "Depois que a loja registra a falta, o valor dela não é cobrado."],
   ["A pessoa saiu antes", "Conta só o tempo trabalhado. A diferença não é cobrada."],
   ["Cancelei ou tirei lugares", "O valor da missão cancelada ou dos lugares retirados não é cobrado."],
-  ["E a taxa?", "Volta junto com o valor de cada pessoa."],
+  ...(fee ? [["E a taxa?", "Volta junto com o valor de cada pessoa."]] : []),
 ];
 
 export default function Refunds({ list, company, settings }) {
@@ -51,6 +54,7 @@ export default function Refunds({ list, company, settings }) {
   const total = here.reduce((t, r) => t + r.value, 0);
   const places = [...new Set(rows.map((r) => r.unit))].map((id) => [id, name(id)]).sort((a, b) => a[1].localeCompare(b[1]));
   const clear = () => { setUnit(ALL); setWhy(ALL); };
+  const { values } = useRules();
   const out = useExport();
   const save = () => out.save("ponto-uniao-estornos.csv", () => refundSheet(shown, units));
   return (
@@ -81,14 +85,14 @@ export default function Refunds({ list, company, settings }) {
               <List key={page} className={styles.moves}>{slice.map((r) => (
                 <li key={r.id}><div>
                   <span className={part.art}><Icon name="turn" size={24} /></span>
-                  <span className={part.name}><strong>{r.reason}</strong><span>{[r.detail, name(r.unit), stamp(r.at)].filter(Boolean).join(". ")}</span>{r.fee && <span>{partsText(r)}</span>}</span>
+                  <span className={part.name}><strong>{r.reason}</strong><span>{joined([r.detail, name(r.unit), stamp(r.at)])}</span>{r.fee && <span>{partsText(r)}</span>}</span>
                   <b>{brl(r.value)}</b>
                 </div></li>
               ))}</List>
             )}</Paged>
           ) : <Empty action={<Link className={styles.go} href="/empresa/missoes">Ver missões</Link>}>{source === "saldo" ? "Nada voltou para o saldo até agora." : "Nada deixou de ser cobrado até agora."}</Empty>}
         </section>
-        <aside className={look.side}><Faq title="Quando não é cobrado" items={FAQ} /></aside>
+        <aside className={look.side}><Faq title="Quando não é cobrado" items={faqOf(hasFee(values) || rows.some((r) => r.fee || r.charged))} /></aside>
       </div>
     </>
   );

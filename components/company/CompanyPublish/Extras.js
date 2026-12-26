@@ -7,11 +7,15 @@ import Icon from "@/components/atoms/Icon/Icon";
 import Search, { has } from "@/components/molecules/Search/Search";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import Sheet from "@/components/molecules/Sheet/Sheet";
+import TextField from "@/components/molecules/TextField/TextField";
 import { TRAININGS, isRole } from "@/components/worker/WorkerTraining/WorkerTraining";
 import { plural } from "@/lib/company";
 import { suggestBonus } from "@/lib/holidays";
 import { role } from "@/lib/missions";
-import { BONUS, MIN_RATING, PERKS, ROW_MAX, ROW_REST, ROW_SCOPE, SEALS } from "@/lib/rules";
+import { byHour, rateOf, readRate } from "@/lib/rate";
+import { partOn } from "@/lib/parts";
+import { SEALS } from "@/lib/rules";
+import { useConfig } from "@/services/config";
 import { brl } from "@/lib/themes";
 import { rateWith } from "@/services/missions";
 import { ratingText } from "./form";
@@ -47,16 +51,33 @@ function CourseSheet({ courses, value, onChange, onClose }) {
   );
 }
 
-export function Offer({ form, set }) {
-  const { roleId, days, start, hours, perks, bonus } = form;
-  const tip = suggestBonus(days, start, hours);
+const typed = (n) => n.toLocaleString("pt-BR", { useGrouping: false, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
+/** O valor da hora, quando a empresa pode mudar. Vazio é o da tabela. */
+function Rate({ roleId, rate, set }) {
+  const { kind, table, min, max, error } = rateOf(roleId, rate);
+  const [text, setText] = useState(() => typed(rate || table));
+  // O número pode vir de fora: um modelo, a última missão ou a regra que mudou.
+  const [from, setFrom] = useState(rate || table);
+  if (!Object.is(from, rate || table)) { setFrom(rate || table); if (Number.isFinite(rate) && readRate(text) !== (rate || table)) setText(typed(rate || table)); }
+  const least = min === null ? "" : `O mínimo é ${byHour(min)}.`, most = max === null ? "" : ` O máximo é ${byHour(max)}.`;
+  const change = (v) => { setText(v); const n = readRate(v); set({ rate: n === table ? 0 : n }); };
+  return (
+    <TextField tight label="Valor da hora, em reais" inputMode="decimal" autoComplete="off" value={text} onChange={(e) => change(e.target.value)} state={error ? "error" : "idle"} error={error}
+      hint={kind === "minimo" ? `${least}${most} Você pode pagar mais.` : `${`${least}${most}`.trim() || "Quem decide é a empresa."} A sugestão é ${byHour(table)}.`} />
+  );
+}
+
+export function Offer({ form, set, rules }) {
+  const { roleId, days, start, hours, perks, bonus, rate: wanted } = form;
+  const { BONUS } = rules, tip = suggestBonus(days, start, hours, BONUS), { kind, rate } = roleId ? rateOf(roleId, wanted, rules) : {};
   return (
     <>
-      <div className={styles.field}><h3>Benefícios</h3><Picks label="Benefícios" options={PERKS} value={perks} onChange={(v) => set({ perks: v })} /></div>
+      <div className={styles.field}><h3>Benefícios</h3><Picks label="Benefícios" options={useConfig().opcoes.oferece} value={perks} onChange={(v) => set({ perks: v })} /></div>
+      {roleId && kind !== "fixo" && <Rate key={roleId} roleId={roleId} rate={wanted} set={set} />}
       <div className={styles.field}>
         <h3>Adicional por hora</h3>
         <Segmented label="Adicional por hora" options={BONUS.map((id) => ({ id, name: percent(id) }))} value={bonus} onChange={(v) => set({ bonus: v })} />
-        {roleId && bonus > 0 && <p className={styles.soft}>{brl(rateWith(roleId, bonus))} por hora, em vez de {brl(role(roleId).rate)}.{days.length > 1 && " Vale para todos os dias escolhidos."}</p>}
+        {roleId && bonus > 0 && <p className={styles.soft}>{brl(rateWith(rate, bonus))} por hora, em vez de {brl(rate)}.{days.length > 1 && " Vale para todos os dias escolhidos."}</p>}
         {tip && bonus < tip.value && (
           <div className={styles.hint}>
             <p><strong>{tip.reasons.slice(0, 3).join(". ")}.</strong> Um adicional pode ajudar a completar a equipe. A sugestão é um exemplo, e quem decide é a empresa.{tip.some && " Para pagar mais só nesses dias, publique-os separados."}</p>
@@ -69,7 +90,7 @@ export function Offer({ form, set }) {
 }
 
 /** fits: quantas das pessoas conhecidas podem reservar. */
-export function Needs({ form, set, known, fits, seats, any }) {
+export function Needs({ form, set, known, fits, seats, any, rules: { MIN_RATING, ROW_MAX, ROW_REST, ROW_SCOPE } }) {
   const { roleId, rating, trainings, seal } = form;
   const r = role(roleId);
   const courses = TRAININGS.filter((t) => !(r?.training && t.id === roleId));
@@ -83,9 +104,9 @@ export function Needs({ form, set, known, fits, seats, any }) {
   return (
     <>
       <div className={styles.field}><h3>Nota mínima</h3><Segmented label="Nota mínima" options={MIN_RATING.map((id) => ({ id, name: ratingText(id) }))} value={rating} onChange={(v) => set({ rating: v })} /></div>
-      <div className={styles.field}><h3>Cursos feitos no aplicativo</h3><Picks label="Cursos" options={main.map((t) => [t.id, t.name])} value={wanted} onChange={pick}>
+      {partOn("cursos") && <div className={styles.field}><h3>Cursos feitos no aplicativo</h3><Picks label="Cursos" options={main.map((t) => [t.id, t.name])} value={wanted} onChange={pick}>
         {courses.length > main.length && <button type="button" onClick={() => setAll(true)}>Ver todos ({courses.length})</button>}
-      </Picks></div>
+      </Picks></div>}
       <div className={styles.field}><h3>Conquista</h3>
         <Segmented label="Conquista" options={[{ id: "", name: "Nenhuma" }, ...seals]} value={chosen ? seal : ""} onChange={(v) => set({ seal: v })} />
         {chosen && <p className={styles.soft}>{chosen.name}: {chosen.text.toLowerCase()}.</p>}

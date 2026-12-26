@@ -18,10 +18,12 @@ import Stepper from "@/components/molecules/Stepper/Stepper";
 import look from "@/components/worker/MissionDetail/MissionDetail.module.css";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { canPublish } from "@/lib/blocked";
+import useFeeName from "@/hooks/useFeeName";
 import { awaiting, can, openSeats, plural, priced, reported, walletOf } from "@/lib/company";
-import { dayName, dayShort, hourText, hoursUntil, isOver, monthKey, monthName, nextDay, pay, role, ruleOf, time } from "@/lib/missions";
+import { dayName, dayShort, hourText, hoursUntil, isOver, monthKey, monthName, fullTime, pay, role, ruleOf, time } from "@/lib/missions";
 import { opensOn } from "@/lib/booking";
-import { FEE_NAME, feeOf } from "@/lib/fee";
+import { feeOf } from "@/lib/fee";
 import { brl } from "@/lib/themes";
 import { cancelMission, confirmHours, editDetails } from "@/services/missions";
 import { goes } from "./Panels";
@@ -108,6 +110,7 @@ function About({ m }) {
 const NEAR = 3;
 /** others e onPick, quando existem, mostram as próximas missões da mesma unidade. */
 export default function TeamDetail({ mission: m, others = [], onPick }) {
+  const feeName = useFeeName();
   const [settings] = useSettings();
   const [mode, setMode] = useState(""); // editar | cancelar | problema
   const [profile, setProfile] = useState(null);
@@ -131,9 +134,9 @@ export default function TeamDetail({ mission: m, others = [], onPick }) {
 
   const facts = (
     <ul className={styles.facts}>
-      <li><Icon name="clock" /><span>{dayName(m.date)}, {time(m)}{nextDay(m) && " do dia seguinte"}</span></li>
+      <li><Icon name="clock" /><span>{dayName(m.date)}, {fullTime(m)}</span></li>
       <li><Icon name="pin" /><span>{m.unit}{address && address !== m.unit && <small>{address}</small>}</span></li>
-      <li><Icon name="wallet" /><span>{brl(pay(m))} por pessoa<small>{brl(m.rate)} por hora{m.taxa ? `, mais ${brl(feeOf(pay(m), m.taxa))} da ${FEE_NAME.replace("Taxa", "taxa")}` : ""}</small></span></li>
+      <li><Icon name="wallet" /><span>{brl(pay(m))} por pessoa<small>{brl(m.rate)} por hora{m.taxa ? `, mais ${brl(feeOf(pay(m), m.taxa))} de ${feeName[0].toLowerCase()}${feeName.slice(1)}` : ""}</small></span></li>
     </ul>
   );
   if (mode === "editar" && change) return <div className={styles.root}>{facts}<Edit m={m} onDone={back} /></div>;
@@ -156,7 +159,7 @@ export default function TeamDetail({ mission: m, others = [], onPick }) {
       {m.notes && <div className={styles.about}><h3>Recado para a equipe</h3><p>{m.notes}</p></div>}
       <About m={m} />
       <div className={styles.links}>
-        {may("publicar") && <Link href={`/empresa/nova?repetir=${m.id}`}><Icon name="turn" />Repetir</Link>}
+        {canPublish(settings) && <Link href={`/empresa/nova?repetir=${m.id}`}><Icon name="turn" />Repetir</Link>}
         {change && <button type="button" onClick={() => setMode("editar")}><Icon name="edit" />Editar</button>}
         <button type="button" onClick={() => setMode("problema")}><Icon name="help" />Problema</button>
         {change && <button type="button" aria-expanded={mode === "cancelar"} onClick={() => setMode(mode === "cancelar" ? "" : "cancelar")}><Icon name="close" />Cancelar</button>}

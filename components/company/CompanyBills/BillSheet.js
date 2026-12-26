@@ -12,6 +12,7 @@ import Search, { has } from "@/components/molecules/Search/Search";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import { Bars } from "@/components/worker/WorkerEarnings/parts";
+import useFeeName from "@/hooks/useFeeName";
 import { deadline, fit, group, hoursText, unitName } from "@/lib/bills";
 import { count, dayShort, role, shortDate } from "@/lib/missions";
 import { brl } from "@/lib/themes";
@@ -21,6 +22,7 @@ const PAGE = 8;
 const VIEWS = [{ id: "unidade", name: "Unidades" }, { id: "funcao", name: "Funções" }, { id: "missao", name: "Missões" }];
 
 export default function BillSheet({ bill: b, settings, flags, problem, onDo, onExport, onClose }) {
+  const feeName = useFeeName();
   const [view, setView] = useState(VIEWS[0].id);
   const [query, setQuery] = useState("");
   const name = unitName(settings.unidades);
@@ -65,7 +67,7 @@ export default function BillSheet({ bill: b, settings, flags, problem, onDo, onE
         <dl className={styles.data}>
           <div><dt>Empresa</dt><dd>{settings.razao || settings.nome}</dd></div>
           {settings.cnpj && <div><dt>CNPJ</dt><dd>{settings.cnpj}</dd></div>}
-          {b.taxa > 0 && <div><dt>Taxa do Ponto União</dt><dd>{brl(b.taxa)}</dd></div>}
+          {b.taxa > 0 && <div><dt>{b.papel?.nomeDaTaxa ?? feeName}</dt><dd>{brl(b.taxa)}</dd></div>}
           {b.notaFiscal && <div><dt>Nota fiscal</dt><dd>{b.notaFiscal}</dd></div>}
           <div><dt>E-mail</dt><dd>{settings.emailFatura}</dd></div>
           {settings.pedido && <div><dt>Pedido</dt><dd>{settings.pedido}</dd></div>}

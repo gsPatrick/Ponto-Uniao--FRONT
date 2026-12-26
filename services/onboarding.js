@@ -5,6 +5,7 @@
  * fica só o registro de que foram enviados: a imagem vive na memória da tela.
  * Com a API, o mesmo rascunho vem de GET /cadastro e continua em qualquer aparelho.
  *
+ * comeco: quando o rascunho nasceu; os documentos pedidos são os daquele dia.
  * status: email → dados → analise → aprovado | corrigir | recusado
  */
 import { hideCpf, isCpf, isHiddenCpf } from "@/lib/validate";
@@ -19,7 +20,7 @@ const ADDRESS = {
 /** O que a análise devolve. itens: [{ nome, pronto }]. corrigir: arquivos e etapas; motivos: { item: texto }. arquivos: { papel: { em } }. */
 const ANSWER = { itens: [], motivo: "", corrigir: [], motivos: {}, revisto: {}, revisao: false, arquivos: {}, enviadoEm: "", decididoEm: "" };
 const WORKER = {
-  status: "email", max: 0, nome: "", email: "", cpf: "",
+  status: "email", comeco: "", max: 0, nome: "", email: "", cpf: "",
   nascimento: "", celular: "", mae: "", semMae: false, contatoNome: "", contatoTelefone: "",
   ...ADDRESS,
   documento: "rg",
@@ -28,7 +29,7 @@ const WORKER = {
   ...ANSWER,
 };
 const COMPANY = {
-  status: "email", max: 0, email: "", cnpj: "", razao: "", atividade: "",
+  status: "email", comeco: "", max: 0, email: "", cnpj: "", razao: "", atividade: "",
   nome: "", segmento: "", telefone: "",
   respNome: "", respCpf: "", respCelular: "", vinculo: "socio",
   unidade: "", chegada: "", ...ADDRESS,
@@ -54,7 +55,7 @@ function makeDraft(key, empty, secret = []) {
   return {
     get, save,
     subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); },
-    start: (data) => { state = null; save(data); },
+    start: (data) => { state = null; save({ comeco: new Date().toISOString(), ...data }); },
     clear: () => { state = null; try { sessionStorage.removeItem(key); } catch {} tell(); },
     /** Quem ainda não foi aprovado termina o cadastro antes de entrar na área. */
     isPending: () => { const d = get(); return !!d && d.status !== "email"; },

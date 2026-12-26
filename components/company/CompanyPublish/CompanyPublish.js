@@ -15,21 +15,22 @@ import Chips from "@/components/molecules/Chips/Chips";
 import MonthCalendar from "@/components/molecules/MonthCalendar/MonthCalendar";
 import Blank from "@/components/app/Blank/Blank";
 import Button from "@/components/atoms/Button/Button";
-import { BlockedPanel, CheckingPanel, isBlocked } from "@/components/company/Blocked/Blocked";
+import { BlockedPanel, StopPanel } from "@/components/company/Blocked/Blocked";
+import { publishStop } from "@/lib/blocked";
 import NoAccess, { askText } from "@/components/company/NoAccess/NoAccess";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { actor, can, monthCost, ownMissions, plural, prepaid, roleOpen, unitsOf, walletOf } from "@/lib/company";
-import { ROLES, addDays, dayShort, hourText, hoursUntil, monthKey, overlaps, parse, role, time, today } from "@/lib/missions";
+import { actor, can, limitOf, monthCost, ownMissions, plural, prepaid, roleOpen, unitsOf, walletOf } from "@/lib/company";
+import { ROLES, addDays, dayShort, hourText, hoursUntil, monthKey, overlaps, parse, role, spanText, time, today } from "@/lib/missions";
 import { opensOn } from "@/lib/booking";
 import { feeOf, withFee } from "@/lib/fee";
 import { notify } from "@/lib/notify";
-import { MONTHS_AHEAD, sealName } from "@/lib/rules";
-import { brl } from "@/lib/themes";
+import { baseOf, byHour, rateOf } from "@/lib/rate";
+import { sealName } from "@/lib/rules";
 import { act } from "@/services/act";
 import { publish, rateWith } from "@/services/missions";
-import { useRules } from "@/services/rules";
+import { rulesFor, useRules } from "@/services/rules";
 import { Needs, Offer, RoleNote } from "./Extras";
 import Problem from "@/components/app/Problem/Problem";
 import { MAX_TEXT, MODELS_MAX, clean, fromMission, needsOf, opensText, same, settle, shape } from "./form";
@@ -56,20 +57,15 @@ const some = (list, n, id) => {
 };
 /** As funções que a empresa mais publica vêm primeiro; sem histórico, a ordem de sempre. */
 const byUse = (list) => { const used = (r) => list.filter((m) => m.role === r.id).length; return ROLES.filter((r) => roleOpen(r.id)).sort((a, b) => used(b) - used(a)); };
-const byHour = (n) => `${brl(n).replace(",00", "")} por hora`;
 
 export default function CompanyPublish() {
   const [settings] = useSettings();
+  const off = publishStop(settings);
   const stop = !can(settings, "publicar")
     ? <NoAccess settings={settings} what="publicar" title="Publicar fica com outra pessoa."><Button as={Link} href="/empresa">Voltar ao Início</Button></NoAccess>
-    : settings.encerramentoPedidoEm ? (
-      <Blank title="A empresa está sendo encerrada." text={`Enquanto isso, não dá para publicar. Para voltar, é só desistir do encerramento em Conta.${can(settings, "conta") ? "" : ` ${askText(settings, "conta")}`}`}>
-        <Button as={Link} href={can(settings, "conta") ? "/empresa/conta" : "/empresa/missoes"}>{can(settings, "conta") ? "Abrir Conta" : "Ver missões"}</Button>
-      </Blank>
-    )
-    : isBlocked(settings) ? <BlockedPanel />
-    : settings.conta === "desativada" ? <Blank title="A conta está desativada." text={settings.contaMotivo || "Não dá para publicar missões novas."}><Button as={Link} href="/empresa/configuracoes?topico=ajuda">Falar com o suporte</Button></Blank>
-    : settings.verificacao && <CheckingPanel />;
+    : off?.id === "bloqueada" ? <BlockedPanel />
+    : off?.id === "desativada" ? <Blank title={`${off.title}.`} text={off.text}><Button as={Link} href="/empresa/configuracoes?topico=ajuda">Falar com o suporte</Button></Blank>
+    : off && <StopPanel stop={off} settings={settings} />;
   return stop ? <><PageHead title="Publicar missão" />{stop}</> : <Form />;
 }
 
@@ -82,18 +78,19 @@ function Form() {
   // Quem cuida de uma unidade só publica nela.
   const unidades = unitsOf(settings);
   const query = useSearchParams();
-  const end = addDays(`${monthKey(day, -MONTHS_AHEAD)}-01`, -1);
+  const endFor = (r) => addDays(`${monthKey(day, -rulesFor(r).MONTHS_AHEAD)}-01`, -1); // a função pode ter o prazo dela
   const [[first, told]] = useState(() => {
     const [draft, wanted, date] = [readDraft(), query.get("funcao"), query.get("dia")];
     const again = missions.find((m) => m.id === query.get("repetir") && m.company === "modelo");
-    const next = again ? fromMission(again) : clean(draft);
+    const next = again ? fromMission(again) : { ...draft };
     if (role(wanted)) next.roleId = wanted;
+    next.days = clean({ days: next.days }).days;
     if (/^\d{4}-\d{2}-\d{2}$/.test(date || "") && !next.days.includes(date)) next.days = [...next.days, date];
-    next.days = next.days.filter((d) => d >= day && d <= end).sort();
-    return settle(next, unidades);
+    next.days = next.days.filter((d) => d >= day && d <= endFor(next.roleId)).sort();
+    return settle(next, unidades, again ? baseOf(again) : 0);
   });
   const [form, setForm] = useState(first);
-  const [warned, setNotes] = useState(told); // o que mudou no que a pessoa trouxe: { funcao, onde }
+  const [warned, setNotes] = useState(told); // o que mudou no que a pessoa trouxe: { funcao, onde, horario, valor }
   const [month, setMonth] = useState(monthKey(form.days[0] || day));
   const { run, status, problem, clear } = useAction();
   const removing = useAction();
@@ -104,9 +101,18 @@ function Form() {
   const id = useId();
   useEffect(() => { if (!sent) writeDraft(form); }, [form, sent]);
 
-  const set = (patch) => { clear(); if (patch.roleId) setNotes((n) => ({ ...n, funcao: "" })); if (patch.unit) setNotes((n) => ({ ...n, onde: "" })); setForm((f) => ({ ...f, ...patch })); };
+  const set = (patch) => {
+    clear();
+    if (patch.roleId) setNotes((n) => ({ ...n, funcao: "" }));
+    if (patch.unit) setNotes((n) => ({ ...n, onde: "" }));
+    if (patch.hours || patch.seats) setNotes((n) => ({ ...n, horario: "" }));
+    if ("rate" in patch) setNotes((n) => ({ ...n, valor: "" }));
+    setForm((f) => ({ ...f, ...patch }));
+  };
+  const pickRole = (id) => { if (id === roleId) return; const [next, changed] = settle({ ...form, roleId: id, rate: 0 }, unidades); set(next); setNotes(changed); };
   const setDays = (days) => set({ days: [...new Set(days)].filter((d) => d >= day && d <= end).sort() });
-  const { roleId, unit, days, start, hours, seats, notes, contact, perks, bonus } = form;
+  const { roleId, unit, days, start, hours, seats, notes, contact, perks, bonus, rate: rate0 } = form;
+  const rules = rulesFor(roleId), end = endFor(roleId), price = roleId ? rateOf(roleId, rate0, rules) : null;
 
   const own = ownMissions(missions, settings.unidades);
   const live = own.filter((m) => !m.canceled && unidades.some((u) => u.id === m.unitId));
@@ -115,19 +121,22 @@ function Form() {
   const people = gestores.filter((g) => !g.unidade || g.unidade === unit);
   const who = people.find((g) => g.id === contact);
   const needs = needsOf(form);
-  const rate = roleId ? rateWith(roleId, bonus) : 0;
+  const rate = price ? rateWith(price.rate, bonus) : 0;
   const each = Math.round(rate * hours * 100) / 100; // o que uma pessoa recebe em um dia
   const sum = (value, n) => Math.round(value * 100) * seats * n / 100; // arredonda por pessoa, como a cobrança
-  const cost = (n) => sum(withFee(each), n);
+  const cost = (n) => sum(withFee(each, rules.COMPANY_FEE), n);
   const total = cost(days.length);
   // A pessoa só vê e reserva poucos dias antes: quem publica com folga sabe quando a missão aparece.
-  const later = days.filter((d) => opensOn({ date: d }) > today());
+  const later = days.filter((d) => opensOn({ date: d, role: roleId }) > today());
   const wallet = prepaid(settings) ? walletOf(data, unit) : null;
   const errors = {
     funcao: !roleId && "Escolha a função.",
     onde: !place && (unidades.length ? "Escolha a unidade." : "Cadastre uma unidade para publicar."),
-    dias: !days.length && "Escolha pelo menos um dia.",
-    horario: days.some((d) => d < today()) ? "Um dos dias já passou. Tire ele da lista." : days.some((d) => hoursUntil({ date: d, start }) <= 0) && `Hoje às ${hourText(start)} já passou. Mude o horário ou tire o dia de hoje.`,
+    dias: !days.length ? "Escolha pelo menos um dia." : days.some((d) => d > end) && `Esta função só abre para publicar até ${dayShort(end).toLowerCase()}. Tire os dias depois disso.`,
+    horario: days.some((d) => d < today()) ? "Um dos dias já passou. Tire ele da lista." : days.some((d) => hoursUntil({ date: d, start }) <= 0) && `Hoje às ${hourText(start)} já passou. Mude o horário ou tire o dia de hoje.`
+      || (roleId && (hours < rules.HOURS_MIN || hours > rules.HOURS_MAX || seats > rules.SEATS_MAX)) && `Esta função aceita de ${spanText(rules.HOURS_MIN)} a ${spanText(rules.HOURS_MAX)} e até ${plural(rules.SEATS_MAX, "pessoa", "pessoas")}.`,
+    oferta: price?.error || (roleId && !rules.BONUS.includes(bonus) && "Escolha outro adicional: este não vale mais para a função."),
+    requisitos: roleId && !rules.MIN_RATING.includes(form.rating) && "Escolha outra nota mínima: esta não vale mais para a função.",
     saldo: wallet !== null && total > wallet && "O saldo desta unidade não cobre a missão.",
   };
   const wrong = Object.keys(errors).find((k) => errors[k]);
@@ -144,11 +153,11 @@ function Form() {
   // A última publicada, pela hora da publicação. Os dias de uma mesma vez têm a mesma hora: vale o primeiro.
   const now = `${today()}T24`;
   const last = live.filter((m) => m.at && m.at < now).sort((a, b) => b.at.localeCompare(a.at))[0] || live.at(-1);
-  const load = (old) => {
-    const [m, changed] = settle(clean(old), unidades);
+  const load = (old, was) => {
+    const [m, changed] = settle(old, unidades, was);
     set(shape(m));
     setNotes(changed);
-    notify(changed.funcao || changed.onde || (days.length ? "Pronto. Confira os dias." : "Pronto. Agora escolha os dias."));
+    notify(changed.funcao || changed.onde || changed.valor || (days.length ? "Pronto. Confira os dias." : "Pronto. Agora escolha os dias."));
   };
 
   // As funções da tela não mudam de lugar enquanto a pessoa preenche.
@@ -168,18 +177,18 @@ function Form() {
     }
     // total: se o preço da função ou a taxa mudou depois que a tela abriu, ninguém paga um valor que não viu.
     const done = await run(async () => {
-      const ids = await act("publish", publish, { roleId, unit, days, start, hours, seats, notes: full.notes, needs, perks, bonus, by: actor(settings).nome, address: full.address, prepaid: wallet !== null, total, ruleVersion: version });
+      const ids = await act("publish", publish, { roleId, unit, days, start, hours, seats, notes: full.notes, needs, perks, bonus, rate: rate0, by: actor(settings).nome, address: full.address, prepaid: wallet !== null, total, ruleVersion: version });
       writeDraft(null);
       setSent({ ids, form });
     });
     if (done) window.scrollTo({ top: 0 });
   };
   const again = () => { setSent(null); setTried(false); set({ days: [], notes: "" }); };
-  const useModel = (mid) => { load(modelos.find((m) => m.id === mid)); };
+  const useModel = (mid) => { const m = modelos.find((x) => x.id === mid); load(m, m.seen); };
   const dropModel = async (mid) => { if (await removing.run(() => act("dropModel", () => save("modelos", modelos.filter((x) => x.id !== mid))))) notify("Modelo apagado."); };
   const saveModel = () => act("saveModel", () => {
     if (modelos.length >= MODELS_MAX) throw Object.assign(new Error(`São até ${MODELS_MAX} modelos. Apague um para guardar outro.`), { code: "modelos-demais", status: 422 });
-    save("modelos", [{ id: Date.now(), ...shape(sent.form) }, ...modelos]);
+    save("modelos", [{ id: Date.now(), ...shape(sent.form), seen: rateOf(sent.form.roleId, sent.form.rate).rate }, ...modelos]);
   });
   const failed = problem && (
     <Problem problem={problem} onRetry={send} onRefresh={() => window.location.replace(window.location.pathname)}>
@@ -194,7 +203,7 @@ function Form() {
   const workdays = Array.from({ length: 14 }, (_, i) => addDays(day, i + 1)).filter((d) => ![0, 6].includes(parse(d).getDay())).slice(0, 5);
   const weekend = Array.from({ length: 7 }, (_, i) => addDays(day, i)).filter((d) => [0, 6].includes(parse(d).getDay()));
   const part = (name) => ({ "data-part": name, tabIndex: -1, "aria-labelledby": `${id}${name}`, className: `${styles.card} ${styles[name]} ${tried && errors[name] ? styles.wrong : ""}` });
-  const fault = (name) => { const text = warned[name] || (tried && errors[name]); return text && <p role="alert" className={styles.error}>{text}</p>; };
+  const fault = (name) => { const text = warned[name === "oferta" && warned.valor ? "valor" : name] || (tried && errors[name]); return text && <p role="alert" className={styles.error}>{text}</p>; };
 
   return (
     <>
@@ -204,7 +213,7 @@ function Form() {
             <PageHead title="Publicar missão" />
           {(last || modelos.length > 0) && (
             <div className={styles.models} role="group" aria-label="Começar por uma pronta">
-              {last && <span className={styles.model}><button type="button" onClick={() => load(fromMission(last))}><Icon name="turn" size={22} /><span><strong>Repetir a última</strong>{role(last.role).name}, {time(last)}</span></button></span>}
+              {last && <span className={styles.model}><button type="button" onClick={() => load(fromMission(last), baseOf(last))}><Icon name="turn" size={22} /><span><strong>Repetir a última</strong>{role(last.role).name}, {time(last)}</span></button></span>}
               {modelos.length > 0 && <span className={styles.model}><button type="button" onClick={() => setSheet("modelos")}><Icon name="save" size={22} /><span><strong>Usar um modelo</strong>{plural(modelos.length, "salvo", "salvos")}</span></button></span>}
             </div>
           )}
@@ -215,7 +224,7 @@ function Form() {
             {fault("funcao")}
             <ul className={styles.roles}>
               {some(roles, MAIN, roleId).map((r) => (
-                <li key={r.id}><button type="button" aria-pressed={r.id === roleId} onClick={() => set({ roleId: r.id })}><RoleArt role={r.id} className={styles.art} /><strong>{r.name}</strong><span>{byHour(r.rate)}</span>{r.seal && <em>Especial</em>}</button></li>
+                <li key={r.id}><button type="button" aria-pressed={r.id === roleId} onClick={() => pickRole(r.id)}><RoleArt role={r.id} className={styles.art} /><strong>{r.name}</strong><span>{byHour(r.rate)}</span>{r.seal && <em>Especial</em>}</button></li>
               ))}
               <li><button type="button" onClick={() => setSheet("funcoes")}><span className={styles.plus}><Icon name="search" size={30} /></span><strong>Ver todas</strong><span>{roles.length} funções</span></button></li>
             </ul>
@@ -256,17 +265,19 @@ function Form() {
             <section {...part("horario")}>
               <h2 id={`${id}horario`}>Horário e pessoas</h2>
               {fault("horario")}
-              <Hours form={form} set={set} />
+              <Hours form={form} set={set} rules={rules} />
             </section>
 
           <section {...part("oferta")}>
             <h2 id={`${id}oferta`}>O que a loja oferece?</h2>
-            <Offer form={form} set={set} />
+            {fault("oferta")}
+            <Offer form={form} set={set} rules={rules} />
           </section>
 
           <section {...part("requisitos")}>
             <h2 id={`${id}requisitos`}>Quem pode reservar?</h2>
-            <Needs form={form} set={set} known={crew.length} seats={seats} fits={roleId ? reach(crew, roleId, needs, data) : 0} any={!!needs || !!role(roleId)?.seal || !!role(roleId)?.training} />
+            {fault("requisitos")}
+            <Needs form={form} set={set} rules={rules} known={crew.length} seats={seats} fits={roleId ? reach(crew, roleId, needs, data) : 0} any={!!needs || !!role(roleId)?.seal || !!role(roleId)?.training} />
           </section>
 
           <section {...part("detalhes")}>
@@ -288,11 +299,11 @@ function Form() {
           </section>
         </div></div>
 
-        <Summary mission={full} people={sum(each, days.length)} fee={sum(feeOf(each), days.length)} total={total} opens={opensText(later, days.length)} over={over} wallet={wallet} ask={can(settings, "dinheiro") ? "" : askText(settings, "dinheiro")} failed={failed} twin={twin && `${dayShort(twin.date)}, ${time(twin)}`} status={status} tried={tried} wrong={wrong && errors[wrong]} onPreview={() => setSheet("previa")} onSend={send} />
+        <Summary mission={full} people={sum(each, days.length)} pct={rules.COMPANY_FEE} fee={sum(feeOf(each, rules.COMPANY_FEE), days.length)} total={total} opens={opensText(later, days.length, rules.BOOK_AHEAD)} over={over} wallet={wallet} ask={can(settings, "dinheiro") ? "" : askText(settings, "dinheiro", unit)} askLimit={limitOf(settings) ? "" : askText(settings, "dinheiro", "")} failed={failed} twin={twin && `${dayShort(twin.date)}, ${time(twin)}`} status={status} tried={tried} wrong={wrong && errors[wrong]} onPreview={() => setSheet("previa")} onSend={send} />
       </div>
       {sheet === "previa" && <PreviewSheet mission={full} onClose={() => setSheet("")} />}
       {sheet === "funcoes" && (
-        <PickSheet title="Quem você precisa?" search="Buscar função" value={roleId} onPick={(v) => set({ roleId: v })} onClose={() => setSheet("")}
+        <PickSheet title="Quem você precisa?" search="Buscar função" value={roleId} onPick={pickRole} onClose={() => setSheet("")}
           items={ROLES.filter((r) => roleOpen(r.id)).map((r) => ({ id: r.id, name: r.name, text: byHour(r.rate), art: <RoleArt role={r.id} className={styles.pickArt} />, tag: r.seal ? `Especial: conquista ${sealName(r.seal)}` : r.training ? "Pede curso" : "" }))}>
           <p className={styles.soft}>Não achou a função? <Link href="/empresa/configuracoes?topico=ajuda">Peça ao suporte</Link>.</p>
         </PickSheet>

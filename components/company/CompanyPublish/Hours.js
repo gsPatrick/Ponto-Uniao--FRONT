@@ -4,7 +4,6 @@ import Icon from "@/components/atoms/Icon/Icon";
 import Stepper from "@/components/molecules/Stepper/Stepper";
 import Vacancies from "@/components/molecules/Vacancies/Vacancies";
 import { addDays, dayShort, endOf, hourText, nextDay, spanText } from "@/lib/missions";
-import { HOURS_MAX, HOURS_MIN, SEATS_MAX } from "@/lib/rules";
 import styles from "./CompanyPublish.module.css";
 
 const DAY = 24;
@@ -19,7 +18,7 @@ function sentence({ days, start, hours }) {
   return `Começa ${dayShort(days[0]).toLowerCase()}, ${from}. Termina ${dayShort(addDays(days[0], 1)).toLowerCase()}, ${to}.`;
 }
 
-export default function Hours({ form, set }) {
+export default function Hours({ form, set, rules: { HOURS_MAX, HOURS_MIN, SEATS_MAX } }) {
   const { start, hours, seats } = form;
   const over = nextDay(form);
   const today = Math.min(hours, DAY - start);
@@ -27,7 +26,7 @@ export default function Hours({ form, set }) {
     <>
       <div className={styles.when}>
         <div className={styles.shifts} role="group" aria-label="Turnos prontos">
-          {SHIFTS.map(([name, s, h]) => <button key={name} type="button" aria-pressed={s === start && h === hours} onClick={() => set({ start: s, hours: h })}><strong>{name}</strong>{hourText(s)} às {hourText(s + h)}</button>)}
+          {SHIFTS.filter(([, , h]) => h >= HOURS_MIN && h <= HOURS_MAX).map(([name, s, h]) => <button key={name} type="button" aria-pressed={s === start && h === hours} onClick={() => set({ start: s, hours: h })}><strong>{name}</strong>{hourText(s)} às {hourText(s + h)}</button>)}
         </div>
         <div className={styles.ruler} aria-hidden="true" style={{ "--l": start / DAY, "--w": today / DAY, "--x": Math.max(0, endOf(form) - DAY) / DAY }}><i /><i className={styles.after} /><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
         <p className={`${styles.span} ${over ? styles.over : ""}`} aria-live="polite">{over && <Icon name="moon" size={22} />}<span><strong>{spanText(hours)} por pessoa.</strong> {sentence(form)}{hours === HOURS_MAX && ` ${spanText(HOURS_MAX)} é o máximo por missão.`}</span></p>

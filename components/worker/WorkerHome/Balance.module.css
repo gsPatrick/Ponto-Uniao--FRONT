@@ -1,0 +1,20 @@
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.eye { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -10px -6px 0; border-radius: 50%; color: var(--ink-soft); }
+.eye[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); }
+.warn { line-height: 1.4; font-weight: 600; }
+.warn a { white-space: nowrap; text-underline-offset: 4px; }
+.rows { display: grid; }
+/* Valor muito grande desce para a linha de baixo, em vez de partir o nome. */
+.rows > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; padding: 9px 0; border-top: 1px solid var(--line); }
+.rows dt { color: var(--ink-soft); }
+.rows dd { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.act a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+/* Tablet: saldo e botões de um lado, detalhes do outro. */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .card { grid-template-rows: auto auto 1fr; }
+  .card > :nth-child(1) { grid-column: 1; grid-row: 1; }
+  .card > .rows { grid-column: 2; grid-row: 1 / 3; }
+  .card > :nth-child(3) { grid-column: 2; grid-row: 3; }
+  .card > .act { grid-column: 1; grid-row: 2 / 4; align-self: end; }
+}

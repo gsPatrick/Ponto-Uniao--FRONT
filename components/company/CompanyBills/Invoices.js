@@ -20,8 +20,8 @@ import look from "@/components/worker/WorkerEarnings/Extract.module.css";
 import useAction from "@/hooks/useAction";
 import useExport from "@/hooks/useExport";
 import { billSheet, closesIn, currentBill, deadline, fit, hoursText, openBills, readBill, shortName, unitName, whoPays } from "@/lib/bills";
-import { byDebt } from "@/lib/blocked";
-import { can, costMonths, monthCost, plural, prepaid, seenBills, unitsOf } from "@/lib/company";
+import { byDebt, canPublish } from "@/lib/blocked";
+import { actor, can, costMonths, monthCost, plural, prepaid, seenBills, unitsOf } from "@/lib/company";
 import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
@@ -37,11 +37,12 @@ import styles from "./CompanyBills.module.css";
 const PAGE = 8;
 const ALL = "todas";
 const KINDS = [[ALL, "Todas"], ["abertas", "Em aberto"], ["pagas", "Pagas"]];
-const FAQ = [
+/** all: cuida da empresa toda e pode trocar em Conta. */
+const faqOf = (all) => [
   ["Quando a fatura fecha?", "No último dia do mês, com as missões em que você já confirmou as horas."],
   ["E se eu não confirmar as horas a tempo?", "A missão espera. Quando você confirmar, ela entra na próxima fatura."],
   ["Pago por quem faltou?", "Não. A fatura só cobra as horas trabalhadas."],
-  ["Como troco entre boleto e Pix?", "Na hora de pagar ou em Conta, na aba Cobrança."],
+  ["Como troco entre boleto e Pix?", all ? "Na hora de pagar ou em Conta, na aba Cobrança." : "Na hora de pagar."],
 ];
 
 const PATH = ["Você publica a missão e escolhe quantas pessoas quer.", "A equipe trabalha e faz o check-out.", "Você confirma as horas de cada pessoa.", "No fim do mês, tudo vira uma fatura só."];
@@ -145,7 +146,7 @@ export default function Invoices({ list: every, company, day, settings }) {
             <Blank title="As faturas são da empresa inteira." text={`Você cuida de uma unidade só. ${names ? `Quem vê e paga: ${names}.` : "Quem vê e paga é o Responsável pela conta."}`} />
           ) : (
             <Blank title="Sua primeira fatura fecha no fim do mês." text={list.length ? "Ela junta as missões em que você confirmar as horas. Até lá, acompanhe o valor aqui." : "Ela junta as horas trabalhadas nas suas missões. Sem missão, não há cobrança."}>
-              {list.length || !can(settings, "publicar") ? <Button as={Link} href="/empresa/missoes">Ver missões</Button> : <Button as={Link} href="/empresa/nova">Publicar missão</Button>}
+              {list.length || !canPublish(settings) ? <Button as={Link} href="/empresa/missoes">Ver missões</Button> : <Button as={Link} href="/empresa/nova">Publicar missão</Button>}
             </Blank>
           )}
           <Current list={list.filter((m) => !billed.has(m.id))} day={day} settings={settings} />
@@ -176,7 +177,7 @@ export default function Invoices({ list: every, company, day, settings }) {
           )}
           <aside className={`${look.side} ${bills.length ? "" : styles.pair}`}>
             {!bills.length ? <Card title="Do trabalho à fatura"><ol className={path.steps}>{PATH.map((t) => <li key={t}>{t}</li>)}</ol></Card> : <Disputes items={contestadas} off={settings.conta === "desativada"} onNew={() => setSheet({ bill: (first || bills[0]).id, dispute: true })} />}
-            <Faq items={FAQ} />
+            <Faq items={faqOf(!actor(settings).unidade)} />
           </aside>
         </div>
       </div>

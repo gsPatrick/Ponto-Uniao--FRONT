@@ -12,3 +12,6 @@
   .bell { width: 60px; height: 60px; }
   .me { font-size: 60px; }
 }
+/* Com um seletor ao lado, no computador, os dois ficam no mesmo eixo. */
+@media (min-width: 861px) { .tools:not(:last-child) { margin-block: 0; } }
+@media (min-width: 1600px) { .tools:not(:last-child) { margin-block: -4px; } }

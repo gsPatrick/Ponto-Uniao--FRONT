@@ -7,6 +7,8 @@
  */
 import { addDays, today } from "@/lib/missions";
 import { PROOF_DAYS } from "@/lib/rules";
+import { needPart } from "@/services/parts";
+import { rulesNow } from "@/services/rules";
 import { addWorkdays } from "@/lib/workdays";
 import { DEMO_CODE } from "@/services/auth";
 import { keep } from "@/services/money";
@@ -32,11 +34,11 @@ export function confirmContact(id, value, code) {
 export function contestReview({ id, role, date, stars, place }, motivo, texto) { keep({ notasContestadas: [{ id, motivo, texto, data: today(), situacao: "analise", resposta: "", role, date, stars, place }, ...get().notasContestadas] }); }
 export function withdrawReview(id) { keep({ notasContestadas: get().notasContestadas.filter((c) => c.id !== id) }); }
 
-export function orderShirt(tamanho, modo) { keep({ camiseta: { tamanho, modo, estado: "pedida", em: today() } }); }
+export function orderShirt(tamanho, modo) { needPart(rulesNow().values.SHIRT); keep({ camiseta: { tamanho, modo, estado: "pedida", em: today() } }); }
 export function cancelShirt() { keep({ camiseta: null }); }
 
 const mural = () => ({ reacoes: {}, dicas: [], ...get().mural });
-export function sendTip(texto) { const m = mural(); keep({ mural: { ...m, dicas: [{ id: `s${Date.now()}`, texto, data: today(), situacao: "analise" }, ...m.dicas] } }); }
+export function sendTip(texto) { needPart(rulesNow().values.COMMUNITY); const m = mural(); keep({ mural: { ...m, dicas: [{ id: `s${Date.now()}`, texto, data: today(), situacao: "analise" }, ...m.dicas] } }); }
 export function withdrawTip(id) { const m = mural(); keep({ mural: { ...m, dicas: m.dicas.filter((d) => d.id !== id) } }); }
 
 /**

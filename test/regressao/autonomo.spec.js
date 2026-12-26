@@ -1,7 +1,15 @@
 /** Área do autônomo: erros de 24 e 25/12/2026, das frentes B e C (Maturacao/paridade/{b,c}-regressao.md). */
-import { abrir, dados, expect, guardar, problema, publicarRegras, reagiu, test } from "../apoio/tela.js";
+import { abrir, dados, expect, guardar, parada, problema, publicarRegras, reagiu, test } from "../apoio/tela.js";
+import { comVolume } from "../apoio/volumes.js";
 
 const visivel = (l) => l.filter({ visible: true }).first();
+// 25/12/2026: com o sino desligado, os avisos obrigatórios nunca ficavam lidos. Causa: a leitura só era guardada com o sino ligado.
+test("com o sino desligado, abrir os avisos guarda a leitura e não esquece a de antes", async ({ page }) => {
+  await guardar(page, { local: { ajustes: { canalApp: false, lidos: ["lido-antes"] } } }); await abrir(page, "/autonomo");
+  const lidos = () => page.evaluate(() => JSON.parse(localStorage.getItem("ajustes")).lidos);
+  await visivel(page.getByRole("button", { name: /^Avisos/ })).click(); await expect(page.getByRole("dialog")).toBeVisible();
+  await expect.poll(async () => (await lidos()).length).toBeGreaterThan(1); expect(await lidos()).toContain("lido-antes");
+});
 // Com o sino desligado, a folha dizia "Nenhum aviso", e a pessoa achava que estava tudo em dia.
 test("com o sino desligado, a folha diz isso e oferece ligar", async ({ page }) => {
   await guardar(page, { local: { ajustes: { canalApp: false } } });
@@ -179,4 +187,40 @@ test("se salvar a foto falha, a folha fica aberta com o erro e a foto não muda"
   await folha.getByRole("button", { name: "Salvar foto" }).click();
   await expect(folha.getByRole("alert").filter({ hasText: /\S/ }).first()).toBeVisible(); await reagiu(page);
   await expect(page.getByText("Foto salva")).toHaveCount(0); expect(await foto()).toBe(antes);
+});
+// 25/12/2026: "Nenhuma turma marcada" ficava colado no seletor Online/Presenciais.
+test("sem turma, o vazio tem respiro depois do seletor", async ({ page }) => {
+  await guardar(page, { local: { ajustes: { turmas: [] } } }); await abrir(page, "/autonomo/perfil?aba=cursos");
+  await visivel(page.getByText("Presenciais", { exact: true })).click(); await parada(page); // o bloco entra deslizando
+  const vazio = await visivel(page.getByRole("heading", { name: "Nenhuma turma marcada" })).locator("../..").boundingBox(), seletor = await visivel(page.getByLabel("Tipo de curso")).boundingBox();
+  expect(vazio.y - (seletor.y + seletor.height)).toBeGreaterThanOrEqual(24);
+});
+// 25/12/2026: a lista curta esticava até o fim da coluna do lado e virava um cartão quase vazio.
+for (const [rota, titulo] of [["/autonomo/ganhos?aba=extrato", "Extrato"], ["/autonomo/perfil?aba=reputacao", "Reputação"]]) test(`${titulo}: o cartão da esquerda termina onde o conteúdo termina`, async ({ page }) => {
+  // Respostas longas da equipe deixam a coluna do lado mais alta que a lista.
+  const resposta = "A loja confirmou o horário e a nota continua valendo. ".repeat(12);
+  await guardar(page, { local: { ajustes: { notasContestadas: [1, 2, 3].map((n) => ({ id: `antiga-${n}`, role: "caixa", place: "Mercado Modelo", date: "2026-11-01", stars: 2, situacao: "negada", resposta })) } } });
+  await page.setViewportSize({ width: 1470, height: 900 }); await abrir(page, rota); await reagiu(page);
+  const sobra = await page.evaluate(() => {
+    const lado = [...document.querySelectorAll("main div, main aside")].find((e) => /side/.test(e.className) && e.getBoundingClientRect().width > 200), cartao = [...lado.parentElement.children].filter((e) => e !== lado).at(-1);
+    return cartao.getBoundingClientRect().bottom - Math.max(...[...cartao.children].map((e) => e.getBoundingClientRect().bottom));
+  });
+  expect(sobra).toBeLessThan(60);
+});
+// 25/12/2026, fotos das folhas: o botão de aplicar terminava 8 px antes do conteúdo, porque a margem negativa somava com a largura máxima da folha.
+for (const largura of [390, 1470]) test(`Filtros, ${largura}: o botão de aplicar tem a largura do conteúdo`, async ({ page }) => {
+  await page.setViewportSize({ width: largura, height: 844 }); await abrir(page, "/autonomo/missoes"); await visivel(page.getByRole("button", { name: /^Filtros/ })).click();
+  await expect(page.getByRole("dialog")).toBeVisible(); await parada(page); // a folha entra deslizando
+  const folha = page.getByRole("dialog"), botao = await folha.getByRole("button", { name: /^Ver \d+ miss/ }).boundingBox(), linha = await folha.getByRole("heading", { name: "Funções" }).locator("..").boundingBox();
+  expect(Math.abs(botao.x - linha.x)).toBeLessThan(1); expect(Math.abs(botao.x + botao.width - linha.x - linha.width)).toBeLessThan(1);
+});
+test("Já pagas em páginas: uma linha só entre a lista e as páginas", async ({ page }) => {
+  await abrir(page, "/autonomo/missoes?aba=minhas");
+  const fim = page.locator("section").filter({ has: page.getByRole("heading", { name: "Já pagas" }) }).last(); await expect(fim.getByRole("button", { name: /próxima/i })).toBeVisible();
+  expect(await fim.locator("li").filter({ hasText: "R$" }).last().evaluate((l) => getComputedStyle(l).borderBottomWidth)).toBe("0px");
+});
+test("sem celular guardado, a folha diz Adicionar e não diz que hoje é não informado", async ({ page }) => {
+  await comVolume(page, "autonomo", "zero"); await abrir(page, "/autonomo/perfil");
+  await page.getByRole("button", { name: /^Celular(?! dessa)/ }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Adicionar celular" })).toBeVisible(); await expect(page.getByRole("dialog")).not.toContainText("Hoje é");
 });

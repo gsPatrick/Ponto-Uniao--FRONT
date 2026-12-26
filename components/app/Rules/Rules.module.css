@@ -43,3 +43,5 @@
 .changes > div { width: 100%; }
 .changes dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .changes strong { color: var(--ink); }
+/* No computador, tudo o que explica a página começa na mesma linha do título, depois da seta. */
+@media (min-width: 861px) { .kept, .changes { margin-left: 62px; } }

@@ -7,7 +7,7 @@ import { parar, semDemora } from "../apoio/relogio.js";
 parar();
 const aparelho = ligarAparelho();
 const { ME, advance, editData, getSnapshot, resetDemo, settleIssue } = await import("@/services/missions");
-const { earnings, payWeeks } = await import("@/lib/worker");
+const { earnings, payDay, payWeeks, pixOf } = await import("@/lib/worker");
 const { publishRules, resetRules, rulesNow } = await import("@/services/rules");
 const { activeFilters, WHAT } = await import("@/lib/filters");
 const { today } = await import("@/lib/missions");
@@ -70,3 +70,37 @@ test("trocar a carteira aceita fecha a função até a resposta, e o curso feito
   sendWorkCard({ funcoes: ["acougue"] });
   assert.deepEqual(tem(), ["caixa"], "o curso de caixa fica"); assert.deepEqual([workerStore.get().carteira.situacao, workerStore.get().carteira.funcoes, workerStore.get().carteira.liberadas], ["analise", ["padaria", "acougue"], []]);
 });
+
+// 25/12/2026: o Pix que esperava o envio aparecia como recebido no recibo da missão. Causa: pixOf só devolvia a data.
+test("missão com o Pix a caminho não aparece como recebida", () => {
+  const pix = (situacao) => ({ ...vazio, paid: [{ date: "2026-12-04", items: [item("a", 80)], ...(situacao && { situacao }) }] });
+  assert.equal(pixOf(pix("enviando"), "a").sending, true); assert.equal(pixOf(pix("pago"), "a").sending, false); assert.equal(pixOf(pix(), "a").sending, false);
+});
+// 25/12/2026: na virada do mês, o Pix contava no mês do repasse, e não no mês em que caiu. Causa: o dia do pagamento não chegava à tela.
+test("o Pix conta no dia em que caiu; sem esse dia, no do repasse", () => {
+  const pix = { id: "p", date: "2026-12-31", paidOn: "2027-01-02", items: [item("a", 80)] };
+  assert.equal(payDay(pix), "2027-01-02"); assert.equal(payDay({ ...pix, paidOn: undefined }), "2026-12-31"); assert.equal(pixOf({ ...vazio, paid: [pix] }, "a").paidOn, "2027-01-02");
+});
+// 25/12/2026: com tolerância 0, o Extrato dizia "Até 0 minutos de diferença não mudam nada"; com 1, "1 minutos".
+test("a folga do valor acompanha a regra, no zero e no singular", async () => {
+  const { slackText } = await import("@/components/worker/WorkerEarnings/hours");
+  assert.equal(slackText(0), "Cada minuto conta para o valor."); assert.equal(slackText(1 / 60), "Até 1 minuto de diferença não muda nada.");
+  assert.equal(slackText(10 / 60), "Até 10 minutos de diferença não mudam nada."); assert.equal(slackText(1), "Até 1 hora de diferença não muda nada.");
+});
+// 25/12/2026: o que volta de um Pix é outro ganho da mesma missão. Ele não pode somar duas vezes, sumir ao antecipar, nem contar a missão de novo.
+test("parte de um Pix voltou: soma uma vez, antecipa com a missão certa, e a missão conta uma vez só", async () => {
+  const { demoPartBack, partBack } = await import("@/services/money"), { advance } = await import("@/services/missions"), { jobsIn } = await import("@/lib/worker");
+  const { default: moneyOf } = await import("@/components/worker/WorkerEarnings/money");
+  const ver = () => moneyOf(getSnapshot(), { conta: "" }, true), soma = (m) => Math.round((m.ready + m.sent.reduce((t, p) => t + p.total, 0)) * 100);
+  resetDemo(); const antes = ver(), missoes = jobsIn(antes.sent.flatMap((p) => p.items));
+  demoPartBack(true); const depois = ver(), volta = depois.confirmed.find((i) => i.note === "Voltou de um Pix");
+  assert.equal(soma(depois), soma(antes), "o dinheiro só muda de lugar"); assert.ok(volta.mission && volta.key !== volta.mission); assert.equal(depois.ready, antes.ready + volta.pay);
+  assert.equal(jobsIn([...depois.sent.flatMap((p) => p.items), volta]), missoes); assert.ok(pixOf(getSnapshot(), volta.mission).back > 0);
+  assert.ok(depois.confirmed.filter((i) => i.id).every((i) => i.mission), "antecipar manda sempre a missão");
+  advance([volta]); const pedido = ver(); assert.equal(pedido.ready, antes.ready); assert.equal(pedido.advanced, volta.pay); assert.ok(!partBack({ next: { items: pedido.confirmed } }));
+  resetDemo(); demoPartBack(true); demoPartBack(false); assert.equal(soma(ver()), soma(antes)); assert.equal(ver().ready, antes.ready); resetDemo();
+});
+// 25/12/2026: na Análise, "Por loja" mostrava "500032 horas", e o topo da mesma tela, "500.032".
+test("hora grande sai com ponto de milhar", async () => { const { spanText } = await import("@/lib/missions"); assert.equal(spanText(500032), "500.032 horas"); assert.equal(spanText(1), "1 hora"); assert.equal(spanText(1.5), "1 h 30 min"); });
+// 25/12/2026: motivo escrito sem ponto final grudava na frase seguinte ("Uma hora ficou sem registro Terminou em 09/12").
+test("motivo sem ponto final ganha um; com ponto, fica como veio", async () => { const { sentence } = await import("@/lib/missions"); assert.equal(sentence("Foto cortada "), "Foto cortada."); assert.equal(sentence("Foto cortada."), "Foto cortada."); assert.equal(sentence("Pode?"), "Pode?"); assert.equal(sentence(undefined), ""); });

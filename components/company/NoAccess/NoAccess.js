@@ -3,11 +3,11 @@ import Blank from "@/components/app/Blank/Blank";
 import { ACCESS, actor, can } from "@/lib/company";
 
 const SHOWN = 2;
-/** Gestores que já entraram e podem fazer `what`. */
-export const whoCan = (settings, what) => settings.gestores.filter((g) => !g.convite && can({ ...settings, quem: g.id }, what));
+/** Gestores que já entraram e podem fazer `what`. unit: só quem alcança essa unidade; "" pede quem cuida da empresa toda. */
+export const whoCan = (settings, what, unit) => settings.gestores.filter((g) => !g.convite && (unit === undefined || !g.unidade || g.unidade === unit) && can({ ...settings, quem: g.id }, what));
 /** "Peça a Sônia Prates ou a Rui Tavares." */
-export function askText(settings, what) {
-  const list = whoCan(settings, what).slice(0, SHOWN).map((g) => g.nome);
+export function askText(settings, what, unit) {
+  const list = whoCan(settings, what, unit).slice(0, SHOWN).map((g) => g.nome);
   return list.length ? `Peça a ${list.join(" ou a ")}.` : "Peça a quem é responsável pela conta.";
 }
 

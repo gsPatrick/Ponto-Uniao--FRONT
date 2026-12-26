@@ -1,8 +1,12 @@
 .root { display: flex; flex-direction: column; }
-.groups { flex: 1; display: grid; gap: 14px; }
+/* Cada cartão tem a altura do conteúdo: só os da mesma linha ficam iguais. */
+.groups { display: grid; align-content: start; gap: 14px; }
 .group { display: flex; flex-direction: column; min-width: 0; padding: 20px 20px 8px; border-radius: 24px; background: var(--surface); }
 .title { margin-bottom: 4px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.25rem; letter-spacing: -0.02em; }
-.group ul { flex: 1; display: grid; grid-auto-rows: minmax(76px, 1fr); }
+/* Cada linha com a própria altura. O grupo mais curto deixa o espaço no fim, e não entre as linhas. */
+.group ul { flex: 1; display: grid; grid-auto-rows: minmax(76px, auto); align-content: start; }
+/* O e-mail quebra sem hífen, que pareceria parte dele. */
+.group li[data-item="email"] .text { hyphens: none; }
 .group li { display: grid; align-items: center; min-width: 0; padding: 12px 0; border-top: 1px solid var(--line); }
 .group li:first-child { border-top: 0; }
 .group li:has(.wrap) { padding: 16px 0; }
@@ -40,6 +44,6 @@
   .groups { gap: 18px; }
   .group { padding: 32px 36px 16px; border-radius: 32px; }
   .title { font-size: 1.5rem; }
-  .group ul { grid-auto-rows: minmax(6rem, 1fr); }
+  .group ul { grid-auto-rows: minmax(6rem, auto); }
 }
 @container (max-width: 300px) { .group { padding-inline: 14px; } }

@@ -20,5 +20,13 @@ const conflicts = {
   sendWorkCard: ["em-analise", "A sua carteira já está em análise."],
   sendTip: ["muitas-tentativas", "Você mandou muitas dicas hoje. Volte amanhã.", 429],
   withdrawTip: ["nao-existe", "Não encontramos esta dica.", 404],
+  saveCommunity: ["comunidade-so-leitura", "Por enquanto, você só pode ler a Comunidade.", 422],
+  publishPost: ["muitas-tentativas", "Você já publicou bastante hoje. Volte amanhã.", 429],
+  commentPost: ["nao-existe", "Isto não está mais na Comunidade.", 404],
+  givePoint: ["nao-existe", "Isto não está mais na Comunidade.", 404],
+  erasePost: ["nao-existe", "Isto não está mais na Comunidade.", 404],
+  blockPerson: ["nao-existe", "Isto não está mais na Comunidade.", 404],
+  reportPost: ["nao-existe", "Isto não está mais na Comunidade.", 404],
+  appealPost: ["comunidade-ja-contestou", "A equipe já recebeu este pedido.", 409],
 };
 export default conflicts;

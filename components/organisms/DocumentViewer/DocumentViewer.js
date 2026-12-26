@@ -10,12 +10,14 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
+import Pagination from "@/components/molecules/Pagination/Pagination";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import { notify } from "@/lib/notify";
 import { fileName, saveBlob, toPng } from "./save";
 import styles from "./DocumentViewer.module.css";
 
 const MAX = 4;
+const TABS = 3; // com mais partes, os nomes não cabem lado a lado
 const START = { z: 1, x: 0, y: 0, r: 0 };
 
 export default function DocumentViewer({ file, pages, name, details, status, children }) {
@@ -82,10 +84,13 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
     } catch { notify("Não foi possível baixar. Tente de novo."); }
   };
 
+  const turn = (i) => { setAt(i); setView(START); };
+
   return (
     <div className={styles.root}>
       <div className={styles.left}>
-        {pages?.length > 1 && <Segmented label="Partes do documento" options={pages.map((p, i) => ({ id: i, name: p.name }))} value={at} onChange={(i) => { setAt(i); setView(START); }} />}
+        {pages?.length > TABS && <div className={styles.turn}><Pagination label="Páginas do documento" page={at + 1} size={1} total={pages.length} onPage={(n) => turn(n - 1)} /></div>}
+        {pages?.length > 1 && pages.length <= TABS && <Segmented label="Partes do documento" options={pages.map((p, i) => ({ id: i, name: p.name }))} value={at} onChange={turn} />}
         {pdf ? url && <iframe className={styles.pdf} src={url} title={file.name} /> : (
           <div ref={stage} className={`${styles.stage} ${drag ? styles.drag : ""} ${view.z > 1 ? styles.near : ""}`} tabIndex={0} role="group" aria-label="Documento. Use mais e menos para aproximar e as setas para mover."
             onPointerDown={down} onPointerMove={slide} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} onDoubleClick={() => (view.z > 1 ? setView({ ...START, r: view.r }) : zoom(2.2))}>

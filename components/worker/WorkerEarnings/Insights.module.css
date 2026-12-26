@@ -1,8 +1,9 @@
 .screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .period { width: min(28rem, 100%); }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 24px clamp(28px, 4vw, 72px); padding: clamp(24px, 3vw, 48px); border-radius: 32px; background: var(--painel); color: var(--painel-u); animation: surge 560ms var(--ease-saida) backwards; }
+.lead { container-type: inline-size; min-width: 0; }
 .lead h2 { font-weight: 600; font-size: var(--text-body-lg); }
-.lead p { margin: 2px 0 6px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.75rem, 4vw, 5.5rem); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
+.lead p { margin: 2px 0 6px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: min(var(--s, clamp(2.75rem, 4vw, 5.5rem)), calc(175cqw / var(--n, 1))); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
 .hero dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 24px; }
 .hero dt { font-size: var(--text-caption); }
 .hero dd { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, 2.1vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
@@ -20,7 +21,7 @@
 @media (min-width: 1600px) { .screen, .cards { gap: 24px; } .days > div { grid-template-rows: 300px auto; } }
 @media (max-width: 899px) { .hero { grid-template-columns: minmax(0, 1fr); border-radius: 28px; } }
 @media (max-width: 560px) { .hero dl { display: grid; grid-template-columns: repeat(2, auto); } }
-@media (max-width: 360px) { .lead p { font-size: 2.25rem; } .hero dd { font-size: 1.25rem; } }
+@media (max-width: 360px) { .lead p { --s: 2.25rem; } .hero dd { font-size: 1.25rem; } .hero dl { grid-template-columns: minmax(0, 1fr); gap: 8px; } .hero dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; } }
 @keyframes surge { from { opacity: 0; transform: translateY(26px); } }
 @keyframes cresce { from { transform: scaleY(0); } }
 @keyframes cai { from { transform: translateY(-60px); opacity: 0; } }

@@ -17,17 +17,17 @@ import { classAt, saysClass } from "@/lib/classes";
 import { hoursUntil, role, ruleOf, spanText } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { termOf } from "@/lib/booking";
-import { DENIED } from "@/lib/rules";
+import { nameIn } from "@/lib/config/listas";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
+import { useConfig } from "@/services/config";
 import { answerDenied, answerExtra, ME, reportDenied, teamDecidesDenied, warnLate } from "@/services/missions";
+import { useRules } from "@/services/rules";
 import styles from "./StoreTalk.module.css";
 
-const LATE = [10, 20, 30, 45];
-const deniedName = (id) => DENIED.find(([d]) => d === id)?.[1] || "Outro motivo";
-
 function LateSheet({ mission, late, onClose }) {
-  const [min, setMin] = useState(LATE.includes(late) ? late : null);
+  const { DELAYS } = useRules().values;
+  const [min, setMin] = useState(DELAYS.includes(late) ? late : null);
   const [tried, setTried] = useState(false);
   const { run, status, problem } = useAction();
   const send = async (close) => {
@@ -40,9 +40,9 @@ function LateSheet({ mission, late, onClose }) {
         <>
           <p>{nameOf(mission)}. Começa {moment(mission, 0)}.</p>
           <div className={styles.field}><h3>Quanto tempo, mais ou menos?</h3>
-            <Chips label="Tempo de atraso" options={LATE.map((n) => [n, `${n} min`])} value={min} onChange={setMin} />
+            <Chips label="Tempo de atraso" options={DELAYS.map((n) => [n, `${n} min`])} value={min} onChange={setMin} />
             {tried && !min && <p className={styles.error} role="alert">Escolha um tempo.</p>}</div>
-          <p className={styles.soft}>O horário da missão não muda. Passando de {spanText(ruleOf(mission, "TOLERANCE"))} de atraso, o valor conta a partir do seu check-in.</p>
+          <p className={styles.soft}>O horário da missão não muda. {ruleOf(mission, "TOLERANCE") > 0 ? `Passando de ${spanText(ruleOf(mission, "TOLERANCE"))} de atraso, o` : "O"} valor conta a partir do seu check-in.</p>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full status={status} onClick={() => send(close)}>Avisar a loja</Button>
           {mission.company !== "modelo" && <p className={styles.soft}>Demonstração: esta loja é um exemplo e não recebe o aviso.</p>}
@@ -53,6 +53,7 @@ function LateSheet({ mission, late, onClose }) {
 }
 
 function DeniedSheet({ mission, onDenied, onClose }) {
+  const { motivos, limites } = useConfig();
   const [reason, setReason] = useState(null);
   const [text, setText] = useState("");
   const [tried, setTried] = useState(false);
@@ -68,9 +69,9 @@ function DeniedSheet({ mission, onDenied, onClose }) {
         <>
           <p>Conte agora, enquanto está na loja. Não conta como falta, e a missão sai das suas próximas.</p>
           <div className={styles.field}><h3>O que disseram?</h3>
-            <Chips label="Motivo" options={DENIED} value={reason} onChange={setReason} />
+            <Chips label="Motivo" options={motivos.entradaNegada} value={reason} onChange={setReason} />
             {tried && !reason && <p className={styles.error} role="alert">Escolha um motivo.</p>}</div>
-          <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={3} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} placeholder="Com quem você falou?" /></label>
+          <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={3} maxLength={limites.entradaNegada} value={text} onChange={(e) => setText(e.target.value)} placeholder="Com quem você falou?" /></label>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full status={status} onClick={() => send(close)}>Registrar</Button>
           <p className={styles.soft}>Está em perigo? Saia do local e use Emergência, no Início.</p>
@@ -83,7 +84,7 @@ function DeniedSheet({ mission, onDenied, onClose }) {
 /** Botões de aviso. O atraso abre quando o prazo para cancelar fecha; a entrada negada, com o check-in. */
 export function TellStore({ mission, me, onDenied }) {
   const [sheet, setSheet] = useState("");
-  const late = me.status === "confirmada" && !mission.canceled && hoursUntil(mission) <= termOf(me, "CANCEL_UNTIL") && leftOf(mission, me) > 0;
+  const late = me.status === "confirmada" && !mission.canceled && hoursUntil(mission) <= termOf(me, "CANCEL_UNTIL", mission.role) && leftOf(mission, me) > 0;
   if (!late && !sheet) return null;
   return (
     <div className={styles.tell}>
@@ -141,6 +142,7 @@ const DECIDED = {
 export function DeniedState({ mission, me }) {
   const { reason, text, stage = "loja" } = me.denied || {};
   const { decisao } = me.denied || {};
+  const { motivos, desligados } = useConfig();
   const [title, about] = decisao ? DECIDED[decisao.resultado] || DECIDED.falta : STAGE[stage] || STAGE.loja;
   const team = (ok) => () => { teamDecidesDenied(mission.id, ok); notify("A equipe decidiu."); };
   const reply = (ok) => () => { answerDenied(mission.id, ME, ok); notify(ok ? "A loja confirmou." : "O caso foi para revisão."); };
@@ -148,7 +150,7 @@ export function DeniedState({ mission, me }) {
     <section className={styles.denied}>
       <h3>Não deixaram você entrar</h3>
       <dl>
-        <div><dt>O que disseram</dt><dd>{deniedName(reason)}</dd></div>
+        <div><dt>O que disseram</dt><dd>{nameIn(motivos.entradaNegada, reason, desligados.entradaNegada, "Outro motivo")}</dd></div>
         {text && <div><dt>Você contou</dt><dd>{text}</dd></div>}
         {decisao?.motivo && <div><dt>Resposta da equipe</dt><dd>{decisao.motivo}</dd></div>}
       </dl>

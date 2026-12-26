@@ -5,8 +5,13 @@
 .mark circle { fill: var(--painel-ponto); animation: erra 1100ms cubic-bezier(0.4, 0, 0.5, 1) backwards; }
 .root h1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.5rem, 5.4vw, 7rem); letter-spacing: var(--display-tracking); line-height: 0.98; }
 .root p { margin: 18px 0 28px; max-width: 34ch; font-size: clamp(1.0625rem, 1.3vw, 1.625rem); }
-.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Dentro do aplicativo, o menu do lado tira largura: o título acompanha. */
+.inside h1 { font-size: clamp(2.5rem, 4.2vw, 6rem); }
+/* O botão de contorno usa as cores do painel: com as da página, some no tema claro. */
+.acts { --ink: var(--painel-u); --surface-2: color-mix(in srgb, var(--painel-u) 14%, transparent); display: flex; flex-wrap: wrap; gap: 12px; }
 @keyframes erra { 0% { transform: translate(-30px, -70px); } 38% { transform: translate(-30px, -31px); } 62% { transform: translate(-14px, -46px); } 82% { transform: translate(-6px, 0); } }
 @keyframes bate { 40% { transform: rotate(-5deg) scale(1.03, 0.95); } }
 @media (max-width: 760px) { .root { grid-template-columns: minmax(0, 1fr); align-content: center; } .mark { max-height: 30svh; } }
+/* No celular, dentro da área: cabe entre o convite de avisos e a barra de baixo, com os dois botões à vista. */
+@media (max-width: 760px) and (min-height: 501px) { .inside { min-height: calc(100svh - 300px); } .inside .mark { width: auto; height: 19svh; } }
 @media (max-width: 760px) and (max-height: 500px), (max-height: 420px) { .mark { max-height: 50svh; } }

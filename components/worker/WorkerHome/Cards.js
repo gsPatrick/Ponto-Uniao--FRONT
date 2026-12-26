@@ -9,8 +9,9 @@ import DayStrip from "@/components/molecules/DayStrip/DayStrip";
 import PayChart from "@/components/organisms/PayChart/PayChart";
 import { fullTime } from "@/components/worker/WorkerMission/say";
 import { ROLES, addDays, role, shortDate, weekday } from "@/lib/missions";
+import { fit } from "@/lib/themes";
 import { freeRoles } from "@/components/worker/WorkerProfile/sealData";
-import { grade } from "@/lib/worker";
+import { grade, settledOnly } from "@/lib/worker";
 import styles from "./Cards.module.css";
 
 const Money = ({ value, hidden }) => (hidden ? <span aria-label="Valor oculto">R$ •••</span> : <Counter value={value} />);
@@ -32,33 +33,6 @@ export const Shortcuts = ({ onSos }) => (
     { icon: "phone", name: "Emergência", text: "SAMU, Bombeiros e Polícia", onClick: onSos },
   ]} />
 );
-
-export function PixCard({ date, later = [], ready, waiting, plan, goal, hidden, onHide, onGoal }) {
-  const got = Math.min(1, plan.done / goal);
-  const next = Math.min(1 - got, plan.planned / goal);
-  const left = goal - plan.done - plan.planned;
-  return (
-    <section className={styles.money}>
-      <div>
-        <h2 className={styles.label}>Próximo Pix, {shortDate(date)}</h2>
-        <p className={`${styles.value} ${hidden ? styles.hidden : ""}`}><Money value={ready} hidden={hidden} /></p>
-        {waiting > 0 && !hidden && <p className={styles.soft}><Counter value={waiting} /> esperando a loja confirmar</p>}
-        {!hidden && later.map((l) => <p key={l.date} className={styles.soft}>Mais <Counter value={l.total} /> em {shortDate(l.date)}</p>)}
-      </div>
-      <div className={styles.goal}>
-        <p className={styles.goalTop}><strong>Meta da semana</strong><button type="button" onClick={onGoal}><Money value={goal} hidden={hidden} /><span className="sr-only">, mudar meta</span><Icon name="next" size={16} /></button></p>
-        <span className={styles.track} style={{ "--a": got, "--b": next }} aria-hidden="true"><i /><i /><b /></span>
-        <p className={styles.soft}>{hidden ? "Valores ocultos." : left > 0
-          ? <>Feito: <Counter value={plan.done} />. Reservado: <Counter value={plan.planned} />. Faltam <Counter value={left} />.</>
-          : plan.done >= goal ? "Meta batida. Boa!" : "Com as reservas, você chega na meta."}</p>
-      </div>
-      <div className={styles.links}>
-        <button type="button" onClick={onHide}>{hidden ? "Mostrar valores" : "Ocultar valores"}</button>
-        <Link href="/autonomo/ganhos">Ver ganhos</Link>
-      </div>
-    </section>
-  );
-}
 
 /** Sete dias. Dia com missão abre a missão; dia livre mostra as missões dele. */
 export function Week({ day, mine, jobsOn, picked, onMission, onDay }) {
@@ -97,10 +71,10 @@ export function Pays({ weeks, hidden }) {
   const week = weeks[at];
   return (
     <section className={styles.pays}>
-      <div>
+      <div className={styles.fits}>
         <h2 className={styles.title}>Seus repasses</h2>
-        <p>{week.empty ? `Sem Pix em ${shortDate(week.date)}` : week.next ? (week.total ? `Você recebe em ${shortDate(week.date)}` : `O próximo Pix sai em ${shortDate(week.date)}`) : `Você recebeu em ${shortDate(week.date)}`}</p>
-        <p className={styles.big}><Money value={week.total} hidden={hidden} /></p>
+        <p>{week.empty ? `Sem Pix em ${shortDate(week.date)}` : week.next ? (week.total ? `Você recebe em ${shortDate(week.date)}` : `Próximo Pix em ${shortDate(week.date)}`) : `Você recebeu em ${shortDate(week.date)}`}</p>
+        <p className={styles.big} style={fit(week.total)}><Money value={week.total} hidden={hidden} /></p>
       </div>
       <PayChart weeks={weeks} at={at} onAt={setAt} hidden={hidden} className={styles.chart} />
     </section>
@@ -140,16 +114,17 @@ export function Checklist({ title, full, steps }) {
 }
 
 export function Numbers({ data, hidden }) {
-  const { worker, paid } = data;
+  const { worker } = data, paid = settledOnly(data.paid);
   const open = freeRoles(data).length;
+  const got = paid.reduce((t, w) => t + w.items.reduce((x, i) => x + i.pay, 0), 0);
   return (
     <section className={styles.numbers}>
       <h2 className={styles.title}>Seu desempenho</h2>
       <dl className={styles.stats}>
         <div><dt>Nota das lojas</dt><dd>{grade(worker)}</dd></div>
-        <div><dt>Missões feitas</dt><dd>{worker.done}</dd></div>
+        <div><dt>Missões feitas</dt><dd>{worker.done.toLocaleString("pt-BR")}</dd></div>
         <div><dt>Funções liberadas</dt><dd>{open} <small>de {ROLES.length}</small></dd></div>
-        <div><dt>{paid.length ? `Últimos ${paid.length} repasses` : "Repasses recebidos"}</dt><dd><Money value={paid.reduce((t, w) => t + w.items.reduce((x, i) => x + i.pay, 0), 0)} hidden={hidden} /></dd></div>
+        <div><dt>{paid.length ? `Últimos ${paid.length} repasses` : "Repasses recebidos"}</dt><dd style={fit(got)}><Money value={got} hidden={hidden} /></dd></div>
       </dl>
     </section>
   );

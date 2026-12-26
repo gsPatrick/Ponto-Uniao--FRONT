@@ -10,9 +10,9 @@
 .mark { flex: 1 1 0; min-height: 0; width: 100%; max-height: 300px; padding: 0 var(--page-pad); overflow: visible; }
 .cup { fill: none; stroke: currentColor; stroke-width: 12; stroke-linecap: round; transform-origin: 32px 58px; }
 .dot { fill: var(--p); transform: translate(-46px, 20px); transition: transform var(--tempo-mola) var(--mola); }
-.copy { display: grid; gap: 10px; padding: 0 var(--page-pad); white-space: nowrap; transition: opacity 200ms; }
+.copy { display: grid; gap: 10px; width: max-content; max-width: 50vw; padding: 0 var(--page-pad); overflow-wrap: break-word; transition: opacity 200ms; }
 .title { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2rem, 3.6vw, 3.5rem); letter-spacing: -0.035em; line-height: 1; }
-.title svg { transition: transform var(--tempo-mola) var(--mola); }
+.title svg { flex-shrink: 0; transition: transform var(--tempo-mola) var(--mola); }
 .text { font-size: var(--text-body-lg); }
 
 .side:focus-visible { flex-grow: 1.5; }
@@ -40,7 +40,7 @@
   .gate { flex-direction: column; height: clamp(440px, 66svh, 620px); min-height: 0; }
   .side { min-height: 0; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 0; padding: 0; }
   .mark { flex: none; width: min(30vw, 170px); height: auto; max-height: none; margin-right: var(--page-pad); padding: 0; }
-  .copy { flex: 1 1 0; min-width: 0; white-space: normal; padding-right: 12px; }
+  .copy { flex: 1 1 0; width: auto; min-width: 0; max-width: none; padding-right: 12px; }
   .title { font-size: clamp(1.625rem, 7.4vw, 2.5rem); }
   .title svg { display: none; }
   .text { font-size: 1rem; }

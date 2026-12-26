@@ -17,7 +17,9 @@ import { dayName, dayShort, role, shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
 import { isSending } from "@/lib/worker";
+import { choices } from "@/lib/config/listas";
 import { act } from "@/services/act";
+import { useConfig } from "@/services/config";
 import { advance } from "@/services/missions";
 import { contestEarning, exportStatement, removeCost, saveCost } from "@/services/money";
 import { rulesNow, useRules } from "@/services/rules";
@@ -25,10 +27,11 @@ import { mask, pixName, untilText } from "./parts";
 import styles from "./Sheets.module.css";
 
 const HOLD = 700;
+const BIG = 100000; // daqui em diante, o valor não cabe em uma linha no celular com a letra grande
 const sum = (items) => items.reduce((t, i) => t + i.pay, 0);
 
-export function AdvanceSheet({ items, pix, next, onKey, onClose }) {
-  const [list] = useState(items); // quem já escolheu não vê a lista mudar no meio
+export function AdvanceSheet({ items, pix, next, back = "Voltar para Ganhos", onKey, onClose }) {
+  const [list] = useState(() => items.filter((i) => i.pay > 0)); // quem já escolheu não vê a lista mudar no meio. Sem valor, não há o que antecipar
   const [off, setOff] = useState([]);
   const [sent, setSent] = useState(null);
   const rules = useRules();
@@ -54,10 +57,10 @@ export function AdvanceSheet({ items, pix, next, onKey, onClose }) {
       {(close) => (
         <div className={styles.sent}>
           <BrandMark state="join" />
-          <p className={styles.value}>{brl(sum(sent.items) - sent.fee)}</p>
+          <p className={`${styles.value} ${sum(sent.items) >= BIG ? styles.long : ""}`}>{brl(sum(sent.items) - sent.fee)}</p>
           <p>Cai até {untilText(sent.until)}, na chave {pix}. Avisamos quando sair. O Pix de {shortDate(next)} fica sem este valor.</p>
           <p className={styles.note}>Demonstração: nenhum Pix foi enviado.</p>
-          <Button full onClick={close}>Voltar para Ganhos</Button>
+          <Button full onClick={close}>{back}</Button>
         </div>
       )}
     </Sheet>
@@ -96,7 +99,7 @@ export function ReceiptSheet({ pix, account, onContest, onClose }) {
     <Sheet title={pixName(pix)} onClose={onClose}>
       <div className={styles.head}>
         <p>{dayName(pix.date)}</p>
-        <p className={styles.value}>{brl(pix.total)}</p>
+        <p className={`${styles.value} ${pix.total >= BIG ? styles.long : ""}`}>{brl(pix.total)}</p>
         <BrandMark state={sending ? "loading" : "join"} />
       </div>
       {sending && <p role="status">Aguardando a nossa equipe enviar{pix.until ? `, até ${untilText(pix.until)}` : ""}. Se ele voltar, o valor vai para o próximo Pix e você recebe um aviso.</p>}
@@ -116,11 +119,11 @@ export function ReceiptSheet({ pix, account, onContest, onClose }) {
   );
 }
 
-const REASONS = ["Horas a menos", "Valor por hora errado", "Missão que falta", "Outro motivo"].map((r) => [r, r]);
 const FEW = 6;
 const same = (a, b) => (a.mission && b.mission ? a.mission === b.mission : a.date === b.date && a.role === b.role && a.place === b.place);
 /** pixes limita a escolha a um Pix quando a pessoa vem dos detalhes dele. asked: contestações já feitas; a que está em análise não se repete. */
 export function ContestSheet({ pixes, asked, onClose }) {
+  const { motivos: { ganho }, limites } = useConfig();
   const open = asked.filter((c) => (c.situacao || "analise") === "analise");
   const all0 = pixes.flatMap((p) => p.items.map((i, n) => ({ ...i, id: `${p.id}-${n}`, pix: p.id }))).filter((i) => !i.credito);
   const [works] = useState(() => all0.filter((i) => !open.some((c) => c.pix === i.pix && same(c.item, i))));
@@ -150,8 +153,8 @@ export function ContestSheet({ pixes, asked, onClose }) {
             ))}
             {!all && works.length > FEW && <button type="button" onClick={() => setAll(true)}>Ver todas ({works.length})</button>}
           </fieldset>
-          <div className={styles.field}><h3>O que aconteceu?</h3><Chips label="Motivo" options={REASONS} value={reason} onChange={setReason} /></div>
-          <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} /></label>
+          <div className={styles.field}><h3>O que aconteceu?</h3><Chips label="Motivo" options={ganho} value={reason} onChange={setReason} /></div>
+          <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={limites.contestacaoDoGanho} value={text} onChange={(e) => setText(e.target.value)} /></label>
           <div className={styles.foot}>
             <Problem problem={problem} onRetry={() => send(close)} />
             <Button full status={status} aria-disabled={!ready} onClick={() => send(close)}>Enviar</Button>
@@ -164,10 +167,10 @@ export function ContestSheet({ pixes, asked, onClose }) {
 }
 
 const OLDEST = "2000-01-01";
-const KINDS = ["Transporte", "Alimentação", "Uniforme", "Celular", "Outro"].map((k) => [k, k]);
 const number = (s) => Number(s.trim().replace(/^R\$\s*/, "").replace(/\.(?=\d{3})/g, "").replace(",", "."));
 export function CostSheet({ gasto, tipo, onClose }) {
-  const [kind, setKind] = useState(gasto?.tipo || tipo || "Transporte");
+  const { gastos } = useConfig().opcoes;
+  const [kind, setKind] = useState(gasto?.tipo || tipo || gastos[0][0]);
   const [value, setValue] = useState(gasto ? gasto.valor.toFixed(2).replace(".", ",") : "");
   const [day, setDay] = useState(gasto?.data || today());
   const [note, setNote] = useState(gasto?.nota || "");
@@ -194,7 +197,7 @@ export function CostSheet({ gasto, tipo, onClose }) {
       {(close) => (
         <form className={styles.form} noValidate onSubmit={(e) => { e.preventDefault(); drop.clear(); save(close); }}>
           <TextField label="Valor" inputMode="decimal" placeholder="0,00" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} state={okValue ? "ok" : tried ? "error" : "idle"} error="Escreva um valor, como 8,50." />
-          <div className={styles.field}><h3>Com o quê?</h3><Chips label="Tipo de gasto" options={KINDS} value={kind} onChange={setKind} /></div>
+          <div className={styles.field}><h3>Com o quê?</h3><Chips label="Tipo de gasto" options={choices(gastos, gasto?.tipo)} value={kind} onChange={setKind} /></div>
           <TextField label="Quando" type="date" min={OLDEST} max={today()} value={day} onChange={(e) => setDay(e.target.value)} state={okDay ? "idle" : "error"} error="Escolha hoje ou um dia que já passou." />
           <TextField label="Descrição, se quiser" maxLength={40} value={note} onChange={(e) => setNote(e.target.value)} hint="Por exemplo: ônibus de ida e volta." />
           <Problem problem={problem || drop.problem} onRetry={() => (problem ? save(close) : remove(close))} />

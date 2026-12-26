@@ -57,7 +57,7 @@ export default function ExtraDoc({ area }) {
           </div>
         </div>
       ) : ask.suporte ? (
-        <div className={styles.side}><Button full as={Link} href={`/${area}/configuracoes?topico=ajuda`}>Falar com o suporte</Button></div>
+        <div className={styles.only}><Button full as={Link} href={`/${area}/configuracoes?topico=ajuda`}>Falar com o suporte</Button></div>
       ) : (
         <form className={styles.side} noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
           {doc.photo ? <PhotoPick label={doc.name} hint={doc.hint} value={file} onPick={pick} camera="user" round missing={tried} />

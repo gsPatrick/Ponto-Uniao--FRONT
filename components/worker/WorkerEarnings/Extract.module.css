@@ -31,7 +31,7 @@
 .open .answer { grid-template-rows: 1fr; visibility: visible; }
 .answer p { overflow: hidden; }
 .open .answer p { padding-bottom: 16px; }
-@media (min-width: 1180px) { .screen { grid-template-columns: minmax(0, 1fr) clamp(21rem, 26vw, 34rem); } }
+@media (min-width: 1180px) { .screen > .main { align-self: start; } .screen { grid-template-columns: minmax(0, 1fr) clamp(21rem, 26vw, 34rem); } }
 @media (min-width: 1600px) { .screen, .side { gap: 24px; } }
 @media (max-width: 699px) {
   .main { border-radius: 28px; }

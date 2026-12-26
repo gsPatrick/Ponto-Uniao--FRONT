@@ -4,7 +4,7 @@
  * Na demonstração, tudo fica neste aparelho e passa de uma aba para a outra. Com a API, só este arquivo muda.
  *
  *   ação nova        const { version, values } = rulesNow();  guarde ruleVersion: version no registro
- *   já existe        rulesOf(x.ruleVersion).CANCEL_UNTIL      sem versão, vale a 1
+ *   já existe        rulesOf(x.ruleVersion, m.role).CANCEL_UNTIL      sem versão, vale a 1
  *   na tela          const { version, values, updatedAt } = useRules();
  *
  * Quem importa de lib/rules.js também vê o valor novo, desde que leia dentro da função.
@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from "react";
 import { applyRules, FIRST_RULES } from "@/lib/rules";
 import { applyRoles, FIRST_ROLES } from "@/lib/missions";
-import { checkRules, diffRules, RULE } from "@/lib/ruleList";
+import { checkRules, diffRules, forRole, RULE, ruleWarnings } from "@/lib/ruleList";
 
 const KEY = "ponto.regras";
 const WRONG = "errada123"; // a senha que mostra a recusa, a mesma da entrada do painel
@@ -50,7 +50,10 @@ export function startRules() {
 export const onRules = (fn) => { subs.add(fn); return () => subs.delete(fn); };
 
 export const rulesNow = () => last();
-export const rulesOf = (version = 1) => (all().find((v) => v.version === version) ?? FIRST).values;
+/** roleId: a função da missão. Ela pode ter regras próprias, que vencem as gerais. */
+export const rulesOf = (version = 1, roleId) => forRole((all().find((v) => v.version === version) ?? FIRST).values, roleId);
+/** As de agora para uma função: para a missão ou a reserva que vai nascer. */
+export const rulesFor = (roleId) => forRole(last().values, roleId);
 /** { version, values, updatedAt, reason, by }. Na primeira pintura, os valores iniciais. */
 const views = new WeakMap();
 const view = (v) => { if (!views.has(v)) views.set(v, { version: v.version, values: v.values, updatedAt: v.em, reason: v.motivo, by: v.por }); return views.get(v); };
@@ -69,10 +72,10 @@ export const rulesHistory = ({ rule, from, to } = {}) => all().slice(1).reverse(
 const day = (at) => new Date(at).toLocaleDateString("sv-SE");
 
 const join = (now, values) => ({ ...now, ...values, ...(values.PAY_TO && { PAY_TO: { ...now.PAY_TO, ...values.PAY_TO } }) });
-/** O que mudaria, sem salvar: { version, mudou, erro, needsPassword, meanwhile }. meanwhile: o que outra pessoa trocou desde `base`. */
+/** O que mudaria, sem salvar: { version, mudou, erro, warnings, needsPassword, meanwhile }. meanwhile: o que outra pessoa trocou desde `base`. */
 export function previewRules({ base, values }) {
   const now = last(), next = join(now.values, values), mudou = diffRules(now.values, next);
-  return { version: now.version, mudou: mudou.map((m) => ({ ...hide(m), name: RULE[m.regra]?.name, when: RULE[m.regra]?.when })), erro: checkRules(next, now.values), needsPassword: mudou.some((m) => m.regra === "PAY_TO"), meanwhile: base && base !== now.version ? diffRules(rulesOf(base), now.values).map(hide) : [] };
+  return { version: now.version, mudou: mudou.map((m) => ({ ...hide(m), name: RULE[m.regra]?.name, when: RULE[m.regra]?.when })), erro: checkRules(next, now.values), warnings: ruleWarnings(now.values, next), needsPassword: mudou.some((m) => m.regra === "PAY_TO"), meanwhile: base && base !== now.version ? diffRules(rulesOf(base), now.values).map(hide) : [] };
 }
 /**
  * Salva uma versão, mesmo mudando várias regras. values: só o que muda. base: a versão que a pessoa abriu. by: quem.
@@ -88,6 +91,9 @@ export async function publishRules({ base, values, reason = "", password = "", b
     if (meanwhile.length || (base && base !== version)) throw fail("regra-mudou", 409, "Outra pessoa trocou as regras enquanto você editava. Veja o que mudou e salve de novo.", { version, mudou: meanwhile });
     if (!mudou.length) throw fail("nada-mudou", 422, "Nenhuma regra mudou.");
     if (erro) throw fail("dado-invalido", 400, erro.text, { campo: erro.rule });
+    // Como na API: esperam o advogado e o contador. A primeira também espera o texto de quem trabalha.
+    if (values.FEE_FROM === "desconto_trabalhador" && last().values.FEE_FROM !== values.FEE_FROM) throw fail("nao-liberado", 422, "Descontar a taxa de quem trabalha ainda não está liberado.", { campo: "FEE_FROM" });
+    if (values.GATEWAY_FEE_BY === "empresa" && last().values.GATEWAY_FEE_BY !== values.GATEWAY_FEE_BY) throw fail("nao-liberado", 422, "Passar a tarifa para a empresa ainda não está liberado.", { campo: "GATEWAY_FEE_BY" });
     if (needsPassword && !password) throw fail("pede-senha", 422, "Para trocar os dados para receber, digite a sua senha.", { campo: "senha" });
     if (needsPassword && password === WRONG) throw fail("senha-incorreta", 422, "Senha incorreta.", { campo: "senha" });
     const next = join(last().values, values);

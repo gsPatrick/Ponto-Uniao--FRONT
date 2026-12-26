@@ -19,6 +19,8 @@ import { fullTime } from "@/components/worker/WorkerMission/say";
 import { count, dayName, parse, role, shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { horas, suspensao } from "@/lib/regras-texto/escrever";
+import { nameIn } from "@/lib/config/listas";
+import { useConfig } from "@/services/config";
 import { rulesOf } from "@/services/rules";
 import { earnings, issueOf, mineOf } from "@/lib/worker";
 import { act } from "@/services/act";
@@ -28,9 +30,8 @@ import Hero from "./Hero";
 import { janela } from "@/lib/regras-texto/escrever";
 import styles from "./WorkerPause.module.css";
 
-const REASONS = [["saude", "Problema de saúde"], ["transporte", "Transporte"], ["familia", "Emergência na família"], ["loja", "A loja me dispensou"], ["erro", "Eu fui trabalhar"], ["outro", "Outro motivo"]];
-
 function JustifySheet({ onClose }) {
+  const { motivos, limites } = useConfig();
   const [reason, setReason] = useState(null);
   const [text, setText] = useState("");
   const { run, status, problem } = useAction();
@@ -42,8 +43,8 @@ function JustifySheet({ onClose }) {
     <Sheet title="Justificar falta" onClose={onClose}>
       {(close) => (
         <>
-          <div className={styles.field}><h3>O que aconteceu?</h3><Chips label="Motivo" options={REASONS} value={reason} onChange={setReason} /></div>
-          <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} /></label>
+          <div className={styles.field}><h3>O que aconteceu?</h3><Chips label="Motivo" options={motivos.falta} value={reason} onChange={setReason} /></div>
+          <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={limites.justificativa} value={text} onChange={(e) => setText(e.target.value)} /></label>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full aria-disabled={!reason} status={status} onClick={() => send(close)}>Enviar</Button>
           <p className={styles.soft}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>
@@ -55,6 +56,7 @@ function JustifySheet({ onClose }) {
 
 export default function WorkerPause() {
   const data = useDemo();
+  const { motivos, desligados } = useConfig();
   const [asking, setAsking] = useState(false);
   const { run, status, problem } = useAction();
   useTick(); // termina na hora certa, com a tela parada
@@ -74,14 +76,14 @@ export default function WorkerPause() {
     );
   }
 
-  // As regras da reserva que causou a suspensão, e não as de agora.
-  const { ABSENCE_WINDOW, CANCEL_UNTIL, CONFIRM_UNTIL, PAUSE_DAYS, PAUSE_UNCONFIRMED } = pause.rules ?? rulesOf(pause.ruleVersion);
   const missed = data.missions.find((m) => m.id === pause.mission);
+  // As regras da reserva que causou a suspensão, e não as de agora.
+  const { ABSENCE_WINDOW, CANCEL_UNTIL, CONFIRM_UNTIL, PAUSE_DAYS, PAUSE_UNCONFIRMED } = pause.rules ?? rulesOf(pause.ruleVersion, missed?.role);
   const absent = pause.kind !== "sem-confirmar";
   const hours = pause.hours ?? Math.round((pauseEnd(pause) - parse(pause.on)) / 36e5);
   const tier = absent ? PAUSE_DAYS.indexOf(hours / 24) : -1; // qual linha da tabela vale agora
   const kept = mineOf(data.missions).filter(({ m, me }) => !m.canceled && !issueOf(m, me) && ["reservada", "confirmada", "presente"].includes(me.status)).length;
-  const reasonOf = (a) => REASONS.find(([id]) => id === a.reason)?.[1] || "Enviada";
+  const reasonOf = (a) => nameIn(motivos.falta, a.reason, desligados.falta, "Enviada");
   const appeal = pause.appeal && reasonOf(pause.appeal);
   const withdraw = async () => { if (await run(() => act("justify", justify, null))) notify("Justificativa retirada."); };
 

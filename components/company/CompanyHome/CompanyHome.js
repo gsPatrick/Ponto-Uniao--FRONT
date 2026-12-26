@@ -24,7 +24,8 @@ import { Checklist, QuickList } from "@/components/worker/WorkerHome/Cards";
 import { NoticesSheet, SosSheet } from "@/components/worker/WorkerHome/Sheets";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { ALL, byUnit, can, companyNotices, costMonths, isLive, monthCost, numbers, prepaid, roleOpen, seenBills, teamOf, toRate, unitsOf, walletOf } from "@/lib/company";
+import { canPublish } from "@/lib/blocked";
+import { ALL, byUnit, can, companyNotices, costMonths, isLive, limitOf, monthCost, numbers, prepaid, roleOpen, seenBills, teamOf, toRate, unitsOf, walletOf } from "@/lib/company";
 import { ROLES, addDays, monthKey, monthName } from "@/lib/missions";
 import { BILLING } from "@/lib/rules";
 import { brl } from "@/lib/themes";
@@ -54,6 +55,7 @@ export default function CompanyHome() {
 
   const may = (what) => can(settings, what);
   const [money, account, publish, hours, rate] = ["dinheiro", "conta", "publicar", "horas", "avaliar"].map(may);
+  const offers = canPublish(settings); // publish: o papel publica; offers: e nada na empresa impede agora
   const unidades = unitsOf(settings); // quem cuida de uma unidade só vê a dela
   const unit = unidades.some((u) => u.id === chosen) ? chosen : ALL;
   const every = visible(data.missions, settings);
@@ -69,13 +71,15 @@ export default function CompanyHome() {
   const mission = open && every.find((m) => m.id === open);
   const whole = monthCost(every, day);
   // O sino só leva o que a pessoa pode ver e resolver.
-  const news = companyNotices(every, { ...settings, faturas: settings.faturas && money, horas: settings.horas && hours, vagas: settings.vagas && publish }, bill, day)
-    .filter((x) => !x.mission || every.some((m) => m.id === x.mission));
+  const newsWith = (s) => companyNotices(every, s, bill, day).filter((x) => !x.mission || every.some((m) => m.id === x.mission));
+  const news = newsWith(settings);
   const fresh = news.filter((x) => !settings.lidos.includes(x.id)).map((x) => x.id);
-  const openNews = () => { setSheet({ id: "avisos", fresh }); save("lidos", news.map((x) => x.id)); };
+  // Com o sino desligado, a lista traz só os obrigatórios: eles se somam aos já lidos, para os outros não voltarem como novos.
+  const openNews = () => { setSheet({ id: "avisos", fresh }); const seen = news.map((x) => x.id); save("lidos", settings.canalApp ? seen : [...new Set([...settings.lidos, ...seen])]); };
+  const turnOn = () => { const ids = newsWith({ ...settings, canalApp: true }).map((x) => x.id); setSheet({ id: "avisos", fresh: ids.filter((id) => !settings.lidos.includes(id)) }); save("canalApp", true); save("lidos", ids); };
   const close = () => setSheet(null);
   const quick = [
-    publish ? { icon: "plus", name: "Publicar", text: "Uma missão nova", href: "/empresa/nova" } : { icon: "list", name: "Missões", text: "Equipe e valores", href: "/empresa/missoes" },
+    offers ? { icon: "plus", name: "Publicar", text: "Uma missão nova", href: "/empresa/nova" } : { icon: "list", name: "Missões", text: "Equipe e valores", href: "/empresa/missoes" },
     account ? { icon: "user", name: "Gestores", text: "Quem cuida de cada unidade", href: `${ACCOUNT}?aba=gestores` }
       : money ? { icon: "wallet", name: prepaid(settings) ? "Saldo" : "Faturas", text: "Valores e pagamentos", href: "/empresa/faturas" }
         : { icon: "clock", name: "Conferir", text: "Horas de quem trabalhou", href: "/empresa/missoes?aba=conferir" },
@@ -105,8 +109,8 @@ export default function CompanyHome() {
         )}
       </PageHead>
 
-      <div className={`${styles.home} ${view}`}>
-        <div className={styles.day}><CompanyDay missions={list} day={day} picked={picked} publish={publish} onDay={setPicked} onMission={setOpen} /></div>
+      <div className={`${styles.home} ${view} ${publish && !offers ? styles.still : ""}`}>
+        <div className={styles.day}><CompanyDay missions={list} day={day} picked={picked} publish={offers} onDay={setPicked} onMission={setOpen} /></div>
         <div className={styles.quick}><QuickList items={quick} /></div>
 
         <div className={styles.side}>
@@ -125,7 +129,7 @@ export default function CompanyHome() {
         <div className={styles.today}><Today team={team} onMission={setOpen} /></div>
         </div>
 
-        {publish && <section className={styles.roles}>
+        {offers && <section className={styles.roles}>
           <div className={styles.head}><h2>De quem você precisa?</h2><button type="button" onClick={() => setSheet({ id: "funcoes" })}>Ver todas<span className="sr-only"> as funções</span></button></div>
           <ul>
             {mainRoles(every).map((r) => (
@@ -143,7 +147,7 @@ export default function CompanyHome() {
               <p className={styles.value} style={fit(done)}><Counter value={done} /></p>
               <p className={styles.soft}>Mais <Counter value={booked} /> em missões reservadas.</p>
             </div>
-            {settings.limite !== "0" && <Limit limit={Number(settings.limite)} edit={account} {...whole} />}
+            {limitOf(settings) > 0 && <Limit limit={limitOf(settings)} edit={account} {...whole} />}
           </>}
           {/* Fatura antiga continua valendo, mesmo para quem passou a pagar antes. */}
           {bill && <Link href={`/empresa/faturas?fatura=${bill.id}`} className={styles.due}><span><strong>Fatura em aberto</strong>{monthName(monthKey(day, -bill.month))}</span><b>{brl(bill.total)}</b><Icon name="next" /></Link>}
@@ -171,7 +175,7 @@ export default function CompanyHome() {
         </aside>
       </div>
       {mission && <CompanyTeam key={mission.id} mission={mission} onClose={() => setOpen(null)} />}
-      {sheet?.id === "avisos" && <NoticesSheet area="empresa" list={news} fresh={sheet.fresh} onMission={(id) => { close(); setOpen(id); }} onClose={close} />}
+      {sheet?.id === "avisos" && <NoticesSheet area="empresa" list={news} fresh={sheet.fresh} onTurnOn={settings.canalApp ? undefined : turnOn} onMission={(id) => { close(); setOpen(id); }} onClose={close} />}
       {sheet?.id === "funcoes" && <RolesSheet onClose={close} />}
       {sheet?.id === "problema" && <SupportSheet kind="problema" onClose={close} />}
       {sheet?.id === "sos" && <SosSheet contact={false} onClose={close} />}

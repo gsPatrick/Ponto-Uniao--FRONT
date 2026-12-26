@@ -22,3 +22,8 @@
 @container (min-width: 760px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 980px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @keyframes surge { from { opacity: 0; transform: translateY(26px); } }
+.tabs { width: min(24rem, 100%); margin: -8px 0 22px; }
+/* Desligada no painel: a escolha feita continua à vista, sem parecer botão. */
+.react button:disabled { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+.react button:disabled[aria-pressed="true"] { background: var(--brand); }
+.cols > :only-child { grid-column: 1 / -1; }

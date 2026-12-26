@@ -23,6 +23,7 @@ import { has } from "@/components/molecules/Search/Search";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import CompanyTeam from "@/components/company/CompanyTeam/CompanyTeam";
 import TeamDetail, { costOf } from "@/components/company/CompanyTeam/TeamDetail";
+import { canPublish } from "@/lib/blocked";
 import { asks, costNow, covers, ended, endsAt, stateOf, urgent, visible } from "@/components/company/CompanyTeam/state";
 import useTask from "@/components/company/CompanyTeam/useTask";
 import { MissionHero } from "@/components/worker/MissionDetail/MissionDetail";
@@ -32,7 +33,7 @@ import useDemo from "@/hooks/useDemo";
 import useGlide from "@/hooks/useGlide";
 import useMedia from "@/hooks/useMedia";
 import useSettings from "@/hooks/useSettings";
-import { ALL, can, openSeats, plural, unitsOf } from "@/lib/company";
+import { ALL, can, openSeats, plural, prepaid, unitsOf } from "@/lib/company";
 import download from "@/lib/download";
 import { ROLES, addDays, count, dayShort, monthKey, monthName, role } from "@/lib/missions";
 import { explain } from "@/lib/problems";
@@ -62,7 +63,7 @@ export default function CompanyMissions() {
   const { missions, day: now } = useDemo();
   const [settings] = useSettings();
   const unidades = unitsOf(settings); // quem cuida de uma unidade só vê a dela
-  const publishes = can(settings, "publicar");
+  const publishes = canPublish(settings);
   const split = useMedia("(min-width: 1180px)");
   const params = useSearchParams(); // ?aba=conferir e ?missao=id abrem a tela já no ponto certo
   const [tab, setTab] = useState(TABS.includes(params.get("aba")) ? params.get("aba") : TABS[0]);
@@ -116,7 +117,7 @@ export default function CompanyMissions() {
   const missing = asked && !every.some((m) => m.id === asked);
   const publish = publishes && <Button as={Link} href="/empresa/nova">Publicar missão</Button>;
 
-  if (!every.length && !publishes) return <><PageHead title="Missões" /><Blank title="Nenhuma missão ainda." text="Quando o gerente ou o responsável publicar, você acompanha a equipe e os valores nesta tela." /></>;
+  if (!every.length && !publishes) return <><PageHead title="Missões" /><Blank title="Nenhuma missão ainda." text={can(settings, "publicar") ? "Quando der para publicar de novo, a equipe e os valores aparecem nesta tela." : "Quando o gerente ou o responsável publicar, você acompanha a equipe e os valores nesta tela."} /></>;
   if (!every.length) return (
     <>
       <PageHead title="Missões" />
@@ -160,7 +161,7 @@ export default function CompanyMissions() {
           <div className={styles.bar}>
             <div>
               <h2 aria-live="polite">{list.length ? count(list.length) : "Nenhuma missão"}{tab === "proximas" && day && ` em ${dayShort(day).toLowerCase()}`}</h2>
-              {list.length > 0 && <p>{tab === "proximas" ? `${taken.toLocaleString("pt-BR")} de ${seats.toLocaleString("pt-BR")} lugares ocupados. Até ${brl(cost)}.` : tab === "conferir" ? !can(settings, "horas") ? "Quem responde é o gerente ou o responsável." : settings.modo === "saldo" ? "As horas só são pagas depois da sua resposta." : "As horas só entram na fatura depois da sua resposta." : `${brl(cost)} pelo que foi trabalhado.`}</p>}
+              {list.length > 0 && <p>{tab === "proximas" ? `${taken.toLocaleString("pt-BR")} de ${seats.toLocaleString("pt-BR")} lugares ocupados. Até ${brl(cost)}.` : tab === "conferir" ? !can(settings, "horas") ? "Quem responde é o gerente ou o responsável." : prepaid(settings) ? "As horas só são pagas depois da sua resposta." : "As horas só entram na fatura depois da sua resposta." : `${brl(cost)} pelo que foi trabalhado.`}</p>}
             </div>
             {(tab === "proximas" ? day || next.length > 0 : tab === "encerradas") && <div className={`${styles.acts} ${tab === "encerradas" ? styles.past : ""}`}>
               {tab === "proximas" && day && <button type="button" className={grid.link} onClick={() => narrow(setDay)(null)}>Todos os dias</button>}

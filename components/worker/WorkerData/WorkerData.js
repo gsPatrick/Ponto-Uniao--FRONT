@@ -1,7 +1,8 @@
 "use client";
 /** Documentos e dados do autônomo: monta as listas; o desenho é do DataCenter. */
 import DataCenter from "@/components/app/DataCenter/DataCenter";
-import { DOCUMENTS } from "@/components/worker/WorkerProfile/content";
+import { useConfig } from "@/services/config";
+import { documentsOf } from "@/components/worker/WorkerProfile/content";
 import { mask, pixName } from "@/components/worker/WorkerEarnings/parts";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
@@ -14,7 +15,7 @@ import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
 import { acceptance, paper } from "@/lib/papers";
 import statement from "@/lib/statement";
 import { brl } from "@/lib/themes";
-import { isSending, ownCopy, received, settledOnly } from "@/lib/worker";
+import { isSending, ownCopy, payDay, received, settledOnly } from "@/lib/worker";
 import { getSnapshot } from "@/services/missions";
 
 const LAST = 3;
@@ -27,29 +28,30 @@ const SHARES = {
 export default function WorkerData() {
   const data = useDemo();
   const [s] = useSettings();
+  const { documentos } = useConfig();
   const name = s.apelido || data.worker.name;
   const pixes = received(data);
-  const sum = pixes.reduce((t, p) => t + p.total, 0);
   const line = (i) => [`${role(i.role).name}, ${i.place}, ${shortDate(i.date)}`, brl(i.pay)];
   // Comprovante e informe, só do que o banco confirmou.
   const sure = settledOnly(pixes);
-  const year = sure[0]?.date.slice(0, 4);
-  const mine = sure.filter((p) => p.date.startsWith(year));
-  const months = [...new Set(mine.map((p) => monthKey(p.date)))];
+  const sum = sure.reduce((t, p) => t + p.total, 0);
+  const year = sure.map(payDay).sort().at(-1)?.slice(0, 4);
+  const mine = sure.filter((p) => payDay(p).startsWith(year));
+  const months = [...new Set(mine.map((p) => monthKey(payDay(p))))];
   const yearSum = mine.reduce((t, p) => t + p.total, 0);
 
   const money = pixes.length ? [
-    { id: "extrato", icon: "wallet", name: "Extrato completo", text: `${count(pixes.length, "Pix", "Pix")}, ${brl(sum)}`, status: "Atualizado hoje", details: [["Repasses", String(pixes.length)], ["Total", brl(sum)]],
-      make: () => paper({ title: "Extrato de repasses", fields: [["Nome", name], ["Total", brl(sum)]], rows: pixes.map((p) => [`${pixName(p)} de ${shortDate(p.date)}, ${isSending(p) ? "aguardando o envio" : count(p.items.length)}`, brl(p.total)]) }),
-      extra: [{ name: "Baixar planilha", onClick: () => download("ponto-uniao-extrato.csv", `\ufeff${statement(pixes)}`, "text/csv;charset=utf-8") }] },
+    { id: "extrato", icon: "wallet", name: "Extrato completo", text: `${count(sure.length, "Pix", "Pix")}, ${brl(sum)}`, status: "Atualizado hoje", details: [["Repasses", String(sure.length)], ["Total", brl(sum)]],
+      make: () => paper({ kind: "extrato", fields: [["Nome", name], ["Total", brl(sum)]], rows: pixes.map((p) => [`${pixName(p)} de ${shortDate(p.date)}, ${isSending(p) ? "aguardando o envio" : count(p.items.length)}`, brl(p.total)]) }),
+      extra: [{ name: "Baixar planilha", onClick: () => download("ponto-uniao-extrato.csv", `\ufeff${statement(sure)}`, "text/csv;charset=utf-8") }] },
     ...(year ? [{ id: `informe-${year}`, icon: "calendar", name: `Informe de ${year}`, text: "Quanto você recebeu em cada mês", details: [["Ano", year], ["Total", brl(yearSum)]],
-      make: () => paper({ title: `Informe de ${year}`, fields: [["Nome", name], ["Total do ano", brl(yearSum)]], rows: months.map((m) => [monthName(m), brl(mine.filter((p) => monthKey(p.date) === m).reduce((t, p) => t + p.total, 0))]) }) }] : []),
-    ...sure.slice(0, LAST).map((p) => ({ id: `pix-${p.id}`, name: `Comprovante de ${shortDate(p.date)}`, text: `${count(p.items.length)}, ${brl(p.total)}`, status: "Pix enviado", details: [["Data", shortDate(p.date)], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(p.idBanco ? [["Código no banco", p.idBanco]] : [])],
-      make: () => paper({ title: "Comprovante de Pix", fields: [["Para", name], ["Data", shortDate(p.date)], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(p.idBanco ? [["Código no banco", p.idBanco]] : [])], rows: p.items.map(line) }) })),
+      make: () => paper({ kind: "informe", data: { ano: year }, fields: [["Nome", name], ["Total do ano", brl(yearSum)]], rows: months.map((m) => [monthName(m), brl(mine.filter((p) => monthKey(payDay(p)) === m).reduce((t, p) => t + p.total, 0))]) }) }] : []),
+    ...sure.slice(0, LAST).map((p) => ({ id: `pix-${p.id}`, name: `Comprovante de ${shortDate(p.date)}`, text: `${count(p.items.length)}, ${brl(p.total)}`, status: "Pix enviado", details: [["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(p.idBanco ? [["Código no banco", p.idBanco]] : [])],
+      make: () => paper({ kind: "pix", when: payDay(p), signed: p.papel, fields: [["Para", name], ["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(p.idBanco ? [["Código no banco", p.idBanco]] : [])], rows: p.items.map(line) }) })),
   ] : [];
 
   const groups = [
-    { title: "Enviados por você", items: DOCUMENTS.map((d) => ({ ...d, icon: d.id === "selfie" ? "user" : "doc" })) },
+    { title: "Enviados por você", items: documentsOf(documentos.autonomo, s.documentos) },
     { title: "Pagamentos", items: money, link: pixes.length > 0 && ["/autonomo/ganhos?aba=extrato", "Ver extrato"], empty: "Depois do primeiro Pix, os comprovantes, o extrato e o informe do ano ficam aqui." },
     { title: "Termos aceitos", items: LEGAL.map(([doc, href]) => ({ id: `aceite-${href.slice(1)}`, icon: "check", name: doc.title, text: `Versão ${LEGAL_VERSION}, aceita no cadastro`, status: "Aceito no cadastro", details: [["Versão", LEGAL_VERSION], ["Conta", name]], make: () => acceptance(doc, name), extra: [{ name: "Ler o texto completo", href }] })) },
   ];

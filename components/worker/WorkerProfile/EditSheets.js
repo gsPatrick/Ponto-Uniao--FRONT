@@ -128,7 +128,7 @@ function Contact({ item, settings, onClose }) {
     close();
   };
   return (
-    <Sheet title={mail ? "Trocar e-mail" : "Trocar celular"} onClose={onClose}>
+    <Sheet title={`${settings[item.id] ? "Trocar" : "Adicionar"} ${mail ? "e-mail" : "celular"}`} onClose={onClose}>
       {(close) => (sent ? (
         <form className={styles.form} noValidate onSubmit={(e) => { e.preventDefault(); confirm(close); }}>
           <p className={styles.wrap}>Enviamos um código para <strong>{to}</strong>. {mail ? "O e-mail só muda depois dele." : "Ele vai para o seu e-mail, e o celular só muda depois dele."}</p>
@@ -142,7 +142,7 @@ function Contact({ item, settings, onClose }) {
         </form>
       ) : (
         <form className={styles.form} noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
-          <p className={styles.wrap}>Hoje é <strong>{settings[item.id] || "não informado"}</strong>.</p>
+          {settings[item.id] && <p className={styles.wrap}>Hoje é <strong>{settings[item.id]}</strong>.</p>}
           <TextField label={kind.label} type={kind.type} inputMode={kind.type} autoComplete={kind.complete} autoCapitalize="none" maxLength={kind.max} value={value} onChange={(e) => { setValue(mail ? e.target.value : maskPhone(e.target.value)); ask.clear(); }}
             state={badField || (tried && !ok) ? "error" : ok ? "ok" : "idle"} error={badField || kind.ask} />
           <PasswordField label="Sua senha" name="password" autoComplete="current-password" value={senha} onChange={(e) => { setSenha(e.target.value); ask.clear(); }} hint="A mesma que você usa para entrar." state={badPass || (tried && !senha) ? "error" : "idle"} error={badPass || "Digite a sua senha."} />

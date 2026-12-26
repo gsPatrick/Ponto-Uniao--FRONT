@@ -7,9 +7,11 @@ import { useEffect, useRef } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import useInstall from "@/hooks/useInstall";
+import { SITE } from "@/lib/siteTexts";
+import { linksOf } from "@/components/site/links";
 import styles from "./SiteMenu.module.css";
 
-const LINKS = [["/#trabalhar", "Para trabalhar"], ["/#empresas", "Para empresas"], ["/#escala", "Escala 5x2"], ["/#como-funciona", "Como funciona"], ["/#funcoes", "Funções"], ["/#duvidas", "Dúvidas"]];
+const LINKS = linksOf(["trabalhar", "empresas", "escala", "como", "funcoes", "duvidas"]);
 
 export default function SiteMenu({ open, onClose }) {
   const panel = useRef(null);
@@ -46,8 +48,8 @@ export default function SiteMenu({ open, onClose }) {
         {LINKS.map(([href, name], i) => <a key={href} href={href} style={{ "--i": i }} onClick={onClose}>{name}</a>)}
       </nav>
       <div className={styles.actions} style={{ "--i": LINKS.length }}>
-        <Button status={status} doneLabel="Instalado" onClick={start}><Icon name="download" />Baixar o aplicativo</Button>
-        <Button variant="quiet" className={styles.enter} href="/entrar">Entrar</Button>
+        <Button status={status} doneLabel="Instalado" onClick={start}><Icon name="download" />{SITE.botoes.baixar}</Button>
+        <Button variant="quiet" className={styles.enter} href="/entrar">{SITE.menu.entrar}</Button>
       </div>
     </div>
   );

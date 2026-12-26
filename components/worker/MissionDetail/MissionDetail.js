@@ -17,7 +17,7 @@ import siteRoles from "@/components/site/SiteRoles/roles";
 import Problem from "@/components/app/Problem/Problem";
 import { SupportSheet } from "@/components/app/Settings/Sheets";
 import HideSheet, { showStore } from "@/components/worker/HideStore/HideStore";
-import Insurance from "@/components/worker/Insurance/Insurance";
+import Insurance, { covered } from "@/components/worker/Insurance/Insurance";
 import MissionNeeds from "@/components/worker/MissionNeeds/MissionNeeds";
 import MissionReceipt from "@/components/worker/MissionReceipt/MissionReceipt";
 import StoreRating from "@/components/worker/StoreRating/StoreRating";
@@ -34,11 +34,11 @@ import download from "@/lib/download";
 import { agreed, confirmOpens, dayName, dayShort, hoursUntil, km, pay, role, ruleOf, shortDate, spanText, time } from "@/lib/missions";
 import { lostTerm, notOpenYet, opensText, rowLimit, rowText, termOf } from "@/lib/booking";
 import { notify } from "@/lib/notify";
-import { perkName } from "@/lib/rules";
+import { perkNames } from "@/lib/perks";
 import { rulesNow } from "@/services/rules";
 import { horas } from "@/lib/regras-texto/escrever";
 import { classAt, saysClass } from "@/lib/classes";
-import { brl } from "@/lib/themes";
+import { brl, fit } from "@/lib/themes";
 import { available, clashOf, earned, isHidden, lowRating, missingCourses, missingSeal, needsMe, pixOf, qualifies, reviewOf } from "@/lib/worker";
 import { act } from "@/services/act";
 import { cancelReservation, confirmPresence, ME, pauseOf, reserve, when } from "@/services/missions";
@@ -71,7 +71,7 @@ export function MissionHero({ mission, total, text }) {
   const about = missed ? "Valor que estava combinado" : `${spanText(value / mission.rate)}, ${brl(mission.rate)} por hora${mission.bonus > 0 ? `. Já com adicional de ${mission.bonus}%` : ""}`;
   return (
   <div className={styles.hero}>
-    <p className={styles.pay}><Counter value={value} duration={500} /><span>{text || about}</span></p>
+    <p className={styles.pay} style={fit(value)}><Counter value={value} duration={500} /><span>{text || about}</span></p>
     <RoleArt role={mission.role} className={styles.art} />
   </div>
   );
@@ -136,7 +136,7 @@ function ConfirmPresence({ mission, me }) {
   const confirm = async () => { if (await run(() => act("confirmPresence", confirmPresence, mission.id))) notify("Presença confirmada. A loja já sabe."); };
   return (
     <>
-      <p className={styles.remind}>Confirme até {moment(mission, -termOf(me, "CONFIRM_UNTIL"))}. Sem isso, você perde o lugar{unconfirmedText(me)}. Não conta como falta.</p>
+      <p className={styles.remind}>Confirme até {moment(mission, -termOf(me, "CONFIRM_UNTIL", mission.role))}. Sem isso, você perde o lugar{unconfirmedText(mission, me)}. Não conta como falta.</p>
       <Problem problem={problem} onRetry={confirm} />
       <Button full status={status} onClick={confirm}>Confirmar presença</Button>
     </>
@@ -164,7 +164,7 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
   const left = hoursUntil(mission);
   const clash = !mine && clashOf(mission, missions);
   const lesson = !mine && classAt(mission, settings.turmas);
-  const term = (key) => termOf(mine, key); // as da reserva; sem reserva, as de agora
+  const term = (key) => termOf(mine, key, mission.role); // as da reserva; sem reserva, as de agora
   const checkin = ruleOf(mission, "CHECKIN_FROM");
   const [seen, setSeen] = useState(() => rulesNow().version); // a regra que a pessoa leu nesta tela
   const late = left < term("CANCEL_UNTIL");
@@ -201,7 +201,7 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
     <ul className={styles.facts}>
       <li><Icon name="clock" /><span>{dayName(mission.date)}, {fullTime(mission)}</span></li>
       <li><Icon name="pin" /><span>{mission.place}{mission.unit && `, ${mission.unit}`}{mission.address && <><br />{mission.address}</>}<br />{km(mission.km)}</span></li>
-      {mission.perks?.length > 0 && <li><Icon name="gift" /><span>A loja oferece: {mission.perks.map(perkName).join(", ")}</span></li>}
+      {mission.perks?.length > 0 && <li><Icon name="gift" /><span>A loja oferece: {perkNames(mission).join(", ")}</span></li>}
     </ul>
   );
   // Com problema, a tela mostra só o que resolve: sem outras missões nem passo a passo.
@@ -226,7 +226,7 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
       {!over && !mine && <MissionNeeds mission={mission} data={data} />}
       <div className={styles.about}>
         <h3>{over ? "Sobre a missão" : "O que você vai fazer"}</h3>
-        <p>{siteRoles.find((s) => s.id === r.id)?.text}</p>
+        <p>{r.text || siteRoles.find((s) => s.id === r.id)?.text}</p>
         {mission.notes && <p>{mission.notes}</p>}
       </div>
 
@@ -236,7 +236,7 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
         {active && <button type="button" onClick={() => download(`missao-${mission.date}.ics`, missionIcs(mission), "text/calendar;charset=utf-8")}><Icon name="calendar" />Pôr na agenda</button>}
         {!over && <a href={mapUrl(mission)} target="_blank" rel="noopener"><Icon name="pin" /><span>Como chegar<span className="sr-only"> (abre o mapa em outra aba)</span></span></a>}
         {mine && <button type="button" onClick={() => setSheet("problema")}><Icon name="help" />Relatar problema</button>}
-        {mine && !mission.canceled && mine.status !== "falta" && <button type="button" onClick={() => setSheet("seguro")}><Icon name="shield" />Seguro de acidentes</button>}
+        {mine && !mission.canceled && mine.status !== "falta" && covered(mission) && <button type="button" onClick={() => setSheet("seguro")}><Icon name="shield" />Seguro de acidentes</button>}
         {(!mine || over) && (hiddenStore
           ? <button type="button" onClick={() => showStore(mission)}><Icon name="eye" />Voltar a ver a loja</button>
           : <button type="button" onClick={() => setSheet("loja")}><Icon name="block" />Não ver esta loja</button>)}

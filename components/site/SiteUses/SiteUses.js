@@ -8,33 +8,29 @@
  */
 import { useState } from "react";
 import useReveal from "@/hooks/useReveal";
+import { useLive } from "@/lib/regras-agora";
+import { needsText } from "@/lib/siteRules";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteUses.module.css";
+
+const { titulo, situacoes, ganhos } = SITE.quando;
 
 const WEEKS = 4;
 const all = (...days) => Array.from({ length: WEEKS }, (_, w) => days.map((d) => w * 7 + d)).flat();
-const USES = [
-  { id: "pico", name: "Pico de movimento", text: "Fim de semana, começo do mês e datas especiais.", days: all(4, 5, 6) },
-  { id: "projeto", name: "Projeto com data", text: "Inventário, inauguração ou mudança de layout.", days: [15, 16, 17] },
-  { id: "imprevisto", name: "Imprevisto", text: "Chegou mais mercadoria e a loja precisa de apoio hoje.", days: [9] },
-  { id: "repete", name: "Demanda que se repete", text: "Publique quantas precisar. Cada missão é aceita à parte, por quem estiver livre.", days: all(1, 3) },
-];
-const GAINS = [
-  ["Cadastro conferido", "Documento e selfie passam por análise antes da primeira reserva."],
-  ["Requisitos por missão", "Peça treinamento ou nota mínima quando a função exigir."],
-  ["Presença registrada", "Check-in e check-out por QR Code, na sua loja."],
-  ["Custo à vista", "O valor das pessoas, a taxa e o total aparecem antes de publicar."],
-  ["Lugar que reabre", "Alguém cancelou ou não confirmou a presença? A missão volta para a lista."],
-  ["Várias lojas, uma conta", "Cada unidade pode ter o próprio gestor."],
-];
+/** Os dias que cada situação acende. */
+const LIT = { pico: all(4, 5, 6), projeto: [15, 16, 17], imprevisto: [9], repete: all(1, 3) };
+/** Quatro ficam dois a dois: em três colunas, sobraria um sozinho. */
+const colsOf = (n) => (n === 4 ? 2 : Math.min(n, 3));
 
 export default function SiteUses() {
   const [section, seen] = useReveal("0px 0px -35% 0px");
   const [index, setIndex] = useState(0);
-  const { days } = USES[index];
+  const now = situacoes[index], days = LIT[now.id];
+  const needs = needsText(useLive()), gains = ganhos.map((g) => (g.regra ? { ...g, texto: needs } : g)).filter((g) => g.texto);
 
   return (
     <section ref={section} id="quando-usar" className={`${styles.section} ${seen ? "" : styles.wait}`}>
-      <h2 className={styles.title}>Chame reforço no dia em que faz falta.</h2>
+      <h2 className={styles.title}>{titulo}</h2>
 
       <div className={styles.pick}>
       <div className={styles.month} aria-hidden="true">
@@ -46,20 +42,20 @@ export default function SiteUses() {
       </div>
 
       <ul className={styles.list}>
-        {USES.map((u, i) => (
+        {situacoes.map((u, i) => (
           <li key={u.id}>
-            <button type="button" className={`${styles.use} ${i === index ? styles.active : ""}`} aria-pressed={i === index}
+            <button type="button" className={`${styles.use} ${u === now ? styles.active : ""}`} aria-pressed={u === now}
               onClick={() => setIndex(i)} onFocus={() => setIndex(i)} onPointerEnter={(e) => e.pointerType === "mouse" && setIndex(i)}>
-              <span className={styles.name}>{u.name}</span>
-              <span className={styles.about}>{u.text}</span>
+              <span className={styles.name}>{u.nome}</span>
+              <span className={styles.about}>{u.texto}</span>
             </button>
           </li>
         ))}
       </ul>
       </div>
 
-      <dl className={styles.gains}>
-        {GAINS.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+      <dl className={styles.gains} style={{ "--cols": colsOf(gains.length) }}>
+        {gains.map((g) => <div key={g.nome}><dt>{g.nome}</dt><dd>{g.texto}</dd></div>)}
       </dl>
     </section>
   );

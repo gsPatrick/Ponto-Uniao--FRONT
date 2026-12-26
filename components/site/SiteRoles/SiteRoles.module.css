@@ -16,10 +16,11 @@
 .list > li { display: grid; align-items: center; }
 .list > .rider { position: absolute; left: 0; top: 0; width: 50%; height: calc(100% / var(--rows)); transform: translate(calc(var(--col) * 100%), calc(var(--row) * 100%)); transition: transform var(--tempo-mola) var(--mola); pointer-events: none; }
 .rider > span { width: clamp(16px, 1.5vw, 24px); aspect-ratio: 1; border-radius: 99px; background: var(--accent); animation: estica 420ms var(--ease-saida); }
-.name { display: block; width: 100%; padding: 0.24em 0; text-align: left; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, min(2.1vw, 4.6svh), 3rem); letter-spacing: -0.035em; line-height: 1.12; color: color-mix(in srgb, var(--ink) 58%, var(--surface-2)); transition: color var(--tempo-entrada); }
+/* --passo: quanto o nome anda para dar lugar ao ponto. Fica reservado à direita, para o nome comprido não sair da coluna. */
+.name { --passo: clamp(28px, 2.4vw, 40px); display: block; width: 100%; padding: 0.24em var(--passo) 0.24em 0; text-align: left; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, min(2.1vw, 4.6svh), 3rem); letter-spacing: -0.035em; line-height: 1.12; color: color-mix(in srgb, var(--ink) 58%, var(--surface-2)); transition: color var(--tempo-entrada); }
 .name > span { display: block; transition: transform var(--tempo-mola) var(--mola); }
 .active { color: var(--ink); }
-.active > span { transform: translateX(clamp(28px, 2.4vw, 40px)); }
+.active > span { transform: translateX(var(--passo)); }
 .note { padding-right: 12px; font-size: var(--text-caption); line-height: 1.3; color: var(--ink-soft); text-wrap: pretty; }
 
 /* Chegada */

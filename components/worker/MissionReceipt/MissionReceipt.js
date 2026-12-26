@@ -19,7 +19,9 @@ function timesOf(me) {
 
 const DECIDED = { pessoa: "Valeu o horário que você informou.", loja: "Valeu o horário da loja.", outro: "Valeu outro horário, conferido pela equipe." };
 /** Em que ponto está o dinheiro. pix vem de pixOf. */
-function moneyText(me, { paidOn, early, held } = {}) {
+function moneyText(me, { paidOn, sending, early, held, back } = {}) {
+  if (sending) return `O Pix de ${shortDate(paidOn)} está aguardando o envio.`;
+  if (back) return `Uma parte do Pix de ${shortDate(paidOn)} voltou: ${brl(back)} estão no seu saldo e vão no próximo.`;
   if (paidOn) return early ? `Você recebeu antes, em ${shortDate(paidOn)}.` : `Você recebeu no Pix de ${shortDate(paidOn)}.`;
   if (held) return "Este valor está em análise e ainda não entra no Pix. O motivo está em Ganhos.";
   return me.hoursOk ? "A loja já confirmou. O valor entra no próximo Pix." : "A loja ainda vai confirmar este horário.";
@@ -37,7 +39,7 @@ export default function MissionReceipt({ mission: m, me, pix }) {
       <dl>
         {from && <div><dt>Entrada</dt><dd>{from}</dd></div>}
         {to && <div><dt>Saída</dt><dd>{to}</dd></div>}
-        <div><dt>Tempo que conta</dt><dd>{spanText(hours)}</dd></div>
+        <div><dt>Tempo que conta</dt><dd>{hours > 0 ? spanText(hours) : "0 min"}</dd></div>
         <div><dt>{me.hoursOk ? "Valor confirmado" : "Valor"}</dt><dd className={styles.value}>{brl(value)}</dd></div>
       </dl>
       {less && <p>O combinado era {spanText(all)}, {brl(all * m.rate)}. O valor segue os minutos trabalhados.</p>}

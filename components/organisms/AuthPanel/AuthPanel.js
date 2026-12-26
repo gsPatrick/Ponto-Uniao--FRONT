@@ -12,17 +12,9 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import ThemeToggle from "@/components/atoms/ThemeToggle/ThemeToggle";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./AuthPanel.module.css";
 
-const COPY = {
-  inicio: "Seu lugar está aqui.",
-  entrar: "Tem lugar para você hoje.",
-  cadastro: "Seu ponto começa aqui.",
-  esqueci: "Perdeu? A gente acha.",
-  codigo: "Seis números e pronto.",
-  nova: "Senha nova, mesmo lugar.",
-  sucesso: "Ponto no lugar.",
-};
 /** Áreas que já existem. */
 const AREA = { autonomo: "Abrir minha área", empresa: "Abrir minha área", cadastro: "Completar cadastro", "cadastro/empresa": "Completar cadastro" };
 const START = { esqueci: [-46, 38], cadastro: [-40, 24], nova: [-42, 4] };
@@ -36,6 +28,7 @@ function dotAt(view, p) {
 export default function AuthPanel({ view, progress, joined, failed, lean, theme, onTheme, message, onRestart, onEnter, area, onLeave, bare = false, out = false }) {
   const [x, y] = joined ? [0, 0] : dotAt(view, progress);
   const end = view === "sucesso";
+  const copy = SITE.entrada[view];
   return (
     <aside className={`${styles.panel} ${styles[view]} ${joined ? styles.joined : ""} ${bare ? styles.bare : ""} ${out ? styles.out : ""}`} aria-label="Ponto União">
       <div className={styles.top}>
@@ -53,7 +46,7 @@ export default function AuthPanel({ view, progress, joined, failed, lean, theme,
       </svg>
       <div className={styles.copy}>
         <p key={view} className={styles.title} tabIndex={end ? -1 : undefined} ref={end ? (el) => el?.focus({ preventScroll: true }) : undefined}>
-          {COPY[view].split(" ").map((w, i) => <span key={i} style={{ "--d": `${180 + i * 60}ms` }}>{w} </span>)}
+          {copy.split(" ").map((w, i) => <span key={i} style={{ "--d": `${180 + i * 60}ms` }}>{w} </span>)}
         </p>
         {end && (
           <div className={styles.end}>

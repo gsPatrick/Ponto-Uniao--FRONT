@@ -7,7 +7,7 @@ import { useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
-import { hourText, spanText, toHours } from "@/lib/missions";
+import { dayShort, hourText, spanText, toHours } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
@@ -21,7 +21,7 @@ const NEXT = [
   ["O valor entra no Pix", "Se os horários forem diferentes, você decide se aceita ou pede revisão."],
 ];
 const STEP = { loja: 1, outro: 1, revisao: 2 };
-const range = (from, to) => `${hourText(toHours(from))} às ${hourText(toHours(to))}`;
+const range = (from, to, outDay) => `${hourText(toHours(from))} às ${hourText(toHours(to))}${outDay ? `, ${dayShort(outDay).toLowerCase()}` : ""}`;
 
 export default function WorkerIssue({ mission: m, issue, onAct, onDone }) {
   const [asking, setAsking] = useState(false);
@@ -55,8 +55,8 @@ export default function WorkerIssue({ mission: m, issue, onAct, onDone }) {
         {steps.map((s, i) => <li key={s} aria-current={i === STEP[stage] ? "step" : undefined} className={i <= STEP[stage] ? styles.past : ""}>{s}</li>)}
       </ol>
       <dl className={styles.facts}>
-        <div><dt>{logged || issue.auto ? "Ficou registrado" : "Você informou"}</dt><dd>{range(issue.from, issue.to)}</dd></div>
-        {offer && <div className={styles.offer}><dt>A loja informou</dt><dd>{range(offer.from || issue.from, offer.to)}</dd></div>}
+        <div><dt>{logged || issue.auto ? "Ficou registrado" : "Você informou"}</dt><dd>{range(issue.from, issue.to, issue.outDay)}</dd></div>
+        {offer && <div className={styles.offer}><dt>A loja informou</dt><dd>{range(offer.from || issue.from, offer.to, offer.outDay)}</dd></div>}
         {!logged && <div><dt>Motivo</dt><dd>{reasonName(issue.reason)}</dd></div>}
         {!logged && issue.text && !issue.auto && <div><dt>Você contou</dt><dd>{issue.text}</dd></div>}
         {(offer?.text || (logged && issue.text)) && <div><dt>A loja escreveu</dt><dd>{offer?.text || issue.text}</dd></div>}

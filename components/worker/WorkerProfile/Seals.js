@@ -27,7 +27,6 @@ export default function Seals({ data }) {
           </li>
         ))}
       </ul>
-      <p className={styles.note}>Critérios de exemplo. A regra oficial ainda será definida.</p>
     </div>
   );
 }

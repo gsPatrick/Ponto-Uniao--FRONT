@@ -9,7 +9,7 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import { saveCopy } from "@/components/app/DataCenter/copy";
 import Talk from "@/components/app/Support/Talk";
-import { STAGES, isOpen, ticketsOf } from "@/components/app/Support/tickets";
+import { isOpen, ticketsOf } from "@/components/app/Support/tickets";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
@@ -26,10 +26,12 @@ import { act } from "@/services/act";
 import { useRules } from "@/services/rules";
 import styles from "./Disabled.module.css";
 import { REVIEW } from "./review";
+import { useConfig } from "@/services/config";
 
 const MIN = 10;
 
 function ReviewSheet({ onClose }) {
+  const max = useConfig().limites.mensagemDoSuporte;
   const id = useId();
   const [, , store] = useSettings();
   const { run, status, problem } = useAction();
@@ -42,7 +44,7 @@ function ReviewSheet({ onClose }) {
       {(close) => (
         <form className={styles.form} onSubmit={(e) => { e.preventDefault(); send(close); }}>
           <label htmlFor={id}>Por que a conta deve voltar?</label>
-          <textarea id={id} rows={6} maxLength={800} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea id={id} rows={6} maxLength={max} value={text} onChange={(e) => setText(e.target.value)} />
           <Problem problem={problem} onRetry={() => send(close)} onRefresh={close} />
           <Button full type="submit" status={status} disabled={!ready} className={ready ? "" : styles.off}>Enviar</Button>
           <p className={styles.soft}>{ready ? "Demonstração: o pedido fica salvo aqui, mas ninguém recebe ainda." : `Escreva pelo menos ${MIN} letras.`}</p>
@@ -97,6 +99,7 @@ export default function Disabled({ area, onLeave }) {
   const { BILLING } = useRules().values;
   const data = useDemo();
   const [settings, , store] = useSettings();
+  const { suporte } = useConfig();
   const [sheet, setSheet] = useState("");
   const company = area === "empresa";
   const owes = company && (BILLING || shownBills(data.company.invoices, data.day).length > 0); // dívida antiga aparece mesmo com a fatura desligada
@@ -121,7 +124,7 @@ export default function Disabled({ area, onLeave }) {
         {!company ? <Receive data={data} /> : <>{owes && <Owe data={data} settings={settings} />}{!BILLING && <Left data={data} settings={settings} />}</>}
         <section className={styles.card}>
           <h2>{answered ? "A equipe respondeu" : review ? "Revisão pedida" : past ? "Revisão encerrada" : "Não concorda?"}</h2>
-          <p>{answered ? "Leia a resposta. Se ainda não concorda, continue na mesma conversa." : review ? `${STAGES[review.stage]}. A conversa fica guardada.` : past && owner ? "Se surgiu algo novo, você pode pedir outra." : owner ? "Conte o que aconteceu e peça que uma pessoa da equipe reveja a decisão." : "Só o Responsável pela conta pode pedir a revisão."}</p>
+          <p>{answered ? "Leia a resposta. Se ainda não concorda, continue na mesma conversa." : review ? `${suporte.situacoes[review.stage]}. A conversa fica guardada.` : past && owner ? "Se surgiu algo novo, você pode pedir outra." : owner ? "Conte o que aconteceu e peça que uma pessoa da equipe reveja a decisão." : "Só o Responsável pela conta pode pedir a revisão."}</p>
           {owner && <div className={styles.foot}>{review ? <Button full variant="secondary" onClick={() => setSheet(review.key)}>Abrir conversa</Button> : <Button full variant="secondary" onClick={() => setSheet(REVIEW)}>{past ? "Pedir outra revisão" : "Pedir revisão"}</Button>}
             {past && <button type="button" className={styles.link} onClick={() => setSheet(past.key)}>Ver a última conversa</button>}</div>}
         </section>

@@ -23,11 +23,13 @@ function stateOf(r, data) {
   return seal ? { id: "especial", text: `Pede a conquista ${sealName(seal)}` } : { id: "livre", text: "Liberada" };
 }
 
-const WAYS = [{ id: "online", name: "Online" }, { id: "presencial", name: "Presenciais" }];
-export default function Courses({ data, settings, onSheet }) {
+const WAYS = [{ id: "online", name: "Online", part: "cursos" }, { id: "presencial", name: "Presenciais", part: "turmas" }];
+export default function Courses({ data, settings, parts, onSheet }) {
   const { carteira } = settings;
   const { trainings } = data.worker;
-  const [way, setWay] = useState("online");
+  const ways = WAYS.filter((w) => parts[w.part]);
+  const [picked, setWay] = useState("online");
+  const way = ways.some((w) => w.id === picked) ? picked : ways[0]?.id;
   const proven = (id) => !!carteira?.liberadas.includes(id);
   const inClass = (id) => trainings.includes(id) && doneInClass(settings, id);
   const [all, setAll] = useState(false); // no celular, a lista começa curta
@@ -40,12 +42,13 @@ export default function Courses({ data, settings, onSheet }) {
   return (
     <div className={styles.screen}>
       <section className={styles.hero}>
-        <div><h2>{free} de {ROLES.length} funções liberadas</h2><p>{free === ROLES.length ? "Você pode reservar missões de qualquer função." : "Faça um curso ou ganhe uma conquista para abrir as que faltam."}</p></div>
+        <div><h2>{free} de {ROLES.length} funções liberadas</h2><p>{free === ROLES.length ? "Você pode reservar missões de qualquer função." : parts.cursos ? "Faça um curso ou ganhe uma conquista para abrir as que faltam." : "Ganhe uma conquista para abrir as que faltam."}</p></div>
         <span className={styles.marks} aria-hidden="true">{ROLES.map((r, i) => <BrandMark key={`${r.id}${i < free}`} state={i < free ? "join" : "empty"} />)}</span>
       </section>
-      <WorkCard card={carteira} trainings={trainings} onOpen={() => onSheet({ id: "carteira" })} />
-      <div className={styles.ways}><Segmented label="Tipo de curso" options={WAYS} value={way} onChange={setWay} /></div>
-      {way === "presencial" ? <Classes data={data} settings={settings} /> : <>
+      {(parts.cursos || carteira) && <WorkCard card={carteira} trainings={trainings} onOpen={() => onSheet({ id: "carteira" })} />}
+      {ways.length > 1 && <div className={styles.ways}><Segmented label="Tipo de curso" options={ways} value={way} onChange={setWay} /></div>}
+      {way === "presencial" && <Classes data={data} settings={settings} />}
+      {way === "online" && <>
       <h2 className={styles.title}>Funções</h2>
       <ul id="funcoes" className={`${styles.roles} ${all ? "" : styles.few}`}>
         {ROLES.map((r) => {

@@ -1,9 +1,10 @@
-/** As dúvidas com os números das regras de agora. O texto fica em lib/regras-texto/textos/duvidas.js, igual ao da API. */
 import { fill } from "@/lib/regras-agora";
+import { duvidasDe } from "@/lib/regras-texto/frases";
 import QUESTIONS from "@/lib/regras-texto/textos/duvidas";
+import * as rules from "@/lib/rules";
 
-/** Lido a cada tela: regra trocada no painel aparece sem recarregar. */
+/** As dúvidas do painel, com as regras de agora. Pergunta sobre parte desligada sai inteira. */
 export default {
-  get trabalhar() { return fill(QUESTIONS.trabalhar); },
-  get empresa() { return fill(QUESTIONS.empresa, true); },
+  get trabalhar() { return fill(duvidasDe(QUESTIONS.trabalhar, rules)); },
+  get empresa() { return fill(duvidasDe(QUESTIONS.empresa, rules), true); },
 };

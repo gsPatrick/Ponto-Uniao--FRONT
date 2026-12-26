@@ -11,13 +11,13 @@ import useSettings from "@/hooks/useSettings";
 import { ACCEPT, fileError, fileSize } from "@/lib/file";
 import { shortDate, today } from "@/lib/missions";
 import samples from "@/lib/samples";
+import { docNow, STATE } from "@/components/app/ExtraDoc/docs";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
 import styles from "./DocumentSheet.module.css";
 
-export const STATE = { ok: "Aprovado", analise: "Em análise", falta: "Opcional, ainda não enviado" };
 /** O que muda ao trocar um documento que já vale. Quem lê precisa saber antes de escolher o arquivo. */
 export const SWAP = {
   autonomo: "Este documento já foi aprovado. O novo volta para análise e, até a resposta, você não faz reserva nova em missão que pede este documento. As reservas que você já tem continuam.",
@@ -31,6 +31,7 @@ export default function DocumentSheet({ item, name, onClose }) {
   const { area } = useShell();
   const [settings, , store] = useSettings();
   const { run, status, problem } = useAction();
+  const asked = settings.docPedido?.doc === item.id ? settings.docPedido : null; // a equipe pediu este
   const last = useRef(null); // para tentar de novo sem escolher outra vez
   const [state, setState] = useState(item.state);
   const [sent, setSent] = useState(() => files.get(item.id));
@@ -45,7 +46,7 @@ export default function DocumentSheet({ item, name, onClose }) {
     if (bad) return;
     last.current = f;
     const { [item.id]: _, ...refused } = store.get().recusados;
-    const save = () => mustSave(store.save({ documentos: { ...store.get().documentos, [item.id]: "analise" }, recusados: refused, ...(state === "ok" && { trocados: { ...store.get().trocados, [item.id]: today() } }) }));
+    const save = () => mustSave(store.save({ documentos: { ...store.get().documentos, [item.id]: "analise" }, recusados: refused, ...(asked && { docPedido: { ...asked, situacao: "analise", recusado: false, arquivo: f.name || "Foto", enviado: today() } }), ...(state === "ok" && { trocados: { ...store.get().trocados, [item.id]: today() } }) }));
     if (!(await run(() => act(state === "falta" ? "sendDocument" : "replaceDocument", save, f)))) return;
     files.set(item.id, f);
     setSent(f);
@@ -53,7 +54,7 @@ export default function DocumentSheet({ item, name, onClose }) {
     setAsking(false);
   };
   const shows = state === "ok" || sent;
-  const blocked = settings.docPedido?.suporte && settings.docPedido.doc === item.id; // só a equipe resolve
+  const blocked = asked?.suporte; // só a equipe resolve
   const why = state === "ok" && settings.recusados[item.id]; // a troca não serviu, e o de antes voltou a valer
   return (
     <Sheet title={item.name} wide={!!shows} onClose={onClose}>
@@ -72,8 +73,8 @@ export default function DocumentSheet({ item, name, onClose }) {
         </DocumentViewer>
       ) : (
         <>
-          <div className={styles.doc}><BrandMark key={state} state={state === "analise" ? "loading" : "empty"} /><p>{blocked ? "Não aceito" : STATE[state]}</p></div>
-          <p>{blocked ? settings.docPedido.motivo : item.text}</p>
+          <div className={styles.doc}><BrandMark key={state} state={state === "analise" ? "loading" : "empty"} /><p>{state === "falta" ? docNow(item.id, state, asked).text : STATE[state]}</p></div>
+          <p>{state === "falta" && asked ? asked.motivo : item.text}</p>
           <Problem problem={problem} onRetry={() => send(last.current)} />
           {blocked ? <Button full as={Link} href={`/${area}/configuracoes?topico=ajuda`}>Falar com o suporte</Button> : <Button full status={status} onClick={() => input.current.click()}>{state === "falta" ? "Enviar documento" : "Enviar outro"}</Button>}
           {error && <p role="alert" className={styles.error}>{error}</p>}

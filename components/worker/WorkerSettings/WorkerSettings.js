@@ -10,7 +10,8 @@ import useSettings from "@/hooks/useSettings";
 import { notify } from "@/lib/notify";
 import { issueOf, mineOf } from "@/lib/worker";
 import { demoHold, demoIssue, demoPause, endPause, pauseOf, releaseHold, resetDemo, startEmpty, startFew, unconfirmed } from "@/services/missions";
-import { PERSON } from "@/services/settings";
+import { demoMany } from "@/services/many";
+import { getSettings, PERSON } from "@/services/settings";
 
 const TOPS = { avisos: Notices };
 
@@ -19,12 +20,12 @@ export default function WorkerSettings() {
   const data = useDemo();
   const [settings, , store] = useSettings();
   const person = settings.apelido || PERSON;
-  const go = (run) => () => { run(); router.push("/autonomo"); };
+  const go = (run) => () => { demoMany(false); run(getSettings().apelido || PERSON); router.push("/autonomo"); };
   const holds = (data.holds || []).filter((h) => h.stage !== "liberado");
   const forgot = mineOf(data.missions).some(({ m, me }) => ["sem-saida", "sem-entrada"].includes(m.id) && issueOf(m, me));
   const starts = [
-    { id: "nova", name: "Conta nova", text: "Recém-aprovada, sem histórico.", run: go(() => startEmpty(person)) },
-    { id: "pouco", name: "Primeira semana", text: "Uma missão feita, uma nota e um Pix.", run: go(() => startFew(person)) },
+    { id: "nova", name: "Conta nova", text: "Recém-aprovada, sem histórico.", run: go(startEmpty) },
+    { id: "pouco", name: "Primeira semana", text: "Uma missão feita, uma nota e um Pix.", run: go(startFew) },
   ];
   const cases = [
     { id: "suspender", name: "Reservas suspensas", text: "O que acontece depois de uma falta.", on: !!pauseOf(data) && !unconfirmed(data), set: (on) => (on ? demoPause() : endPause()), href: "/autonomo/pausa" },

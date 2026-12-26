@@ -3,6 +3,7 @@
  * só este arquivo muda. Todas as telas leem o mesmo lugar.
  */
 import { VERSAO } from "@/lib/regras-texto/textos/meta"; // a conta de exemplo já aceitou o texto de agora
+import { onConfig } from "@/services/config";
 import { onRules } from "@/services/rules";
 
 const KEY = "ajustes";
@@ -27,7 +28,7 @@ export const DEFAULTS = {
   gastos: [], reserva: "0", contestados: [],
   // Avisos. lidos guarda os que a pessoa já viu.
   lidos: [],
-  perto: true, lembrete: true, pagamentos: true, novidades: false,
+  perto: true, lembrete: true, pagamentos: true, comunidade: true, novidades: false,
   canalApp: true, canalCelular: false, pushDepois: 0, vibrar: true, numero: true, canalEmail: true, canalWhats: false, silencio: false, silencioDe: "22", silencioAte: "7", antes: "3",
   // Privacidade
   localizacao: "uso", fotoLojas: true, melhorar: false, economia: false,
@@ -68,15 +69,15 @@ const COMPANY = {
   nota: 0, notaTexto: "", chamados: [], novidades: false, documentos: {}, trocados: {}, recusados: {}, pedidos: [],
   // modelos de missão: { id, roleId, unit, start, hours, seats, notes, contact }
   modelos: [],
-  // quem: o gestor que está usando a conta. modo: "fatura" ou "saldo". conta: "ativa", "bloqueada" ou "desativada". contaOrigem: quem bloqueou, "divida" ou "equipe". bloqueioGuardado: o bloqueio que volta quando a desativada for reativada.
-  quem: "g1", modo: "fatura", conta: "ativa", contaMotivo: "", contaOrigem: "", bloqueioGuardado: null, docPedido: null, aceite: VERSAO, aceites: [],
+  // quem: o gestor que está usando a conta. modo: "fatura" ou "saldo". conta: "ativa", "bloqueada" ou "desativada". contaOrigem: quem bloqueou, "divida" ou "equipe". bloqueadoEm: a hora do bloqueio, que escolhe o texto. bloqueioGuardado: o bloqueio que volta quando a desativada for reativada.
+  quem: "g1", modo: "fatura", conta: "ativa", contaMotivo: "", contaOrigem: "", bloqueadoEm: "", bloqueioGuardado: null, docPedido: null, aceite: VERSAO, aceites: [],
   verificacao: false, // a equipe confere um documento: não dá para publicar. Vem do servidor.
   semProcuracao: null, // { estado, texto }: quem usa a conta tem procuração, e ela não vale agora. Vem do servidor.
   encerramentoPedidoEm: "", // dia e hora do pedido para encerrar a empresa; vazio, não há pedido
   termos: null, impedida: false, appMinimo: "",
-  desde: "", procuracao: false, // dia da aprovação; se quem abriu a conta enviou procuração
+  desde: "", procuracao: false, enviados: null, // dia da aprovação; se quem abriu a conta enviou procuração; os documentos que mandou no cadastro
 };
-const COMPANY_DATA = [...SAFE, "nome", "razao", "cnpj", "telefone", "email", "segmento", "sobre", "foto", "fotoBase", "fotoCorte", "unidades", "gestores", "emailFatura", "pedido", "lidos", "chamados", "documentos", "trocados", "recusados", "pedidos", "modelos", "contestadas", "desde", "procuracao", "quem", "modo", "conta", "contaMotivo", "contaOrigem", "bloqueioGuardado", "verificacao", "semProcuracao", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "encerramentoPedidoEm"];
+const COMPANY_DATA = [...SAFE, "nome", "razao", "cnpj", "telefone", "email", "segmento", "sobre", "foto", "fotoBase", "fotoCorte", "unidades", "gestores", "emailFatura", "pedido", "lidos", "chamados", "documentos", "trocados", "recusados", "pedidos", "modelos", "contestadas", "desde", "procuracao", "enviados", "quem", "modo", "conta", "contaMotivo", "contaOrigem", "bloqueadoEm", "bloqueioGuardado", "verificacao", "semProcuracao", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "encerramentoPedidoEm"];
 
 /** Um lugar de configurações neste aparelho. `mine` são os dados que "Restaurar" mantém. */
 function makeStore(key, defaults, mine) {
@@ -87,7 +88,7 @@ function makeStore(key, defaults, mine) {
   const onStorage = (e) => { if (e.key === key) { state = load(); tell(); } };
   const get = () => (state ??= load());
   // Regra trocada no painel: a tela aberta desenha de novo, com os mesmos dados.
-  onRules(() => { if (state) { state = { ...state }; tell(); } });
+  for (const ligar of [onRules, onConfig]) ligar(() => { if (state) { state = { ...state }; tell(); } });
   /** Devolve false, sem mudar nada, se o aparelho não tiver espaço. */
   const save = (patch) => {
     const next = { ...get(), ...patch };

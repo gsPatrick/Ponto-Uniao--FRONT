@@ -8,10 +8,13 @@
  */
 import { VERSION } from "@/components/app/OldApp/version";
 import { inApp } from "@/lib/apps";
-import { WHATSAPP } from "@/lib/contact";
+import { existe, temCanal } from "@/lib/config/avisos";
+import { contactsOf } from "@/lib/contact";
 
 const HOURS = Array.from({ length: 24 }, (_, h) => [String(h), `${h}h`]);
 
+/** O que a pessoa não consegue tirar do sino. */
+const MUST = "Os de segurança, dinheiro e dados pessoais aparecem sempre.";
 const TOPICS = [
   { id: "seguranca", note: "Demonstração: as escolhas ficam salvas neste aparelho, mas só terão efeito com o sistema real.", section: "Conta", name: "Segurança", icon: "lock", text: "Rosto, digital, senha e aparelhos", words: ["Face ID", "Touch ID", "Biometria", "Entrar com rosto ou digital"], groups: [
     { title: "Acesso", items: [
@@ -26,9 +29,8 @@ const TOPICS = [
   ] },
   { id: "avisos", section: "Preferências", name: "Avisos", icon: "bell", text: "O que, onde e quando receber", groups: [
     { title: "Onde receber", items: [
-      { t: "switch", id: "canalApp", name: "No sino do Início" },
+      { t: "switch", id: "canalApp", name: "No sino do Início", text: MUST },
       { t: "switch", id: "canalEmail", name: "E-mail" },
-      { t: "switch", id: "canalWhats", name: "WhatsApp" },
       { t: "switch", id: "comprovante", name: "Comprovante por e-mail", text: "Um resumo a cada repasse." },
     ] },
     { title: "Quando receber", items: [
@@ -37,7 +39,7 @@ const TOPICS = [
       { t: "choice", id: "silencioDe", name: "Começa às", options: HOURS, show: "silencio" },
       { t: "choice", id: "silencioAte", name: "Termina às", options: HOURS, show: "silencio" },
     ] },
-  ], words: ["Notificações", "Push", "Avisos neste aparelho"], note: "Os avisos no aparelho já saem sozinhos, com os dados deste aparelho. Demonstração: e-mail e WhatsApp entram com o sistema." },
+  ], words: ["Notificações", "Push", "Avisos neste aparelho"], note: "Os avisos no aparelho já saem sozinhos, com os dados deste aparelho. Demonstração: o e-mail entra com o sistema." },
   { id: "aplicativo", section: "Preferências", name: "Aplicativo", icon: "download", text: "Instalação, internet e permissões", words: ["Instalar", "Baixar o aplicativo", "Atualização", "Versão nova"], groups: [
     { title: "Sem internet", items: [
       { t: "live", id: "conexao", name: "Conexão" },
@@ -101,7 +103,6 @@ const TOPICS = [
       { t: "link", id: "regras", name: "Regras", text: "Reserva, presença, falta e pagamento.", href: "/autonomo/regras", label: "Ver" },
       { t: "link", id: "duvidas", name: "Dúvidas frequentes", text: "Pagamento, cancelamento e cadastro.", href: "/#duvidas", label: "Ver", out: true },
       { t: "action", id: "suporte", name: "Falar com o suporte", text: "Conte o que aconteceu.", label: "Escrever" },
-      { t: "action", id: "whats", name: "WhatsApp", text: WHATSAPP.number ? "Abre a conversa em outra aba." : `${WHATSAPP.sample}, número de exemplo.`, label: "Abrir" },
     ] },
   ] },
   { id: "sobre", section: "Suporte", name: "Sobre", icon: "info", text: "Versão, novidades e avaliação", groups: [
@@ -114,6 +115,17 @@ const TOPICS = [
   ] },
 ];
 export default TOPICS;
+/** Em Ajuda, depois do suporte do aplicativo, os contatos que a equipe preencheu. Sem nenhum, só o suporte. */
+export const withContacts = (topics, c) => topics.map((t) => (t.id !== "ajuda" ? t : { ...t, groups: t.groups.map((g) => ({ ...g, items: [
+  ...g.items, ...contactsOf(c).map((x) => ({ t: "link", ...x })),
+  ...[["horario", "Horário de atendimento"], ["endereco", "Endereço"]].filter(([id]) => c[id]).map(([id, name]) => ({ t: "text", id, name, text: c[id] })),
+] })) }));
+
+const CANAL = { canalApp: "sino", canalEmail: "email" };
+/** Em Avisos, só os canais e as escolhas que a equipe deixou ligados. O que sai da tela sai também da busca. */
+export const withNotices = (topics, avisos, area) => topics.map((t) => (t.id !== "avisos" ? t : { ...t,
+  ...(t.extra && { extra: t.extra.filter(([id]) => existe(avisos, area, id)) }),
+  groups: t.groups.map((g) => ({ ...g, items: g.items.filter((i) => (CANAL[i.id] ? avisos[area].canais.includes(CANAL[i.id]) : i.id === "comprovante" ? temCanal(avisos, area, "pagamentos", "email") : i.id === "antes" ? existe(avisos, area, "lembrete") : true)) })).filter((g) => g.items.length) }));
 
 /** Opções que só fazem sentido onde o aparelho deixa. As outras nem aparecem. */
 const CAN = {

@@ -2,3 +2,5 @@
 .search svg { position: absolute; left: 18px; pointer-events: none; }
 .search input { width: 100%; height: 56px; padding: 0 16px 0 50px; border: 0; border-radius: 99px; background: var(--surface); font-size: 1rem; }
 .search input::placeholder { color: var(--ink-soft); opacity: 1; }
+/* O fundo das outras buscas em cartão, com uma linha que separa o campo do cartão nos dois temas. */
+.inside input { background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--ink-soft); }

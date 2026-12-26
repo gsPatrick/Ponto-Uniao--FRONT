@@ -59,6 +59,8 @@
 .remind { padding: 16px 18px; border-radius: var(--radius-sm); background: var(--surface-2); }
 .edit { display: grid; gap: 16px; animation: abre 360ms var(--ease-saida); }
 .field { display: grid; gap: 10px; }
+/* A etiqueta tem a cor do cartão aberto: sem isto, a escolha parece um texto solto. */
+.open [role="group"] button[aria-pressed="false"] { background: var(--surface); }
 .field textarea { width: 100%; min-height: 104px; padding: 14px 18px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: transparent; color: inherit; font: 400 1rem/1.5 var(--font-body); resize: vertical; }
 .field textarea::placeholder { color: var(--ink-soft); opacity: 1; }
 @keyframes cai { from { opacity: 0; transform: translateY(-18px); } }

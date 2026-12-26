@@ -46,8 +46,8 @@ export function Today({ team, onMission }) {
 export function Units({ units, picked, edit, onPick }) {
   return (
     <section className={styles.card}>
-      <div className={styles.head}><h2>Suas unidades</h2>{edit && <Link href={`${ACCOUNT}unidades`}>Editar</Link>}</div>
-      <p className={styles.soft}>Lugares ocupados nos próximos 7 dias.</p>
+      <div className={styles.head}><h2>Suas unidades</h2>{edit && <Link href={`${ACCOUNT}unidades`}>{units.length ? "Editar" : "Cadastrar unidade"}</Link>}</div>
+      <p className={styles.soft}>{units.length ? "Lugares ocupados nos próximos 7 dias." : "Nenhuma unidade cadastrada. É o endereço que a pessoa recebe ao reservar."}</p>
       <Paged items={units} size={FEW} label="Páginas de unidades">{(part) => <ul className={styles.units}>
         {part.map((u) => (
           <li key={u.id}><button type="button" aria-pressed={picked === u.id} onClick={() => onPick(u.id)}>
@@ -94,9 +94,11 @@ export function Rate({ queue }) {
 
 /** Quanto do limite do mês já foi: trabalhado e reservado. */
 export function Limit({ limit, done, booked, edit }) {
-  const a = Math.min(1, done / limit);
-  const b = Math.min(1 - a, booked / limit);
   const left = limit - done - booked;
+  // Passou: a barra inteira é o gasto, e o vermelho começa onde o limite acabou ou onde começam as reservas.
+  const full = Math.max(limit, done + booked);
+  const a = Math.min(done, limit) / full;
+  const b = left < 0 ? 1 - a : booked / full;
   return (
     <div className={styles.limit}>
       <p className={styles.line}><strong>Limite do mês</strong>{edit ? <Link href={`${ACCOUNT}cobranca`}>{brl(limit)}<span className="sr-only">, mudar limite</span><Icon name="next" size={16} /></Link> : <b>{brl(limit)}</b>}</p>

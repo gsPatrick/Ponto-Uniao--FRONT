@@ -41,6 +41,7 @@
 .now { --x: 7%; --y: 13.5%; --l: 86%; --c: 38%; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--u) * 3.6); border-radius: calc(var(--u) * 5); background: var(--painel); color: var(--on-brand); }
 .mark { --mark-cup: var(--painel-u); --mark-dot: var(--painel-ponto); display: block; align-self: center; font-size: calc(var(--u) * 19); line-height: 0; }
 .role { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: calc(var(--u) * 5.2); letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+.role > span { min-width: 0; margin-block: -0.2em; padding-block: 0.2em; overflow: hidden; text-overflow: ellipsis; }
 .role b { font: inherit; color: var(--accent); }
 .tile { display: grid; place-items: center; border-radius: calc(var(--u) * 4); background: var(--surface); --mark-cup: color-mix(in srgb, var(--ink) 30%, transparent); font-size: calc(var(--u) * 9); line-height: 0; }
 .t0 { --x: 7%; --y: 53.5%; --l: 41.5%; --c: 15%; }

@@ -13,12 +13,17 @@ import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import useReveal from "@/hooks/useReveal";
-import { role as roleOf } from "@/lib/missions";
+import { useLive } from "@/lib/regras-agora";
+import { companyText, fitHours, period, shown } from "@/lib/siteRules";
 import { brl } from "@/lib/themes";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteCompany.module.css";
+
+const { empresas: t, botoes } = SITE;
 
 const ROLES = ["caixa", "reposicao", "estoque"];
 const HOURS = 4;
+const PEOPLE = 6;
 const SEND = 1100;
 const FIRST = 700;
 const EACH = 620;
@@ -38,9 +43,11 @@ function Stepper({ label, value, text, min, max, onChange, less, more }) {
 
 export default function SiteCompany() {
   const [section, seen] = useReveal();
-  const [role, setRole] = useState("caixa");
-  const [start, setStart] = useState(14);
-  const [people, setPeople] = useState(4);
+  const rules = useLive(), roles = shown(rules, ROLES), hours = fitHours(rules, HOURS), latest = Math.max(6, Math.floor(24 - hours)), most = Math.min(PEOPLE, rules.SEATS_MAX);
+  const [picked, setRole] = useState("caixa");
+  const role = roles.find((r) => r.id === picked) ?? roles[0];
+  const [from, setStart] = useState(14), start = Math.min(from, latest);
+  const [crew, setPeople] = useState(4), people = Math.min(crew, most);
   const [step, setStep] = useState("editando");
   const [filled, setFilled] = useState(0);
   const card = useRef(null);
@@ -48,9 +55,9 @@ export default function SiteCompany() {
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   useEffect(() => clear, []);
 
-  const pay = roleOf(role).rate * HOURS * people; // sem a taxa nem o total: esta página também é lida por quem trabalha
+  const pay = role.rate * hours * people; // sem a taxa nem o total: esta página também é lida por quem trabalha
   const full = step === "completa";
-  const time = `${start}h às ${start + HOURS}h`;
+  const time = period(start, hours);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
   // O botão some quando a equipe fecha; o foco do teclado fica no cartão.
   const keepFocus = () => { if (card.current?.contains(document.activeElement)) card.current.focus({ preventScroll: true }); };
@@ -72,8 +79,8 @@ export default function SiteCompany() {
   return (
     <section ref={section} id="empresas" className={`${styles.section} ${seen ? "" : styles.wait}`}>
       <div className={styles.copy}>
-        <h2 className={styles.title}>Publique a missão. Veja a equipe se formar.</h2>
-        <p className={styles.text}>Você define a função, o horário e quantas pessoas precisa. Paga antes, com saldo, e vê o total antes de publicar.</p>
+        <h2 className={styles.title}>{t.titulo}</h2>
+        <p className={styles.text}>{companyText(rules)}</p>
       </div>
 
       <div className={`${styles.result} ${full ? styles.full : ""}`}>
@@ -91,19 +98,19 @@ export default function SiteCompany() {
         <fieldset className={styles.fields} disabled={step !== "editando"}>
           <div className={styles.field}>
             <span className={styles.label}>Função</span>
-            <div className={styles.roles}><Segmented label="Função" options={ROLES.map((id) => ({ id, name: roleOf(id).name }))} value={role} onChange={setRole} /></div>
+            <div className={styles.roles}><Segmented label="Função" options={roles.map(({ id, name }) => ({ id, name }))} value={role.id} onChange={setRole} /></div>
           </div>
-          <Stepper label="Horário" value={start} text={time} min={6} max={20} onChange={setStart} less="Começar mais cedo" more="Começar mais tarde" />
-          <Stepper label="Pessoas" value={people} text={String(people)} min={1} max={6} onChange={setPeople} less="Menos uma pessoa" more="Mais uma pessoa" />
+          <Stepper label="Horário" value={start} text={time} min={6} max={latest} onChange={setStart} less="Começar mais cedo" more="Começar mais tarde" />
+          <Stepper label="Pessoas" value={people} text={String(people)} min={1} max={most} onChange={setPeople} less="Menos uma pessoa" more="Mais uma pessoa" />
         </fieldset>
         <dl className={styles.bill}>
           <div><dt>{people === 1 ? "A pessoa recebe" : "As pessoas recebem"}</dt><dd>{brl(pay)}</dd></div>
-          <div><dt>Taxa</dt><dd>Você vê antes de publicar</dd></div>
+          <div><dt>Taxa</dt><dd>{t.taxa}</dd></div>
         </dl>
         <div className={styles.actions}>
           {full ? (
             <>
-              <Button full href="/entrar?etapa=cadastro&tipo=empresa">Cadastrar minha empresa</Button>
+              <Button full href="/entrar?etapa=cadastro&tipo=empresa">{botoes.cadastrar}</Button>
               <button type="button" className={styles.link} onClick={again}>Publicar outra</button>
             </>
           ) : (
@@ -111,7 +118,7 @@ export default function SiteCompany() {
               status={step === "editando" ? "idle" : step === "enviando" ? "loading" : "done"}>Publicar missão</Button>
           )}
         </div>
-        <p className={styles.note}>Simulação, com valores de exemplo. Na prática, o tempo depende de quem está disponível.</p>
+        <p className={styles.note}>{t.nota}</p>
       </div>
     </section>
   );

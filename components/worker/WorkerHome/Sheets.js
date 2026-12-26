@@ -21,15 +21,16 @@ const PAGE = 10;
 export function NoticesSheet({ area, list, fresh, onTurnOn, onMission, onClose }) {
   return (
     <Sheet title="Avisos" onClose={onClose}>
-      {list.length ? (
+      {list.length > 0 && (
         <Paged items={list} size={PAGE} label="Páginas de avisos">{(part, page) => <ul key={page} className={styles.list}>
           {part.map((n, i) => {
             const body = <><BrandMark state={fresh.includes(n.id) ? "join" : "empty"} /><span><strong>{n.title}</strong>{n.text}</span>{n.mission && <Icon name="next" />}</>;
             return <li key={n.id} style={{ "--i": i }}>{n.mission ? <button type="button" onClick={() => onMission(n.mission)}>{body}</button> : <div>{body}</div>}</li>;
           })}
         </ul>}</Paged>
-      ) : onTurnOn ? <><p><strong>O sino está desligado.</strong> Enquanto isso, nenhum aviso aparece aqui.</p><Button full onClick={onTurnOn}>Ligar o sino</Button></>
-        : <p>Nenhum aviso por aqui.</p>}
+      )}
+      {onTurnOn ? <><p><strong>O sino está desligado.</strong> Enquanto isso, só os avisos de segurança, dinheiro e dados pessoais aparecem aqui.</p><Button full onClick={onTurnOn}>Ligar o sino</Button></>
+        : !list.length && <p>Nenhum aviso por aqui.</p>}
       <Link href={`/${area}/configuracoes?topico=avisos`} className={styles.link}>Escolher o que receber</Link>
     </Sheet>
   );

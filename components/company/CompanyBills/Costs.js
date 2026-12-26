@@ -13,10 +13,10 @@ import Paged from "@/components/molecules/Paged/Paged";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import { Bars, Card, List, part } from "@/components/worker/WorkerEarnings/parts";
 import useExport from "@/hooks/useExport";
+import useFeeName from "@/hooks/useFeeName";
 import { fit, hoursText, unitName } from "@/lib/bills";
 import { ALL, can, costSheet, monthCost, plural, unitsOf } from "@/lib/company";
 import { costBy, costMonthsOf, costRows, costSum } from "@/lib/costs";
-import { FEE_NAME } from "@/lib/fee";
 import { dayShort, monthKey, monthName, role } from "@/lib/missions";
 import { brl } from "@/lib/themes";
 import styles from "./CompanyBills.module.css";
@@ -25,6 +25,7 @@ const [PAGE, FEW] = [8, 5];
 const VIEWS = [{ id: "unit", name: "Unidades" }, { id: "role", name: "Funções" }];
 
 export default function Costs({ list: every, day, settings }) {
+  const feeName = useFeeName();
   const own = unitsOf(settings);
   const list = own.length === settings.unidades.length ? every : every.filter((m) => own.some((u) => u.id === m.unitId));
   const [month, setMonth] = useState(monthKey(day));
@@ -54,7 +55,7 @@ export default function Costs({ list: every, day, settings }) {
             <p>{rows.length ? `${hoursText(sum.hours)} de trabalho.` : "Nada trabalhado ainda."}{booked > 0 && ` Mais ${brl(booked)} em missões reservadas.`}</p>
           </div>
           <BrandMark state={rows.length ? "join" : "empty"} />
-          {rows.length > 0 && <dl className={styles.split}><div><dt>Pessoas</dt><dd>{brl(sum.pay)}</dd></div><div><dt>{FEE_NAME}</dt><dd>{brl(sum.fee)}</dd></div></dl>}
+          {rows.length > 0 && <dl className={styles.split}><div><dt>Pessoas</dt><dd>{brl(sum.pay)}</dd></div><div><dt>{feeName}</dt><dd>{brl(sum.fee)}</dd></div></dl>}
         </section>
         <Card title="De onde veio">{bars.length ? <><Segmented label="Ver por" options={VIEWS} value={by} onChange={setBy} /><Paged key={by} items={bars} size={FEW} label="Páginas dos valores">{(slice) => <Bars rows={slice} max={bars[0].value} />}</Paged></> : <p className={styles.soft}>Quando uma missão terminar, você vê aqui quanto custou cada unidade e cada função.</p>}</Card>
       </div>
@@ -67,7 +68,7 @@ export default function Costs({ list: every, day, settings }) {
             <List key={page} className={styles.moves}>{slice.map((r) => (
               <li key={r.id}><div>
                 <span className={part.art}><RoleArt role={r.role} /></span>
-                <span className={part.name}><strong>{role(r.role).name}</strong><span>{dayShort(r.date)}, {name(r.unit)}. {plural(r.people, "pessoa", "pessoas")}, {hoursText(r.hours)}</span>{r.fee > 0 && <span>Pessoas {brl(r.pay)}. {FEE_NAME} {brl(r.fee)}</span>}</span>
+                <span className={part.name}><strong>{role(r.role).name}</strong><span>{dayShort(r.date)}, {name(r.unit)}. {plural(r.people, "pessoa", "pessoas")}, {hoursText(r.hours)}</span>{r.fee > 0 && <span>Pessoas {brl(r.pay)}. {feeName} {brl(r.fee)}</span>}</span>
                 <b>{brl(r.total)}</b>
               </div></li>
             ))}</List>

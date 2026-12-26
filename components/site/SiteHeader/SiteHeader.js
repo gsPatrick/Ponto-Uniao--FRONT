@@ -3,10 +3,12 @@
 import { useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
+import { linksOf } from "@/components/site/links";
+import { SITE } from "@/lib/siteTexts";
 import SiteMenu from "./SiteMenu";
 import styles from "./SiteHeader.module.css";
 
-const SECTIONS = [["/#aplicativo", "Aplicativo"], ["/#trabalhar", "Para trabalhar"], ["/#empresas", "Para empresas"], ["/#como-funciona", "Como funciona"], ["/#duvidas", "Dúvidas"]];
+const SECTIONS = ["aplicativo", "trabalhar", "empresas", "como", "duvidas"];
 
 export default function SiteHeader() {
   const [spot, setSpot] = useState(null); // { x, w, on, slide }
@@ -26,9 +28,9 @@ export default function SiteHeader() {
       </a>
       <nav className={styles.nav} aria-label="Principal" onPointerLeave={leave}>
         <span aria-hidden="true" className={`${styles.spot} ${spot?.on ? styles.on : ""} ${spot?.slide ? styles.slide : ""}`} style={spot && { transform: `translateX(${spot.x}px)`, width: spot.w }}><i /></span>
-        {SECTIONS.map(([href, name]) => <a key={href} href={href} {...point} className={`${styles.link} ${styles.section}`}>{name}</a>)}
-        <a href="/entrar" {...point} className={`${styles.link} ${styles.enter}`}>Entrar</a>
-        <span onPointerEnter={leave}><Button variant="secondary" href="/entrar" className={styles.cta}>Criar conta</Button></span>
+        {linksOf(SECTIONS).map(([href, name]) => <a key={href} href={href} {...point} className={`${styles.link} ${styles.section}`}>{name}</a>)}
+        <a href="/entrar" {...point} className={`${styles.link} ${styles.enter}`}>{SITE.menu.entrar}</a>
+        <span onPointerEnter={leave}><Button variant="secondary" href="/entrar" className={styles.cta}>{SITE.menu.criar}</Button></span>
       </nav>
       <button type="button" className={`${styles.toggle} ${menu ? styles.opened : ""}`} aria-expanded={menu} aria-controls="menu-do-site" aria-label={menu ? "Fechar menu" : "Abrir menu"} onClick={() => setMenu(!menu)}><i /><i /><i /></button>
       <SiteMenu open={menu} onClose={() => setMenu(false)} />

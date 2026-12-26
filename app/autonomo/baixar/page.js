@@ -1,7 +1,8 @@
 import SiteAppPage from "@/components/site/SiteAppPage/SiteAppPage";
 import { appMetadata } from "@/lib/apps";
+import { SEARCH } from "@/lib/siteTexts";
 
-export const metadata = { title: "Baixar o aplicativo | Ponto União", description: "Veja missões, faça o check-in e acompanhe o seu Pix pelo celular.", ...appMetadata("autonomo", true) };
+export const metadata = { ...SEARCH.autonomo, ...appMetadata("autonomo", true) };
 
 export default function Page() {
   return <SiteAppPage side="autonomo" />;

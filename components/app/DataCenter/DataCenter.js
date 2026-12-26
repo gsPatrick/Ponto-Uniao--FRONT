@@ -18,10 +18,11 @@ import Icon from "@/components/atoms/Icon/Icon";
 import { Empty, PageHead } from "@/components/app/Page/Page";
 import Paged from "@/components/molecules/Paged/Paged";
 import Segmented from "@/components/molecules/Segmented/Segmented";
-import DocumentSheet, { STATE, sentFile } from "@/components/organisms/DocumentSheet/DocumentSheet";
+import DocumentSheet, { sentFile } from "@/components/organisms/DocumentSheet/DocumentSheet";
 import { fileName, saveBlob, toPng } from "@/components/organisms/DocumentViewer/save";
 import { useShell } from "@/components/app/AppShell/AppShell";
 import ExtraDoc from "@/components/app/ExtraDoc/ExtraDoc";
+import { docNow } from "@/components/app/ExtraDoc/docs";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import contaPropria from "@/lib/legal/contaPropria";
@@ -50,11 +51,11 @@ function signed(item, name, settings, area) {
   const { version } = termsNow(settings, area);
   const doc = LEGAL[item.id];
   if (!doc) return item;
-  if (aceite !== version) return { ...item, text: `Versão ${aceite} aceita. Falta aceitar a ${version}`, status: "Novo aceite pendente", make: () => acceptance(doc, name, { version: aceite }), details: [["Versão", aceite], ["Conta", name]] };
+  if (aceite !== version) return { ...item, text: `Versão ${aceite} aceita. Falta aceitar a ${version}`, status: "Novo aceite pendente", make: () => acceptance(doc, name, { version: aceite, em: aceites.find((a) => a.versao === aceite)?.em }), details: [["Versão", aceite], ["Conta", name]] };
   const last = aceites.find((a) => a.versao === version);
   if (!last) return item;
   const on = parse(last.em).toLocaleDateString("pt-BR");
-  return { ...item, text: `Versão ${version}, aceita em ${on}`, status: `Aceito em ${on}`, make: () => acceptance(doc, name, { on, by: last.quem }),
+  return { ...item, text: `Versão ${version}, aceita em ${on}`, status: `Aceito em ${on}`, make: () => acceptance(doc, name, { on, em: last.em, by: last.quem }),
     details: [["Versão", version], ["Conta", name], ["Aceito em", on], ...(last.quem ? [["Por", last.quem]] : [])] };
 }
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -72,7 +73,8 @@ export default function DataCenter({ name, groups, fields, shares, extra, settin
   const close = () => setSheet(null);
   const { run, status, problem } = useAction();
   const copy = async () => { if (await run(() => act("copyData", saveCopy, area, store))) notify("Cópia baixada."); };
-  const live = groups.map((g) => ({ ...g, items: g.items.map((d) => (d.state ? { ...d, state: settings.documentos[d.id] || d.state } : signed(d, name, settings, area))) }));
+  const docIs = (d) => { const { state, text } = docNow(d.id, settings.documentos[d.id] || d.state, settings.docPedido); return { state, now: text }; };
+  const live = groups.map((g) => ({ ...g, items: g.items.map((d) => (d.state ? { ...d, ...docIs(d) } : signed(d, name, settings, area))) }));
 
   return (
     <>
@@ -123,7 +125,7 @@ function Papers({ groups, name, onOpen }) {
                     <li key={d.id}>
                       <button type="button" className={styles.doc} onClick={() => onOpen(d)}>
                         <span className={styles.icon}><Icon name={d.icon || "doc"} size={24} /></span>
-                        <span className={styles.text}><strong>{d.name}</strong>{d.state ? STATE[d.state] : d.text}</span>
+                        <span className={styles.text}><strong>{d.name}</strong>{d.state ? d.now : d.text}</span>
                       </button>
                       {(!d.state || d.state === "ok" || sentFile(d.id)) && <button type="button" className={styles.get} aria-label={`Baixar ${d.name}`} onClick={() => get(d)}><Icon name="download" size={22} /></button>}
                     </li>
@@ -140,9 +142,11 @@ function Papers({ groups, name, onOpen }) {
 }
 
 const hide = (v) => (v.includes("@") ? v.replace(/^(.{2}).*(@.*)$/, "$1•••$2") : `••••• ${v.replace(/\s/g, "").slice(-2)}`);
-function Held({ fields }) {
+function Held({ fields: groups }) {
+  // Duas unidades ou duas pessoas podem ter o mesmo nome: cada linha é ela mesma, e mostrar uma não abre a outra.
+  const fields = groups.map((g) => ({ ...g, items: g.items.map((i, n) => ({ ...i, id: `${g.title}-${n}` })) }));
   const [open, setOpen] = useState([]);
-  const secrets = fields.flatMap((g) => g.items.filter((i) => i.secret && i.value).map((i) => i.name));
+  const secrets = fields.flatMap((g) => g.items.filter((i) => i.secret && i.value).map((i) => i.id));
   const all = secrets.length > 0 && secrets.every((s) => open.includes(s));
   return (
     <>
@@ -157,13 +161,13 @@ function Held({ fields }) {
             {!g.items.length && <p className={styles.soft}>{g.empty}</p>}
             <Paged items={g.items} size={PAGE} label={`Páginas, ${g.title}`}>{(part) => <dl className={styles.held}>
               {part.map((i) => {
-                const seen = !i.secret || open.includes(i.name);
+                const seen = !i.secret || open.includes(i.id);
                 return (
-                  <div key={i.name}>
+                  <div key={i.id}>
                     <dt><strong>{i.name}</strong>{i.why}</dt>
                     <dd>
                       <span key={String(seen)}>{!i.value ? i.none || "Não informado" : seen ? i.value : hide(i.value)}</span>
-                      {i.secret && i.value && <button type="button" aria-pressed={seen} aria-label={`${seen ? "Esconder" : "Mostrar"} ${i.name}`} onClick={() => setOpen(seen ? open.filter((x) => x !== i.name) : [...open, i.name])}><Icon name={seen ? "close" : "eye"} size={20} /></button>}
+                      {i.secret && i.value && <button type="button" aria-pressed={seen} aria-label={`${seen ? "Esconder" : "Mostrar"} ${i.name}`} onClick={() => setOpen(seen ? open.filter((x) => x !== i.id) : [...open, i.id])}><Icon name={seen ? "close" : "eye"} size={20} /></button>}
                     </dd>
                   </div>
                 );

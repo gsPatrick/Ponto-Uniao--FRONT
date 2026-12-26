@@ -97,7 +97,7 @@ export function PushInvite({ area }) {
   return (
     <aside className={styles.invite} aria-label="Ativar avisos">
       <span className={styles.bell} aria-hidden="true"><Icon name="bell" size={26} /></span>
-      <p><strong>{busy ? "Ligando os avisos" : title}</strong>{busy ? "Na primeira vez, pode levar alguns segundos." : text}</p>
+      <p><strong>{busy ? "Ligando os avisos" : title}</strong><span className={busy ? "" : styles.why}>{busy ? "Na primeira vez, pode levar alguns segundos." : text}</span></p>
       <div className={styles.acts}>
         <button type="button" disabled={busy} onClick={() => { later(); setGone(true); }}>Agora não</button>
         <Button status={busy ? "loading" : "idle"} onClick={yes}>Ativar avisos</Button>

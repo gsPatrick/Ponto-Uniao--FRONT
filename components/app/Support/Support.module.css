@@ -1,4 +1,6 @@
 .root { min-width: 0; padding: clamp(20px, 2vw, 36px); border-radius: 24px; background: var(--surface); }
+/* Em celular estreito, o botão não cabe ao lado do desenho. */
+@media (max-width: 380px) { .root > :only-child { display: grid; } }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 14px; }
 .head h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.25rem; letter-spacing: -0.02em; }
 .views { width: min(24rem, 100%); margin-bottom: 14px; }
@@ -32,8 +34,6 @@
 .acts textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 400 1rem/1.5 var(--font-body); resize: vertical; }
 .link { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .off { opacity: 0.45; cursor: default; }
-.number { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 24px; background: var(--surface-2); }
-.number strong { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 @keyframes chega { from { opacity: 0; transform: translateY(18px); } }
 @container (max-width: 440px) { .list button { grid-template-columns: minmax(0, 1fr) 20px; } .stage { grid-row: 2; justify-self: start; } .list button > svg { grid-row: 1; grid-column: 2; } }
 @media (min-width: 1600px) { .root { border-radius: 32px; } }

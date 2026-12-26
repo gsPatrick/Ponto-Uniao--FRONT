@@ -25,6 +25,7 @@ import useTrouble from "@/hooks/useTrouble";
 import { closeSession, openSession, route } from "@/lib/apps";
 import { explain } from "@/lib/problems";
 import { act } from "@/services/act";
+import { startConfig, useConfig } from "@/services/config";
 import { startRules, useRules } from "@/services/rules";
 import { setTrouble } from "@/services/trouble";
 import { Analise, Corrigir, Recusado } from "./Status";
@@ -40,9 +41,9 @@ export default function Onboarding({ flow }) {
   const { store, steps, kit, path } = flow;
   const last = steps.length - 1;
   const d = useDraft(store);
-  // Aqui não há AppFrame: esta tela liga as regras da equipe, e os textos da etapa mudam na hora.
-  useRules();
-  useEffect(startRules, []);
+  // Aqui não há AppFrame: esta tela liga as regras e a configuração da equipe, e a etapa muda na hora.
+  useRules(); useConfig();
+  useEffect(() => { startRules(); startConfig(); }, []);
   const [theme, setTheme] = useTheme();
   const [cover, setCover] = useState(true);
   const [asked, setAsked] = useState(-1); // etapa pedida no endereço
@@ -113,9 +114,9 @@ export default function Onboarding({ flow }) {
     fault: ups[id]?.error, retryName: ups[id]?.shut ? "Ver como ficou" : undefined,
     onRetry: !ups[id]?.again ? undefined : ups[id].shut ? refresh : () => setFile(id, files[id]),
   });
-  /** O que falta corrigir: o que a equipe pediu e o arquivo que passou a ser preciso. */
+  /** O que falta corrigir: o que a equipe pediu, mesmo opcional ("doc:"), e o arquivo que passou a ser preciso. */
   const needed = d ? steps.flatMap((s) => kit.filesOf(s, d)) : [];
-  const fixes = [...asks.filter((id) => steps.some((s) => s.id === id) || needed.includes(id)), ...(asks.length ? needed.filter((id) => !asks.includes(id) && (!d.arquivos[id] || ups[id])) : [])]
+  const fixes = [...asks.filter((id) => steps.some((s) => s.id === id) || needed.includes(id) || id.startsWith("doc:")), ...(asks.length ? needed.filter((id) => !asks.includes(id) && (!d.arquivos[id] || ups[id])) : [])]
     .map((id) => { const s = steps.find((x) => x.id === id); return { id, step: s, ready: s ? !!d.revisto[id] && kit.okStep(s, d, sent) : !!sent[id] }; });
   const go = (id) => { window.history.pushState(null, "", id ? `${path}?etapa=${id}` : path); setTried(false); clear(); setAsked(steps.findIndex((s) => s.id === id)); };
   const deny = () => {

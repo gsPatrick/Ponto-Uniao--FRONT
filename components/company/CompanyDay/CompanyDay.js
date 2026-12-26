@@ -15,7 +15,7 @@ import Paged from "@/components/molecules/Paged/Paged";
 import DayStrip from "@/components/molecules/DayStrip/DayStrip";
 import { covers, ended, endsAt, stateOf } from "@/components/company/CompanyTeam/state";
 import { isLive, openSeats, plural } from "@/lib/company";
-import { addDays, dayName, endOf, hourText, nextDay, role, time, today } from "@/lib/missions";
+import { addDays, dayName, endOf, hourText, fullTime, role, time, today } from "@/lib/missions";
 import styles from "./CompanyDay.module.css";
 
 const DAYS = 7;
@@ -40,7 +40,7 @@ function lanes(list, day, from, to) {
     return { m, lane, left: left * 100, wide: wide * 100, ago };
   });
 }
-const when = (m, ago) => (ago ? `Da noite anterior, até as ${endsAt(m)}` : `${time(m)}${nextDay(m) ? " do dia seguinte" : ""}`);
+const when = (m, ago) => (ago ? `Da noite anterior, até as ${endsAt(m)}` : fullTime(m));
 
 /** publish: quem usa a conta pode publicar? */
 export default function CompanyDay({ missions, day, picked, publish = true, onDay, onMission }) {

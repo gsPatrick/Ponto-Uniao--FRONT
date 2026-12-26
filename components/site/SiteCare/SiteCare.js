@@ -11,36 +11,33 @@ import { useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import useReveal from "@/hooks/useReveal";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteCare.module.css";
 
-const CARES = [
-  { id: "seguranca", title: "Sua segurança", text: "Use o equipamento certo para a função e recuse o que parecer arriscado." },
-  { id: "deslocamento", title: "Seu deslocamento", text: "Some o tempo e o custo da ida e da volta antes de reservar." },
-  { id: "impostos", title: "Seus impostos", text: "Separe uma parte do que receber para o INSS e os impostos." },
-];
+const { conta: t, botoes } = SITE, CARES = t.cuidados;
 
 export default function SiteCare() {
   const [section, seen] = useReveal("0px 0px -30% 0px");
   const [marked, setMarked] = useState([]);
-  const all = marked.length === CARES.length;
+  const all = CARES.every((_, i) => marked.includes(i));
   const toggle = (id) => setMarked(marked.includes(id) ? marked.filter((m) => m !== id) : [...marked, id]);
 
   return (
     <section ref={section} id="conta-propria" className={`${styles.section} ${seen ? "" : styles.wait} ${all ? styles.all : ""}`}>
       <div className={styles.wave} aria-hidden="true" />
       <div className={styles.head}>
-        <h2 className={styles.title}>Você trabalha por conta própria.</h2>
-        <p className={styles.text}>O Ponto União liga você às lojas. A escolha é sua, e estes cuidados também.</p>
+        <h2 className={styles.title}>{t.titulo}</h2>
+        <p className={styles.text}>{t.texto}</p>
       </div>
       <ul className={styles.list}>
         {CARES.map((c, i) => {
-          const on = marked.includes(c.id);
+          const on = marked.includes(i);
           return (
-            <li key={c.id} style={{ "--i": i }}>
-              <button type="button" className={styles.row} aria-pressed={on} onClick={() => toggle(c.id)}>
+            <li key={i} style={{ "--i": i }}>
+              <button type="button" className={styles.row} aria-pressed={on} onClick={() => toggle(i)}>
                 <span className={styles.mark}><BrandMark key={String(on)} state={on ? "join" : "empty"} /></span>
-                <span className={styles.name}>{c.title}</span>
-                <span className={styles.info}>{c.text}</span>
+                <span className={styles.name}>{c.nome}</span>
+                <span className={styles.info}>{c.texto}</span>
               </button>
             </li>
           );
@@ -48,10 +45,10 @@ export default function SiteCare() {
       </ul>
       <div className={styles.foot}>
         <p className={styles.status} aria-live="polite">
-          <span key={String(all)}>{all ? "Combinado. Agora é escolher a missão." : "Toque em cada cuidado que você já entendeu."}</span>
+          <span key={String(all)}>{all ? t.depois : t.antes}</span>
         </p>
-        <a className={styles.more} href="/conta-propria">Ler com calma</a>
-        <Button variant="secondary" href="/entrar?etapa=cadastro">Quero trabalhar</Button>
+        <a className={styles.more} href="/conta-propria">{t.ler}</a>
+        <Button variant="secondary" href="/entrar?etapa=cadastro">{botoes.autonomo}</Button>
       </div>
     </section>
   );

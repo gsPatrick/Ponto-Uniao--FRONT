@@ -31,7 +31,7 @@
 .rider { position: absolute; left: 0; top: -7px; width: 14px; height: 14px; border-radius: 99px; background: var(--accent); transition: transform var(--tempo-mola) var(--mola); }
 .fold { display: none; }
 
-.body { display: grid; gap: clamp(40px, 7svh, 72px); max-width: 68ch; }
+.body { display: grid; gap: clamp(40px, 7svh, 72px); max-width: 68ch; overflow-wrap: anywhere; }
 .body section { display: grid; gap: 14px; scroll-margin-top: 104px; }
 .body h2 { margin-bottom: 4px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.625rem, 2.6vw, 2.25rem); letter-spacing: -0.03em; line-height: 1.1; }
 .body p, .body li { font-size: 1.0625rem; line-height: 1.6; }

@@ -30,7 +30,7 @@ import useMedia from "@/hooks/useMedia";
 import useSettings from "@/hooks/useSettings";
 import { NO_FILTERS, activeFilters } from "@/lib/filters";
 import { addDays, agreed, byKm, bySoonest, dayName, dayShort, pay, role } from "@/lib/missions";
-import { bookingRules } from "@/lib/booking";
+import { bookingRules, lostTerm } from "@/lib/booking";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
 import { available, earned, finds, fullOnes, isHidden, located, matches, mineOf, received, upcoming } from "@/lib/worker";
@@ -203,7 +203,7 @@ export default function WorkerMissions() {
               {next.length > 0 && <Block title="Próximas">
                 {mineList(next, "próximas")}
               </Block>}
-              {lost.length > 0 && <Block title="Lugares que você perdeu"><p className={styles.why}>Faltou confirmar a presença no prazo. Suas reservas ficam suspensas por um tempo, mas não conta como falta.</p><ul className={styles.tiles}>{lost.map((m) => tile(m, { note: m.people.length < m.seats ? "Ainda há lugar" : "Lotada" }))}</ul></Block>}
+              {lost.length > 0 && <Block title="Lugares que você perdeu"><p className={styles.why}>Faltou confirmar a presença no prazo. {lost.some((m) => lostTerm(m, "PAUSE_UNCONFIRMED") > 0) ? "Suas reservas ficam suspensas por um tempo, mas não conta" : "Não conta"} como falta.</p><ul className={styles.tiles}>{lost.map((m) => tile(m, { note: m.people.length < m.seats ? "Ainda há lugar" : "Lotada" }))}</ul></Block>}
               {!busy && (
                 <div className={styles.first}>
                   <Blank title={worker.done ? "Seu próximo lugar está livre." : "Sua primeira missão começa aqui."} text="Quando você reservar, ela aparece aqui com horário, endereço e código."><Button onClick={() => go("abertas")}>Ver missões abertas</Button></Blank>
@@ -215,7 +215,7 @@ export default function WorkerMissions() {
               {unsure.length > 0 && <Block title="Esperando a loja">{mineList(unsure, "esperando a loja")}</Block>}
               {ended.length > 0 && <Block title="Encerradas">{mineList(ended, "encerradas")}</Block>}
               {history.length > 0 && <Block title="Já pagas">
-                <Paged items={history} size={DONE} label="Páginas das já pagas">{(part) => <Rows>{part.map((h, i) => <Row key={i} title={role(h.role).name} text={`${h.place}. ${dayName(h.date)}`}>{brl(h.pay)}</Row>)}</Rows>}</Paged>
+                <Paged items={history} size={DONE} label="Páginas das já pagas" className={styles.paid}>{(part) => <Rows>{part.map((h, i) => <Row key={i} title={role(h.role).name} text={`${h.place}. ${dayName(h.date).replace(/ (?=de )|(?<= de) /g, "\u00a0")}`}>{brl(h.pay)}</Row>)}</Rows>}</Paged>
               </Block>}
             </>
           )}

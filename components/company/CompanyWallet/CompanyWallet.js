@@ -15,10 +15,12 @@ import { Card, List, part } from "@/components/worker/WorkerEarnings/parts";
 import look from "@/components/worker/WorkerEarnings/Extract.module.css";
 import Problem from "@/components/app/Problem/Problem";
 import useExport from "@/hooks/useExport";
-import { KINDS, balances, fit, moveName, moveSheet, partsText, stamp, unitName } from "@/lib/bills";
-import { ALL, can, plural, prepaid, unitsOf } from "@/lib/company";
+import { KINDS, balances, fit, moveName, moveWhy, moveSheet, partsText, stamp, unitName } from "@/lib/bills";
+import { ALL, actor, can, plural, prepaid, unitsOf } from "@/lib/company";
+import { hasFee } from "@/lib/fee";
 import { brl } from "@/lib/themes";
 import { isChecking, topUps } from "@/lib/topup";
+import { useRules } from "@/services/rules";
 import Balances from "./Balances";
 import Waiting from "./Waiting";
 import TopUpSheet from "./TopUpSheet";
@@ -26,9 +28,10 @@ import styles from "./CompanyWallet.module.css";
 
 const PAGE = 8;
 const ICON = { recarga: "plus", missao: "minus", estorno: "turn", devolucao: "minus", ajuste: "edit" };
-const FAQ = [
-  ["Quando o saldo é usado?", "Ao publicar. O valor de todos os lugares, com a taxa, sai do saldo da unidade."],
-  ["E se um lugar ficar vazio?", "Quando a missão termina, o valor dele volta para a unidade, com a taxa."],
+/** now: missão nova tem taxa. ever: alguma do extrato teve, e a dela também volta. */
+const faqOf = (now, ever) => [
+  ["Quando o saldo é usado?", `Ao publicar. O valor de todos os lugares${now ? ", com a taxa," : ""} sai do saldo da unidade.`],
+  ["E se um lugar ficar vazio?", `Quando a missão termina, o valor dele volta para a unidade${now || ever ? ", com a taxa" : ""}.`],
   ["Quando a recarga entra?", "Depois que a nossa equipe confere o pagamento. Você recebe um aviso."],
   ["E se o saldo não der?", "A missão não é publicada. Adicione o que falta ou publique com menos lugares."],
   ["Uma unidade usa o saldo da outra?", "Não. Cada uma tem o próprio saldo."],
@@ -58,7 +61,7 @@ function Moves({ moves, units, own }) {
           <List key={page} className={bills.moves}>{slice.map((v) => (
             <li key={v.id}><div>
               <span className={part.art}><Icon name={ICON[v.kind]} size={24} /></span>
-              <span className={part.name}><strong>{moveName(v)}</strong><span>{name(v.unit)}. {stamp(v.at)}. {v.by || "Automático"}</span>{(v.fee || ["recarga", "ajuste"].includes(v.kind)) && (partsText(v) || v.detail) && <span>{partsText(v) || v.detail}</span>}</span>
+              <span className={part.name}><strong>{moveName(v)}</strong>{moveWhy(v) && <span>{moveWhy(v)}</span>}<span>{name(v.unit)}. {stamp(v.at)}. {v.by || "Automático"}</span>{(v.fee || ["recarga", "ajuste"].includes(v.kind)) && (partsText(v) || v.detail) && <span>{partsText(v) || v.detail}</span>}</span>
               <b className={v.value > 0 ? styles.plus : ""}>{v.value > 0 ? "+ " : "- "}{brl(Math.abs(v.value))}</b>
             </div></li>
           ))}</List>
@@ -70,6 +73,7 @@ function Moves({ moves, units, own }) {
 
 export default function CompanyWallet({ company, settings }) {
   const [add, setAdd] = useState(null); // { unit } nova recarga; { made } abre uma que já foi pedida
+  const { values } = useRules();
   const closing = !!settings.encerramentoPedidoEm;
   const off = settings.conta === "desativada"; // vê o que tem e não põe mais
   const pre = prepaid(settings) && !closing && !off;
@@ -99,7 +103,7 @@ export default function CompanyWallet({ company, settings }) {
           <div className={bills.acts}>
             {closing ? can(settings, "conta") && <Button as={Link} href="/empresa/conta">Ver o encerramento</Button>
               : off ? null
-              : !pre ? <Button as={Link} href="/empresa/conta?aba=cobranca">Mudar como você paga</Button>
+              : !pre ? !actor(settings).unidade && <Button as={Link} href="/empresa/conta?aba=cobranca">Mudar como você paga</Button>
               : live.length ? <Button onClick={() => setAdd({ unit: (empty[0] || live[0]).id })}>Adicionar saldo</Button>
                 : can(settings, "conta") && <Button as={Link} href="/empresa/conta?aba=unidades">Cadastrar unidade</Button>}
           </div>
@@ -109,7 +113,7 @@ export default function CompanyWallet({ company, settings }) {
       </div>
       <div className={look.screen}>
         <Moves moves={moves} units={settings.unidades} own={own} />
-        <aside className={look.side}><Faq title="Como funciona" items={FAQ} /></aside>
+        <aside className={look.side}><Faq title="Como funciona" items={faqOf(hasFee(values), moves.some((v) => v.fee))} /></aside>
       </div>
       {add && <TopUpSheet {...add} units={own} company={company} settings={settings} onClose={() => setAdd(null)} />}
     </>

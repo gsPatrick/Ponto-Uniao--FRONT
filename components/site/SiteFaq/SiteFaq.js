@@ -10,10 +10,12 @@ import { useState } from "react";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import useReveal from "@/hooks/useReveal";
 import { useLive } from "@/lib/regras-agora";
+import { SITE } from "@/lib/siteTexts";
 import QUESTIONS from "./questions";
 import styles from "./SiteFaq.module.css";
 
-const GROUPS = [{ id: "trabalhar", name: "Quero trabalhar" }, { id: "empresa", name: "Sou empresa" }];
+const { duvidas, botoes } = SITE;
+const GROUPS = [{ id: "trabalhar", name: botoes.autonomo }, { id: "empresa", name: botoes.empresa }];
 
 export default function SiteFaq() {
   const [section, seen] = useReveal();
@@ -37,7 +39,7 @@ export default function SiteFaq() {
   return (
     <section ref={section} id="duvidas" className={`${styles.section} ${seen ? "" : styles.wait}`}>
       <div className={styles.head}>
-        <h2 className={styles.title}>Ficou alguma dúvida?</h2>
+        <h2 className={styles.title}>{duvidas.titulo}</h2>
         <div className={styles.picker}>
           <Segmented label="Dúvidas de quem" options={GROUPS} value={group} onChange={change} />
         </div>

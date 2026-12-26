@@ -12,7 +12,7 @@ export default function Pagination({ label, page, size, total, onPage }) {
   if (last < 2) return null;
   return (
     <nav className={styles.root} aria-label={label}>
-      <p aria-live="polite">{(page - 1) * size + 1} a {Math.min(total, page * size)} de {total}</p>
+      <p aria-live="polite">{size === 1 ? `Página ${page}` : `${(page - 1) * size + 1} a ${Math.min(total, page * size)}`} de {total}</p>
       <div>
         <button type="button" aria-label="Página anterior" disabled={page === 1} onClick={() => onPage(page - 1)}><Icon name="back" /></button>
         {pick(page, last).map((n) => (typeof n === "string" ? <span key={n} aria-hidden="true">…</span> : (

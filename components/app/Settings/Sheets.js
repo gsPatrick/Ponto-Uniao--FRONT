@@ -16,6 +16,7 @@ import useAttachments from "@/components/app/Support/useAttachments";
 import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
 import styles from "./Sheets.module.css";
+import { useConfig } from "@/services/config";
 
 /** Um dado que salva direto. E-mail e celular do autônomo têm a folha deles, em Perfil: pedem senha e código. */
 export function EditSheet({ item, value, onSave, onClose }) {
@@ -46,17 +47,8 @@ export function EditSheet({ item, value, onSave, onClose }) {
   );
 }
 
-const SUBJECTS = {
-  autonomo: {
-    suporte: ["Pagamento", "Cadastro", "Aplicativo", "Outro assunto"],
-    problema: ["Horas erradas", "Falta de segurança", "Fui maltratado", "A loja cancelou"],
-  },
-  empresa: {
-    suporte: ["Pagamento", "Cadastro", "Aplicativo", "Outro assunto"],
-    problema: ["Ninguém reservou", "A pessoa não veio", "Horas erradas", "Conduta ou segurança"],
-  },
-};
 export function SupportSheet({ kind, where = "", onClose }) {
+  const { suporte, limites } = useConfig(), max = limites.mensagemDoSuporte;
   const id = useId();
   const { area } = useShell();
   const [, , store] = useSettings();
@@ -73,11 +65,11 @@ export function SupportSheet({ kind, where = "", onClose }) {
         <form className={styles.form} onSubmit={(e) => { e.preventDefault(); send(close); }}>
           {where && <p>{where}</p>}
           <div className={styles.subjects} role="group" aria-label="Assunto">
-            {SUBJECTS[area][kind].map((s) => <button key={s} type="button" aria-pressed={s === subject} onClick={() => setSubject(s)}>{s}</button>)}
+            {suporte.assuntos[area][kind].map((s) => <button key={s} type="button" aria-pressed={s === subject} onClick={() => setSubject(s)}>{s}</button>)}
           </div>
           <div className={styles.area}>
             <label htmlFor={id}>O que aconteceu?</label>
-            <textarea id={id} rows={5} maxLength={800} value={text} onChange={(e) => setText(e.target.value)} onPaste={pasteInto(files)} />
+            <textarea id={id} rows={5} maxLength={max} value={text} onChange={(e) => setText(e.target.value)} onPaste={pasteInto(files)} />
           </div>
           <AttachField files={files} disabled={status !== "idle"} />
           <Problem problem={problem} onRetry={() => send(close)} />
@@ -89,17 +81,14 @@ export function SupportSheet({ kind, where = "", onClose }) {
   );
 }
 
-const NEWS = {
-  autonomo: ["Início com a missão do momento e a sua semana.", "Check-in e check-out com o código da loja.", "Menu do seu jeito, no computador e no celular.", "Preferências que escolhem quais missões aparecem.", "Pedidos de suporte com conversa e situação."],
-  empresa: ["Linha do dia com cada missão no próprio horário.", "Horas confirmadas de toda a equipe em um toque.", "Unidades e gestores em um lugar só.", "Limite de gasto por mês.", "Pedidos de suporte com conversa e situação."],
-};
 export const NewsSheet = ({ onClose }) => {
   const { area } = useShell();
+  const { novidades } = useConfig();
   return (
   <Sheet title="Novidades" onClose={onClose}>
     <p className={styles.version}>Versão {VERSION}</p>
     <ul className={styles.news}>
-      {NEWS[area].map((n) => <li key={n}>{n}</li>)}
+      {novidades[area].map((n) => <li key={n}>{n}</li>)}
     </ul>
   </Sheet>
   );

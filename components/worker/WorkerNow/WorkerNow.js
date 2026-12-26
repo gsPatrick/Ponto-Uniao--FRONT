@@ -20,6 +20,7 @@ import { canCheckIn, canConfirm, fullTime, hourAt, leftOf, mapUrl, moment, probl
 import useTick from "@/components/worker/WorkerMission/useTick";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
+import useSettings from "@/hooks/useSettings";
 import { agreed, confirmOpens, dayName, dayShort, hoursUntil, nowAt, role, ruleOf, spanText, workedHours } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { lostTerm, termOf } from "@/lib/booking";
@@ -28,7 +29,7 @@ import { brl } from "@/lib/themes";
 import IssueSheet from "@/components/worker/WorkerIssue/IssueSheet";
 import { pixOf } from "@/lib/worker";
 import { act } from "@/services/act";
-import { checkCode, checkIn, checkInManual, checkOut, confirmPresence, demoArrive, demoFinish } from "@/services/missions";
+import { checkCode, checkIn, checkInManual, checkOut, confirmPresence, demoArrive, demoFinish, pauseOf } from "@/services/missions";
 import styles from "./WorkerNow.module.css";
 
 const DOT = { reservada: [-34, -13], confirmada: [0, -17], presente: [0, 0], finalizada: [0, 0], problema: [31, 31], barrada: [31, 31] };
@@ -128,18 +129,18 @@ function Countdown({ mission }) {
 function guide(m, me, issue) {
   if (issue) return issue.stage === "outro" ? "A loja informou um horário diferente do seu. Veja e responda."
     : `Esta missão terminou sem ${issue.kind === "saida" ? "check-out" : "check-in"}. Informe seus horários para receber.`;
-  const until = moment(m, -termOf(me, "CONFIRM_UNTIL"));
+  const until = moment(m, -termOf(me, "CONFIRM_UNTIL", m.role));
   const { decisao, stage } = me.denied || {};
   switch (me.status) {
     case "reservada": return canConfirm(m, me)
-      ? `Confirme sua presença até ${until}. Sem isso, você perde o lugar${unconfirmedText(me)}.`
-      : `Confirme sua presença a partir de ${confirmOpens(m, termOf(me, "CONFIRM_FROM"))}, e até ${until}. Sem isso, você perde o lugar.`;
+      ? `Confirme sua presença até ${until}. Sem isso, você perde o lugar${unconfirmedText(m, me)}.`
+      : `Confirme sua presença a partir de ${confirmOpens(m, termOf(me, "CONFIRM_FROM", m.role))}, e até ${until}. Sem isso, você perde o lugar.`;
     case "confirmada":
       if (hoursUntil(m) < 0) return "A missão já começou. Faça o check-in ao chegar.";
       return canCheckIn(m, me) ? "O check-in está aberto. Faça quando chegar na loja." : `Presença confirmada. O check-in abre ${moment(m, -ruleOf(m, "CHECKIN_FROM"))}.`;
     case "presente": return `${me.in == null ? "Você está em missão." : `Entrada às ${hourAt(me.in)}.`} A missão termina ${moment(m, agreed(m, me))}.`;
     case "barrada": return { certa: `${decisao ? "A equipe conferiu" : "A loja confirmou"} que você veio. Não conta como falta.`, revisao: "A loja contou outra versão. O caso está em revisão." }[stage] || "Não deixaram você entrar. A loja vai responder, e isso não conta como falta.";
-    default: return "Missão cumprida. Como foi trabalhar nessa loja?";
+    default: return "Missão cumprida.";
   }
 }
 
@@ -148,6 +149,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
   const [sheet, setSheet] = useState(null);
   const { run, status: sending, problem } = useAction();
   const data = useDemo();
+  const [{ verificacao }] = useSettings();
   // Enquanto a folha do código termina, o painel espera: a pessoa vê o ponto cair depois que ela sai.
   const held = useRef(current);
   if (sheet !== "in" && sheet !== "out") held.current = current;
@@ -157,11 +159,12 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
   useEffect(() => () => clearTimeout(timer.current), []);
 
   if (!mission) {
+    const wait = verificacao ? "a verificação" : pauseOf(data) ? "a suspensão" : ""; // sem poder reservar, "seu lugar está livre" seria mentira
     return (
       <section className={`${styles.panel} ${styles.free}`}>
         <div className={styles.copy}>
-          <h2 className={styles.title}>{lost ? "O lugar foi liberado." : "Seu lugar está livre."}</h2>
-          <p className={styles.text}>{lost ? `${role(lost.role).name}, ${dayShort(lost.date).toLowerCase()}: faltou confirmar a presença até ${horas(lostTerm(lost, "CONFIRM_UNTIL"))} antes. Não conta como falta.` : "Escolha uma missão que caiba no seu dia."}</p>
+          <h2 className={styles.title}>{lost ? "O lugar foi liberado." : wait ? "Veja o que vem por aí." : "Seu lugar está livre."}</h2>
+          <p className={styles.text}>{lost ? `${role(lost.role).name}, ${dayShort(lost.date).toLowerCase()}: faltou confirmar a presença até ${horas(lostTerm(lost, "CONFIRM_UNTIL"))} antes. Não conta como falta.` : wait ? `Salve as missões de que gostar e reserve quando ${wait} terminar.` : "Escolha uma missão que caiba no seu dia."}</p>
           <div className={styles.action}>
             <Button as={Link} href="/autonomo/missoes">Ver missões</Button>
             {lost && <button type="button" className={styles.more} onClick={onLost}>Ver o que aconteceu</button>}
@@ -180,6 +183,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
   };
 
   return (
+    <div className={styles.box}>
     <section className={`${styles.panel} ${styles[status]}`} aria-label="Sua missão">
       <div className={styles.copy}>
         <p className={styles.when}><span>{dayName(mission.date)}, {fullTime(mission)}</span>{(status === "reservada" || status === "confirmada") && <Countdown mission={mission} />}</p>
@@ -195,12 +199,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
           {status === "presente" && <Button variant="secondary" onClick={() => setSheet(me.manual ? "horas" : "out")}>{me.manual ? "Encerrar missão" : "Fazer check-out"}</Button>}
           {status === "problema" && issue.stage && <Button onClick={onOpen}>Responder à loja</Button>}
           {status === "problema" && !issue.stage && <Button onClick={() => setSheet("horas")}>Informar horários</Button>}
-          {status === "finalizada" && (
-            <>
-              <MissionReceipt mission={mission} me={me} pix={pixOf(data, mission.id)} />
-              <StoreRating mission={mission} me={me} later />
-            </>
-          )}
+          {status === "finalizada" && <MissionReceipt mission={mission} me={me} pix={pixOf(data, mission.id)} />}
         </div>
         {/* Fora do bloco que troca com a situação, para a folha terminar de sair. */}
         <div className={styles.extra}>
@@ -210,10 +209,13 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
           {status === "presente" && leftOf(mission, me) > ruleOf(mission, "TOLERANCE") && <button type="button" className={styles.trial} onClick={() => demoFinish(mission.id)}>Demonstração: passar o tempo</button>}
         </div>
       </div>
+      {/* A avaliação tem o cartão dela: o recibo fica com a missão, e a pergunta não se mistura com os números. */}
+      {status === "finalizada" && <div className={styles.rate}><StoreRating mission={mission} me={me} later /></div>}
       <Mark status={status} />
       {(sheet === "in" || sheet === "out") && <CodeSheet mission={mission} me={me} out={sheet === "out"} onNoCode={() => { timer.current = setTimeout(() => setSheet("horas"), SWAP); }} onClose={() => setSheet(null)} />}
       {sheet === "horas" && <IssueSheet mission={mission} kind={issue?.kind || (me.manual ? "entrada" : "saida")} onClose={() => setSheet(null)} />}
     </section>
+    </div>
   );
 }
 

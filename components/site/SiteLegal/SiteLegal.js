@@ -15,10 +15,15 @@ import { LEGAL_DATE, LEGAL_LINKS, LEGAL_VERSION } from "@/lib/legal/meta";
 import privacidade from "@/lib/legal/privacidade";
 import termos from "@/lib/legal/termos";
 import { useLive } from "@/lib/regras-agora";
+import { SITE } from "@/lib/siteTexts";
+import { useConfig } from "@/services/config";
 import styles from "./SiteLegal.module.css";
 
 /** Destaca as partes entre [[ ]], que ainda precisam ser preenchidas. */
 const rich = (text) => text.split(/\[\[(.+?)\]\]/).map((part, i) => (i % 2 ? <mark key={i} className={styles.todo}>{part}</mark> : part));
+
+/** A palavra "marcados" sai com a cor dos trechos que ela explica. */
+const marked = (text) => text.split(/\b(marcados)\b/).map((part, i) => (i === 1 ? <mark key={i} className={styles.todo}>{part}</mark> : part));
 
 function Index({ sections, active }) {
   return sections.map((s, i) => (
@@ -30,6 +35,7 @@ const DOCS = { "/termos": termos, "/privacidade": privacidade, "/conta-propria":
 
 export default function SiteLegal({ path }) {
   useLive(); // regra trocada muda o texto e a versão
+  const { legal } = useConfig();
   const doc = DOCS[path];
   const [active, setActive] = useState(0);
   const [y, setY] = useState(0);
@@ -70,7 +76,7 @@ export default function SiteLegal({ path }) {
             <p>Versão {LEGAL_VERSION}, de {LEGAL_DATE}</p>
             <button type="button" onClick={() => window.print()}>Imprimir ou salvar em PDF</button>
           </div>
-          <p className={styles.draft}><strong>Minuta para revisão.</strong> Este texto ainda não vale como documento final. Os trechos <mark className={styles.todo}>marcados</mark> precisam ser preenchidos, e um advogado precisa revisar tudo.</p>
+          {legal.minuta && <p className={styles.draft}><strong>{SITE.legais.minuta}</strong> {marked(SITE.legais.texto)}</p>}
         </header>
 
         <div className={styles.summary}>

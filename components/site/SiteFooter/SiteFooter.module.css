@@ -37,6 +37,8 @@
   92%, 100% { transform: none; }
 }
 @keyframes pula { 0%, 100% { transform: none; } 38% { transform: translateY(-0.13em) rotate(-1.5deg); } 72% { transform: scaleY(0.94); } }
+.where { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-block: 8px; font-size: var(--text-caption); color: var(--ink-soft); }
+.links a, .where span, .base p { min-width: 0; overflow-wrap: anywhere; }
 .base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; font-size: var(--text-caption); color: var(--ink-soft); }
 .credit { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 /* O ponto da marca pousa sobre o nome ao apontar. */

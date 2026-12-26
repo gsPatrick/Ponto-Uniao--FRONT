@@ -39,7 +39,7 @@ export default function PayMode({ company, settings }) {
         ))}
       </div>
       <Problem problem={problem} />
-      <p className={styles.note}>A troca vale para as próximas missões. As já publicadas seguem como estavam. Exemplo: as regras finais ainda serão definidas.{open > 0 && ` ${open === 1 ? "A fatura em aberto continua" : `As ${open} faturas em aberto continuam`} para pagar.`}{left > 0 && ` Os ${brl(left)} de saldo continuam guardados nas unidades.`}</p>
+      <p className={styles.note}>A troca vale para as próximas missões. As já publicadas seguem como estavam.{open > 0 && ` ${open === 1 ? "A fatura em aberto continua" : `As ${open} faturas em aberto continuam`} para pagar.`}{left > 0 && ` Os ${brl(left)} de saldo continuam guardados nas unidades.`}</p>
       {prepaid(settings) && rows.length > 0 && <p className={styles.note}>{empty ? `${plural(empty, "unidade está", "unidades estão")} sem saldo e não ${empty === 1 ? "consegue" : "conseguem"} publicar.` : "Todas as unidades têm saldo."} <Link href="/empresa/faturas?aba=saldo">Ver saldo</Link></p>}
     </fieldset>
   );

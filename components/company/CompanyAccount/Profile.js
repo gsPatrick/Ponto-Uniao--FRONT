@@ -12,12 +12,11 @@ import { average, can, numbers } from "@/lib/company";
 import { photoOf } from "@/lib/faces";
 import { companyReviews } from "@/services/missions";
 import CloseCompany from "./CloseCompany";
-import { ABOUT } from "./fields";
+import { useConfig } from "@/services/config";
+import { aboutFields, readOnly } from "./fields";
 import styles from "./Profile.module.css";
 
 const FEW = 3;
-/** Os mesmos campos, só para ler: quem não edita a conta vê o valor, sem o controle. */
-const readOnly = (settings) => ABOUT.map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, t: "info", text: "", value: i.options?.find(([id]) => id === settings[i.id])?.[1] || settings[i.id] || "Não informado" })) }));
 
 export default function Profile({ data, list, settings, onEdit }) {
   const { foto, sure, remove, edit, change, view } = usePhoto(true);
@@ -26,6 +25,7 @@ export default function Profile({ data, list, settings, onEdit }) {
   const n = numbers(list);
   const { nome, cnpj, sobre, unidades } = settings;
   const mine = can(settings, "conta");
+  const about = aboutFields(useConfig(), settings.segmento);
   return (
     <>
       <section className={styles.hero}>
@@ -49,7 +49,7 @@ export default function Profile({ data, list, settings, onEdit }) {
       </section>
 
       <div className={styles.pair}>
-        <Card title="Apresentação" action={mine && <button type="button" onClick={() => onEdit(ABOUT[1].items.find((i) => i.id === "sobre"))}>{sobre ? "Editar" : "Escrever"}</button>}>
+        <Card title="Apresentação" action={mine && <button type="button" onClick={() => onEdit(about[1].items.find((i) => i.id === "sobre"))}>{sobre ? "Editar" : "Escrever"}</button>}>
           {sobre ? <p className={styles.quote}>{sobre}</p> : <p className={styles.soft}>{!mine ? "A empresa ainda não escreveu a apresentação." : <>Conte em uma frase como é trabalhar aí. É a primeira coisa que a pessoa lê sobre a empresa.</>}</p>}
           <h3>O que ajuda a sua nota</h3>
           <ul className={styles.tips}>
@@ -67,7 +67,7 @@ export default function Profile({ data, list, settings, onEdit }) {
           <ReviewList list={reviews.slice(0, FEW)} />
         </Card>
       </div>
-      <Items groups={mine ? ABOUT : readOnly(settings)} run={(_, item) => onEdit(item)} note={mine ? "" : `Você vê os dados, mas não edita. Quer mudar algo? ${askText(settings, "conta")}`} />
+      <Items groups={mine ? about : readOnly(about, settings)} run={(_, item) => onEdit(item)} note={mine ? "" : `Você vê os dados, mas não edita. Quer mudar algo? ${askText(settings, "conta")}`} />
       {mine && <CloseCompany data={data} settings={settings} />}
       {view}
       {all && <ReviewsSheet title="Avaliações" list={reviews} onClose={() => setAll(false)} />}

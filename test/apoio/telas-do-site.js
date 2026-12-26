@@ -8,7 +8,7 @@ export const TELAS = {
 /** Partes de uma tela que abrem pelo endereço: também passam por larguras, tema escuro e acessibilidade. */
 export const PARTES = [
   ...["reputacao", "cursos", "agenda"].map((a) => `/autonomo/perfil?aba=${a}`), ...["extrato", "analise", "gastos"].map((a) => `/autonomo/ganhos?aba=${a}`),
-  ...["gastos", "estornos"].map((a) => `/empresa/faturas?aba=${a}`), "/empresa/missoes?aba=encerradas", "/autonomo/documentos?aba=lgpd",
+  ...["gastos", "estornos"].map((a) => `/empresa/faturas?aba=${a}`), "/empresa/missoes?aba=encerradas", "/autonomo/comunidade?aba=dicas", "/autonomo/documentos?aba=lgpd", "/autonomo/documentos?aba=dados", "/empresa/documentos?aba=lgpd", "/empresa/documentos?aba=dados",
 ];
 /** Endereços que levam a outro, de propósito. */
 export const LEVA_A = { "/autonomo/cadastro": "/autonomo/entrar", "/empresa/cadastro": "/empresa/entrar", "/app": "/autonomo/baixar", "/app/empresa": "/empresa/baixar" };

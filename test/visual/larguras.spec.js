@@ -1,6 +1,6 @@
 /** Nada passa da tela, nada fica cortado e nenhum nome quebra no meio, de 320 a 2560 px, claro e escuro. */
 import { defeitos } from "../apoio/defeitos.js";
-import { abrir, abrirTela, comTema, conferirTema, expect, test } from "../apoio/tela.js";
+import { abrir, abrirTela, comTema, conferirTema, expect, largura, test } from "../apoio/tela.js";
 import { PARTES, TELAS, temasDe } from "../apoio/telas-do-site.js";
 
 const LARGURAS = [320, 390, 768, 1024, 1470, 2560];
@@ -8,8 +8,7 @@ const LARGURAS = [320, 390, 768, 1024, 1470, 2560];
 async function conferir(page) {
   const ruins = {};
   for (const w of LARGURAS) {
-    await page.setViewportSize({ width: w, height: w < 800 ? 844 : 900 });
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await largura(page, w);
     const achados = await page.evaluate(defeitos);
     if (achados.length) ruins[w] = achados;
   }

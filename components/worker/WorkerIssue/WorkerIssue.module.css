@@ -1,4 +1,4 @@
-.form, .root, .field { display: grid; gap: 14px; }
+.form, .root, .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .field { gap: 10px; }
 .field h3, .field strong { font-weight: 650; }
 .field textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); font: inherit; color: inherit; resize: vertical; }

@@ -12,13 +12,14 @@ import useAction from "@/hooks/useAction";
 import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { useRules } from "@/services/rules";
-import { finds, isSending, settledOnly } from "@/lib/worker";
+import { finds, isSending, jobsIn, payDay, settledOnly } from "@/lib/worker";
 import { act } from "@/services/act";
 import { exportStatement, withdrawEarning } from "@/services/money";
 import Blank from "@/components/app/Blank/Blank";
 import FirstSteps from "@/components/app/FirstSteps/FirstSteps";
 import Openings from "@/components/worker/Openings/Openings";
 import { HoldHelp, HoldList, isHeld } from "./Holds";
+import { slackText } from "./hours";
 import { Card, List, Money, PixRow } from "./parts";
 import styles from "./Extract.module.css";
 
@@ -27,13 +28,13 @@ const KINDS = [["tudo", "Tudo"], ["repasse", "Repasses"], ["antes", "Antecipados
 const faq = (rules) => [
   ["Quando o Pix cai?", "Uma vez por semana, com as missões que a loja já confirmou."],
   ["Por que um valor está a confirmar?", "Depois do check-out, a loja confere as horas. Quando ela confirma, ele fica disponível e entra no próximo Pix."],
-  ["Entrei depois ou saí antes. E agora?", `O valor segue as horas entre o check-in e o check-out. Até ${Math.round(rules.TOLERANCE * 60)} minutos de diferença não mudam nada.`],
+  ["Entrei depois ou saí antes. E agora?", `O valor segue as horas entre o check-in e o check-out. ${slackText(rules.TOLERANCE)}`],
   ["Algumas missões pagam adicional?", "Sim. A loja pode oferecer uma porcentagem a mais sobre a hora, por exemplo de madrugada ou no domingo. O valor da missão já mostra tudo somado."],
-  ["Antecipar tem taxa?", rules.ADVANCE_FEE ? `Sim, de ${rules.ADVANCE_FEE.toLocaleString("pt-BR")}% sobre o que você escolher. Você vê quanto custa, quanto recebe e até quando cai antes de confirmar.` : "Não. Você recebe o valor inteiro."],
+  rules.ADVANCE && ["Antecipar tem taxa?", rules.ADVANCE_FEE ? `Sim, de ${rules.ADVANCE_FEE.toLocaleString("pt-BR")}% sobre o que você escolher. Você vê quanto custa, quanto recebe e até quando cai antes de confirmar.` : "Não. Você recebe o valor inteiro."],
   ["A taxa ou o dia do Pix pode mudar?", "Pode, mas só para o que vier depois. O que já foi confirmado ou pedido continua como estava."],
   ["O Pix foi devolvido. E agora?", "O valor volta sozinho para o próximo Pix. Confira a sua chave no Resumo de Ganhos."],
   ["Minha chave Pix está errada. E agora?", "Troque no Resumo de Ganhos, em Chave Pix. A nova vale para todo Pix que ainda não foi enviado."],
-];
+].filter(Boolean);
 const FEW = 4;
 const paid = (list) => list.reduce((t, p) => t + p.total, 0);
 
@@ -69,18 +70,21 @@ export default function Extract({ data, settings, money, onSheet }) {
   const [month, setMonth] = useState("todos");
   const [open, setOpen] = useState(-1);
   const all = useAction();
+  const early = money.canAdvance || pixes.some((p) => p.early); // sem antecipar, o filtro só fica para quem já antecipou
   const doc = useAction();
   const { values: rules } = useRules();
   const csv = (how, list, name) => how.run(() => act("exportStatement", exportStatement, name, list));
-  const months = [...new Set(pixes.map((p) => monthKey(p.date)))];
+  const months = [...new Set(pixes.map((p) => monthKey(payDay(p))))].sort().reverse();
   const q = query.trim();
-  const list = pixes.filter((p) => (kind === "tudo" || (kind === "antes") === !!p.early) && (month === "todos" || monthKey(p.date) === month) && (!q || p.items.some((i) => finds({ ...i, unit: "" }, q))));
+  const list = pixes.filter((p) => (kind === "tudo" || (kind === "antes") === !!p.early) && (month === "todos" || monthKey(payDay(p)) === month) && (!q || p.items.some((i) => finds({ ...i, unit: "" }, q))));
+  const way = list.filter(isSending);
+  const sent = settledOnly(list); // o Pix que espera o envio fica na lista, fora do total e da planilha
   const clear = () => { setQuery(""); setKind("tudo"); setMonth("todos"); };
   const flagged = (p) => settings.contestados.some((c) => c.pix === p.id && !DONE[c.situacao]);
   // No informe entra só o que já foi enviado.
   const sure = settledOnly(pixes);
-  const year = sure[0]?.date.slice(0, 4);
-  const thisYear = sure.filter((p) => p.date.startsWith(year));
+  const year = sure.map(payDay).sort().at(-1)?.slice(0, 4);
+  const thisYear = sure.filter((p) => payDay(p).startsWith(year));
 
   return (
     <div className={styles.screen}>
@@ -96,21 +100,21 @@ export default function Extract({ data, settings, money, onSheet }) {
         <label className={styles.search}><Icon name="search" /><span className="sr-only">Buscar por função ou loja</span>
           <input type="search" placeholder="Função ou loja" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
         <div className={styles.filters}>
-          <Chips label="Tipo de Pix" options={KINDS} value={kind} onChange={setKind} />
+          {early && <Chips label="Tipo de Pix" options={KINDS} value={kind} onChange={setKind} />}
           {months.length > CHIPS
             ? <Select label="Mês" options={[["todos", "Todos os meses"], ...months.map((m) => [m, monthName(m)])]} value={month} onChange={setMonth} />
             : <Chips label="Mês" options={[["todos", "Todos os meses"], ...months.map((m) => [m, monthName(m).split(" ")[0]])]} value={month} onChange={setMonth} />}
         </div>
         <div className={styles.total}>
-          <p aria-live="polite"><strong><Money value={paid(list)} /></strong>{count(list.length, "Pix", "Pix")}, {count(list.reduce((t, p) => t + p.items.length, 0))}</p>
-          {list.length > 0 && <Button variant="secondary" status={all.status} onClick={() => csv(all, list, "extrato")}>Baixar</Button>}
+          <p aria-live="polite"><strong><Money value={paid(sent)} /></strong>{count(sent.length, "Pix", "Pix")}, {count(jobsIn(sent.flatMap((p) => p.items)))}{way.length > 0 && <>. Mais <Money value={paid(way)} /> a caminho</>}</p>
+          {sent.length > 0 && <Button variant="secondary" status={all.status} onClick={() => csv(all, sent, "extrato")}>Baixar</Button>}
         </div>
-        <Problem problem={all.problem} onRetry={() => csv(all, list, "extrato")} />
-        {list.length ? <Paged items={list} size={PAGE} label="Páginas do extrato" reset={`${kind}${month}${q}`}>{(slice) => [...new Set(slice.map((p) => monthKey(p.date)))].map((m) => {
-          const inside = slice.filter((p) => monthKey(p.date) === m);
+        <Problem problem={all.problem} onRetry={() => csv(all, sent, "extrato")} />
+        {list.length ? <Paged items={list} size={PAGE} label="Páginas do extrato" reset={`${kind}${month}${q}`}>{(slice) => [...new Set(slice.map((p) => monthKey(payDay(p))))].sort().reverse().map((m) => {
+          const inside = slice.filter((p) => monthKey(payDay(p)) === m);
           return (
             <div key={m} className={styles.month}>
-              <h2>{monthName(m)}<span><Money value={paid(list.filter((p) => monthKey(p.date) === m))} /></span></h2>
+              <h2>{monthName(m)}<span><Money value={paid(sent.filter((p) => monthKey(payDay(p)) === m))} /></span></h2>
               <List>{inside.map((p) => <PixRow key={p.id} pix={p} flag={flagged(p) && "Em análise"} onOpen={() => onSheet({ id: "pix", pix: p })} />)}</List>
             </div>
           );
@@ -123,7 +127,7 @@ export default function Extract({ data, settings, money, onSheet }) {
           <Card title={`Informe de ${year}`}>
             <p>Quanto você recebeu em cada mês, para a sua declaração.</p>
             <dl className={styles.table}>
-              {months.filter((m) => thisYear.some((p) => monthKey(p.date) === m)).map((m) => <div key={m}><dt>{monthName(m).split(" ")[0]}</dt><dd><Money value={paid(thisYear.filter((p) => monthKey(p.date) === m))} /></dd></div>)}
+              {months.filter((m) => thisYear.some((p) => monthKey(payDay(p)) === m)).map((m) => <div key={m}><dt>{monthName(m).split(" ")[0]}</dt><dd><Money value={paid(thisYear.filter((p) => monthKey(payDay(p)) === m))} /></dd></div>)}
               <div><dt>Total</dt><dd><Money value={paid(thisYear)} /></dd></div>
             </dl>
             <Problem problem={doc.problem} onRetry={() => csv(doc, thisYear, `informe-${year}`)} />

@@ -1,7 +1,7 @@
 import SiteLegal from "@/components/site/SiteLegal/SiteLegal";
+import { legalMetadata } from "@/lib/config/servidor";
 
-// Minuta: fora do Google até a revisão do advogado.
-export const metadata = { title: "Política de privacidade | Ponto União", robots: { index: false } };
+export const generateMetadata = () => legalMetadata("Política de privacidade");
 
 export default function Page() {
   return <SiteLegal path="/privacidade" />;

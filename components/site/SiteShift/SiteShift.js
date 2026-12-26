@@ -13,7 +13,10 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import useReveal from "@/hooks/useReveal";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteShift.module.css";
+
+const { escala: t, botoes } = SITE;
 
 const DAYS = [["Seg", 3, 0], ["Ter", 3, 0], ["Qua", 3, 0], ["Qui", 3, 0], ["Sex", 4, 1], ["Sáb", 4, 2], ["Dom", 4, 1]];
 const FULL = { Seg: "segunda", Ter: "terça", Qua: "quarta", Qui: "quinta", Sex: "sexta", "Sáb": "sábado", Dom: "domingo" };
@@ -21,7 +24,6 @@ const FULL = { Seg: "segunda", Ter: "terça", Qua: "quarta", Qui: "quinta", Sex:
 const OPEN = DAYS.flatMap(([day, places, open]) => Array.from({ length: open }, (_, i) => `${day}-${places - open + i}`));
 const MODES = [{ id: "antes", name: "Com 6x1" }, { id: "agora", name: "Com 5x2" }];
 const EACH = 260;
-const SOURCE = "https://www12.senado.leg.br/noticias/materias/2026/12/14/semana-de-42-horas-e-dois-dias-de-folga-comeca-a-valer-nesta-quarta-feira";
 
 export default function SiteShift() {
   const [section, seen] = useReveal("0px 0px -40% 0px");
@@ -52,9 +54,9 @@ export default function SiteShift() {
   return (
     <section ref={section} id="escala" className={`${styles.section} ${seen ? "" : styles.wait}`}>
       <div className={styles.copy}>
-        <h2 className={styles.title}><span>A escala 5x2 chegou.</span> <span>Sua loja está preparada?</span></h2>
-        <p className={styles.text}>Agora são duas folgas por semana e até 42 horas de trabalho para quem tem carteira assinada. Quando o movimento aumentar, publique uma missão e receba reforço.</p>
-        <p className={styles.note}>Regra geral desde 16 de dezembro de 2026, com exceções. O limite cai para 40 horas em dezembro de 2027. <a href={SOURCE} target="_blank" rel="noopener">Ler no Senado<span className="sr-only"> (abre em outra aba)</span></a></p>
+        <h2 className={styles.title}><span>{t.titulo}</span> <span>{t.titulo2}</span></h2>
+        <p className={styles.text}>{t.texto}</p>
+        <p className={styles.note}>{t.nota} <a href={t.fonteUrl} target="_blank" rel="noopener">{t.fonteNome}<span className="sr-only"> (abre em outra aba)</span></a></p>
       </div>
 
       <div ref={box} tabIndex={-1} className={`${styles.demo} ${done ? styles.done : ""}`} role="group" aria-label="Exemplo da semana de uma loja">
@@ -88,10 +90,10 @@ export default function SiteShift() {
         <div className={styles.foot}>
           <p className={styles.status} aria-live="polite"><span key={status}>{status}</span></p>
           {!now ? <Button onClick={() => change("agora")}>Ver com 5x2</Button>
-            : done ? <Button href="/entrar?etapa=cadastro&tipo=empresa">Cadastrar minha empresa</Button>
+            : done ? <Button href="/entrar?etapa=cadastro&tipo=empresa">{botoes.cadastrar}</Button>
             : <Button onClick={publish}>{left.length === 1 ? "Publicar 1 missão" : `Publicar ${left.length} missões`}</Button>}
         </div>
-        <p className={styles.note}>Exemplo com quatro pessoas na equipe. A missão é um reforço: ela não substitui quem trabalha na loja.</p>
+        <p className={styles.note}>{t.exemplo}</p>
       </div>
     </section>
   );

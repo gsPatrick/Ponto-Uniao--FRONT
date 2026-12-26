@@ -4,6 +4,7 @@
  * na demonstração elas dividem o aparelho, então o que a loja faz avisa o autônomo.
  * Com a pessoa olhando a própria área, o sino basta; nada interrompe a tela.
  */
+import { configNow } from "@/services/config";
 import { useEffect } from "react";
 import useDemo from "@/hooks/useDemo";
 import useOnline from "@/hooks/useOnline";
@@ -56,7 +57,7 @@ export default function AutoPush({ area }) {
         const fresh = old ? list.filter((n) => !old.includes(n.id) && !s.lidos.includes(n.id)) : [];
         next[a] = [...new Set([...list.map((n) => n.id), ...(old || [])])].slice(0, KEEP);
         const looking = a === area && !document.hidden;
-        const go = fresh.filter((n) => allowed(a, n.kind, s, new Date().getHours()));
+        const go = fresh.filter((n) => allowed(a, n.kind, s, new Date().getHours(), configNow().avisos));
         if (go.length && !looking && ready()) out.push([a, go]);
       }
       write(KEY, next); // antes de mostrar: um erro não vira aviso repetido

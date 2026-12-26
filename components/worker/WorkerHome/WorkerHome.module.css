@@ -7,11 +7,14 @@
 .week { order: 2; }
 .near { order: 3; container-type: inline-size; scroll-margin: 20px 0 120px; }
 .near > section { margin-top: 8px; }
+.talk { order: 4; }
 .pays { container-type: inline-size; order: 4; grid-column: span 3 !important; }
 .steps { order: 5; grid-column: span 3 !important; }
 .numbers { order: 6; }
 .care { order: 7; }
 @media (max-width: 1180px) { .now, .money { grid-column: 1 / -1 !important; } }
+/* Missão cumprida: recibo e avaliação lado a lado pedem a linha inteira. */
+@media (min-width: 1181px) and (max-width: 1599px) { .done, .done ~ .money { grid-column: 1 / -1 !important; } }
 /* Celular: uma coluna, na ordem do código. */
 @media (max-width: 700px) { .home { gap: 14px; } .home > * { grid-column: 1 / -1 !important; order: 0; } }
 
@@ -21,9 +24,11 @@
 /* Todos os cartões têm o mesmo tamanho (linhas de 1fr) e nenhuma linha fica
    com buraco: a quantidade acompanha as colunas e, se faltar vaga aberta para
    fechar a conta, os últimos cartões ocupam o resto da linha. */
-.cards { --gap: 12px; display: grid; grid-auto-rows: 1fr; gap: var(--gap); animation: surge 420ms var(--ease-saida); }
+.cards { --gap: 12px; display: grid; gap: var(--gap); animation: surge 420ms var(--ease-saida); }
 .cards > * { min-width: 0; }
 .cards > :nth-child(n + 4) { display: none; }
+/* Em uma coluna, cada cartão tem a altura do que diz. */
+@container (min-width: 460px) { .cards { grid-auto-rows: 1fr; } }
 @container (min-width: 460px) and (max-width: 659.98px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards > :nth-child(4) { display: grid; }
@@ -41,6 +46,8 @@
 /* Telas largas: a primeira dobra traz missão, atalhos, vagas, Pix e semana. */
 @media (min-width: 1600px) {
   .home { grid-template: "now now money" auto "now now week" minmax(0, 1fr) "quick quick week" auto "near near week" auto "pays steps numbers" auto "care care care" auto / minmax(0, 1fr) minmax(0, 1fr) clamp(26rem, 25vw, 46rem); gap: 20px; }
+  .talks { grid-template-areas: "now now money" "now now week" "quick quick week" "near near week" "talk talk talk" "pays steps numbers" "care care care"; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto; }
+  .talk { grid-area: talk; }
   .home > * { order: 0; }
   .now { grid-area: now !important; min-height: max(400px, 100svh - 58rem); }
   .money { grid-area: money !important; }

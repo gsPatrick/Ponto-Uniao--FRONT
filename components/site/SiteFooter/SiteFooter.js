@@ -1,12 +1,15 @@
 "use client";
+import { useEffect, useState } from "react";
 import { LEGAL_LINKS } from "@/lib/legal/meta";
 import useReveal from "@/hooks/useReveal";
+import { linksOf } from "@/components/site/links";
+import { contactsOf } from "@/lib/contact";
+import { SITE } from "@/lib/siteTexts";
+import { useConfig } from "@/services/config";
 import styles from "./SiteFooter.module.css";
 
-const LINKS = [
-  ["/#trabalhar", "Para trabalhar"], ["/#empresas", "Para empresas"], ["/#escala", "Escala 5x2"], ["/#como-funciona", "Como funciona"],
-  ["/#funcoes", "Funções"], ["/#conta-propria", "Conta própria"], ["/#aplicativo", "Aplicativo"], ["/#duvidas", "Dúvidas"], ["/entrar", "Entrar"],
-];
+const SECTIONS = ["trabalhar", "empresas", "escala", "como", "funcoes", "conta", "aplicativo", "duvidas"];
+const yearNow = () => new Date().toLocaleDateString("pt-BR", { year: "numeric", timeZone: "America/Sao_Paulo" });
 
 /** Letras com a distância até o "u": o impacto do ponto corre dele para as pontas. */
 const letters = (text, distance) => [...text].map((c, i) => (
@@ -19,10 +22,14 @@ const letters = (text, distance) => [...text].map((c, i) => (
  */
 export default function SiteFooter() {
   const [word, seen] = useReveal("0px", 0.9);
+  const { contatos, empresa } = useConfig();
+  const contacts = contactsOf(contatos);
+  const [here, setHere] = useState(false); // a página pode ter sido montada no ano passado: no navegador, vale o relógio de quem lê
+  useEffect(() => setHere(true), []);
   return (
     <footer className={styles.footer}>
       <nav className={styles.links} aria-label="Rodapé">
-        {LINKS.map(([href, name]) => <a key={href} href={href}>{name}</a>)}
+        {[...linksOf(SECTIONS), ["/entrar", SITE.menu.entrar]].map(([href, name]) => <a key={href} href={href}>{name}</a>)}
       </nav>
       <p ref={word} className={`${styles.word} ${seen ? styles.drop : styles.wait}`} aria-hidden="true">
         {letters("ponto", (i) => 5 - i)}{" "}
@@ -35,9 +42,15 @@ export default function SiteFooter() {
       <nav className={`${styles.links} ${styles.legal}`} aria-label="Textos legais">
         {LEGAL_LINKS.map((l) => <a key={l.href} href={l.href}>{l.name}</a>)}
       </nav>
+      {contacts.length > 0 && (
+        <nav className={`${styles.links} ${styles.legal}`} aria-label="Contato">
+          {contacts.map((c) => <a key={c.id} href={c.href} {...(c.out && { target: "_blank", rel: "noopener" })}>{c.id === "telefone" || c.id === "email" ? c.text : c.name}{c.out && <span className="sr-only"> (abre em outra aba)</span>}</a>)}
+        </nav>
+      )}
+      {(contatos.horario || contatos.endereco) && <p className={styles.where}>{[contatos.horario, contatos.endereco].filter(Boolean).map((t) => <span key={t}>{t}</span>)}</p>}
       <div className={styles.base}>
-        <p>© 2026 Ponto União</p>
-        <p>Quem trabalha pelo Ponto União atua por conta própria.</p>
+        <p key={String(here)} suppressHydrationWarning>© {yearNow()} Ponto União</p>
+        {empresa.rodape && <p>{empresa.rodape}</p>}
         <p>
           Desenvolvido por{" "}
           <a className={styles.credit} href="https://codebypatrick.dev" target="_blank" rel="noopener">

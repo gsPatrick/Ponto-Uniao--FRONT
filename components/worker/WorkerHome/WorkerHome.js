@@ -21,9 +21,19 @@ import useSettings from "@/hooks/useSettings";
 import { byKm, bySoonest, dayShort, hoursUntil, pay, ruleOf } from "@/lib/missions";
 import { extrasText, fullTime, lostSeat, noteOf, problemOf, reachable } from "@/components/worker/WorkerMission/say";
 import { termOf } from "@/lib/booking";
-import { asCard, available, earnings, isHidden, located, matches, needsMe, mineOf, notices, payWeeks, weekPlan } from "@/lib/worker";
-import { Care, Numbers, Pays, PixCard, Shortcuts, Steps, Week } from "./Cards";
+import { asCard, available, isHidden, located, matches, needsMe, mineOf, notices, payWeeks, weekPlan } from "@/lib/worker";
+import moneyOf from "@/components/worker/WorkerEarnings/money";
+import KeySheet from "@/components/worker/WorkerEarnings/KeySheet";
+import { Hidden, mask } from "@/components/worker/WorkerEarnings/parts";
+import { AdvanceSheet } from "@/components/worker/WorkerEarnings/Sheets";
+import { partOn } from "@/lib/parts";
+import { communitySummary } from "@/services/community";
+import { useRules } from "@/services/rules";
+import Balance from "./Balance";
+import { Care, Numbers, Pays, Shortcuts, Steps, Week } from "./Cards";
+import Community from "./Community";
 import { GoalSheet, NoticesSheet, SosSheet } from "./Sheets";
+import Soon from "./Soon";
 import styles from "./WorkerHome.module.css";
 
 const ORDERS = [
@@ -45,14 +55,14 @@ export default function WorkerHome() {
   const { missions, worker } = data;
   const mine = mineOf(missions);
   // Quem está em missão vem primeiro; depois, a que tem hora para responder (check-in aberto ou presença a confirmar); depois, o que trava o pagamento.
-  const pressing = ({ m, me }) => hoursUntil(m) <= ruleOf(m, "CHECKIN_FROM") || (me.status === "reservada" && hoursUntil(m) <= termOf(me, "CONFIRM_FROM"));
+  const pressing = ({ m, me }) => hoursUntil(m) <= ruleOf(m, "CHECKIN_FROM") || (me.status === "reservada" && hoursUntil(m) <= termOf(me, "CONFIRM_FROM", m.role));
   const clean = mine.filter(({ m, me }) => !problemOf(m, me));
   const ahead = clean.filter(({ m, me }) => ["reservada", "confirmada"].includes(me.status) && !m.canceled);
   const now = clean.find(({ me }) => me.status === "presente")
     || ahead.find(pressing)
     || mine.find(({ m, me }) => needsMe(problemOf(m, me)))
     || mine.find(({ me }) => me.status === "finalizada" && me.storeRating === undefined)
-    || ahead.find(({ m, me }) => hoursUntil(m) <= termOf(me, "CONFIRM_FROM"))
+    || ahead.find(({ m, me }) => hoursUntil(m) <= termOf(me, "CONFIRM_FROM", m.role))
     || mine.find(({ me }) => me.status === "barrada" && me.denied?.on === data.day)
     || ahead[0];
   const lost = missions.filter(lostSeat).sort(bySoonest)[0];
@@ -60,15 +70,16 @@ export default function WorkerHome() {
   const placed = located(open, settings);
   const fits = open.filter((m) => matches(m, settings, worker.trainings));
   const near = fits.filter((m) => !day || m.date === day).sort(ORDERS.find((o) => o.id === order).sort).slice(0, CARDS);
-  const { waiting, next } = earnings(data);
+  const money = moneyOf(data, settings, partOn("antecipacao", useRules().values));
+  const talk = communitySummary(settings);
   const news = notices(data, settings, [...fits].sort(byKm));
   const fresh = news.filter((n) => !settings.lidos.includes(n.id)).map((n) => n.id);
   useEffect(() => badge(fresh.length), [fresh.length]);
   const mission = sheet?.id === "missao" && missions.find((m) => m.id === sheet.mission);
 
   const openMission = (id) => setSheet({ id: "missao", mission: id });
-  // Com o sino desligado a lista vem vazia, e gravar isso esqueceria o que já foi lido.
-  const openNews = () => { setSheet({ id: "avisos", fresh }); if (settings.canalApp) save("lidos", news.map((n) => n.id)); };
+  // Com o sino desligado, a lista traz só os obrigatórios: eles se somam aos já lidos, para os outros não voltarem como novos.
+  const openNews = () => { setSheet({ id: "avisos", fresh }); const seen = news.map((n) => n.id); save("lidos", settings.canalApp ? seen : [...new Set([...settings.lidos, ...seen])]); };
   const turnOn = () => {
     const ids = notices(data, { ...settings, canalApp: true }, [...fits].sort(byKm)).map((n) => n.id);
     setSheet({ id: "avisos", fresh: ids.filter((id) => !settings.lidos.includes(id)) });
@@ -93,14 +104,15 @@ export default function WorkerHome() {
       <PauseBar data={data} />
       </div>
 
-      <div className={styles.home}>
-        <div className={styles.now}><WorkerNow key={now?.m.id || "livre"} mission={now?.m} me={now?.me} lost={lost} onLost={() => openMission(lost.id)} onOpen={() => openMission(now.m.id)} /></div>
-        <div className={styles.quick}><Shortcuts onSos={() => setSheet({ id: "sos" })} /></div>
+      <div className={`${styles.home} ${talk.ligada ? styles.talks : ""}`}>
+        <div className={`${styles.now} ${now?.me.status === "finalizada" ? styles.done : ""}`}><WorkerNow key={now?.m.id || "livre"} mission={now?.m} me={now?.me} lost={lost} onLost={() => openMission(lost.id)} onOpen={() => openMission(now.m.id)} /></div>
         <div className={styles.money}>
-          <PixCard date={next.date} later={next.later} ready={next.total} waiting={waiting} plan={weekPlan(data)} goal={settings.meta} hidden={hidden} onHide={() => setHidden(!hidden)} onGoal={() => setSheet({ id: "meta" })} />
+          <Balance money={money} plan={weekPlan(data)} goal={settings.meta} pix={settings.pix} hidden={hidden} onHide={() => setHidden(!hidden)} onGoal={() => setSheet({ id: "meta" })} onAdvance={money.ready > 0 && money.canAdvance && !money.off ? () => setSheet({ id: "antecipar" }) : null} />
         </div>
+        <div className={styles.quick}><Shortcuts onSos={() => setSheet({ id: "sos" })} /></div>
         <div className={styles.week}>
           <Week day={data.day} mine={mine} picked={day} jobsOn={(d) => fits.filter((m) => m.date === d).length} onMission={openMission} onDay={pickDay} />
+          <Soon data={data} settings={settings} onMission={openMission} />
         </div>
         <div ref={nearRef} className={styles.near}>
           <Block title={day ? `Missões de ${dayShort(day).toLowerCase()}` : placed ? "Perto de você" : "Missões abertas"} action={day ? <button type="button" onClick={() => setDay(null)}>Todos os dias</button> : <Link href="/autonomo/missoes">Ver todas</Link>}>
@@ -113,6 +125,7 @@ export default function WorkerHome() {
                 : <Empty>Nenhuma missão aberta agora. Novas missões aparecem aqui.</Empty>}
           </Block>
         </div>
+        {talk.ligada && <div className={styles.talk}><Community talk={talk} /></div>}
         <div className={styles.steps}><Steps settings={settings} trainings={worker.trainings} onTrain={(id) => train(id)} /></div>
         <div className={styles.pays}><Pays weeks={payWeeks(data)} hidden={hidden} /></div>
         <div className={styles.numbers}>{worker.done ? <Numbers data={data} hidden={hidden} /> : <FirstSteps at={mine.length ? 1 : 0} />}</div>
@@ -123,6 +136,8 @@ export default function WorkerHome() {
       {sheet?.id === "missao" && !mission && <MissionGone onClose={close} />}
       {sheet?.id === "treino" && <WorkerTraining roleId={sheet.role} onClose={() => (sheet.mission ? openMission(sheet.mission) : close())} />}
       {sheet?.id === "avisos" && <NoticesSheet area="autonomo" list={news} fresh={sheet.fresh} onTurnOn={settings.canalApp ? undefined : turnOn} onMission={openMission} onClose={close} />}
+      {sheet?.id === "antecipar" && <Hidden.Provider value={hidden}><AdvanceSheet items={money.confirmed} pix={mask(settings.pix)} next={money.next.date} back="Voltar para o Início" onKey={() => setSheet({ id: "chave" })} onClose={close} /></Hidden.Provider>}
+      {sheet?.id === "chave" && <KeySheet pix={settings.pix} next={money.next.date} onClose={close} />}
       {sheet?.id === "meta" && <GoalSheet value={settings.meta} onClose={close} />}
       {sheet?.id === "sos" && <SosSheet name={settings.contatoNome} phone={settings.contatoTelefone} onClose={close} />}
     </>

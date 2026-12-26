@@ -17,20 +17,15 @@ import useAction from "@/hooks/useAction";
 import { shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
+import PartOff from "@/components/app/PartOff/PartOff";
+import { partOn } from "@/lib/parts";
+import { useConfig } from "@/services/config";
 import { cancelShirt, orderShirt } from "@/services/profile";
+import { useRules } from "@/services/rules";
 import styles from "./WorkerShirt.module.css";
 
-const SIZES = ["PP", "P", "M", "G", "GG", "XG"].map((s) => [s, s]);
-const WAYS = [{ id: "retirada", name: "Retirar" }, { id: "entrega", name: "Receber em casa" }];
-/** As etapas do pedido, na ordem. A terceira muda conforme o jeito de receber. */
-const stages = (way) => [
-  ["pedida", "Pedida", "Dá para cancelar até aqui."],
-  ["separada", "Separada", "A sua já tem dono."],
-  ["pronta", way === "entrega" ? "A caminho" : "Pronta para retirar", way === "entrega" ? "Vai para o seu endereço." : "O local ainda será definido."],
-  ["entregue", "Com você", "Use quando quiser."],
-];
-
-function Order({ order, onSave }) {
+function Order({ order, on, onSave }) {
+  const { etapas } = useConfig().camiseta;
   const { run, status, problem, clear } = useAction();
   useEffect(clear, [order.estado, clear]); // o pedido andou: a recusa de antes não vale mais
   const drop = async (text) => { if (await run(() => act("cancelShirt", cancelShirt)) && text) notify(text); };
@@ -40,11 +35,11 @@ function Order({ order, onSave }) {
       <p>{what}</p>
       {order.motivo && <p className={styles.where}>{order.motivo}</p>}
       <Problem problem={problem} onRetry={() => drop()} />
-      <Button full status={status} onClick={() => drop()}>Fazer outro pedido</Button>
+      <Button full status={status} onClick={() => drop()}>{on ? "Fazer outro pedido" : "Entendi"}</Button>
       <p className={styles.note}>A camiseta não é exigida. Suas missões e seus ganhos não mudam.</p>
     </Card>
   );
-  const list = stages(order.modo);
+  const list = etapas[order.modo];
   const at = Math.max(0, list.findIndex(([id]) => id === order.estado));
   const done = at === list.length - 1;
   return (
@@ -55,7 +50,7 @@ function Order({ order, onSave }) {
       </ol>
       <Problem problem={problem} onRetry={() => drop(at === 0 ? "Pedido cancelado." : "")} />
       {at === 0 && <Button full variant="quiet" status={status} onClick={() => drop("Pedido cancelado.")}>Cancelar pedido</Button>}
-      {done && <Button full variant="quiet" status={status} onClick={() => drop()}>Fazer outro pedido</Button>}
+      {done && on && <Button full variant="quiet" status={status} onClick={() => drop()}>Fazer outro pedido</Button>}
       {!done && <Button full variant="secondary" onClick={() => onSave({ ...order, estado: list[at + 1][0] })}>Simular próxima etapa</Button>}
       <p className={styles.note}>Demonstração: nenhuma camiseta será enviada.</p>
     </Card>
@@ -64,8 +59,9 @@ function Order({ order, onSave }) {
 
 function Ask({ address }) {
   const { run, status, problem } = useAction();
+  const { tamanhos, modos, local } = useConfig().camiseta;
   const [size, setSize] = useState("");
-  const [way, setWay] = useState(WAYS[0].id);
+  const [way, setWay] = useState(modos[0].id);
   const [tried, setTried] = useState(false);
   const noHome = way === "entrega" && !address;
   const send = async () => {
@@ -75,12 +71,12 @@ function Ask({ address }) {
   };
   return (
     <Card title="Pedir a minha">
-      <div className={`${styles.field} ${styles.sizes}`}><h3>Tamanho</h3><Chips label="Tamanho" options={SIZES} value={size} onChange={setSize} />{tried && !size && <p className={styles.bad} role="alert">Escolha um tamanho.</p>}</div>
-      <div className={styles.field}><h3>Como prefere receber?</h3><Segmented label="Como receber" options={WAYS} value={way} onChange={setWay} />
-        <p className={styles.where}>{way === "retirada" ? "Local de retirada: exemplo, a definir." : address || "Você ainda não informou o endereço."} {way === "entrega" && <Link href="/autonomo/perfil#dados">{address ? "Mudar endereço" : "Informar endereço"}</Link>}</p></div>
+      <div className={`${styles.field} ${styles.sizes}`}><h3>Tamanho</h3><Chips label="Tamanho" options={tamanhos.map((s) => [s, s])} value={size} onChange={setSize} />{tried && !size && <p className={styles.bad} role="alert">Escolha um tamanho.</p>}</div>
+      <div className={styles.field}><h3>Como prefere receber?</h3><Segmented label="Como receber" options={modos} value={way} onChange={setWay} />
+        <p className={styles.where}>{way === "retirada" ? local || "O suporte diz onde retirar." : address || "Você ainda não informou o endereço."} {way === "entrega" && <Link href="/autonomo/perfil#dados">{address ? "Mudar endereço" : "Informar endereço"}</Link>}</p></div>
       <Problem problem={problem} onRetry={send} />
       <Button full status={status} onClick={send} aria-disabled={!size || noHome}>Pedir camiseta</Button>
-      <p className={styles.note}>Demonstração: nenhuma camiseta será enviada. Se houver algum custo, ele precisa aparecer aqui antes do pedido.</p>
+      <p className={styles.note}>Demonstração: nenhuma camiseta será enviada.</p>
     </Card>
   );
 }
@@ -88,6 +84,8 @@ function Ask({ address }) {
 export default function WorkerShirt() {
   const [{ camiseta, endereco }, save] = useSettings();
   const set = (order) => save("camiseta", order);
+  const on = partOn("camiseta", useRules().values);
+  if (!on && !camiseta) return <PartOff title="Camiseta" text="A camiseta não é exigida. Suas missões e seus ganhos não mudam." back={{ href: "/autonomo/perfil", name: "Voltar ao Perfil" }} />;
   return (
     <>
       <PageHead title="Camiseta" back={{ href: "/autonomo/perfil", name: "Voltar ao Perfil" }} />
@@ -99,7 +97,7 @@ export default function WorkerShirt() {
           </svg>
           <div><h2>Só se você quiser.</h2><p>A camiseta não é exigida para trabalhar. Sem ela, você reserva, faz missões e recebe do mesmo jeito.</p></div>
         </section>
-        {camiseta ? <Order order={camiseta} onSave={set} /> : <Ask address={endereco} />}
+        {camiseta ? <Order order={camiseta} on={on} onSave={set} /> : <Ask address={endereco} />}
       </div>
     </>
   );

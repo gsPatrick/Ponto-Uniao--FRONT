@@ -33,6 +33,11 @@ test("faltando ou em análise não publica nem aumenta lugares; aprovada, sim; m
   }
   await loja.editDetails(id, { seats: 1, notes: "Portão 2." }); por("ok"); await nova(); assert.equal(loja.getSnapshot().missions.length, antes + 1);
 });
+test("a empresa só tem procurador: convidado também espera, e o texto diz que é a empresa que precisa enviar", async () => {
+  const antes = companyStore.get(); companyStore.save({ gestores: [...antes.gestores, { id: "g8", nome: "Rui", email: "rui@exemplo.com", papel: "dono", unidade: "" }, { id: "g9", nome: "Ana", email: "ana@exemplo.com", papel: "gerente", unidade: "" }] });
+  for (const [quem, texto] of [["g1", "falta"], ["g8", "convidado"], ["g9", "pedir"]]) { por("falta"); companyStore.save({ quem }); await assert.rejects(nova(), { code: "sem-procuracao", estado: "falta", message: PROXY_SAYS[texto] }); }
+  por("ok"); await nova(); companyStore.save({ gestores: antes.gestores, quem: antes.quem });
+});
 test("os textos são os da API, não acusam, e a saída é Documentos", () => {
   const api = readFileSync(new URL("../Ponto-Uniao--API/src/features/documentos/procuracao.service.js", RAIZ), "utf8").replaceAll("${PEDE}", "Para publicar ou aumentar lugares, ");
   for (const texto of Object.values(PROXY_SAYS)) { assert.ok(api.includes(texto), texto); assert.doesNotMatch(texto, /fraude|suspeita/i); }

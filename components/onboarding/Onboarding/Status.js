@@ -4,6 +4,7 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import PhotoPick from "@/components/molecules/PhotoPick/PhotoPick";
+import { paperOf } from "@/lib/docs";
 import styles from "./Status.module.css";
 
 const ASK = "Veja o que precisa mudar e envie de novo.";
@@ -50,7 +51,7 @@ export function Corrigir({ d, flow, fixes, pick, tried, go }) {
               <Button variant="secondary" onClick={() => go(id)}>{ready ? "Ver de novo" : "Corrigir"}</Button>
             </section>
           );
-          const { photo, ...look } = flow.review.files[id];
+          const { photo, ...look } = flow.review.files[id] || paperOf(flow.area.slice(1), d, id);
           const Pick = photo ? PhotoPick : FilePick;
           return <section key={id} className={styles.file}>{why && <p>{why}</p>}<Pick {...look} {...pick(id)} /></section>;
         })}

@@ -13,7 +13,7 @@ import Problem from "@/components/app/Problem/Problem";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useAction from "@/hooks/useAction";
-import { ROLES, role, shortDate } from "@/lib/missions";
+import { ROLES, role, sentence, shortDate } from "@/lib/missions";
 import { PROOF_DAYS } from "@/lib/rules";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
@@ -24,8 +24,8 @@ const PDF = "application/pdf";
 const names = (ids) => new Intl.ListFormat("pt-BR").format(ids.map((id) => role(id).name));
 const SAY = {
   analise: (c) => ["Carteira em análise", `Para liberar ${names(c.funcoes)}. A resposta sai até ${shortDate(c.ate)}.`],
-  aceita: (c) => ["Carteira aceita", `Liberou ${names(c.aceitas)}, sem precisar do curso.${c.motivo ? ` ${c.motivo}` : ""}`],
-  recusada: (c) => (c.voltou ? ["O arquivo novo não foi aceito", `${c.motivo} A carteira de antes voltou a valer para ${names(c.liberadas)}.`] : ["Carteira não aceita", c.motivo]),
+  aceita: (c) => ["Carteira aceita", `Liberou ${names(c.aceitas)}, sem precisar do curso.${c.motivo ? ` ${sentence(c.motivo)}` : ""}`],
+  recusada: (c) => (c.voltou ? ["O arquivo novo não foi aceito", `${sentence(c.motivo)} A carteira de antes voltou a valer para ${names(c.liberadas)}.`] : ["Carteira não aceita", c.motivo]),
 };
 /** Funções que ainda faltam. As que exigem curso vêm primeiro. */
 const missing = (trainings) => ROLES.filter((r) => !trainings.includes(r.id)).sort((a, b) => !!b.training - !!a.training);

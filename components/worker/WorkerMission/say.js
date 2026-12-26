@@ -1,14 +1,14 @@
 /** Como a área do autônomo fala de horários, endereço e extras da missão. Só texto: as regras vêm de lib/rules.js. */
-import { agreed, dayShort, hourText, hoursUntil, iso, nextDay, parse, role, ruleOf, shortDate, time } from "@/lib/missions";
+import { agreed, dayShort, fullTime, hourText, hoursUntil, iso, parse, role, ruleOf, shortDate, time } from "@/lib/missions";
 import { notOpenYet, opensOn, rowLimit, termOf } from "@/lib/booking";
 import { horas } from "@/lib/regras-texto/escrever";
 import { classAt } from "@/lib/classes";
-import { perkName } from "@/lib/rules";
+import { perkNames } from "@/lib/perks";
 import { clashOf, issueOf, lowRating, missingSeal, needsMe, needsTraining, qualifies, reviewOf, tileNote } from "@/lib/worker";
 import { ME } from "@/services/missions";
 
 /** "22h às 4h do dia seguinte". */
-export const fullTime = (m) => `${time(m)}${nextDay(m) ? " do dia seguinte" : ""}`;
+export { fullTime };
 /** Dia e hora de um momento, contado em horas a partir do início: moment(m, -2) → "hoje, às 15h30". */
 export function moment(m, from) {
   const d = new Date(parse(m.date).getTime() + Math.round((m.start + from) * 60) * 6e4);
@@ -18,8 +18,8 @@ export function moment(m, from) {
 export const hourAt = (h) => hourText(h + 24);
 export const mapUrl = (m) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([m.place, m.address || m.unit].filter(Boolean).join(", "))}`;
 /** "Adicional de 20%. Refeição e mais 1": sempre curto, para caber no cartão. */
-export function extrasText({ bonus, perks = [] }) {
-  const [first, ...rest] = perks.map(perkName);
+export function extrasText(m) {
+  const { bonus } = m, [first, ...rest] = perkNames(m);
   const gifts = first && (rest.length ? `${first} e mais ${rest.length}` : first);
   return [bonus > 0 && `Adicional de ${bonus}%`, gifts].filter(Boolean).join(". ");
 }
@@ -28,7 +28,7 @@ export const sumText = (h) => { const min = Math.round(h * 60); return `${Math.f
 
 /** Quanto falta para o fim combinado com esta pessoa; negativo se já passou. */
 export const leftOf = (m, me) => hoursUntil(m) + agreed(m, me);
-export const canConfirm = (m, me) => me?.status === "reservada" && !m.canceled && hoursUntil(m) <= termOf(me, "CONFIRM_FROM");
+export const canConfirm = (m, me) => me?.status === "reservada" && !m.canceled && hoursUntil(m) <= termOf(me, "CONFIRM_FROM", m.role);
 /** O check-in abre pouco antes do início e vale até o fim da missão. */
 export const canCheckIn = (m, me) => me?.status === "confirmada" && !m.canceled && hoursUntil(m) <= ruleOf(m, "CHECKIN_FROM") && leftOf(m, me) > 0;
 export const extraAsked = (m, me) => me?.extra?.stage === "pedida" && !m.canceled && ["reservada", "confirmada", "presente"].includes(me.status) && leftOf(m, me) > 0;
@@ -41,7 +41,7 @@ export const lostSeat = (m) => !!m.lost?.includes(ME) && !m.canceled && hoursUnt
 /** Missão da pessoa que bate com esta já com a hora extra. */
 export const extraClash = (m, me, missions) => clashOf({ ...m, hours: m.hours + me.extra.hours }, missions);
 /** O fim da frase "você perde o lugar", com as horas da regra desta reserva. */
-export const unconfirmedText = (me) => { const n = termOf(me, "PAUSE_UNCONFIRMED"); return n ? ` e fica ${horas(n)} sem reservar` : ""; };
+export const unconfirmedText = (m, me) => { const n = termOf(me, "PAUSE_UNCONFIRMED", m.role); return n ? ` e fica ${horas(n)} sem reservar` : ""; };
 /** Aviso curto do cartão: primeiro o que impede a reserva, depois o que ajuda a escolher. */
 export function noteOf(m, data, s) {
   const { missions, worker } = data;

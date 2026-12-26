@@ -3,6 +3,7 @@
 import DataCenter from "@/components/app/DataCenter/DataCenter";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import useFeeName from "@/hooks/useFeeName";
 import { can, costSheet, monthCost, ownMissions, seenBills, unitsOf } from "@/lib/company";
 import download from "@/lib/download";
 import { LEGAL_VERSION } from "@/lib/legal/meta";
@@ -11,35 +12,41 @@ import termos from "@/lib/legal/termos";
 import { dayShort, monthKey, monthName, parse, role } from "@/lib/missions";
 import { billPaper, deadline, readBill, shownBills, unitName } from "@/lib/bills";
 import { costRows, costSum } from "@/lib/costs";
-import { FEE_NAME } from "@/lib/fee";
 import { acceptance, paper } from "@/lib/papers";
 import { brl } from "@/lib/themes";
 import { earned } from "@/lib/worker";
+import { configAt, useConfig } from "@/services/config";
 import { useRules } from "@/services/rules";
 
-const SENT = [
-  { id: "cartao-cnpj", state: "ok", name: "Cartão do CNPJ", text: "Emitido no site da Receita Federal.", details: [["Situação", "Ativa"], ["Enviado em", "02/09/2026"], ["Aprovado em", "03/09/2026"]] },
-  { id: "contrato-social", state: "ok", name: "Contrato social", text: "A última versão registrada.", details: [["Tipo", "Contrato social"], ["Enviado em", "02/09/2026"], ["Aprovado em", "04/09/2026"]] },
-  { id: "responsavel", state: "ok", icon: "user", name: "Documento do responsável", text: "RG ou CNH de quem assina pela empresa.", details: [["Tipo", "Documento de identidade"], ["Enviado em", "02/09/2026"], ["Aprovado em", "03/09/2026"]] },
-  { id: "procuracao", state: "falta", name: "Procuração", text: "Só se quem usa a conta não for sócio da empresa." },
-];
-/** Conta aberta pelo cadastro: as datas são as dela, não as do exemplo. */
-function sentBy({ desde, procuracao }) {
-  if (!desde) return SENT;
-  const on = parse(desde).toLocaleDateString("pt-BR");
-  const dates = [["Enviado em", on], ["Aprovado em", on]];
-  // O cartão do CNPJ não é pedido no cadastro: a consulta na Receita vale por ele.
-  return SENT.filter((d) => d.id !== "cartao-cnpj").map((d) => (d.details ? { ...d, details: [d.details[0], ...dates] } : { ...d, ...(procuracao && { state: "ok", details: [["Tipo", d.name], ...dates] }) }));
+/** [EX] A conta de exemplo: o dia em que cada documento foi aprovado. O cartão do CNPJ não é mais pedido, e o enviado continua na lista. */
+const EXAMPLE = { on: "2026-09-02", ok: { "contrato-social": "04/09/2026", responsavel: "03/09/2026" } };
+const CNPJ = { id: "cartao-cnpj", state: "ok", name: "Cartão do CNPJ", text: "Emitido no site da Receita Federal.", details: [["Situação", "Ativa"], ["Enviado em", "02/09/2026"], ["Aprovado em", "03/09/2026"]] };
+/**
+ * Os pedidos agora, mais os que a empresa já mandou e a equipe deixou de pedir. O enviado fica com o nome do dia.
+ * list: os documentos de agora, também os desligados.
+ */
+function sentBy({ desde, procuracao, enviados, documentos }, list) {
+  const on = desde || EXAMPLE.on, day = parse(on).toLocaleDateString("pt-BR"), then = configAt(on).documentos.empresa;
+  const first = enviados || ["contrato-social", "responsavel", ...(desde && procuracao ? ["procuracao"] : [])];
+  const items = list.filter((d) => d.ligado || first.includes(d.id) || documentos[d.id]).map((d) => {
+    const known = { id: d.id, icon: d.icon, name: d.name, text: d.text, state: "falta" };
+    if (!first.includes(d.id)) return known;
+    const { name, tipo } = then.find((x) => x.id === d.id) || d;
+    return { ...known, name, state: "ok", details: [["Tipo", tipo], ["Enviado em", day], ["Aprovado em", desde ? day : EXAMPLE.ok[d.id]]] };
+  });
+  return desde ? items : [CNPJ, ...items];
 }
 const LEGAL = [[termos, "/termos"], [privacidade, "/privacidade"]];
 /** billing: a empresa recebe fatura. A equipe pode trocar com o aplicativo aberto. */
 const sharesOf = (billing) => ({
   yes: ["Quem trabalha vê", ["Nome e logo da empresa", "Nota e apresentação", "Endereço e chegada da unidade", "Missões publicadas"]],
-  no: ["Quem trabalha não vê", ["CNPJ e documentos", "Telefone e e-mail da conta", billing ? "Gastos, limite e faturas" : "Gastos, limite e saldo", "Lista de gestores", "Favoritos e bloqueados"]],
+  no: ["Quem trabalha não vê", ["CNPJ e documentos", "Telefone e e-mail da conta", billing ? "Gastos, limite e faturas" : "Gastos, limite e saldo", "Lista de gestores"]],
 });
 const CARE = { title: "Os dados de quem trabalha aí", list: ["Use nome e foto só para receber a pessoa e cuidar da missão.", "Não copie, não poste e não passe esses dados para outras empresas.", "Se algum dado vazar, avise o Ponto União no mesmo dia."] };
 
 export default function CompanyData() {
+  const feeName = useFeeName();
+  const config = useConfig();
   const data = useDemo();
   const [s] = useSettings();
   const { BILLING } = useRules().values;
@@ -54,10 +61,10 @@ export default function CompanyData() {
   // Cada papel vê só os documentos da parte que cuida.
   const [owns, money] = [can(s, "conta"), can(s, "dinheiro")];
   const groups = [
-    owns && { title: "Enviados pela empresa", items: sentBy(s) },
+    owns && { title: "Enviados pela empresa", items: sentBy(s, config.documentos.empresa) },
     money && { title: BILLING ? "Faturas e gastos" : "Saldo e gastos", link: BILLING ? ["/empresa/faturas", "Ver faturas"] : ["/empresa/faturas?aba=gastos", "Ver gastos"], items: [
-      { id: "gastos", icon: "wallet", name: `Gastos de ${month.split(" ")[0].toLowerCase()}`, text: `${brl(done)} até agora`, status: "Atualizado hoje", details: [["Mês", month], ["Pessoas", brl(sum.pay)], [FEE_NAME, brl(sum.fee)], ["Total", brl(done)]],
-        make: () => paper({ title: "Gastos do mês", fields: [["Empresa", s.nome], ["Mês", month], ["Total", brl(done)]], rows: [...worked, ["Pessoas", brl(sum.pay)], [FEE_NAME, brl(sum.fee)], ["Total", brl(done)]] }),
+      { id: "gastos", icon: "wallet", name: `Gastos de ${month.split(" ")[0].toLowerCase()}`, text: `${brl(done)} até agora`, status: "Atualizado hoje", details: [["Mês", month], ["Pessoas", brl(sum.pay)], [feeName, brl(sum.fee)], ["Total", brl(done)]],
+        make: () => paper({ kind: "gastos", fields: [["Empresa", s.nome], ["Mês", month], ["Total", brl(done)]], rows: [...worked, ["Pessoas", brl(sum.pay)], [feeName, brl(sum.fee)], ["Total", brl(done)]] }),
         extra: [{ name: "Baixar planilha", onClick: () => download("ponto-uniao-gastos.csv", `\ufeff${costSheet(list)}`, "text/csv;charset=utf-8") }] },
       ...seenBills(shownBills(data.company.invoices, data.day), s).map((f) => {
         const b = readBill(f, data.day);

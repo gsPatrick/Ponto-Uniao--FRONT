@@ -86,3 +86,13 @@ test("a única pessoa Responsável lê por que não pode deixar a empresa", asyn
   await expect(folha.getByText("Agora não dá")).toBeVisible();
   await expect(folha.getByLabel(/senha/i)).toHaveCount(0);
 });
+// O quinto cartão dos avisos: some com a Comunidade desligada, e a última linha nunca fica com um buraco.
+test("avisos da Comunidade: dá para desligar, e o cartão some com ela desligada", async ({ page }) => {
+  await page.setViewportSize({ width: 1470, height: 900 }); await abrir(page, "/autonomo/configuracoes?topico=avisos");
+  const chave = page.getByRole("switch", { name: /^Comunidade/ }), cartoes = page.locator("li").filter({ has: page.getByRole("switch", { name: /^(Missões perto|Lembrete da|Pagamentos|Comunidade|Novidades)/ }) });
+  await expect(chave).toBeChecked(); await expect(cartoes).toHaveCount(5);
+  const larguras = async () => cartoes.evaluateAll((l) => l.map((x) => Math.round(x.getBoundingClientRect().width))); const cinco = await larguras(); expect(cinco[4]).toBeGreaterThan(cinco[0] * 1.9);
+  await chave.click(); await expect(chave).not.toBeChecked(); await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("ajustes")).comunidade)).toBe(false);
+  await publicarRegras(page, { COMMUNITY: false }); await expect(chave).toHaveCount(0); await expect(cartoes).toHaveCount(4);
+  const quatro = await larguras(); expect(Math.max(...quatro) - Math.min(...quatro)).toBeLessThanOrEqual(1);
+});

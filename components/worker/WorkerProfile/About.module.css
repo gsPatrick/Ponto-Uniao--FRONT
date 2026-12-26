@@ -32,7 +32,7 @@
 .badges li { --mark-cup: color-mix(in srgb, var(--ink) 32%, transparent); display: grid; align-content: start; gap: 2px; padding: 16px; border-radius: 20px; background: var(--surface-2); font-size: var(--text-caption); line-height: 1.35; }
 .badges svg { margin-bottom: 8px; font-size: 40px; }
 .badges .ok { --mark-cup: currentColor; --mark-dot: var(--painel-ponto); background: var(--painel); color: var(--painel-u); }
-.badges strong { font-size: 1rem; font-weight: 650; }
+.badges strong { font-size: 1rem; font-weight: 650; hyphenate-limit-chars: 8 4 4; }
 .badges svg circle { animation-delay: calc(var(--i) * 90ms + 200ms); }
 @media (min-width: 700px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cards > :last-child { grid-column: 1 / -1; } .badges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1180px) { .badges { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
@@ -57,3 +57,7 @@
 .links button { width: 100%; text-align: left; }
 .links li { min-width: 0; }
 .data > p { max-width: 64ch; }
+/* Sem buraco no fim: o último atalho ocupa o que sobrou da linha. */
+.links li:last-child:nth-child(odd) { grid-column: span 2; }
+/* Em quatro colunas, com partes desligadas podem sobrar um ou dois: eles dividem a linha. */
+@media (min-width: 1181px) { .links li:nth-child(4n + 1):nth-last-child(2), .links li:nth-child(4n + 1):nth-last-child(2) + li { grid-column: span 2; } .links li:last-child:nth-child(4n + 1) { grid-column: 1 / -1; } }

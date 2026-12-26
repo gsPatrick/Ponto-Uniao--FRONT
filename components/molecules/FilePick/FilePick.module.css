@@ -15,3 +15,4 @@
 .again { justify-self: start; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 /* Em coluna estreita, o botão desce, como no celular. */
 @container (max-width: 430px) { .root { grid-template-columns: auto minmax(0, 1fr); } .pick { grid-column: 1 / -1; } }
+@media (max-width: 345px) { .root { gap: 8px 12px; padding: 12px; } .frame { width: 52px; height: 52px; font-size: 32px; } }

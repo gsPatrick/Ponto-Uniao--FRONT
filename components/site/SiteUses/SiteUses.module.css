@@ -23,7 +23,7 @@
 .active .name { color: var(--ink); }
 .active .name, .active .about { transform: translateX(10px); }
 
-.gains { grid-area: gains; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4svh, 40px) clamp(24px, 4vw, 64px); padding-top: clamp(28px, 5svh, 48px); border-top: 2px solid var(--line); }
+.gains { grid-area: gains; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: clamp(24px, 4svh, 40px) clamp(24px, 4vw, 64px); padding-top: clamp(28px, 5svh, 48px); border-top: 2px solid var(--line); }
 .gains dt { margin-bottom: 6px; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.015em; line-height: 1.2; }
 .gains dd { max-width: 38ch; text-wrap: pretty; color: var(--ink-soft); }
 

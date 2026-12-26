@@ -11,4 +11,4 @@
 .sos strong { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.125rem; letter-spacing: -0.03em; }
 @keyframes entra { from { opacity: 0; transform: translateY(22px); } }
 .sos a > span { min-width: 0; overflow-wrap: anywhere; }
-.sos + .call { white-space: normal; padding-block: 12px; line-height: 1.3; text-align: center; }
+.sos + .call { white-space: normal; overflow-wrap: anywhere; padding-block: 12px; line-height: 1.3; text-align: center; }

@@ -11,7 +11,7 @@
 .hero > div:first-child { padding-right: 20cqw; }
 .owed { margin: 6px 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2rem, 10.5cqw, 4.75rem); letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .number { font-size: clamp(1.25rem, min(10.5cqw, calc(135cqw / var(--n))), 4.75rem); white-space: nowrap; }
-.late { display: inline-block; padding: 4px 12px; margin-left: -4px; border-radius: 16px; background: var(--accent); color: var(--on-accent); font-weight: 650; }
+.late { display: inline-block; padding: 4px 12px; border-radius: 16px; background: var(--accent); color: var(--on-accent); font-weight: 650; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .acts > button:last-child:not(:first-child) { min-height: 48px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 

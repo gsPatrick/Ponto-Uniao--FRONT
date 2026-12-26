@@ -8,11 +8,11 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import Vacancies from "@/components/molecules/Vacancies/Vacancies";
 import Link from "next/link";
 import siteRoles from "@/components/site/SiteRoles/roles";
+import useFeeName from "@/hooks/useFeeName";
 import { plural } from "@/lib/company";
 import { count, dayName, dayShort, role, spanText } from "@/lib/missions";
-import { FEE_NAME } from "@/lib/fee";
-import { COMPANY_FEE, perkName } from "@/lib/rules";
-import { brl } from "@/lib/themes";
+import { perkNames } from "@/lib/perks";
+import { brl, fit } from "@/lib/themes";
 import { hoursText, needsList } from "./form";
 import styles from "./CompanyPublish.module.css";
 
@@ -34,11 +34,12 @@ function Wallet({ wallet, unit, total, ask, tried }) {
   );
 }
 
-/** wallet: saldo da unidade, ou null se a empresa paga por fatura. */
-export default function Summary({ mission: m, people, fee, total, opens, over, twin, wallet, ask, status, failed, tried, wrong, onPreview, onSend }) {
-  const extras = [...m.perks.map(perkName), ...needsList(m.role, m.needs)];
+/** wallet: saldo da unidade, ou null se a empresa paga por fatura. askLimit: a quem pedir, para quem não vê os valores do limite da empresa. */
+export default function Summary({ mission: m, people, pct, fee, total, opens, over, twin, wallet, ask, askLimit, status, failed, tried, wrong, onPreview, onSend }) {
+  const feeName = useFeeName();
+  const extras = [...perkNames(m), ...needsList(m.role, m.needs)];
   const math = [[m.bonus ? `Por hora, com +${m.bonus}%` : "Por hora", brl(m.rate)], ["Tempo por pessoa", spanText(m.hours)], ["Pessoas", String(m.seats)], ["Dias", String(m.days.length)]];
-  const bill = [["Valor das pessoas", brl(people)], [`${FEE_NAME}, ${COMPANY_FEE.toLocaleString("pt-BR")}%`, brl(fee)], ["Total", brl(total)]];
+  const bill = [["Valor das pessoas", brl(people)], [`${feeName}, ${pct.toLocaleString("pt-BR")}%`, brl(fee)], ["Total", brl(total)]];
   return (
     <aside className={styles.side} aria-label="Resumo">
       <div className={styles.summary}>
@@ -55,7 +56,7 @@ export default function Summary({ mission: m, people, fee, total, opens, over, t
         {(twin || over > 0) && (
           <div className={styles.warn}>
             {twin && <p>Já existe uma missão desta função que bate com esse horário: {twin}.</p>}
-            {over > 0 && <p>{m.days.length > 1 ? "Com elas" : "Com ela"}, o mês pode passar {brl(over)} do limite da empresa.</p>}
+            {over > 0 && <p>{m.days.length > 1 ? "Com elas" : "Com ela"}, o mês pode passar {askLimit ? `do limite da empresa. Para mudar o limite, ${askLimit[0].toLowerCase()}${askLimit.slice(1)}` : `${brl(over)} do limite da empresa.`}</p>}
           </div>
         )}
         <div className={`${styles.seats} ${m.seats > CROWD ? styles.crowd : ""}`}><Vacancies total={m.seats} filled={0} /></div>
@@ -64,12 +65,12 @@ export default function Summary({ mission: m, people, fee, total, opens, over, t
         {wallet !== null && m.unit && <Wallet wallet={wallet} unit={m.unit} total={total} ask={ask} tried={tried} />}
         <div className={styles.notes}>
           {opens && <p>{opens}</p>}
-          <p>Conta com todos os lugares ocupados. {wallet === null ? "Só entra na cobrança o que for trabalhado." : "O que não for trabalhado volta para o saldo, com a taxa."}</p>
+          <p>Conta com todos os lugares ocupados. {wallet === null ? "Só entra na cobrança o que for trabalhado." : `O que não for trabalhado volta para o saldo${pct > 0 ? ", com a taxa" : ""}.`}</p>
           <button type="button" onClick={onPreview} disabled={!m.role}><Icon name="eye" size={22} />Ver como aparece</button>
         </div>
       </div>
       <div className={styles.bar}>
-        <p><span>{m.days.length > 1 ? count(m.days.length) : "Total"}</span><strong><Counter value={total} duration={500} /></strong></p>
+        <p><span>{m.days.length > 1 ? count(m.days.length) : "Total"}</span><strong style={fit(total)}><Counter value={total} duration={500} /></strong></p>
         <Button status={status} onClick={onSend}>Publicar</Button>
         {tried && wrong && <p className={styles.miss} aria-hidden="true">{wrong}</p>}
         {!wrong && failed && <div className={styles.failed}>{failed}</div>}
@@ -91,9 +92,9 @@ export function PreviewSheet({ mission: m, onClose }) {
           <li><Icon name="user" />{plural(m.seats, "lugar", "lugares")}</li>
         </ul>
         <h4>O que você vai fazer</h4>
-        <p>{siteRoles.find((r) => r.id === m.role).text}</p>
+        <p>{role(m.role).text || siteRoles.find((r) => r.id === m.role)?.text}</p>
         {m.notes && <p>{m.notes}</p>}
-        {m.perks.length > 0 && <><h4>O que a loja oferece</h4><p>{m.perks.map(perkName).join(", ")}</p></>}
+        {m.perks.length > 0 && <><h4>O que a loja oferece</h4><p>{perkNames(m).join(", ")}</p></>}
         {needsList(m.role, m.needs).length > 0 && <><h4>Para reservar</h4><p>{needsList(m.role, m.needs).join(". ")}</p></>}
       </div>
     </Sheet>

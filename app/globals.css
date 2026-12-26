@@ -123,6 +123,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A fonte do modo escuro junta "(8)" em um símbolo só, com o número dentro de um círculo. */
+[data-theme="tarde"] body { font-variant-ligatures: no-common-ligatures; }
+
 h1, h2, h3 { font-size: inherit; font-weight: inherit; text-wrap: balance; }
 p { text-wrap: pretty; }
 ul, ol { list-style: none; }

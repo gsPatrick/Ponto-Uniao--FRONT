@@ -13,14 +13,16 @@ import { act } from "@/services/act";
 import AttachField, { pasteInto } from "./AttachField";
 import Conversation from "./Conversation";
 import useAttachments from "./useAttachments";
-import { STAGES, autoReply, dropTicket, editTicket, findTicket, say, talkOf } from "./tickets";
+import { autoReply, dropTicket, editTicket, findTicket, say, talkOf } from "./tickets";
 import styles from "./Support.module.css";
+import { useConfig } from "@/services/config";
 
 const READ = 1200; // a demonstração "abre" o pedido
 const ANSWER = 3800; // e depois responde
 const MARK = { enviado: "empty", atendimento: "loading", respondido: "join", encerrado: "rest" };
 
 export default function Talk({ ticket: at, onClose }) {
+  const { suporte, limites } = useConfig(), max = limites.mensagemDoSuporte;
   const id = useId();
   const [settings, , store] = useSettings();
   const [text, setText] = useState("");
@@ -54,7 +56,7 @@ export default function Talk({ ticket: at, onClose }) {
     <Sheet title={ticket.assunto} onClose={onClose}>
       {(close) => (
         <>
-          <div className={styles.now} role="status"><BrandMark key={ticket.stage} state={MARK[ticket.stage]} /><p><strong>{STAGES[ticket.stage]}</strong>{ticket.onde && <span>{ticket.onde}</span>}</p></div>
+          <div className={styles.now} role="status"><BrandMark key={ticket.stage} state={MARK[ticket.stage]} /><p><strong>{suporte.situacoes[ticket.stage]}</strong>{ticket.onde && <span>{ticket.onde}</span>}</p></div>
           <Conversation messages={talk} />
           {closed ? (
             <div className={styles.acts}>
@@ -66,7 +68,7 @@ export default function Talk({ ticket: at, onClose }) {
           ) : (
             <form className={styles.acts} onSubmit={(e) => { e.preventDefault(); send(); }}>
               <label htmlFor={id}>Responder</label>
-              <textarea id={id} rows={3} maxLength={800} value={text} onChange={(e) => setText(e.target.value)} onPaste={pasteInto(files)} />
+              <textarea id={id} rows={3} maxLength={max} value={text} onChange={(e) => setText(e.target.value)} onPaste={pasteInto(files)} />
               <AttachField files={files} disabled={status !== "idle"} />
               {/* encerrado pela equipe enquanto a pessoa escrevia: reabrir mantém o texto */}
               <Problem problem={problem} onRetry={send} onRefresh={clear}>{problem?.code === "encerrado" && <button type="button" onClick={reopen}>Reabrir pedido</button>}</Problem>

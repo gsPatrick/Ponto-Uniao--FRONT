@@ -1,3 +1,4 @@
+"use client";
 import SiteApp from "@/components/site/SiteApp/SiteApp";
 import SiteCare from "@/components/site/SiteCare/SiteCare";
 import SiteCompany from "@/components/site/SiteCompany/SiteCompany";

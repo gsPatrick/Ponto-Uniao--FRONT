@@ -13,7 +13,7 @@
 
 .card { min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: clamp(22px, 1.9vw, 34px); border-radius: 32px; background: var(--surface); outline-offset: 3px; }
 .card:focus:not(:focus-visible) { outline: none; }
-.card h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.375rem, 2vw, 1.75rem); letter-spacing: -0.03em; line-height: 1.1; }
+.card > h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.375rem, 2vw, 1.75rem); letter-spacing: -0.03em; line-height: 1.1; }
 .wrong { animation: nega 420ms var(--ease-saida); box-shadow: inset 0 0 0 3px var(--bad); }
 .error { font-weight: 650; color: var(--bad); }
 .soft { font-size: var(--text-caption); color: var(--ink-soft); }
@@ -122,14 +122,19 @@
 .wallet p { padding-bottom: 8px; }
 .wallet a { display: inline-block; padding-block: 11px; font-weight: 700; }
 .wallet dt { min-width: 0; overflow-wrap: anywhere; }
-.math dd { text-align: right; }
+@media (max-width: 360px) { .wallet .math > div { flex-wrap: wrap; gap: 0 16px; } }
+/* Número e unidade ficam na mesma linha: quem quebra é o nome, ao lado. */
+.math dt { min-width: 0; }
+.math dd { flex-shrink: 0; margin-left: auto; text-align: right; white-space: nowrap; }
 .warn { display: grid; gap: 8px; font-size: var(--text-caption); line-height: 1.4; }
 .warn p { padding: 12px 16px; border-radius: 16px; background: var(--accent); color: var(--on-accent); font-weight: 600; animation: surge 420ms var(--ease-saida); }
 .notes button { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 .notes button:disabled { opacity: 0.5; }
 .bar { position: sticky; z-index: 10; bottom: calc(94px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 12px 12px 12px 22px; border-radius: 28px; box-shadow: 0 0 0 4px var(--canvas); }
 .bar p:first-child > span { display: block; font-size: var(--text-caption); }
-.bar strong { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+/* O total diminui para caber em uma linha. --n: quantas letras ele tem. */
+.bar p:first-child { container-type: inline-size; }
+.bar strong { --top: 1.5rem; font-family: var(--font-display); font-weight: var(--display-weight); font-size: min(var(--top), calc(100cqw / (var(--n) * 0.58))); white-space: nowrap; letter-spacing: -0.03em; line-height: 1.1; }
 .failed { grid-column: 1 / -1; order: -1; }
 .miss { grid-column: 1 / -1; font-size: var(--text-caption); font-weight: 600; }
 
@@ -157,7 +162,7 @@
 .sent strong { display: block; font-size: 1.0625rem; }
 
 @media (hover: hover) { .roles li > *:hover .art { transform: scale(1.12) rotate(-4deg); } .model > button:first-child:hover svg { transform: rotate(-20deg) scale(1.1); } .fast button:hover, .units button:not([aria-pressed="true"]):hover { background: var(--line); } }
-@container (max-width: 519.98px) { .roles li > * { padding: 14px 12px; } .roles strong { font-size: 0.9375rem; white-space: nowrap; letter-spacing: -0.01em; } .art, .plus { width: 42px; height: 42px; margin-bottom: 10px; } }
+@container (max-width: 519.98px) { .roles li > * { padding: 14px 12px; } .roles li { min-width: 0; } .roles strong { font-size: 0.9375rem; letter-spacing: -0.01em; } .art, .plus { width: 42px; height: 42px; margin-bottom: 10px; } }
 @container (min-width: 520px) { .shifts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (min-width: 660px) {
   .steppers { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 16px; }
@@ -198,22 +203,24 @@
   .summary .crowd > div { font-size: 26px; gap: 6px; }
   .form .seats { display: none; }
   .bar { position: static; padding: 18px clamp(24px, 2vw, 40px) clamp(24px, 2vw, 36px); border-radius: 0; box-shadow: none; border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
-  .bar strong { font-size: clamp(1.5rem, 1.75vw, 2.75rem); }
+  .bar strong { --top: clamp(1.5rem, 1.75vw, 2.75rem); }
 }
-@media (min-width: 1100px) and (max-width: 1399.98px) { .bar strong { font-size: 1.5rem; } .bar button { padding-inline: 20px; } }
+@media (min-width: 1100px) and (max-width: 1399.98px) { .bar strong { --top: 1.5rem; } .bar button { padding-inline: 20px; } }
 @media (min-width: 1600px) { .screen { --edge: 42px; } }
 /* Notebook: a altura é pouca, então a conta vai em duas colunas e tudo aparece sem rolar. */
 @media (min-width: 1100px) and (max-height: 1000px) {
   .summary { gap: 12px; padding-block: 22px; }
   .big { width: 64px; }
   .facts { gap: 6px; }
+  .summary:has(.warn) .big, .summary:has(.warn) .seats { display: none; }
+  .summary:has(.warn) { gap: 8px; padding-block: 16px; }
   .math { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; font-size: var(--text-caption); }
   .math > div { gap: 8px; padding: 7px 0; }
   .summary .seats > div { font-size: 22px; gap: 5px; }
   .notes { gap: 2px; }
   .bar { padding-block: 14px 18px; }
 }
-@media (max-width: 360px) { .fast { grid-template-columns: 1fr 1fr 1.1fr; gap: 4px; } .fast button { padding: 0; font-size: 0.8125rem; letter-spacing: -0.01em; } .roles li { min-width: 0; } .roles strong { white-space: normal; } .bar { padding: 10px 10px 10px 16px; gap: 6px; } .bar strong { font-size: 1.25rem; } .bar button { padding-inline: 16px; } }
+@media (max-width: 360px) { .fast { grid-template-columns: 1fr 1fr 1.1fr; gap: 4px; } .fast button { padding: 0; font-size: 0.8125rem; letter-spacing: -0.01em; } .roles li { min-width: 0; } .roles strong { white-space: normal; } .bar { padding: 10px 10px 10px 16px; gap: 6px; } .bar strong { --top: 1.25rem; } .bar button { padding-inline: 16px; } }
 @media (max-width: 560px) { .card { padding: 22px 18px; border-radius: 28px; } }
 @keyframes surge { from { opacity: 0; transform: translateY(26px); } }
 @keyframes cai { from { opacity: 0; transform: translateY(-14px); } }

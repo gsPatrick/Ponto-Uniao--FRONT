@@ -1,6 +1,7 @@
 /** Base dos testes de tela: relógio controlado, dados de exemplo novos e falha se a página der erro no console. */
 import { test as base, expect } from "@playwright/test";
 import { FIRST_RULES } from "../../lib/rules.js";
+import { irPara } from "./ir.mjs";
 import { navegadorPronto } from "./navegador-pronto.mjs";
 import { FALHA_DE_FORA, LEVA_A, RASCUNHOS } from "./telas-do-site.js";
 
@@ -26,8 +27,7 @@ export const test = cru.extend({
 export { expect };
 /** Abre e espera a tela pronta: título à vista e letras carregadas. A falta do h1 é cobrada em acessibilidade/titulo.spec.js. */
 export async function abrir(page, caminho) {
-  // Em desenvolvimento, o Next recarrega a página sozinho quando compila outra: essa recarga pode cancelar a nossa. Só este caso pede de novo.
-  await page.goto(caminho, { waitUntil: "load" }).catch(async (e) => { if (!/ERR_ABORTED/.test(e.message)) throw e; await page.waitForLoadState("load"); await page.goto(caminho, { waitUntil: "load" }); });
+  await irPara(page, caminho);
   await expect(page.locator("h1,h2").filter({ visible: true }).first()).toBeVisible({ timeout: 45_000 });
   await page.evaluate(() => document.fonts.ready.then(() => {}));
 }
@@ -40,6 +40,11 @@ export async function avisosDe(page) {
 }
 /** Espera a tela terminar de reagir. Sem isto, "o aviso não apareceu" passa só porque foi conferido cedo demais. */
 export const reagiu = (page) => page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
+/** Troca a largura e só volta com ela valendo. Dois quadros podem passar antes de a janela mudar, e a medida sairia com a letra da largura velha. */
+export async function largura(page, w) {
+  await page.setViewportSize({ width: w, height: w < 800 ? 844 : 900 });
+  await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(w); await reagiu(page); await parada(page);
+}
 /** Tema salvo como em Configurações. A preferência do sistema não basta: o site só olha para ela quando a escolha é "auto". */
 export async function comTema(page, tema) {
   await page.emulateMedia({ reducedMotion: "reduce" });

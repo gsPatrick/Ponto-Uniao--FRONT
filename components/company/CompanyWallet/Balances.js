@@ -26,7 +26,7 @@ export default function Balances({ rows, onAdd }) {
   const note = (r) => (r.gone ? "Unidade removida" : r.value < 0 ? "Falta repor" : r.last ? `Última recarga em ${stamp(r.last).split(",")[0]}` : r.value ? "" : "Sem saldo");
   return (
     <div className={styles.units}>
-      {many && <Search label="Buscar unidade" value={query} onChange={setQuery} />}
+      {many && <Search inside label="Buscar unidade" value={query} onChange={setQuery} />}
       {many && empty.length > 0 && empty.length < rows.length && <Chips label="Quais unidades" options={SHOW} value={show} onChange={setShow} />}
       {found.length ? (
         <Paged items={found} size={PAGE} label="Páginas de unidades" reset={`${query}${only}`}>{(slice, page) => (
@@ -36,7 +36,7 @@ export default function Balances({ rows, onAdd }) {
               <li key={r.id}><Tag {...(Tag === "button" && { type: "button", onClick: () => onAdd(r.id) })}>
                 <span className={part.art}><Icon name="pin" size={24} /></span>
                 <span className={part.name}><strong>{r.name}</strong>{note(r)}</span>
-                <b className={r.value > 0 ? "" : styles.zero}>{brl(r.value)}</b>
+                <b className={r.value < 0 || (!r.value && r.last) ? styles.zero : ""}>{brl(r.value)}</b>
                 {Tag === "button" && <><Icon name="plus" size={20} /><span className="sr-only">Adicionar saldo</span></>}
               </Tag></li>
             );

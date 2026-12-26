@@ -18,7 +18,12 @@ import Segmented from "@/components/molecules/Segmented/Segmented";
 import useInstall from "@/hooks/useInstall";
 import useReducedMotion from "@/hooks/useReducedMotion";
 import useReveal from "@/hooks/useReveal";
+import { useLive } from "@/lib/regras-agora";
+import { shown } from "@/lib/siteRules";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteDevices.module.css";
+
+const t = SITE.aparelhos;
 
 /** a: largura dividida pela altura. h e w: quanto ocupa do espaço, no máximo. */
 const DEVICES = [
@@ -31,6 +36,7 @@ const MIN = 120;
 
 export default function SiteDevices() {
   const [section, seen] = useReveal("0px 0px -35% 0px");
+  const [example] = shown(useLive(), ["estoque"]);
   const [id, setId] = useState(DEVICES[0].id);
   const [pull, setPull] = useState(null); // largura enquanto a pessoa puxa
   const { status, start } = useInstall();
@@ -59,10 +65,10 @@ export default function SiteDevices() {
   return (
     <section ref={section} id="qualquer-lugar" className={`${styles.section} ${seen ? "" : styles.wait}`}>
       <div className={styles.copy}>
-        <h2 className={styles.title}>Abra em qualquer lugar.</h2>
-        <p className={styles.text}><span>Temos aplicativo e versão para navegador.</span> <span>A sua conta é a mesma em todos.</span></p>
-        <div className={styles.picker}><Segmented label="Aparelho" options={DEVICES} value={id} onChange={(v) => { stop(); setId(v); }} /><p>Ou puxe o ponto laranja.</p></div>
-        <Button className={styles.go} status={status} doneLabel="Instalado" onClick={start}><Icon name="download" />Instalar o aplicativo</Button>
+        <h2 className={styles.title}>{t.titulo}</h2>
+        <p className={styles.text}><span>{t.texto}</span> <span>{t.texto2}</span></p>
+        <div className={styles.picker}><Segmented label="Aparelho" options={DEVICES} value={id} onChange={(v) => { stop(); setId(v); }} /><p>{t.puxe}</p></div>
+        <Button className={styles.go} status={status} doneLabel="Instalado" onClick={start}><Icon name="download" />{t.botao}</Button>
       </div>
 
       <div ref={stage} className={styles.stage} aria-hidden="true">
@@ -72,7 +78,7 @@ export default function SiteDevices() {
             <span className={styles.hello} />
             <div className={styles.now}>
               <span className={styles.mark}><BrandMark key={id} state="join" /></span>
-              <span className={styles.role}>Estoque<b>R$ 100</b></span>
+              <span className={styles.role}><span>{example.name}</span><b>{t.exemploValor}</b></span>
             </div>
             {[0, 1, 2, 3].map((i) => <span key={i} className={`${styles.tile} ${styles[`t${i}`]}`}><BrandMark state="empty" /></span>)}
             <div className={styles.menu}>{[0, 1, 2, 3].map((i) => <i key={i} style={{ "--i": i }} />)}</div>

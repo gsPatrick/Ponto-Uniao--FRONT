@@ -1,9 +1,11 @@
 /** O que a loja lê e responde em uma missão, a partir das regras da base. */
 import { courseName } from "@/components/company/PersonSheet/PersonSheet";
-import { notOpenYet, opensOn } from "@/lib/booking";
+import { jobOf, notOpenYet, opensOn } from "@/lib/booking";
 import { actor, missionCost, ownMissions, pending, plural, priced, situation, toCheck, unitsOf } from "@/lib/company";
-import { addDays, agreed, between, clock, dayShort, endOf, hourText, hoursUntil, isOver, nextDay, nowAt, role, ruleOf, time, toHours, workedHours } from "@/lib/missions";
-import { perkName, sealName } from "@/lib/rules";
+import { addDays, agreed, clock, dayShort, endOf, hourText, hoursUntil, isOver, nextDay, nowAt, role, ruleOf, time, toHours, workedHours } from "@/lib/missions";
+import { readReport } from "@/lib/relato";
+import { perkNames } from "@/lib/perks";
+import { sealName } from "@/lib/rules";
 import { issueOf } from "@/lib/worker";
 import { rulesOf } from "@/services/rules";
 
@@ -12,8 +14,8 @@ export const first = (p) => p.name.split(" ")[0];
 export const hourAt = (h) => hourText(h + 24);
 /** O mesmo, no formato dos campos de horário. Arredonda antes, para 8,999 não virar "08:60". */
 export const field = (h) => clock(Math.round((h + 24) * 60) / 60);
-/** "08:10" e "12:00" → "8h10 às 12h". */
-export const range = (from, to) => `${hourText(toHours(from))} às ${hourText(toHours(to))}`;
+/** "08:10" e "12:00" → "8h10 às 12h". outDay: o dia da saída, quando a missão passa de 24 horas. */
+export const range = (from, to, outDay) => `${hourText(toHours(from))} às ${hourText(toHours(to))}${outDay ? `, ${dayShort(outDay).toLowerCase()}` : ""}`;
 
 /** Missões das unidades de quem está usando a conta. */
 export function visible(missions, settings) {
@@ -48,7 +50,7 @@ export function stateOf(m) {
 /** Publicada, mas ainda não dá para reservar. */
 export const closed = (m) => !m.canceled && notOpenYet(m);
 /** "24 horas, 72 horas ou 7 dias": a suspensão cresce a cada falta, pela regra de quando a pessoa reservou. */
-export const pauseText = (p) => rulesOf(p.ruleVersion).PAUSE_DAYS.map((d) => (d <= 3 ? `${d * 24} horas` : plural(d, "dia", "dias"))).join(", ").replace(/, ([^,]*)$/, " ou $1");
+export const pauseText = (m, p) => rulesOf(p.ruleVersion, m.role).PAUSE_DAYS.map((d) => (d <= 3 ? `${d * 24} horas` : plural(d, "dia", "dias"))).join(", ").replace(/, ([^,]*)$/, " ou $1");
 export const urgent = (state) => [...CALLS, "Entrada negada", "Sem check-out"].includes(state);
 
 /** Custo da missão. Na hora extra, quem ainda está na loja entra pelo combinado. */
@@ -66,9 +68,7 @@ export function todoOf(list) {
 
 /** Horários informados que ainda vão acontecer: o check-in chegou da fila e a pessoa continua na loja. */
 export function stillIn(m, p) {
-  const from = toHours(p.issue.from);
-  const start = from + (from < m.start - 12 ? 24 : from > m.start + 12 ? -24 : 0);
-  return start + between(p.issue.from, p.issue.to) > nowAt(m) + 1 / 60;
+  return readReport(m, p, p.issue).left > nowAt(m) + 1 / 60;
 }
 /** "amanhã, às 18h": quando as horas se confirmam sozinhas, se a empresa ligou isso em Cobrança. */
 export function autoConfirm(m, p, hours) {
@@ -88,7 +88,7 @@ export const endsAt = (m) => hourText(endOf(m));
 
 /** O que a missão pede: o que a função exige e o que a empresa escolheu. */
 export function needsOf(m) {
-  const job = role(m.role);
+  const job = jobOf(m);
   const courses = [...new Set([...(job.training ? [m.role] : []), ...(m.needs?.trainings || [])])];
   const seals = [...new Set([job.seal, m.needs?.seal].filter(Boolean))];
   return [
@@ -97,7 +97,7 @@ export function needsOf(m) {
     ...seals.map((id) => `Conquista ${sealName(id)}`),
   ];
 }
-export const perksOf = (m) => (m.perks || []).map(perkName);
+export const perksOf = perkNames;
 /** "Hoje, às 9h15": quando foi publicada. */
 export function postedAt(m) {
   if (!m.at) return "";

@@ -6,8 +6,10 @@
 .lead p { margin-top: 10px; line-height: 1.5; }
 .until { font-weight: 700; }
 .side { display: grid; gap: 12px; min-width: 0; padding: 14px; border-radius: 26px; background: var(--canvas); color: var(--ink); --mark-dot: var(--accent); }
+/* Um botão sozinho fica direto no painel. */
+.only { justify-self: end; min-width: min(18rem, 100%); }
 .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .acts > * { padding-inline: 12px; }
 .soft { padding: 0 6px; font-size: var(--text-caption); color: var(--ink-soft); }
-@container (max-width: 860px) { .root { grid-template-columns: minmax(0, 1fr); border-radius: 28px; } }
+@container (max-width: 860px) { .root { grid-template-columns: minmax(0, 1fr); border-radius: 28px; } .only { justify-self: stretch; } }
 @container (max-width: 380px) { .root { padding: 20px 14px; } .lead { align-items: flex-start; } .lead > svg { font-size: 48px; } .acts { grid-template-columns: minmax(0, 1fr); } }

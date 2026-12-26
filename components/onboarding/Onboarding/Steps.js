@@ -5,7 +5,8 @@ import Icon from "@/components/atoms/Icon/Icon";
 import Chips from "@/components/molecules/Chips/Chips";
 import PhotoPick from "@/components/molecules/PhotoPick/PhotoPick";
 import Segmented from "@/components/molecules/Segmented/Segmented";
-import { EXPERIENCE, TRANSPORT } from "@/components/worker/WorkerProfile/content";
+import { choices } from "@/lib/config/listas";
+import { useConfig } from "@/services/config";
 import { WHAT, WHERE } from "@/lib/filters";
 import { ROLES } from "@/lib/missions";
 import { kit, PIX, pixOf } from "./fields";
@@ -52,13 +53,14 @@ export function Selfie({ pick }) {
 const DAYS = WHAT.find((f) => f.id === "dias").options;
 const NEAR = WHERE.find((f) => f.id === "distancia").options;
 export function Trabalho({ d, save }) {
+  const { opcoes, desligados } = useConfig();
   return (
     <>
       <Group title="O que você quer fazer?"><Chips label="Funções" all="Todas" options={ROLES.map((r) => [r.id, r.name])} value={d.funcoes} onChange={(funcoes) => save({ funcoes })} /></Group>
       <Group title="Até que distância?"><Chips label="Distância" options={NEAR} value={d.distancia} onChange={(distancia) => save({ distancia })} /></Group>
       <Group title="Quais dias?"><Chips label="Dias" all="Todos" options={DAYS} value={d.dias} onChange={(dias) => save({ dias })} /></Group>
-      <Group title="Como você vai?"><Chips label="Transporte" options={TRANSPORT} value={d.transporte} onChange={(transporte) => save({ transporte })} /></Group>
-      <Group title="Já trabalhou com"><Chips label="Experiências" all="Nada disso ainda" options={EXPERIENCE.map((e) => [e, e])} value={d.experiencias} onChange={(experiencias) => save({ experiencias })} /></Group>
+      <Group title="Como você vai?"><Chips label="Transporte" options={choices(opcoes.transporte, d.transporte, desligados.transporte)} value={d.transporte} onChange={(transporte) => save({ transporte })} /></Group>
+      <Group title="Já trabalhou com"><Chips label="Experiências" all="Nada disso ainda" options={choices(opcoes.experiencias, d.experiencias)} value={d.experiencias} onChange={(experiencias) => save({ experiencias })} /></Group>
       <p className={styles.soft}>Dá para mudar tudo isso depois, nos filtros de Missões.</p>
     </>
   );

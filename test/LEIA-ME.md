@@ -13,7 +13,10 @@ O padrão do projeto está em `Maturacao/15-padrao-de-testes.md`. Aqui, só o us
 | `npm run test:provas` | Desfaz cada correção em uma cópia do site e confere que o teste de tela falha |
 
 Os testes com navegador usam o Chrome do computador e o site em `http://localhost:3010` (`npm run dev`). Outro endereço local: `SITE_URL`. Menos janelas: `TESTE_PARTES=1`.
-Com alguém editando o código, acrescente `-- --congelar`: o teste abre um site só dele, de uma cópia, nas portas 9800 a 9803. Use sempre na bateria oficial.
+Com alguém editando o código, acrescente `-- --congelar`: o teste abre um site só dele, de uma cópia só com o que o Git guardaria, nas portas 9800 a 9803. Use sempre na bateria oficial.
+Só um navegador de testes roda por vez no computador. Se já houver um aberto, a rodada avisa e espera a vez, na ordem de chegada.
+Rodada travada não segura a fila: com 7 minutos sem nenhuma saída, ela encerra o que abriu e termina com erro. Se nem isso conseguir, quem espera passa depois de 9. Script próprio que abre navegador usa `esperarVez()` e põe um limite de tempo nele mesmo.
+
 Se o Chrome abrir e não responder, só ele é trocado, uma vez, e o resumo avisa. Nenhum teste é repetido.
 Com menos de 4 GB livres no disco, nada roda. No fim, perfis e capturas da rodada são apagados; para ver a imagem de uma falha, acrescente `-- --manter`.
 
@@ -27,6 +30,8 @@ Com menos de 4 GB livres no disco, nada roda. No fim, perfis e capturas da rodad
 - `guardar(page, {...})` põe os dados antes de abrir. `problema(page, "servidor")` faz a próxima ação falhar. `publicarRegras(page, {...})` troca uma regra em outra aba.
 - Tema: `comTema(page, "escuro")` antes de abrir. O site não segue o tema do sistema. Nas telas com login, `abrirTela` confere que chegou na tela pedida.
 - `simular(page, "empresa", /^Nome do caso/)` liga um caso do Simular. `cru`, no lugar de `test`, abre sem relógio parado e sem conferir o console.
+- **Três volumes**: `comVolume(page, area, "zero" | "comum" | "extremo")`, em `apoio/volumes.js`. O extremo é o "Muitos dados" de Simular. `visual/volumes.spec.js` passa por todas as telas, `folhas.spec.js` abre cada folha com um toque, e `situacoes.spec.js` liga cada caso de Simular: caso novo entra na lista dele.
+- O teste não vê feiura. Para olhar: `FOTOS=/pasta npm run test:visual -- --congelar` guarda cada tela em 390 e 1470 px, clara e escura.
 - Medida de tela: chame `parada(page)` antes, para a animação de abertura terminar.
 - Ache pelo que a pessoa vê: papel, nome e texto. Não use classe de CSS.
 - Espere a condição (`await expect(...)`), nunca um tempo fixo.

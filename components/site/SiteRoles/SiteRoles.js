@@ -9,22 +9,31 @@
  */
 import { useState } from "react";
 import useReveal from "@/hooks/useReveal";
-import ROLES, { GRID } from "./roles";
+import { SITE } from "@/lib/siteTexts";
+import { useLive } from "@/lib/regras-agora";
+import { rolesNote } from "@/lib/siteRules";
+import DRAWN, { GRID, NEUTRAL } from "./roles";
 import styles from "./SiteRoles.module.css";
 
-/** Linhas por coluna. As 15 funções e o aviso fecham as duas colunas. */
-const ROWS = 8;
+const { titulo } = SITE.funcoes;
+
+/** As funções ligadas no painel, com o desenho daqui. A criada pela equipe entra no fim, com o U e o ponto. */
+const rolesOf = (list) => {
+  const at = (id) => { const i = DRAWN.findIndex((d) => d.id === id); return i < 0 ? DRAWN.length : i; };
+  return list.filter((r) => !r.inactive).sort((a, b) => at(a.id) - at(b.id)).map((r) => ({ points: NEUTRAL.points, ...DRAWN[at(r.id)], id: r.id, name: r.name, ...(r.text && { text: r.text }) }));
+};
 
 const CENTER = [(GRID - 1) / 2, (GRID - 1) / 2];
 
 export default function SiteRoles() {
   const [section, seen] = useReveal("0px 0px -35% 0px");
   const [index, setIndex] = useState(0);
-  const role = ROLES[index];
+  const rules = useLive(), nota = rolesNote(rules), roles = rolesOf(rules.ROLES), rows = Math.ceil((roles.length + (nota ? 1 : 0)) / 2), at = roles[index] ? index : 0;
+  const role = roles[at];
 
   return (
     <section ref={section} id="funcoes" className={`${styles.section} ${seen ? "" : styles.wait}`}>
-      <h2 className={styles.title}>Tem trabalho para o que você sabe fazer.</h2>
+      <h2 className={styles.title}>{titulo}</h2>
 
       <div className={styles.panel}>
         <svg viewBox="-0.6 -0.6 7.2 7.2" className={styles.art} aria-hidden="true">
@@ -37,18 +46,18 @@ export default function SiteRoles() {
       </div>
 
       <div className={styles.side}>
-        <ul className={styles.list} style={{ "--rows": ROWS, "--all": ROLES.length + 1, "--at": index, "--col": Math.floor(index / ROWS), "--row": index % ROWS }}>
-          <li className={styles.rider} aria-hidden="true"><span key={index} /></li>
-          {ROLES.map((r, i) => (
+        <ul className={styles.list} style={{ "--rows": rows, "--all": roles.length + (nota ? 1 : 0), "--at": at, "--col": Math.floor(at / rows), "--row": at % rows }}>
+          <li className={styles.rider} aria-hidden="true"><span key={at} /></li>
+          {roles.map((r, i) => (
             <li key={r.id}>
-              <button type="button" className={`${styles.name} ${i === index ? styles.active : ""}`} aria-pressed={i === index}
+              <button type="button" className={`${styles.name} ${i === at ? styles.active : ""}`} aria-pressed={i === at}
                 onClick={() => setIndex(i)} onFocus={() => setIndex(i)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setIndex(i)}>
                 <span>{r.name}</span>
               </button>
             </li>
           ))}
-          <li className={styles.note}>Algumas pedem um treinamento antes da primeira missão.</li>
+          {nota && <li className={styles.note}>{nota}</li>}
         </ul>
       </div>
     </section>

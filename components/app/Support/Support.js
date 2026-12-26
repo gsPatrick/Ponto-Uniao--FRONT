@@ -7,12 +7,11 @@ import Blank from "@/components/app/Blank/Blank";
 import { SupportSheet } from "@/components/app/Settings/Sheets";
 import Paged from "@/components/molecules/Paged/Paged";
 import Segmented from "@/components/molecules/Segmented/Segmented";
-import Sheet from "@/components/molecules/Sheet/Sheet";
 import useSettings from "@/hooks/useSettings";
-import { WHATSAPP } from "@/lib/contact";
 import { dayName } from "@/lib/missions";
+import { useConfig } from "@/services/config";
 import Talk from "./Talk";
-import { STAGES, isOpen, lastText, ticketsOf } from "./tickets";
+import { isOpen, lastText, ticketsOf } from "./tickets";
 import styles from "./Support.module.css";
 
 const PAGE = 5;
@@ -20,6 +19,7 @@ const VIEWS = [{ id: "abertos", name: "Abertos" }, { id: "encerrados", name: "En
 
 export default function Support() {
   const [settings] = useSettings();
+  const { situacoes } = useConfig().suporte;
   const [writing, setWriting] = useState(false);
   const [talk, setTalk] = useState("");
   const [view, setView] = useState("abertos");
@@ -46,7 +46,7 @@ export default function Support() {
                         <span className={styles.last}>{lastText(c) || "Sem mensagem"}</span>
                         <small>{[c.last && dayName(c.last.slice(0, 10)), c.onde].filter(Boolean).join(". ")}</small>
                       </span>
-                      <span className={`${styles.stage} ${styles[c.stage]}`}>{STAGES[c.stage]}</span>
+                      <span className={`${styles.stage} ${styles[c.stage]}`}>{situacoes[c.stage]}</span>
                       <Icon name="next" />
                     </button>
                   </li>
@@ -65,12 +65,3 @@ export default function Support() {
     </section>
   );
 }
-
-/** O número ainda não existe: explica e leva ao caminho que funciona. */
-export const WhatsSheet = ({ onWrite, onClose }) => (
-  <Sheet title="WhatsApp" onClose={onClose}>
-    <p className={styles.number}><Icon name="chat" size={28} /><span><strong>{WHATSAPP.sample}</strong>Número de exemplo</span></p>
-    <p>O número do suporte ainda será definido. Por enquanto, nenhuma conversa é aberta por aqui.</p>
-    <Button full onClick={onWrite}>Escrever pelo aplicativo</Button>
-  </Sheet>
-);

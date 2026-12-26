@@ -7,19 +7,23 @@ import Chips from "@/components/molecules/Chips/Chips";
 import Paged from "@/components/molecules/Paged/Paged";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import { count, dayShort, monthKey } from "@/lib/missions";
+import { fit } from "@/lib/themes";
+import { payDay } from "@/lib/worker";
+import { useConfig } from "@/services/config";
 import { saveSetting } from "@/services/settings";
 import { Bars, Card, List, Money, PERIODS, part } from "./parts";
 import styles from "./Costs.module.css";
 
-const KEEP = [["0", "Nada"], ["5", "5%"], ["10", "10%"], ["15", "15%"], ["20", "20%"], ["30", "30%"]];
-
-const QUICK = [["Transporte", "Ônibus, gasolina, corrida"], ["Alimentação", "Lanche e almoço"], ["Uniforme", "Calça, sapato, camiseta"], ["Celular", "Internet e recarga"]];
+/** Exemplos para os tipos que já vêm prontos. O criado no painel aparece só com o nome. */
+const HINT = { Transporte: "Ônibus, gasolina, corrida", Alimentação: "Lanche e almoço", Uniforme: "Calça, sapato, camiseta", Celular: "Internet e recarga" };
+const QUICK = 4;
 
 const PAGE = 8;
 export default function Costs({ data, settings, money, onSheet }) {
+  const { opcoes } = useConfig();
   const [period, setPeriod] = useState("mes");
   const inside = (day) => period === "tudo" || monthKey(day) === monthKey(data.day, period === "mes" ? 0 : 1);
-  const got = money.pixes.filter((p) => inside(p.date)).reduce((t, p) => t + p.total, 0);
+  const got = money.sent.filter((p) => inside(payDay(p))).reduce((t, p) => t + p.total, 0);
   const list = settings.gastos.filter((g) => inside(g.data)).sort((a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id));
   const spent = list.reduce((t, g) => t + g.valor, 0);
   const keep = Math.max(0, got - spent) * (Number(settings.reserva) / 100);
@@ -33,7 +37,7 @@ export default function Costs({ data, settings, money, onSheet }) {
       <section className={styles.hero}>
         <div className={styles.lead}>
           <h2>{left < 0 ? "Faltou" : "Sobrou"}</h2>
-          <p><Money value={Math.abs(left)} /></p>
+          <p style={fit(Math.abs(left))}><Money value={Math.abs(left)} /></p>
           {!money.off && <Button onClick={() => onSheet({ id: "gasto" })}>Anotar gasto</Button>}
         </div>
         <div>
@@ -57,7 +61,7 @@ export default function Costs({ data, settings, money, onSheet }) {
           ) : money.off ? <p>Nenhum gasto anotado.</p> : (
             <>
               <p>O que você gasta para trabalhar? Toque para anotar e ver quanto sobra de verdade.</p>
-              <ul className={styles.quick}>{QUICK.map(([kind, text]) => <li key={kind}><button type="button" onClick={() => onSheet({ id: "gasto", tipo: kind })}><strong>{kind}</strong>{text}<Icon name="plus" size={22} /></button></li>)}</ul>
+              <ul className={styles.quick}>{opcoes.gastos.slice(0, QUICK).map(([kind]) => <li key={kind}><button type="button" onClick={() => onSheet({ id: "gasto", tipo: kind })}><strong>{kind}</strong>{HINT[kind]}<Icon name="plus" size={22} /></button></li>)}</ul>
             </>
           )}
         </Card>
@@ -65,7 +69,7 @@ export default function Costs({ data, settings, money, onSheet }) {
           {kinds.length > 0 && <Card title="Para onde vai"><Bars key={period} rows={kinds} /></Card>}
           {!money.off && <Card title="Guardar uma parte">
             <p>Para impostos e imprevistos. Um contador pode dizer quanto faz sentido para você.</p>
-            <Chips label="Quanto guardar" options={KEEP} value={settings.reserva} onChange={(v) => saveSetting("reserva", v)} />
+            <Chips label="Quanto guardar" options={opcoes.reserva} value={settings.reserva} onChange={(v) => saveSetting("reserva", v)} />
             <p className={styles.note}>A conta usa o que sobra depois dos gastos. Nada sai do seu Pix: é só um lembrete.</p>
           </Card>}
         </div>

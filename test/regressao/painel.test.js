@@ -15,7 +15,7 @@ registerHooks({ resolve(nome, contexto, seguir) {
 } });
 const { deadline, maskKey, missionMoney, toMoney } = await import("@/lib/equipe/say");
 const { fromField, ruleText, toField } = await import("@/lib/equipe/ruleText");
-const { RULE, RULE_LIST } = await import("@/lib/ruleList");
+const { RULE, RULE_LIST, ruleError } = await import("@/lib/ruleList");
 const { FIRST_RULES } = await import("@/lib/rules");
 
 test("o valor digitado em reais é lido como a pessoa escreve", () => {
@@ -45,6 +45,19 @@ test("a chave Pix aparece escondida em todos os tipos", () => {
 });
 test("toda regra vai para o campo e volta com o mesmo valor", () => {
   for (const r of RULE_LIST) { const v = FIRST_RULES[r.id]; assert.deepEqual(fromField(r, toField(r, v)), v, r.id); assert.ok(ruleText(r.id, v), r.id); }
+});
+// Os valores prontos de recarga saíam como um número só, e a tela guardaria NaN.
+test("regra em lista: cada valor é lido, e lista vazia, repetida ou com texto é recusada", () => {
+  assert.equal(toField(RULE.TOPUP, [200, 1000]), "200; 1.000");
+  for (const texto of ["200; 1.000", "R$ 200; R$ 1.000", "200 1000", "200;1.000,00;"]) assert.deepEqual(fromField(RULE.TOPUP, texto), [200, 1000], texto);
+  const listas = RULE_LIST.filter((r) => r.list); assert.ok(listas.length >= 9);
+  for (const r of listas) {
+    const campo = toField(r, FIRST_RULES[r.id]), erro = (texto) => ruleError(r.id, fromField(r, texto)), [primeiro, ...resto] = campo.split("; ");
+    assert.equal(erro(campo), "", r.id);
+    for (const texto of ["", " ; ", "abc", [...resto, "dez"].join("; ")]) assert.ok(erro(texto), `${r.id}: "${texto}"`);
+    // Na suspensão, a ordem é a da falta: a segunda pode ter os mesmos dias da primeira.
+    if (r.id !== "PAUSE_DAYS") assert.match(erro([primeiro, primeiro, ...resto.slice(1)].join("; ")), /sem repetir/, r.id);
+  }
 });
 test("campo de regra apagado não vira zero", () => {
   assert.ok(Number.isNaN(fromField(RULE.COMPANY_FEE, "")));

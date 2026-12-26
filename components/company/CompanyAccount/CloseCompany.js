@@ -19,6 +19,7 @@ import TextField from "@/components/molecules/TextField/TextField";
 import look from "@/components/app/Settings/Sheets.module.css";
 import useAction from "@/hooks/useAction";
 import { dayOf } from "@/lib/bills";
+import { publishStop } from "@/lib/blocked";
 import { CLOSE_WORD, closingOf } from "@/lib/closing";
 import { shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -81,7 +82,7 @@ export default function CloseCompany({ data, settings }) {
   const [sure, setSure] = useState(false);
   const now = closingOf(data, settings);
   const answer = (left) => { setSure(false); if (left.situacao === "encerrada") setSheet("fim"); else { window.scrollTo({ top: 0 }); notify("Pedido feito. Veja o que ainda falta."); } };
-  const drop = async () => { if (!sure) return setSure(true); if (await run(() => act("giveUpClose", giveUpClose))) { setSure(false); notify("Encerramento cancelado. Você já pode publicar."); } };
+  const drop = async () => { if (!sure) return setSure(true); if (await run(() => act("giveUpClose", giveUpClose))) { setSure(false); notify(publishStop({ ...settings, encerramentoPedidoEm: "" }) ? "Encerramento cancelado." : "Encerramento cancelado. Você já pode publicar."); } };
   const finish = () => run(async () => {
     const left = await finishClose();
     if (left.situacao === "encerrada") setSheet("fim"); else notify("O saldo foi devolvido. Ainda falta o que está na lista.");

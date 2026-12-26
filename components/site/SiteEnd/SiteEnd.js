@@ -10,11 +10,14 @@
 import { useEffect, useState } from "react";
 import Icon from "@/components/atoms/Icon/Icon";
 import useReveal from "@/hooks/useReveal";
+import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteEnd.module.css";
 
+const { final: t, botoes } = SITE;
+
 const SIDES = [
-  { id: "trabalhar", title: "Quero trabalhar", text: "Crie a conta e veja as missões perto de você.", href: "/entrar?etapa=cadastro", color: "azul" },
-  { id: "empresa", title: "Sou empresa", text: "Cadastre a loja e publique a primeira missão.", href: "/entrar?etapa=cadastro&tipo=empresa", color: "laranja" },
+  { id: "trabalhar", name: "autonomo", href: "/entrar?etapa=cadastro", color: "azul" },
+  { id: "empresa", name: "empresa", href: "/entrar?etapa=cadastro&tipo=empresa", color: "laranja" },
 ];
 
 export default function SiteEnd() {
@@ -33,7 +36,7 @@ export default function SiteEnd() {
 
   return (
     <section ref={section} id="comecar" className={`${styles.section} ${seen ? "" : styles.wait}`}>
-      <h2 className={styles.heading}>Qual é o seu lugar?</h2>
+      <h2 className={styles.heading}>{t.titulo}</h2>
       <div className={styles.gate}>
         {SIDES.map((s) => (
           <a key={s.id} href={s.href} data-cor={s.color} onClick={(e) => choose(e, s)}
@@ -43,8 +46,8 @@ export default function SiteEnd() {
               <circle className={styles.dot} cx="32" cy="18" r="9" />
             </svg>
             <span className={styles.copy}>
-              <span className={styles.title}>{s.title}<Icon name="arrow" size={36} /></span>
-              <span className={styles.text}>{s.text}</span>
+              <span className={styles.title}>{botoes[s.name]}<Icon name="arrow" size={36} /></span>
+              <span className={styles.text}>{t[s.name]}</span>
             </span>
           </a>
         ))}

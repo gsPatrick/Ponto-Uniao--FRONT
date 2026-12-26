@@ -15,7 +15,8 @@ import { notify } from "@/lib/notify";
 import { clashOf } from "@/lib/worker";
 import { act } from "@/services/act";
 import { classesOf, joinClass, leaveClass } from "@/services/classes";
-import { rulesOf } from "@/services/rules";
+import { partOn } from "@/lib/parts";
+import { rulesOf, useRules } from "@/services/rules";
 import styles from "./Courses.module.css";
 
 const PAGE = 6;
@@ -87,8 +88,9 @@ function ClassCard({ t, missions, list, onLeave }) {
 }
 export default function Classes({ data, settings }) {
   const [leaving, setLeaving] = useState(null);
-  const all = classesOf(settings), list = shown(all);
-  if (!list.length) return <Blank soft title="Nenhuma turma marcada" text="Quando houver um curso presencial, o dia e o lugar aparecem aqui." />;
+  const on = partOn("turmas", useRules().values);
+  const all = classesOf(settings), list = shown(all).filter((t) => on || meIn(t)); // desligadas, só as que a pessoa já tem
+  if (!list.length) return <div className={styles.none}><Blank soft title="Nenhuma turma marcada" text="Quando houver um curso presencial, o dia e o lugar aparecem aqui." /></div>;
   return (
     <>
       <Paged items={list} size={PAGE} label="Páginas de turmas">{(part) => <ul className={styles.classes}>{part.map((t) => <ClassCard key={t.id} t={t} missions={data.missions} list={all} onLeave={setLeaving} />)}</ul>}</Paged>

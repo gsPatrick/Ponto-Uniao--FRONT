@@ -8,9 +8,10 @@
 .action { display: grid; justify-items: start; gap: 14px; margin-top: 24px; animation: chega 560ms var(--ease-saida); }
 .action :disabled { opacity: 0.45; cursor: default; }
 .text { max-width: 34ch; }
-/* As estrelas seguem a cor do painel. */
-.finalizada { --ink-soft: var(--on-accent); --surface-2: transparent; }
-.finalizada fieldset { --accent: var(--on-accent); --ink: var(--on-accent); }
+.finalizada .copy { --ink-soft: var(--on-accent); --surface-2: transparent; }
+.finalizada .text { font-weight: 650; }
+.rate { min-width: 0; padding: clamp(20px, 2.4vw, 32px); border-radius: 24px; background: var(--surface); color: var(--ink); animation: chega 560ms var(--ease-saida) 120ms backwards; }
+.rate > form { width: 100%; }
 .mark { width: clamp(140px, 14vw, 200px); overflow: visible; }
 .cup { fill: none; stroke: var(--u); stroke-width: 12; stroke-linecap: round; transform-origin: 32px 58px; transition: stroke 560ms; }
 .presente .cup, .finalizada .cup { animation: recebe 520ms var(--ease-saida) 160ms; }
@@ -25,6 +26,10 @@
   .panel { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 26px 22px 22px; border-radius: 28px; }
   /* No celular a marca vem primeiro, com espaço dos lados para o ponto andar. */
   .mark { order: -1; justify-self: center; width: 128px; margin: 8px 0 -14px; }
+  /* Com missão, a marca vai para o canto, ao lado do horário: o começo do saldo precisa caber na primeira tela. */
+  .panel:where(:not(.free)) > .copy, .panel:where(:not(.free)) > .mark { grid-area: 1 / 1; }
+  .panel:where(:not(.free)) > .mark { align-self: start; justify-self: end; order: 0; width: 68px; margin: -4px 0 0; }
+  .panel:where(:not(.free)) > .copy > .when { align-content: center; min-height: 62px; padding-right: 92px; }
   .title { font-size: clamp(2.25rem, 11vw, 3rem); margin: 2px 0 4px; }
   .action { margin-top: 16px; justify-items: stretch; }
 }
@@ -56,4 +61,25 @@
 .early > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .early dt { color: var(--ink-soft); }
 .early dd { font-weight: 700; font-variant-numeric: tabular-nums; }
-@media (max-width: 600px) { .extra { justify-items: stretch; } .extra > .more, .extra > .trial { justify-self: start; } }
+@media (max-width: 600px) { .extra { display: flex; flex-wrap: wrap; gap: 0 10px; } .extra > :not(.more, .trial) { flex: 1 0 100%; } }
+/* Missão cumprida: a missão e o recibo de um lado, a avaliação do outro, e a marca menor no canto da missão.
+   Quem decide é a largura do cartão, não a da tela: ao lado do próximo Pix ele é estreito mesmo no computador. */
+.box { container-type: inline-size; display: grid; min-width: 0; }
+@container (min-width: 520px) {
+  .finalizada { --m: clamp(84px, 9cqw, 132px); grid-template-columns: minmax(0, 1fr); padding-right: clamp(24px, 3.6vw, 48px); }
+  .finalizada > .copy, .finalizada > .mark { grid-area: 1 / 1; }
+  .finalizada > .mark { align-self: start; justify-self: end; order: 0; width: var(--m); margin: 0; }
+  .finalizada > .copy > :is(.when, .title, .where) { padding-right: calc(var(--m) + 20px); }
+  .finalizada .action > * { width: 100%; max-width: none; }
+  .finalizada > .rate { grid-row: 2; }
+}
+@container (min-width: 900px) {
+  .finalizada { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: clamp(32px, 4cqw, 72px); }
+  .finalizada .title { font-size: clamp(2.75rem, 5cqw, 5.5rem); }
+  .finalizada > .rate { grid-area: 1 / 2; display: grid; }
+  /* Os dois lados terminam juntos: quem cresce é o comentário. */
+  .rate > form { grid-template-rows: auto 1fr auto; }
+  .rate > form > :nth-child(2) { grid-template-rows: auto 1fr auto; }
+  .rate textarea { max-height: none; }
+}
+@media (min-width: 1600px) { .finalizada { padding-right: clamp(48px, 3.4vw, 96px); } .rate { padding: 40px; font-size: 1.125rem; } }

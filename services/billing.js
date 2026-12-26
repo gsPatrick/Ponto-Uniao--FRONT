@@ -6,7 +6,7 @@
  * cobrança: { id, metodo, codigo, valor, venceEm, situacao, criadaEm, por, informadaEm, informadaPor, bill | unit }
  */
 import { INFORMED_DAYS, billable, isLive, isWaiting } from "@/lib/bills";
-import { BILLING } from "@/lib/rules";
+import { BILLING, PIX_HOURS, SLIP_DAYS } from "@/lib/rules";
 import { isChecking, phaseOf, topUpRule } from "@/lib/topup";
 import { FREE, freesNow } from "@/lib/blocked";
 import { closingOf } from "@/lib/closing";
@@ -18,8 +18,6 @@ import { companyStore } from "@/services/settings";
 import { rulesNow } from "@/services/rules";
 
 const HOUR = 36e5;
-const PIX_HOURS = 24;
-const SLIP_DAYS = 3;
 const WAYS = { pix: "Pix", boleto: "Boleto" };
 const refuse = (code, message, status = 409) => Object.assign(new Error(message), { code, status });
 const off = () => refuse("conta-desativada", "A conta da empresa está desativada.", 403);

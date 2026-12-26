@@ -7,8 +7,8 @@ import Button from "@/components/atoms/Button/Button";
 import Blank from "@/components/app/Blank/Blank";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import { count, monthKey, monthName, parse, role, spanText } from "@/lib/missions";
-import { brl } from "@/lib/themes";
-import { total } from "@/lib/worker";
+import { brl, fit } from "@/lib/themes";
+import { jobsIn, payDay, total } from "@/lib/worker";
 import { workOf } from "./hours";
 import { Bars, Card, Money, PERIODS } from "./parts";
 import styles from "./Insights.module.css";
@@ -22,8 +22,8 @@ const GHOSTS = [["Por função", "Qual trabalho paga melhor a sua hora.", [92, 6
 
 export default function Insights({ data, money, hidden }) {
   const [period, setPeriod] = useState("mes");
-  const of = (back) => money.pixes.filter((p) => monthKey(p.date) === monthKey(data.day, back));
-  const pixes = period === "tudo" ? money.pixes : of(period === "mes" ? 0 : 1);
+  const of = (back) => money.sent.filter((p) => monthKey(payDay(p)) === monthKey(data.day, back));
+  const pixes = period === "tudo" ? money.sent : of(period === "mes" ? 0 : 1);
   const works = pixes.flatMap((p) => p.items);
   const sum = total(works);
   const hoursIn = (list) => list.reduce((t, i) => t + workOf(i, data.missions).hours, 0);
@@ -40,8 +40,8 @@ export default function Insights({ data, money, hidden }) {
       <div className={styles.period}><Segmented label="Período" options={PERIODS} value={period} onChange={setPeriod} /></div>
       {!works.length ? (
         <>
-          <Blank title={money.pixes.length ? "Nenhum Pix neste período." : "Descubra o que rende mais para você."} text={money.pixes.length ? "Os seus outros repasses continuam em Tudo." : "Depois do primeiro Pix, esta tela mostra quanto você ganha por hora, por função e por loja."}>
-            {money.pixes.length ? <Button onClick={() => setPeriod("tudo")}>Ver tudo</Button> : !money.off && <Button as={Link} href="/autonomo/missoes">Ver missões</Button>}
+          <Blank title={money.sent.length ? "Nenhum Pix neste período." : "Descubra o que rende mais para você."} text={money.sent.length ? "Os seus outros repasses continuam em Tudo." : "Depois do primeiro Pix, esta tela mostra quanto você ganha por hora, por função e por loja."}>
+            {money.sent.length ? <Button onClick={() => setPeriod("tudo")}>Ver tudo</Button> : !money.off && <Button as={Link} href="/autonomo/missoes">Ver missões</Button>}
           </Blank>
           <div className={styles.cards}>
             {GHOSTS.map(([title, text, sizes]) => <Card key={title} title={title}><p>{text}</p><span className={styles.ghost} aria-hidden="true">{sizes.map((w, n) => <i key={n} style={{ width: `${w}%`, "--n": n }} />)}</span></Card>)}
@@ -52,19 +52,19 @@ export default function Insights({ data, money, hidden }) {
           <section className={styles.hero}>
             <div className={styles.lead}>
               <h2>Você ganhou</h2>
-              <p><Money value={sum} /></p>
+              <p style={fit(sum)}><Money value={sum} /></p>
               {before > 0 && !hidden && <span>{diff === 0 ? "O mesmo que" : `${brl(Math.abs(diff))} a ${diff > 0 ? "mais" : "menos"} que`} em {monthName(monthKey(data.day, 1)).split(" ")[0].toLowerCase()}</span>}
             </div>
             <dl>
               <div><dt>Por hora</dt><dd><Money value={hours ? sum / hours : 0} /></dd></div>
-              <div><dt>Por missão</dt><dd><Money value={sum / works.length} /></dd></div>
-              <div><dt>Missões</dt><dd>{works.length}</dd></div>
-              <div><dt>Horas</dt><dd>{Math.round(hours)}</dd></div>
+              <div><dt>Por missão</dt><dd><Money value={sum / jobsIn(works)} /></dd></div>
+              <div><dt>Missões</dt><dd>{jobsIn(works).toLocaleString("pt-BR")}</dd></div>
+              <div><dt>Horas</dt><dd>{Math.round(hours).toLocaleString("pt-BR")}</dd></div>
             </dl>
           </section>
           <div key={period} className={styles.cards}>
             <Card title="Por função">
-              <Bars rows={roles.map((r) => ({ id: r.id, name: role(r.id).name, text: `${count(r.list.length)}${hidden ? "" : `, ${brl(r.value / (hoursIn(r.list) || 1))} por hora`}`, value: r.value, art: <RoleArt role={r.id} /> }))} />
+              <Bars rows={roles.map((r) => ({ id: r.id, name: role(r.id).name, text: `${count(jobsIn(r.list))}${hidden ? "" : `, ${brl(r.value / (hoursIn(r.list) || 1))} por hora`}`, value: r.value, art: <RoleArt role={r.id} /> }))} />
             </Card>
             <Card title="Por dia da semana">
               <div className={styles.days} style={{ "--at": best }}>
@@ -78,7 +78,7 @@ export default function Insights({ data, money, hidden }) {
               <p>{FULL[best]} foi o dia que mais rendeu: <Money value={days[best]} />.</p>
             </Card>
             <Card title="Por loja">
-              <Bars rows={places.map((p) => ({ id: p.id, name: p.id, text: `${count(p.list.length)}, ${spanText(Math.round(hoursIn(p.list)))}`, value: p.value }))} />
+              <Bars rows={places.map((p) => ({ id: p.id, name: p.id, text: `${count(jobsIn(p.list))}, ${spanText(Math.round(hoursIn(p.list)))}`, value: p.value }))} />
             </Card>
           </div>
         </>

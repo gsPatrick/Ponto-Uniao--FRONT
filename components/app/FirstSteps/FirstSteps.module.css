@@ -3,9 +3,9 @@
 .root ol { display: grid; margin-top: 24px; }
 .root li { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 16px; padding-bottom: 22px; }
 .root li:last-child { padding-bottom: 0; }
-.root li::before { content: ""; position: absolute; left: 11px; top: 14px; bottom: -14px; width: 4px; background: var(--surface-2); }
+.root li::before { content: ""; position: absolute; left: 11px; top: 14px; bottom: -14px; width: 4px; background: var(--trilho, var(--surface-2)); }
 .root li:last-child::before { display: none; }
-.root i { position: relative; width: 26px; height: 26px; border: 6px solid var(--surface-2); border-radius: 50%; background: var(--surface); }
+.root i { position: relative; width: 26px; height: 26px; border: 6px solid var(--trilho, var(--surface-2)); border-radius: 50%; background: var(--surface); }
 .done i { border-color: var(--brand); background: var(--brand); }
 .done::before { background: var(--brand) !important; }
 .now i { border-color: var(--accent); background: var(--accent); animation: pulsa 2.2s var(--ease-saida) infinite; }

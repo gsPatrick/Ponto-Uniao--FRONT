@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Counter from "@/components/atoms/Counter/Counter";
 import Icon from "@/components/atoms/Icon/Icon";
-import { count, dayShort, hourText } from "@/lib/missions";
+import { countTight, dayShort, hourText } from "@/lib/missions";
 import { isSending } from "@/lib/worker";
 import styles from "./parts.module.css";
 
@@ -41,7 +41,7 @@ export const pixName = (p) => (p.credito ? "Crédito de contestação" : p.early
 export const PixRow = ({ pix, flag, onOpen }) => (
   <li><button type="button" onClick={onOpen}>
     <span className={styles.art}><BrandMark state={isSending(pix) ? "loading" : "rest"} /></span>
-    <span className={styles.name}><strong>{pixName(pix)}</strong><span>{dayShort(pix.date)}, {count(pix.items.length)}{isSending(pix) && ". Aguardando envio"}{flag && `. ${flag}`}</span></span>
+    <span className={styles.name}><strong>{pixName(pix)}</strong><span>{dayShort(pix.date)}, {countTight(pix.items.length)}{isSending(pix) && ". Aguardando envio"}{flag && `. ${flag}`}</span></span>
     <b><Money value={pix.total} /></b><Icon name="next" size={18} />
   </button></li>
 );

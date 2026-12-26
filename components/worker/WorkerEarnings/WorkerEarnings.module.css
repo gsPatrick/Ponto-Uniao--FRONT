@@ -8,8 +8,10 @@
 .screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 72px); padding: clamp(24px, 3vw, 48px); border-radius: 32px; background: var(--painel); color: var(--painel-u); animation: surge 620ms var(--ease-saida) backwards; }
 .copy { align-self: center; }
+/* A letra do valor olha a largura de onde ele está: R$ 9.999.999,99 fica menor, em uma linha só. */
+.copy, .fits { container-type: inline-size; min-width: 0; }
 .copy h2 { font-weight: 600; font-size: var(--text-body-lg); }
-.value { margin: 4px 0 8px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.75rem, 3.7vw, 5.5rem); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
+.value { margin: 4px 0 8px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: min(var(--s, clamp(2.75rem, 3.7vw, 5.5rem)), calc(175cqw / var(--n, 1))); letter-spacing: -0.04em; line-height: 1.05; white-space: nowrap; }
 .act { margin-top: 24px; }
 
 /* O caminho: uma linha com quatro paradas. O ponto anda até a escolhida. */
@@ -34,7 +36,7 @@
 .head button { margin-left: auto; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 .side { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; animation: surge 620ms var(--ease-saida) 160ms backwards; }
 .soft { color: var(--ink-soft); }
-.big { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.5rem; letter-spacing: -0.035em; line-height: 1.1; white-space: nowrap; }
+.big { font-family: var(--font-display); font-weight: var(--display-weight); font-size: min(2.5rem, calc(175cqw / var(--n, 1))); letter-spacing: -0.035em; line-height: 1.1; white-space: nowrap; }
 .stack { display: flex; height: 20px; border-radius: 99px; overflow: hidden; background: var(--surface-2); }
 .stack i { transition: width var(--tempo-mola) var(--ease-saida); }
 .stack i:nth-child(1), .legend div:nth-child(1) i { background: var(--accent); }
@@ -56,7 +58,8 @@
 
 @media (min-width: 1180px) {
   .screen { grid-template-columns: minmax(0, 1fr) clamp(21rem, 26vw, 34rem); grid-template-rows: auto 1fr; }
-  .side { grid-row: 1 / 3; grid-column: 2; grid-template-rows: auto 1fr auto auto; }
+  .screen > :not(.side) { align-self: start; }
+  .side { grid-row: 1 / 3; grid-column: 2; align-content: start; } /* cada cartão do seu tamanho: esticar para igualar a coluna deixava um quase vazio */
 }
 @media (min-width: 700px) and (max-width: 1179px) { .side { grid-template-columns: repeat(2, minmax(0, 1fr)); } .side > :nth-child(-n + 2) { grid-column: 1 / -1; } }
 @media (min-width: 1600px) { .screen, .side { gap: 24px; } .panel { min-height: 34svh; } .panel > :last-child { height: 100%; min-height: 270px; } .stages b { font-size: 2.25rem; } }
@@ -77,16 +80,18 @@
   .stages button::before { left: 16px; top: 50%; margin-top: -7px; }
   .stages b { font-size: 1.25rem; }
 }
-@media (max-width: 360px) { .value { font-size: 2.25rem; } }
+@media (max-width: 360px) { .value { --s: 2.25rem; } }
 @keyframes surge { from { opacity: 0; transform: translateY(26px); } }
 @keyframes pulsa { 40% { transform: scale(1.35, 0.8); } }
 /* Valor de quatro algarismos ou mais: a letra encolhe e continua em uma linha. */
-@media (min-width: 700px) { .stages.rich button { padding-inline: 12px 4px; } .stages.rich b { font-size: clamp(1rem, 1.35vw, 2rem); } }
+@media (min-width: 700px) { .stages.rich button { padding-inline: 12px 4px; } .stages.rich button { container-type: inline-size; } .stages.rich b { font-size: min(clamp(1rem, 1.35vw, 2rem), calc(165cqw / var(--n, 1))); } }
 .last:empty { display: none; }
-.flow .last > section { background: var(--surface-2); }
+.flow .last > section { background: var(--surface-2); --trilho: color-mix(in srgb, var(--ink) 22%, var(--surface-2)); }
 .head button { flex-shrink: 0; white-space: nowrap; }
 @media (max-width: 370px) { .stages button { gap: 8px; padding-left: 42px; } .stages b { font-size: 1.0625rem; } .stages strong { font-size: 0.9375rem; letter-spacing: -0.02em; } .head { padding-inline: 0; gap: 8px; } .head h2 { font-size: 1.25rem; } }
 
 .rule { padding: 12px 8px 4px; font-size: var(--text-caption); color: var(--ink-soft); }
 /* Com um valor retido, o aviso entra entre o Pix e o caminho do dinheiro. */
 @media (min-width: 1180px) { .screen:has(> :nth-child(4)) { grid-template-rows: auto auto 1fr; } .screen:has(> :nth-child(4)) .side { grid-row: 1 / 4; } }
+/* Tela estreita: valor muito grande desce para a linha de baixo, em vez de partir as palavras ao lado. */
+@media (max-width: 480px) { .stages button { flex-wrap: wrap; align-content: center; row-gap: 2px; } .stages button > span { flex: 1 1 5.75rem; } }

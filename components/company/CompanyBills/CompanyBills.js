@@ -9,7 +9,7 @@
  * estornos  o que voltou, ou deixou de ser cobrado, e por quê
  * A aba fica no endereço (?aba=). Só quem cuida do dinheiro vê a tela.
  */
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Icon from "@/components/atoms/Icon/Icon";
@@ -23,7 +23,7 @@ import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { balances, billable, openBills, shownBills } from "@/lib/bills";
 import { FREE, blockedAs } from "@/lib/blocked";
-import { can, ownMissions, prepaid, unitsOf } from "@/lib/company";
+import { actor, can, ownMissions, prepaid, unitsOf } from "@/lib/company";
 import Costs from "./Costs";
 import Invoices from "./Invoices";
 import Refunds from "./Refunds";
@@ -52,6 +52,7 @@ export default function CompanyBills() {
   shownBills(company.invoices, day).forEach((f) => kept.current.add(f.id));
   const bills = company.invoices.filter((f) => kept.current.has(f.id));
   const title = !BILLING && !bills.length ? "Saldo" : prepaid(settings) ? "Saldo e faturas" : "Faturas";
+  useEffect(() => { document.title = `${title} | Ponto União`; }, [title]); // a aba do navegador segue o modo, como o menu
 
   if (!can(settings, "dinheiro")) return (
     <>
@@ -72,7 +73,7 @@ export default function CompanyBills() {
   const off = settings.conta === "desativada"; // lê e paga; o resto está parado
   return (
     <>
-      <PageHead title={title}>{!off && <Link href="/empresa/conta?aba=cobranca" className={styles.rules}><Icon name="settings" size={22} />{BILLING ? "Cobrança" : "Limite e horas"}</Link>}</PageHead>
+      <PageHead title={title}>{!off && <Link href="/empresa/conta?aba=cobranca" className={styles.rules}><Icon name="settings" size={22} />{BILLING ? "Cobrança" : actor(settings).unidade ? "Horas e gasto" : "Limite e horas"}</Link>}</PageHead>
       <div className={styles.tabs}><Segmented label="Partes do pagamento" options={tabs} value={id} onChange={go} /></div>
       <div key={id} className={styles.screen}>
         {id === "fatura" ? <Invoices {...same} /> : id === "saldo" ? <CompanyWallet {...same} /> : id === "gastos" ? <Costs {...same} /> : <Refunds {...same} />}

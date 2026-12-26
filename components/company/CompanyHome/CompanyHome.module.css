@@ -121,4 +121,7 @@
   .manager { grid-template: "day day side" minmax(max(420px, 100svh - 36rem), 1fr) "quick quick side" auto "roles roles roles" auto "places rate numbers" auto "care care care" auto / minmax(0, 1fr) minmax(0, 1fr) clamp(26rem, 27vw, 50rem); }
   .finance { grid-template: "day day side" minmax(max(420px, 100svh - 36rem), 1fr) "quick quick side" auto "places months bill" auto "numbers numbers numbers" auto "care care care" auto / minmax(0, 1fr) minmax(0, 1fr) clamp(26rem, 27vw, 50rem); }
   .manager .numbers dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Sem poder publicar, a parte das funções sai, e os blocos fecham sem buraco. */
+  .still { grid-template: "day day side" minmax(max(420px, 100svh - 36rem), 1fr) "quick quick side" auto "places months bill" auto "steps steps rate" auto "numbers numbers numbers" auto "care care care" auto / minmax(0, 1fr) minmax(0, 1fr) clamp(26rem, 27vw, 50rem); }
+  .manager.still { grid-template: "day day side" minmax(max(420px, 100svh - 36rem), 1fr) "quick quick side" auto "places rate numbers" auto "care care care" auto / minmax(0, 1fr) minmax(0, 1fr) clamp(26rem, 27vw, 50rem); }
 }

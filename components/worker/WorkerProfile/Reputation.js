@@ -66,12 +66,12 @@ export default function Reputation({ data, settings, onSheet }) {
           <ul>
             {parts.map((p, i) => <li key={p.id} style={{ "--v": isNew ? 0 : p.got / p.max, "--n": i }}><span><strong>{p.name}</strong>{p.text}</span><b>{isNew ? `até ${p.max}` : `${p.got} de ${p.max}`}</b><i aria-hidden="true" /></li>)}
           </ul>
-          <p>{isNew ? `Toda conta nova começa com ${FIRST_SCORE} pontos. Eles valem até a primeira avaliação de uma loja; depois, a conta soma as três partes acima.` : `Toda conta nova começa com ${FIRST_SCORE} pontos. Depois da primeira avaliação, valem as três partes acima.`} Conta de exemplo: a regra oficial ainda será definida.</p>
+          <p>{isNew ? `Toda conta nova começa com ${FIRST_SCORE} pontos. Eles valem até a primeira avaliação de uma loja; depois, a conta soma as três partes acima.` : `Toda conta nova começa com ${FIRST_SCORE} pontos. Depois da primeira avaliação, valem as três partes acima.`}</p>
         </div>
       </section>
 
       <div className={styles.cols}>
-        <Card title="Avaliações das lojas" action={list.length > 0 && <button type="button" onClick={() => onSheet({ id: "avaliacoes" })}>Abrir tudo ({list.length})</button>}>
+        <Card title="Avaliações das lojas" action={list.length > 0 && <button type="button" onClick={() => onSheet({ id: "avaliacoes" })}>Abrir tudo ({list.length.toLocaleString("pt-BR")})</button>}>
           {list.length > 0 ? <ReviewList list={list.slice(0, FIRST)} extra={contest(settings, onSheet)} /> : <Blank soft title="Sua primeira nota vem aí" text="Depois de cada missão, a loja dá as estrelas e conta como foi." />}
           {list.length < FEW_REVIEWS && (
             <div className={styles.start}>
@@ -99,11 +99,10 @@ export default function Reputation({ data, settings, onSheet }) {
           </Card>
           <Card title="Como funciona">
             <ul className={styles.rules}>
-              <li>Cancelar até {CANCEL_UNTIL} horas antes não tira pontos.</li>
+              <li>Cancelar até {plural(CANCEL_UNTIL, "hora", "horas")} antes não tira pontos.</li>
               <li>Faltar baixa a presença e pausa novas reservas: {plural(PAUSE_DAYS[0], "dia", "dias")} na primeira falta, e mais se acontecer de novo em {plural(ABSENCE_WINDOW, "dia", "dias")}.</li>
               <li>Recusar ou ignorar uma missão não muda nada: a escolha é sua.</li>
             </ul>
-            <p className={styles.soft}>Regras de exemplo, ainda em revisão.</p>
           </Card>
         </div>
       </div>

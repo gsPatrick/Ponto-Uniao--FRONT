@@ -1,4 +1,4 @@
-.bar { display: flex; align-items: center; gap: 14px; width: 100%; margin-bottom: 20px; padding: 14px 18px; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); text-align: left; text-decoration: none; --mark-cup: var(--on-accent); --mark-dot: var(--surface); animation: surge 480ms var(--ease-saida) backwards; }
+.bar { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); text-align: left; text-decoration: none; --mark-cup: var(--on-accent); --mark-dot: var(--surface); animation: surge 480ms var(--ease-saida) backwards; }
 .bar > svg:first-child { flex-shrink: 0; font-size: 34px; }
 .bar > span { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .bar strong { display: block; }

@@ -16,13 +16,14 @@ import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { contest } from "@/services/billing";
+import { useConfig } from "@/services/config";
 import styles from "./CompanyBills.module.css";
 
-const REASONS = ["Horas a mais", "A pessoa não veio", "Valor errado", "Cobrada duas vezes", "Outro"].map((r) => [r, r]);
 const PAGE = 5;
 
 export default function DisputeSheet({ bills, bill, units, onClose }) {
   const [{ contestadas }] = useSettings();
+  const { motivos, limites } = useConfig();
   const { run, status, problem } = useAction();
   const [from, setFrom] = useState(bill.id);
   const [pick, setPick] = useState(null);
@@ -42,8 +43,8 @@ export default function DisputeSheet({ bills, bill, units, onClose }) {
               <span className={look.line}><span><strong>{role(i.role).name}</strong><br />{dayShort(i.date)}, {unitName(units)(i.unit)}</span><b>{brl(i.pay)}</b></span></label>
           ))}</div>}</Paged> : <p>Todas as missões desta fatura já foram contestadas.</p>}
         </fieldset>
-        <div className={look.field}><h3>O que está errado?</h3><Chips label="Motivo" options={REASONS} value={reason} onChange={setReason} /></div>
-        <label className={look.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={400} value={text} onChange={(e) => setText(e.target.value)} /></label>
+        <div className={look.field}><h3>O que está errado?</h3><Chips label="Motivo" options={motivos.fatura} value={reason} onChange={setReason} /></div>
+        <label className={look.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={limites.contestacaoDaFatura} value={text} onChange={(e) => setText(e.target.value)} /></label>
         <div className={look.foot}>
           {tried && !ready && <p role="alert" className={styles.miss}>{!pick ? "Escolha a missão." : "Escolha o motivo."}</p>}
           <Problem problem={problem} onRefresh={close} />

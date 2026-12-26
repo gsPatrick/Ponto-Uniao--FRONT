@@ -18,19 +18,19 @@ import { GoalSheet } from "@/components/worker/WorkerHome/Sheets";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { agreed, time } from "@/lib/missions";
-import { earnings, mineOf, payWeeks, received } from "@/lib/worker";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
+import { partOn } from "@/lib/parts";
 import { exportStatement } from "@/services/money";
+import { useRules } from "@/services/rules";
 import Costs from "./Costs";
 import Extract from "./Extract";
 import Insights from "./Insights";
 import Overview from "./Overview";
 import { OffCard } from "./Alerts";
 import { HoldSheet } from "./Holds";
-import { workOf } from "./hours";
 import KeySheet from "./KeySheet";
+import moneyOf from "./money";
 import { Hidden, mask } from "./parts";
 import { AdvanceSheet, ContestSheet, CostSheet, ReceiptSheet } from "./Sheets";
 import styles from "./WorkerEarnings.module.css";
@@ -47,24 +47,11 @@ export default function WorkerEarnings() {
   const go = (id) => { window.history.replaceState(null, "", id === TABS[0].id ? "/autonomo/ganhos" : `/autonomo/ganhos?aba=${id}`); window.scrollTo({ top: 0 }); };
   const close = () => setSheet(null);
 
-  const { items: raw, ...sums } = earnings(data);
-  const items = raw.map((i) => ({ ...i, ...workOf(i, data.missions) }));
   const { run, status, problem } = useAction();
-  // O que terminou com desconto também fica na lista, com o motivo.
-  const holds = [...(data.holds || []), ...(data.descontados || [])];
-  const hold = sheet?.id === "retido" && holds.find((h) => h.id === sheet.hold);
-  const money = {
-    // Conta desativada: vê tudo e recebe o que falta, mas a API não aceita mudança nenhuma.
-    off: settings.conta === "desativada",
-    ...sums, holds, items, failed: data.falhou || null,
-    // Valor retido fica fora: não entra no Pix nem pode ser antecipado.
-    confirmed: items.filter((i) => !i.waiting && !i.held),
-    checking: items.filter((i) => i.waiting && !i.held),
-    booked: mineOf(data.missions).filter(({ m, me }) => !m.canceled && ["reservada", "confirmada", "presente"].includes(me.status)).map(({ m, me }) => ({ key: m.id, role: m.role, place: m.place, date: m.date, pay: agreed(m, me) * m.rate, when: time(m), note: m.bonus > 0 ? `Com ${m.bonus}% de adicional` : "" })),
-    pixes: received(data),
-    weeks: payWeeks(data),
-  };
-  const save = () => (money.pixes.length ? run(() => act("exportStatement", exportStatement, "extrato", money.pixes)) : notify("O extrato começa no seu primeiro Pix."));
+  const canAdvance = partOn("antecipacao", useRules().values);
+  const money = moneyOf(data, settings, canAdvance);
+  const hold = sheet?.id === "retido" && money.holds.find((h) => h.id === sheet.hold);
+  const save = () => (money.sent.length ? run(() => act("exportStatement", exportStatement, "extrato", money.sent)) : notify("O extrato começa no seu primeiro Pix."));
 
   return (
     <Hidden.Provider value={hidden}>
@@ -77,7 +64,7 @@ export default function WorkerEarnings() {
       {tab.id !== "extrato" && <Problem problem={problem} onRetry={save} />}
       <div>
         <div className={styles.tabs}><Segmented label="Partes de Ganhos" options={TABS} value={tab.id} onChange={go} /></div>
-        {money.off && <OffCard />}
+        {money.off && <OffCard advance={canAdvance} />}
         <tab.View key={tab.id} data={data} settings={settings} money={money} hidden={hidden} onSheet={setSheet} onTab={go} />
       </div>
 
@@ -85,7 +72,7 @@ export default function WorkerEarnings() {
       {sheet?.id === "chave" && <KeySheet pix={settings.pix} next={money.next.date} onClose={close} />}
       {sheet?.id === "pix" && <ReceiptSheet pix={sheet.pix} account={mask(settings.pix)} onContest={money.off ? null : () => setSheet({ id: "contestar", pix: sheet.pix })} onClose={close} />}
       {sheet?.id === "contestar" && <ContestSheet pixes={sheet.pix ? [sheet.pix] : money.pixes} asked={settings.contestados} onClose={close} />}
-      {hold && <HoldSheet hold={hold} off={money.off} onClose={close} />}
+      {hold && <HoldSheet hold={hold} advance={canAdvance} off={money.off} onClose={close} />}
       {sheet?.id === "gasto" && <CostSheet gasto={sheet.gasto} tipo={sheet.tipo} onClose={close} />}
       {sheet?.id === "meta" && <GoalSheet value={settings.meta} onClose={close} />}
     </Hidden.Provider>

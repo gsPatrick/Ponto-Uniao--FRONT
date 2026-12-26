@@ -6,7 +6,7 @@ import { parar, semDemora } from "../apoio/relogio.js";
 
 parar();
 const aparelho = ligarAparelho();
-const { ME, cancelMission, fillHours, getSnapshot, publish, resetDemo, topUp } = await import("@/services/missions");
+const { ME, cancelMission, fillHours, getSnapshot, personCard, publish, resetDemo, topUp } = await import("@/services/missions");
 const { earnings, ownCopy, weekPlan } = await import("@/lib/worker");
 const { clock, today, workedHours } = await import("@/lib/missions");
 const { withFee } = await import("@/lib/fee");
@@ -68,4 +68,11 @@ test("a taxa entra uma vez só ao publicar, e cancelar devolve o mesmo valor", a
   assert.equal(getSnapshot().company.moves.length, vistos + 1, "um movimento só: a taxa vem dentro dele");
   cancelMission(id); assert.equal(getSnapshot().company.wallet.Centro, antes);
   assert(companyStore.get());
+});
+// 25/12/2026: a lista dizia "Veio 1 vez" e o perfil da mesma pessoa, "Na sua empresa 5". Causa: as avaliações de exemplo inventavam visitas à loja.
+test("no exemplo, o perfil conta as mesmas vezes que a lista de pessoas, e nunca mais do que o total", () => {
+  const minhas = getSnapshot().missions.filter((m) => m.company === "modelo"), vezes = new Map();
+  for (const p of minhas.flatMap((m) => m.people)) vezes.set(p.id, { nome: p.name, n: (vezes.get(p.id)?.n || 0) + ["finalizada", "analise"].includes(p.status) });
+  assert([...vezes.values()].some((v) => v.n), "o exemplo precisa ter quem já veio");
+  for (const [id, { nome, n }] of vezes) if (id !== ME) { const c = personCard(id, nome); assert.equal(c.here, n, nome); assert(c.done >= c.here, nome); }
 });

@@ -41,4 +41,6 @@ const points = (art) => {
   return Array.from({ length: DOTS }, (_, i) => list[Math.floor((i * list.length) / DOTS)]);
 };
 
+/** O U com o ponto: para a função que ainda não tem desenho próprio. */
+export const NEUTRAL = { points: points(["...X...", "..XXX..", "X..X..X", "X.....X", "X.....X", "X.....X", ".XXXXX."]) };
 export default ROLES.map(({ art, ...role }) => ({ ...role, points: points(art) }));
