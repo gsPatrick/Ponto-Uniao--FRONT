@@ -3,6 +3,7 @@ import { addDays, count, today, toHours } from "@/lib/missions";
 import { adminNow, apply, fail, live, liveByMinute, record, waitingOf } from "@/services/admin/store";
 import { personName } from "@/services/admin/demo";
 import { casesOf, endAt, inDays, nextOf, pastOf, pauseDays, startOf, todayOf } from "@/services/admin/missoes-exemplo";
+import { link, linkRead } from "@/services/live/ligar";
 
 export { pauseDays, todayOf };
 const SIZE = { novo: 0, poucos: 0.12, comum: 1, muitos: 900 };
@@ -24,15 +25,15 @@ function baseOf(s) {
   return kept;
 }
 /** { horas, negadas, suspensoes }, com os decididos. */
-export const casosNow = live((s) => { const b = baseOf(s); return { horas: apply("horas", b.horas), negadas: apply("negadas", b.negadas), suspensoes: apply("suspensoes", b.suspensoes) }; });
+const casosNowDemo = live((s) => { const b = baseOf(s); return { horas: apply("horas", b.horas), negadas: apply("negadas", b.negadas), suspensoes: apply("suspensoes", b.suspensoes) }; });
 const missesNow = live((s) => apply("faltas", baseOf(s).faltas));
 /** As faltas que valem, da mais nova à mais antiga: a desfeita e a justificada saem. */
-export const faltasNow = live(() => missesNow().filter((f) => !f.feito));
+const faltasNowDemo = live(() => missesNow().filter((f) => !f.feito));
 /** O que o Início, o menu, a agenda e o sino contam. */
 export const queues = () => waitingOf(casosNow());
 
 /** Todas as missões. A situação das de hoje anda com o relógio. */
-export const missoesNow = liveByMinute((s) => {
+const missoesNowDemo = liveByMinute((s) => {
   const { past, next, people } = baseOf(s);
   // Quem faltou ou não entrou não conta como trabalho. Falta desfeita volta a contar.
   const caseIn = (m) => { const p = people[m.id]; if (!p) return m; const st = statusOf(m, p), away = ["falta", "justificada", "barrada", "liberada"].includes(st) ? 1 : 0; return { ...m, faltas: st === "falta" ? 1 : 0, feitas: m.seats - away, chegaram: m.seats - away }; };
@@ -50,7 +51,7 @@ function statusOf(m, p) {
 }
 const STATUS = { proxima: "confirmada", acontecendo: "trabalhando", encerrada: "finalizada", cancelada: "cancelada" };
 /** A equipe de uma missão. Quem tem um caso ou não chegou vem primeiro. */
-export function peopleOf(m) {
+function peopleOfDemo(m) {
   const many = adminNow().volume === "muitos", first = kept?.people[m.id], out = m.semCheckin.map((p) => ({ ...p, status: "atrasada" }));
   if (first) out.push({ ...first, status: statusOf(m, first) });
   while (out.length < m.reservadas) { const i = m.seed + out.length * 5 + 60; out.push({ conta: `p${i}`, nome: personName(i, many), status: m.state === "proxima" && i % 3 === 0 ? "reservada" : STATUS[m.state] }); }
@@ -69,29 +70,29 @@ export function hoursOf(x, way, from, to) {
   return { from, to, hours: (toHours(to) - toHours(from) + 24) % 24 };
 }
 export const hoursError = (x, h) => (!h.hours || h.hours > x.mission.hours ? `A saída vem depois da entrada, e o total vai até ${count(x.mission.hours, "hora", "horas")}.` : "");
-export function decideHours(id, way, motivo, from, to) {
+function decideHoursDemo(id, way, motivo, from, to) {
   const x = waiting("horas", id), h = hoursOf(x, way, from, to), text = why(motivo);
   if (hoursError(x, h)) fail("horario", hoursError(x, h));
   record("horas", `horas.${way}`, line(x, { feito: way, motivo: text, horas: h }, { decisao: way, motivo: text }));
 }
 /** certa: não conta como falta. falta: vira falta registrada agora, com a suspensão da regra. Dá para desfazer em Faltas. */
-export function decideDenied(id, way, motivo) {
+function decideDeniedDemo(id, way, motivo) {
   const x = waiting("negadas", id), text = why(motivo), at = Date.now(), { id: _, caso, feito, desde, responderAte, atrasado, tipo, ...rest } = x, m = missoesNow().find((y) => y.id === x.mission.id);
   const value = x.mission.rate * x.mission.hours;
   record("negadas", `negada.${way}`, line(x, { feito: way, motivo: text }, { decisao: way, motivo: text }), way === "falta" ? { faltas: { [`f-${id}`]: { ...rest, tipo: "falta", novo: true, marcadaEm: now(), valor: value, cobra: Math.round(value * (100 + (m?.taxa ?? 0))) / 100, saldo: 60 + (((m?.seed ?? 1) * 37) % 1900), suspensao: { ate: new Date(at + inDays(pauseDays(x.vez))).toISOString() }, outraSuspensao: null } } } : {});
 }
 /** aceitar: a falta e a suspensão somem. negar: tudo continua, e a pessoa pode explicar de novo. */
-export function decideExcuse(id, way, motivo) {
+function decideExcuseDemo(id, way, motivo) {
   const x = waiting("suspensoes", id), text = why(motivo);
   record("suspensoes", `suspensao.${way}`, line(x, { feito: way, motivo: text }, { decisao: way, motivo: text }), { faltas: { [x.participacao]: way === "aceitar" ? { feito: "justificada" } : { justificativa: null } } });
 }
 /** Sem prazo para a equipe. A justificativa que esperava resposta não faz mais sentido e sai da fila junto. */
-export function undoAbsence(id, motivo) {
+function undoAbsenceDemo(id, motivo) {
   const f = faltasNow().find((x) => x.id === id) || fail("situacao", "Esta falta já foi desfeita."), text = why(motivo);
   record("faltas", "falta.desfazer.equipe", line(f, { feito: "desfeita", motivo: text }, { motivo: text }), f.justificativa ? { suspensoes: { [f.justificativa]: { feito: "desfeita", motivo: text, decididoEm: now() } } } : {});
 }
 /** O que já aconteceu na missão, do mais novo ao mais antigo. */
-export function historyOf(m, team) {
+function historyOfDemo(m, team) {
   const made = startOf(m) - inDays(3), out = [{ id: "pub", title: "A loja publicou", at: made }], at = Date.now();
   if (m.reservadas) out.push({ id: "res", title: m.reservadas === m.seats ? "Todos os lugares reservados" : `${count(m.reservadas, "lugar reservado", "lugares reservados")} de ${m.seats}`, at: made + 5 * 36e5 });
   if (m.state === "cancelada") out.push({ id: "off", title: "Missão cancelada", text: `Por ${m.cancelamento.por}`, at: Date.parse(m.cancelamento.em) });
@@ -103,3 +104,14 @@ export function historyOf(m, team) {
   return out.sort((a, b) => b.at - a.at);
 }
 
+const NONE = [], NO_CASES = { horas: [], negadas: [], suspensoes: [] };
+/* Sem a API, a demonstração acima. Com ela, o que está em services/live/acoes/. */
+export const casosNow = linkRead("casosNow", casosNowDemo, () => NO_CASES);
+export const faltasNow = linkRead("faltasNow", faltasNowDemo, () => NONE);
+export const missoesNow = linkRead("missoesNow", missoesNowDemo, () => NONE);
+export const peopleOf = linkRead("peopleOf", peopleOfDemo, () => NONE);
+export const historyOf = linkRead("historyOf", historyOfDemo, () => NONE);
+export const decideHours = link("decideHours", decideHoursDemo);
+export const decideDenied = link("decideDenied", decideDeniedDemo);
+export const decideExcuse = link("decideExcuse", decideExcuseDemo);
+export const undoAbsence = link("undoAbsence", undoAbsenceDemo);

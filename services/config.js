@@ -10,6 +10,8 @@ import { createContext, createElement, useContext, useSyncExternalStore } from "
 import { api, LIVE } from "@/lib/api";
 import arrumar from "@/lib/config/arrumar";
 import INICIAL from "@/lib/config/inicial";
+import { onFresh } from "@/services/live/base";
+import { publicRules } from "@/services/rules";
 
 const KEY = "ponto.config";
 const OWNERS = "ponto.config.donos"; // trocas de razão social e CNPJ: os termos sobem de versão
@@ -17,16 +19,21 @@ const SIGNED = "ponto.config.antes"; // quem assinava os papéis antes de cada t
 const PRIMEIRA = arrumar(INICIAL);
 const Servidor = createContext(PRIMEIRA);
 const subs = new Set();
+const first = new Set();
 let doServidor = PRIMEIRA; // com o que o HTML foi montado
 let state = null;
 let on = false;
+let began = false;
 
 /** Só o layout usa: a primeira pintura do navegador começa pelo mesmo valor que montou o HTML. */
 export function ConfigStart({ value, children }) {
-  if (typeof window !== "undefined") doServidor = value;
+  if (LIVE || typeof window !== "undefined") doServidor = value; // com a API, o HTML também já sai com os textos dela
+  if (LIVE && !began) { began = typeof window !== "undefined"; publicRules(value, true); first.forEach((fn) => fn()); } // no navegador, só uma vez: depois quem manda é a leitura nova
   return createElement(Servidor.Provider, { value }, children);
 }
 export const configNow = () => state ?? doServidor;
+/** fn roda quando chega o valor que monta a primeira pintura. Só para conta feita fora das telas: aqui ninguém pode redesenhar. */
+export const onFirst = (fn) => { first.add(fn); };
 /** fn roda a cada troca, daqui ou de outra aba. Devolve como parar. */
 export const onConfig = (fn) => { subs.add(fn); return () => subs.delete(fn); };
 export function useConfig() {
@@ -45,7 +52,16 @@ export function startConfig() {
   const found = read();
   // Com a API, o guardado só serve sem internet: o HTML acabou de sair com o valor dela.
   if (found && (!LIVE || !navigator.onLine)) set(found);
-  if (LIVE) api("GET", "/config").then((v) => { const novo = arrumar(v); save(novo); set(novo); }).catch(() => {});
+  if (!LIVE) return;
+  load();
+  onFresh((area, { configVersao }) => { if (configVersao && configVersao !== configNow().versao) load(); }); // a equipe trocou com a tela aberta
+}
+let loading = false;
+async function load() {
+  if (loading) return;
+  loading = true;
+  try { const v = await api("GET", "/config"), novo = arrumar(v); save(novo); publicRules(v); set(novo); } catch (e) { if (!e.code && !e.status) console.error(e); }
+  loading = false;
 }
 /** [{ versao, em, antes: { razao, cnpj }, depois }], só depois que a configuração guardada entrou em vigor. */
 export const ownersNow = () => { if (!state) return []; try { const v = JSON.parse(localStorage.getItem(OWNERS)); return Array.isArray(v) ? v : []; } catch { return []; } };

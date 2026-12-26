@@ -1,13 +1,15 @@
 /**
- * Cadastro completo, do autônomo e da empresa, até a API existir.
+ * Cadastro completo, do autônomo e da empresa.
  *
- * O rascunho fica só nesta aba (sessionStorage). O CPF nunca é salvo inteiro. Dos arquivos
+ * Na demonstração, o rascunho fica só nesta aba (sessionStorage). O CPF nunca é salvo inteiro. Dos arquivos
  * fica só o registro de que foram enviados: a imagem vive na memória da tela.
- * Com a API, o mesmo rascunho vem de GET /cadastro e continua em qualquer aparelho.
+ * Com a API, o mesmo rascunho vem de GET /cadastro e continua em qualquer aparelho: services/live/cadastro.js.
  *
  * comeco: quando o rascunho nasceu; os documentos pedidos são os daquele dia.
  * status: email → dados → analise → aprovado | corrigir | recusado
  */
+import { api, LIVE } from "@/lib/api";
+import { makeLiveDraft } from "@/services/live/cadastro";
 import { hideCpf, isCpf, isHiddenCpf } from "@/lib/validate";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,11 +70,16 @@ function makeDraft(key, empty, secret = []) {
     enter: async () => {},
   };
 }
-export const workerDraft = makeDraft("ponto.cadastro", WORKER);
-export const companyDraft = makeDraft("ponto.cadastro.empresa", COMPANY, ["respCpf"]);
+export const workerDraft = LIVE ? makeLiveDraft("autonomo", WORKER) : makeDraft("ponto.cadastro", WORKER);
+export const companyDraft = LIVE ? makeLiveDraft("empresa", COMPANY) : makeDraft("ponto.cadastro.empresa", COMPANY, ["respCpf"]);
 
 /** Endereço do CEP; null se a consulta estiver fora do ar. */
 export async function findCep(cep) {
+  if (LIVE) {
+    const r = await api("GET", `/cep/${cep.replace(/\D/g, "")}`).catch((e) => { if (e.status === 404 || e.status === 429) throw e; return null; });
+    // Sem cidade e estado, os campos ficariam travados e vazios: a pessoa escreve à mão.
+    return r?.cidade && r.uf ? { rua: r.rua || "", bairro: r.bairro || "", cidade: r.cidade, uf: r.uf } : null;
+  }
   let res;
   try { res = await fetch(`/api/cep/${cep.replace(/\D/g, "")}`); } catch { return null; }
   if (res.status === 404) throw new Error("Este CEP não existe. Confira os números.");

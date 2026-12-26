@@ -57,7 +57,7 @@
 .steps p { color: var(--ink-soft); }
 .brand { display: flex; align-items: center; gap: 14px; padding: 16px 0 4px; line-height: 1.4; }
 .reply { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 52px; }
-.version { padding: 18px 0; border-top: 1px solid var(--line); display: grid; gap: 8px; line-height: 1.45; }
+.version { padding: 18px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; line-height: 1.45; overflow-wrap: anywhere; }
 .version:first-child { border-top: 0; }
 .version header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; color: var(--ink-soft); }
 .version li { overflow-wrap: anywhere; }

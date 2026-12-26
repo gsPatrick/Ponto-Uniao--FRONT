@@ -24,4 +24,8 @@
 .badges .got { --mark-cup: currentColor; --mark-dot: var(--painel-ponto); background: var(--painel); color: var(--painel-u); }
 @keyframes abre { from { width: 0; } }
 .form { display: grid; gap: 18px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+.city { grid-template-columns: minmax(0, 1fr) 6.5rem; }
+.pair input { padding-right: 14px; }
+.pair [aria-hidden="true"] { display: none; }
 .wrap { overflow-wrap: anywhere; }

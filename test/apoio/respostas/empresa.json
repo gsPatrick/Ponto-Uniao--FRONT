@@ -1,0 +1,884 @@
+{
+ "conta": "bc221d14-7c0b-4124-80ca-797aca4cfe84",
+ "day": "2026-12-09",
+ "company": {
+  "name": "Mercado Modelo",
+  "units": [
+   {
+    "id": "7db39252-d410-49db-8df3-a5e161e16f64",
+    "nome": "Centro",
+    "cep": "01001-000",
+    "endereco": "Praça da Sé, 100, Sé",
+    "chegada": "Entre pela lateral."
+   },
+   {
+    "id": "1e49028a-189e-45b9-98f0-d9eeb0560b3f",
+    "nome": "Vila Nova",
+    "cep": "01001-000",
+    "endereco": "Praça da Sé, 100, Sé",
+    "chegada": "Entre pela lateral."
+   }
+  ],
+  "managers": [
+   {
+    "id": "eb5b8de7-b3ef-4be4-8289-6a88404de4e2",
+    "nome": "Sônia Prates",
+    "email": "empresa-comum@exemplo.com",
+    "papel": "dono",
+    "unidade": "",
+    "convite": false
+   },
+   {
+    "id": "16a7366f-ac95-48b6-9066-d033daa558d4",
+    "nome": "Gil Moura",
+    "email": "gerente@exemplo.com",
+    "papel": "gerente",
+    "unidade": "1e49028a-189e-45b9-98f0-d9eeb0560b3f",
+    "convite": false
+   },
+   {
+    "id": "ab8069ac-98d5-42c7-8bb2-585400b725cb",
+    "nome": "Fábio Reis",
+    "email": "financeiro@exemplo.com",
+    "papel": "financeiro",
+    "unidade": "",
+    "convite": false
+   },
+   {
+    "id": "afc60a3e-c814-42ab-bf54-ff63ec925007",
+    "nome": "Dora Alves",
+    "email": "duas@exemplo.com",
+    "papel": "gerente",
+    "unidade": "7db39252-d410-49db-8df3-a5e161e16f64",
+    "convite": false
+   }
+  ],
+  "favorites": [],
+  "blocked": [],
+  "wallet": {
+   "7db39252-d410-49db-8df3-a5e161e16f64": 5000,
+   "1e49028a-189e-45b9-98f0-d9eeb0560b3f": 5000
+  },
+  "moves": [
+   {
+    "id": "ef61a40e-2160-4128-974e-2ad47311539c",
+    "unit": "1e49028a-189e-45b9-98f0-d9eeb0560b3f",
+    "kind": "recarga",
+    "value": 5000,
+    "by": "Sônia Prates",
+    "at": "2026-12-09T10:00",
+    "text": "Pix"
+   },
+   {
+    "id": "95644987-ad31-46bd-a772-feebca2c78d2",
+    "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+    "kind": "recarga",
+    "value": 5000,
+    "by": "Sônia Prates",
+    "at": "2026-12-09T10:00",
+    "text": "Pix"
+   }
+  ],
+  "recargas": [],
+  "invoices": []
+ },
+ "missions": [
+  {
+   "id": "4311f714-b6c4-4c6b-8a62-e569fb5f4cf2",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-11-27",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-11-27T13:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [
+    {
+     "id": "b30c1b7c-cfb1-4795-a091-8f35db839eda",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "48a16720-bc24-4c2c-8436-34c8927d63c3",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-11-22",
+   "settled": true,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "3ca7c27e-8c23-4b3a-9be3-cb151aeb92ea",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-11-29",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-11-29T13:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [
+    {
+     "id": "b30c1b7c-cfb1-4795-a091-8f35db839eda",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "85db7a31-afaf-40d8-80de-e62cb8caca19",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-11-24",
+   "settled": true,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "c4074ec9-a8e8-4832-befc-7c2809e2e734",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-01",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-01T13:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [
+    {
+     "id": "b30c1b7c-cfb1-4795-a091-8f35db839eda",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "c35bcb29-35e0-40b9-a2fe-ef23c249c50f",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-11-26",
+   "settled": true,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "bfbe590e-c9c6-4b85-ae63-15137aaaaccf",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-03",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-03T13:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [
+    {
+     "id": "b30c1b7c-cfb1-4795-a091-8f35db839eda",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "82600e0d-19b3-4080-bd6d-de1c093d0419",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-11-28",
+   "settled": true,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "317336c8-7b13-4593-8905-bc92f00dd308",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-05",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-05T13:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [
+    {
+     "id": "b30c1b7c-cfb1-4795-a091-8f35db839eda",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "3af2cf64-e1db-4f03-90d4-b5bdd7096f83",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-11-30",
+   "settled": true,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "76d64e4f-367b-445f-9f39-dce3ce4f001b",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-07",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-07T13:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [
+    {
+     "id": "b30c1b7c-cfb1-4795-a091-8f35db839eda",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "6dad7532-1b1f-48cf-a29d-a2474daa44de",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-02",
+   "settled": true,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "9e8c8c2f-5122-42b8-bbe8-699b9bf266ac",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-10",
+   "start": 12,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T15:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "3549872d-bf92-4a9a-a197-079a89228ddb",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-05",
+   "settled": false,
+   "notes": "Procure a Sônia na entrada.",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "7fc8b582-d02b-4f7f-a3a1-f182d1624141",
+   "role": "limpeza",
+   "place": "Mercado Modelo",
+   "date": "2026-12-10",
+   "start": 16,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T19:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [
+    {
+     "id": "b30c1b7c-cfb1-4795-a091-8f35db839eda",
+     "name": "Ana Ribeiro",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0,
+     "foto": ""
+    },
+    {
+     "id": "38250e87-c1a4-4b53-a1b3-40af8c94190e",
+     "name": "Beatriz Lima",
+     "status": "confirmada",
+     "hoursOk": false,
+     "rating": 0,
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "b5f7f2cd-16e3-4f37-a540-8471cd31e1cc",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-05",
+   "settled": false,
+   "notes": "Procure a Sônia na entrada.",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "a70e64a8-257e-4a75-8cd5-38c5a293f113",
+   "role": "reposicao",
+   "place": "Mercado Modelo",
+   "date": "2026-12-11",
+   "start": 12,
+   "hours": 4,
+   "seats": 2,
+   "rate": 18,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T15:00:00.000Z",
+   "company": "modelo",
+   "unit": "1e49028a-189e-45b9-98f0-d9eeb0560b3f",
+   "unitId": "1e49028a-189e-45b9-98f0-d9eeb0560b3f",
+   "km": 0,
+   "people": [],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "1e73d24d-e045-459f-8708-5c8480560746",
+   "baseRate": 18,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-06",
+   "settled": false,
+   "notes": "Procure a Sônia na entrada.",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  },
+  {
+   "id": "90d5d8b6-ce11-4703-81b1-24d2f69150d8",
+   "role": "estoque",
+   "place": "Mercado Modelo",
+   "date": "2026-12-12",
+   "start": 12,
+   "hours": 4,
+   "seats": 3,
+   "rate": 18,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T15:00:00.000Z",
+   "company": "modelo",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": 0,
+   "people": [],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:05",
+   "batch": "c92af754-238b-4838-9900-59b247136584",
+   "baseRate": 18,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-07",
+   "settled": false,
+   "notes": "Procure a Sônia na entrada.",
+   "address": "Praça da Sé, 100, Sé",
+   "code": "123456"
+  }
+ ],
+ "events": [],
+ "numeros": {
+  "seats": 9,
+  "taken": 2,
+  "people": 2,
+  "hours": 24,
+  "rating": "5",
+  "missoes": 10,
+  "abertas": 4,
+  "gastoMes": {
+   "done": 352,
+   "booked": 176
+  },
+  "registros": {
+   "horarios": 6,
+   "avaliacoes": 6,
+   "publicadas": 10
+  },
+  "gastoPorMes": [
+   {
+    "mes": "2026-01",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-02",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-03",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-04",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-05",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-06",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-07",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-08",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-09",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-10",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-11",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-12",
+    "valor": 352,
+    "now": true
+   }
+  ],
+  "porUnidade": {
+   "7db39252-d410-49db-8df3-a5e161e16f64": {
+    "seats": 7,
+    "missoes": 9,
+    "abertas": 3,
+    "taken": 2,
+    "people": 2,
+    "hours": 24,
+    "rating": "5",
+    "gastoMes": {
+     "done": 352,
+     "booked": 176
+    }
+   },
+   "1e49028a-189e-45b9-98f0-d9eeb0560b3f": {
+    "seats": 2,
+    "missoes": 1,
+    "abertas": 1,
+    "taken": 0,
+    "people": 0,
+    "hours": 0,
+    "rating": "–",
+    "gastoMes": {
+     "done": 0,
+     "booked": 0
+    }
+   }
+  }
+ },
+ "settings": {
+  "duasEtapas": false,
+  "quem": "eb5b8de7-b3ef-4be4-8289-6a88404de4e2",
+  "nome": "Mercado Modelo",
+  "razao": "Mercado Modelo Ltda",
+  "cnpj": "11.222.333/0001-04",
+  "telefone": "(11) 3000-0000",
+  "email": "empresa-comum@exemplo.com",
+  "segmento": "mercado",
+  "sobre": "",
+  "desde": "2026-01-05",
+  "procuracao": false,
+  "conta": "ativa",
+  "contaMotivo": "",
+  "contaOrigem": "",
+  "encerramentoPedidoEm": null,
+  "foto": "",
+  "fotoBase": null,
+  "fotoCorte": null,
+  "emailFatura": "empresa-comum@exemplo.com",
+  "pagamento": "pix",
+  "pedido": "",
+  "separar": false,
+  "limite": "0",
+  "autoHoras": "nunca",
+  "modo": "saldo",
+  "unidades": [
+   {
+    "id": "7db39252-d410-49db-8df3-a5e161e16f64",
+    "nome": "Centro",
+    "cep": "01001-000",
+    "endereco": "Praça da Sé, 100, Sé",
+    "chegada": "Entre pela lateral."
+   },
+   {
+    "id": "1e49028a-189e-45b9-98f0-d9eeb0560b3f",
+    "nome": "Vila Nova",
+    "cep": "01001-000",
+    "endereco": "Praça da Sé, 100, Sé",
+    "chegada": "Entre pela lateral."
+   }
+  ],
+  "unidadesAntigas": [],
+  "gestores": [
+   {
+    "id": "eb5b8de7-b3ef-4be4-8289-6a88404de4e2",
+    "nome": "Sônia Prates",
+    "email": "empresa-comum@exemplo.com",
+    "papel": "dono",
+    "unidade": "",
+    "convite": false
+   },
+   {
+    "id": "16a7366f-ac95-48b6-9066-d033daa558d4",
+    "nome": "Gil Moura",
+    "email": "gerente@exemplo.com",
+    "papel": "gerente",
+    "unidade": "1e49028a-189e-45b9-98f0-d9eeb0560b3f",
+    "convite": false
+   },
+   {
+    "id": "ab8069ac-98d5-42c7-8bb2-585400b725cb",
+    "nome": "Fábio Reis",
+    "email": "financeiro@exemplo.com",
+    "papel": "financeiro",
+    "unidade": "",
+    "convite": false
+   },
+   {
+    "id": "afc60a3e-c814-42ab-bf54-ff63ec925007",
+    "nome": "Dora Alves",
+    "email": "duas@exemplo.com",
+    "papel": "gerente",
+    "unidade": "7db39252-d410-49db-8df3-a5e161e16f64",
+    "convite": false
+   }
+  ],
+  "chamados": [],
+  "pedidos": [],
+  "documentos": {
+   "contrato-social": "falta",
+   "responsavel": "falta",
+   "procuracao": "falta"
+  },
+  "enviados": [],
+  "trocados": {},
+  "recusados": {},
+  "docPedido": null,
+  "aceite": "",
+  "aceites": [],
+  "termos": {
+   "versao": "0.2",
+   "data": "25 de dezembro de 2026",
+   "mudancas": [
+    [
+     "Como a empresa paga",
+     "A empresa paga antes, com saldo. O valor é separado ao publicar, e o que não for usado volta."
+    ],
+    [
+     "Taxa por missão",
+     "Ela entra por cima do valor das pessoas. Você vê a taxa antes de publicar."
+    ],
+    [
+     "Quando a missão abre",
+     "As reservas começam 5 dias antes. A mesma pessoa faz no máximo 3 missões seguidas na mesma unidade. Depois de um dia inteiro sem missão ali, a conta recomeça."
+    ],
+    [
+     "Quem não confirma perde o lugar",
+     "A confirmação fecha 2 horas antes, e a missão volta para a lista."
+    ],
+    [
+     "Onde ficam os arquivos",
+     "Na Cloudflare, cifrados por nós antes de sair daqui. Podem ficar fora do Brasil."
+    ],
+    [
+     "Falta não é cobrada",
+     "O valor e a taxa voltam para o saldo."
+    ],
+    [
+     "Regra nova não muda o que já foi feito",
+     "Uma missão segue a regra do dia em que foi publicada."
+    ]
+   ]
+  },
+  "nota": 0,
+  "notaTexto": "",
+  "biometria": false,
+  "outroAparelho": false,
+  "verificacao": false,
+  "semProcuracao": null,
+  "modelos": [],
+  "ultima": {
+   "id": "4311f714-b6c4-4c6b-8a62-e569fb5f4cf2",
+   "pay": {
+    "rate": 20,
+    "kind": "fixo",
+    "table": 20,
+    "min": null,
+    "max": null,
+    "was": 20,
+    "changed": false,
+    "note": ""
+   },
+   "roleId": "caixa",
+   "unit": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "perks": [],
+   "bonus": 0,
+   "rating": 0,
+   "trainings": [],
+   "seal": ""
+  },
+  "contestadas": [],
+  "notasContestadas": [],
+  "lidos": []
+ },
+ "configVersao": "1a691efde8893238",
+ "regrasVersao": 1,
+ "partes": {
+  "conta": "588bd3eeada2",
+  "day": "cc7d4957f8c2",
+  "company": "6097122be65b",
+  "missions": "f764e332f69e",
+  "events": "4f53cda18c2b",
+  "numeros": "dfd56f64dbbd",
+  "settings": "cdc8b67d530c",
+  "configVersao": "94271e0fcc10",
+  "regrasVersao": "6b86b273ff34"
+ },
+ "agora": "2026-12-09T10:00:00-03:00",
+ "versao": "308892a04b3347f365dc194b2f5"
+}

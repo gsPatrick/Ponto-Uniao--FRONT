@@ -1,0 +1,3193 @@
+{
+ "conta": "b30c1b7c-cfb1-4795-a091-8f35db839eda",
+ "day": "2026-12-09",
+ "worker": {
+  "name": "Ana Ribeiro",
+  "rating": 5,
+  "done": 6,
+  "trainings": []
+ },
+ "missions": [
+  {
+   "id": "4311f714-b6c4-4c6b-8a62-e569fb5f4cf2",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-11-27",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-11-27T13:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-11-22",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "voce",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "ruleVersion": 1,
+     "rules": {
+      "CONFIRM_FROM": 12,
+      "CONFIRM_UNTIL": 2,
+      "CANCEL_UNTIL": 2,
+      "PAUSE_DAYS": [
+       1,
+       3,
+       7
+      ],
+      "PAUSE_UNCONFIRMED": 24,
+      "ABSENCE_WINDOW": 30
+     }
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "3ca7c27e-8c23-4b3a-9be3-cb151aeb92ea",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-11-29",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-11-29T13:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-11-24",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "voce",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "ruleVersion": 1,
+     "rules": {
+      "CONFIRM_FROM": 12,
+      "CONFIRM_UNTIL": 2,
+      "CANCEL_UNTIL": 2,
+      "PAUSE_DAYS": [
+       1,
+       3,
+       7
+      ],
+      "PAUSE_UNCONFIRMED": 24,
+      "ABSENCE_WINDOW": 30
+     }
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "c4074ec9-a8e8-4832-befc-7c2809e2e734",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-01",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-01T13:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-11-26",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "voce",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "ruleVersion": 1,
+     "rules": {
+      "CONFIRM_FROM": 12,
+      "CONFIRM_UNTIL": 2,
+      "CANCEL_UNTIL": 2,
+      "PAUSE_DAYS": [
+       1,
+       3,
+       7
+      ],
+      "PAUSE_UNCONFIRMED": 24,
+      "ABSENCE_WINDOW": 30
+     }
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "bfbe590e-c9c6-4b85-ae63-15137aaaaccf",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-03",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-03T13:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-11-28",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "voce",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "ruleVersion": 1,
+     "rules": {
+      "CONFIRM_FROM": 12,
+      "CONFIRM_UNTIL": 2,
+      "CANCEL_UNTIL": 2,
+      "PAUSE_DAYS": [
+       1,
+       3,
+       7
+      ],
+      "PAUSE_UNCONFIRMED": 24,
+      "ABSENCE_WINDOW": 30
+     }
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "317336c8-7b13-4593-8905-bc92f00dd308",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-05",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-05T13:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-11-30",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "voce",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "ruleVersion": 1,
+     "rules": {
+      "CONFIRM_FROM": 12,
+      "CONFIRM_UNTIL": 2,
+      "CANCEL_UNTIL": 2,
+      "PAUSE_DAYS": [
+       1,
+       3,
+       7
+      ],
+      "PAUSE_UNCONFIRMED": 24,
+      "ABSENCE_WINDOW": 30
+     }
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "76d64e4f-367b-445f-9f39-dce3ce4f001b",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-07",
+   "start": 10,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "notes": "",
+   "address": "Praça da Sé, 100, Sé",
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-07T13:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-12-02",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "voce",
+     "name": "Ana Ribeiro",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 10,
+     "out": 14,
+     "value": 80,
+     "ratingText": "Pontual e atenciosa.",
+     "ruleVersion": 1,
+     "rules": {
+      "CONFIRM_FROM": 12,
+      "CONFIRM_UNTIL": 2,
+      "CANCEL_UNTIL": 2,
+      "PAUSE_DAYS": [
+       1,
+       3,
+       7
+      ],
+      "PAUSE_UNCONFIRMED": 24,
+      "ABSENCE_WINDOW": 30
+     }
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "7fc8b582-d02b-4f7f-a3a1-f182d1624141",
+   "role": "limpeza",
+   "place": "Mercado Modelo",
+   "date": "2026-12-10",
+   "start": 16,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "notes": "Procure a Sônia na entrada.",
+   "address": "Praça da Sé, 100, Sé",
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T19:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "voce",
+     "name": "Ana Ribeiro",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0,
+     "ruleVersion": 1,
+     "rules": {
+      "CONFIRM_FROM": 12,
+      "CONFIRM_UNTIL": 2,
+      "CANCEL_UNTIL": 2,
+      "PAUSE_DAYS": [
+       1,
+       3,
+       7
+      ],
+      "PAUSE_UNCONFIRMED": 24,
+      "ABSENCE_WINDOW": 30
+     }
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "3e32702d-eea3-463d-8470-41ad252c3701",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-09",
+   "start": 12.083333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-09T15:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 14",
+   "unitId": "b18a26b4-19d0-4ef3-b8d4-6283bc29ab51",
+   "km": null,
+   "opensOn": "2026-12-04",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "fbf7ead2-3a61-447f-8ef9-b627cea05d53",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-09",
+   "start": 14.483333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-09T17:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 5",
+   "unitId": "b5e432b5-f5df-483a-b447-d4827f5642e4",
+   "km": null,
+   "opensOn": "2026-12-04",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "12333d79-90e4-436d-9d2a-ddee63dcee90",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-09",
+   "start": 16.883333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-09T19:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 10",
+   "unitId": "b79399b4-fee0-4fb0-9563-85022ac02e16",
+   "km": null,
+   "opensOn": "2026-12-04",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "a8c3f6bc-58a2-43fa-8f39-3b1be190cee6",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-09",
+   "start": 19.283333333333335,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-09T22:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 39",
+   "unitId": "c522cf84-82e3-4679-92a4-194c72826730",
+   "km": null,
+   "opensOn": "2026-12-04",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "068ce2ae-dace-4994-bceb-dd1b45f6c7a0",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-09",
+   "start": 21.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T00:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 24",
+   "unitId": "cd56abfc-70ba-494e-bde7-67db34d0a0af",
+   "km": null,
+   "opensOn": "2026-12-04",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "bd419ab6-8a4a-4d7e-93ba-a0423359deb8",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-10",
+   "start": 0.08333333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T03:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 29",
+   "unitId": "d338d99a-ac66-4b5a-bbde-8a16b4080d36",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "f107adec-e68f-414b-b472-d2bc4e132c42",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-10",
+   "start": 2.4833333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T05:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 3",
+   "unitId": "d3b2a03c-cd47-492b-92b0-f4bd94f66749",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "aadf59cd-b7ad-4a88-ac09-b2f1c7f0b2fc",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-10",
+   "start": 4.883333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T07:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 18",
+   "unitId": "d42e534d-cb04-4af1-a92c-a281b58afcb8",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "c2b69675-da29-4ae8-97cf-c8dbf5e45c3f",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-10",
+   "start": 7.283333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T10:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 40",
+   "unitId": "dc5f97f3-6d3a-43c2-961f-d7ef68bb277c",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "4701f5eb-f22b-42b7-80b7-0eedc597e55f",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-10",
+   "start": 9.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T12:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 34",
+   "unitId": "f4670eb8-01f9-4d75-8fdd-63fc7bfe95a6",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "9e8c8c2f-5122-42b8-bbe8-699b9bf266ac",
+   "role": "caixa",
+   "place": "Mercado Modelo",
+   "date": "2026-12-10",
+   "start": 12,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T15:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [],
+   "lost": []
+  },
+  {
+   "id": "1badb005-d0c7-49b2-856b-76eb0d1c5c51",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-10",
+   "start": 12.083333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-10T15:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 20",
+   "unitId": "020e14a5-9dea-4c24-991f-d1abe81dbbcc",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "cd8319c0-2c1b-40fd-a23f-cca6d7b4027f",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-10",
+   "start": 21.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T00:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 37",
+   "unitId": "0f054daf-57f0-46dc-a0db-e4bcd79a5b53",
+   "km": null,
+   "opensOn": "2026-12-05",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "70c119ce-6e78-4552-86da-3801d5e32c23",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 0.08333333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T03:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 17",
+   "unitId": "0ff7d407-5b1a-4613-a7b8-b6831efcab8a",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "6a557515-8f82-4675-8751-cfc598eb5eae",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 2.4833333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T05:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 23",
+   "unitId": "12eb8a7a-b20e-487c-aa71-a77dd20b5438",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "7ed1c3bf-6fa0-4985-b54c-8ad40a9b9ce8",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 4.883333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T07:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 15",
+   "unitId": "140908bf-64f8-4379-be10-5a98d28da9a8",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "2982e041-e140-4520-9600-7ca7980ca4eb",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 7.283333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T10:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 11",
+   "unitId": "14190940-f0e2-4dec-8410-911b8cb32e58",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "7749442c-9a81-4c06-b114-26d1dae553dd",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 9.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T12:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 31",
+   "unitId": "15c43a30-d8d9-41b1-9358-6426c5fb45fa",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "a70e64a8-257e-4a75-8cd5-38c5a293f113",
+   "role": "reposicao",
+   "place": "Mercado Modelo",
+   "date": "2026-12-11",
+   "start": 12,
+   "hours": 4,
+   "seats": 2,
+   "rate": 18,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T15:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Vila Nova",
+   "unitId": "1e49028a-189e-45b9-98f0-d9eeb0560b3f",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [],
+   "lost": []
+  },
+  {
+   "id": "9fdfbfb9-cb1e-4b05-9287-81b6f1fb269c",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 12.083333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T15:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 4",
+   "unitId": "17c6b999-5d6b-4922-b1e4-b42586ae07d8",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "befa8182-f2e6-4803-aa84-96ba7616bcce",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 14.483333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T17:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 21",
+   "unitId": "1d55f1a0-e83c-43bf-aac0-26c6925c0c85",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "854f86cb-4f7d-4aa1-ae51-0c78a8ee6f50",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 16.883333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T19:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 26",
+   "unitId": "23af09d5-0ab3-4b51-a503-270e6e98be67",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "3b4608b5-f5a3-4381-83c5-e9cbfa2c3c7a",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 19.283333333333335,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-11T22:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 22",
+   "unitId": "2aeaef31-53f4-4688-96b5-4d0448bca007",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "0b1cf57e-d73b-43f0-bd1e-588e52dfa1c4",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-11",
+   "start": 21.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T00:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 6",
+   "unitId": "2db91470-d917-4ba7-80cc-9bbeb4c0be0a",
+   "km": null,
+   "opensOn": "2026-12-06",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "4162732a-517b-4600-84d5-d38430105c83",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 0.08333333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T03:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 2",
+   "unitId": "43de894d-02c1-4c2d-b4bb-ef1abe7c8184",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "67621ea2-e31f-4130-9862-0c7d136ed01c",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 2.4833333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T05:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 28",
+   "unitId": "44886ead-4f9b-4c14-a4aa-742a1ba04803",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "e61c457b-0691-41eb-82bd-3a08010f8593",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 4.883333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T07:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 36",
+   "unitId": "51bb0c38-35c4-4c71-ba21-089544a3ee34",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "0ed23ef0-0515-4a6a-9397-a590e2e3258b",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 7.283333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T10:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 25",
+   "unitId": "53cb43ed-33da-4dca-8d90-1be0e1719d6b",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "353b288f-6ecd-4b83-b6ec-0eb8d9e51566",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 9.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T12:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 19",
+   "unitId": "56e05b6f-6b6a-4476-a4f4-acf752fcc50c",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "90d5d8b6-ce11-4703-81b1-24d2f69150d8",
+   "role": "estoque",
+   "place": "Mercado Modelo",
+   "date": "2026-12-12",
+   "start": 12,
+   "hours": 4,
+   "seats": 3,
+   "rate": 18,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T15:00:00.000Z",
+   "company": "outra",
+   "companyId": "2370af1e-6844-4ed6-acdc-257100a81ba7",
+   "unit": "Centro",
+   "unitId": "7db39252-d410-49db-8df3-a5e161e16f64",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [],
+   "lost": []
+  },
+  {
+   "id": "c70cae5d-cb2d-488c-b6a1-fde40606b926",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 12.083333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T15:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 1",
+   "unitId": "5a9b22cd-4d78-4b02-8df9-a691b0d35bed",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "1d6e01f5-48b2-4bad-8788-2dd9a221831d",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 14.483333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T17:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 32",
+   "unitId": "5d9673ee-7263-4c36-8875-aa43024ab3e1",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "60b5f225-6981-4c4d-b872-e4a51298c9a9",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 16.883333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T19:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 8",
+   "unitId": "6380fdcc-457b-41c3-80d4-da3ddb8ff389",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "24820e50-1452-4bd2-aafe-b2a1f529e351",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 19.283333333333335,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-12T22:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 7",
+   "unitId": "74e08c4b-ef75-4884-b5e4-1b25ba366ee5",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "d50b1c39-f6a5-46dd-8513-87d601e721c6",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-12",
+   "start": 21.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T00:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 38",
+   "unitId": "7a54ca40-32f9-4eab-b1b1-37705f9a8d64",
+   "km": null,
+   "opensOn": "2026-12-07",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "6f6be2dc-5415-4a9d-af70-3217d91f7f26",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 0.08333333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T03:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 16",
+   "unitId": "86e260f7-b053-4fec-9211-5493382f4e87",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "084accf3-3e3c-4b00-98ef-3918a1380308",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 2.4833333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T05:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 35",
+   "unitId": "889dcb3c-70df-447b-adf1-c99c01528f66",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "72f23e86-e4ce-4f64-9b2f-03c4dfe5afe4",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 4.883333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T07:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 27",
+   "unitId": "8e04e306-32a8-4541-af75-13f32b36b3fa",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "c900ea10-5683-450c-8bbc-009b85296a95",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 7.283333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T10:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 13",
+   "unitId": "9516ebb0-0d9a-4adc-8e4c-e759f38c4038",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "75e0a46b-e6be-4f1e-931a-c02f02e43c80",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 9.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T12:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 33",
+   "unitId": "ac036f5c-dd02-4a83-bdcd-3f7f498d6e73",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "621d2767-c7ae-4b1a-b3ea-557ed82a44c3",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 12.083333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T15:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 14",
+   "unitId": "b18a26b4-19d0-4ef3-b8d4-6283bc29ab51",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "465ac444-33bf-4c75-afd0-4ef71fdf2102",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 14.483333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T17:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 5",
+   "unitId": "b5e432b5-f5df-483a-b447-d4827f5642e4",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "8e4c3f7b-a7ba-476a-a2fd-42dd664c87ce",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 16.883333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T19:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 10",
+   "unitId": "b79399b4-fee0-4fb0-9563-85022ac02e16",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "404894c3-6b0e-49f5-a7d5-0f677015a2f5",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 19.283333333333335,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-13T22:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 39",
+   "unitId": "c522cf84-82e3-4679-92a4-194c72826730",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "319d323b-e21b-4876-b083-ec9a07cecc5f",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-13",
+   "start": 21.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T00:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 24",
+   "unitId": "cd56abfc-70ba-494e-bde7-67db34d0a0af",
+   "km": null,
+   "opensOn": "2026-12-08",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "903548de-a03c-4036-a813-c450568033a4",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 0.08333333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T03:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 29",
+   "unitId": "d338d99a-ac66-4b5a-bbde-8a16b4080d36",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "17de1f7b-5808-4bdc-866c-b307153f7923",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 2.4833333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T05:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 3",
+   "unitId": "d3b2a03c-cd47-492b-92b0-f4bd94f66749",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "cdc35407-cef8-49e5-83a6-b280e3494ea7",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 4.883333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T07:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 18",
+   "unitId": "d42e534d-cb04-4af1-a92c-a281b58afcb8",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "b6dd6b5f-fdaa-4617-ac1b-0555598140a6",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 7.283333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T10:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 40",
+   "unitId": "dc5f97f3-6d3a-43c2-961f-d7ef68bb277c",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "b83feaf5-1737-4253-9535-762f892daef7",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 9.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T12:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 34",
+   "unitId": "f4670eb8-01f9-4d75-8fdd-63fc7bfe95a6",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "d9005519-37cc-4efd-a866-b2b9a8ad25b7",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 12.083333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T15:05:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 20",
+   "unitId": "020e14a5-9dea-4c24-991f-d1abe81dbbcc",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "d1768b16-ab08-4164-bc02-f53d71d83636",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 14.483333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T17:29:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 30",
+   "unitId": "07538599-e6af-4ddf-b755-98d0f4a9c1e5",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "f0cf06f3-746a-4b8d-9c0d-742529c759ba",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 16.883333333333333,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T19:53:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 9",
+   "unitId": "0c6476e8-522f-4847-9372-b7c0e5b9b3e1",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "bca5abce-d7db-4aef-8151-6a752fb0cd64",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 19.283333333333335,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-14T22:17:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 12",
+   "unitId": "0e005585-6658-4857-84a4-8669c4d31b03",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  },
+  {
+   "id": "f1ba97c1-fa7a-4515-9e4f-84d421b5f491",
+   "role": "caixa",
+   "place": "Procure a pessoa responsável na entrada",
+   "date": "2026-12-14",
+   "start": 21.683333333333334,
+   "hours": 2,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-15T00:41:00.000Z",
+   "company": "outra",
+   "companyId": "6522229a-04fe-4961-a7b1-67da79bafd53",
+   "unit": "Unidade 37",
+   "unitId": "0f054daf-57f0-46dc-a0db-e4bcd79a5b53",
+   "km": null,
+   "opensOn": "2026-12-09",
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2
+   },
+   "people": [
+    {
+     "id": "x0",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    },
+    {
+     "id": "x1",
+     "name": "",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0
+    }
+   ],
+   "lost": []
+  }
+ ],
+ "next": {
+  "date": "2026-12-14",
+  "total": 240,
+  "later": [],
+  "items": [
+   {
+    "id": "76d64e4f-367b-445f-9f39-dce3ce4f001b",
+    "key": "76d64e4f-367b-445f-9f39-dce3ce4f001b",
+    "mission": "76d64e4f-367b-445f-9f39-dce3ce4f001b",
+    "role": "caixa",
+    "place": "Mercado Modelo",
+    "date": "2026-12-07",
+    "pay": 80,
+    "hours": 4,
+    "repasse": "2026-12-14",
+    "due": "2026-12-14"
+   },
+   {
+    "id": "317336c8-7b13-4593-8905-bc92f00dd308",
+    "key": "317336c8-7b13-4593-8905-bc92f00dd308",
+    "mission": "317336c8-7b13-4593-8905-bc92f00dd308",
+    "role": "caixa",
+    "place": "Mercado Modelo",
+    "date": "2026-12-05",
+    "pay": 80,
+    "hours": 4,
+    "repasse": "2026-12-14",
+    "due": "2026-12-14"
+   },
+   {
+    "id": "bfbe590e-c9c6-4b85-ae63-15137aaaaccf",
+    "key": "bfbe590e-c9c6-4b85-ae63-15137aaaaccf",
+    "mission": "bfbe590e-c9c6-4b85-ae63-15137aaaaccf",
+    "role": "caixa",
+    "place": "Mercado Modelo",
+    "date": "2026-12-03",
+    "pay": 80,
+    "hours": 4,
+    "repasse": "2026-12-14",
+    "due": "2026-12-14"
+   }
+  ]
+ },
+ "paid": [],
+ "advances": [
+  {
+   "id": "8da1ad7f-3504-440f-8a6c-997b6b5b2484",
+   "date": "2026-11-27",
+   "fee": 1.6,
+   "total": 80,
+   "items": [
+    {
+     "id": "4311f714-b6c4-4c6b-8a62-e569fb5f4cf2",
+     "key": "4311f714-b6c4-4c6b-8a62-e569fb5f4cf2",
+     "mission": "4311f714-b6c4-4c6b-8a62-e569fb5f4cf2",
+     "role": "caixa",
+     "place": "Mercado Modelo",
+     "date": "2026-11-27",
+     "pay": 80,
+     "hours": 4
+    }
+   ],
+   "early": true,
+   "paidOn": "2026-11-27",
+   "situacao": "pago",
+   "idBanco": null,
+   "chave": ""
+  },
+  {
+   "id": "b476462e-81e6-43fc-9c27-e8ce7492f506",
+   "date": "2026-11-29",
+   "fee": 1.6,
+   "total": 80,
+   "items": [
+    {
+     "id": "3ca7c27e-8c23-4b3a-9be3-cb151aeb92ea",
+     "key": "3ca7c27e-8c23-4b3a-9be3-cb151aeb92ea",
+     "mission": "3ca7c27e-8c23-4b3a-9be3-cb151aeb92ea",
+     "role": "caixa",
+     "place": "Mercado Modelo",
+     "date": "2026-11-29",
+     "pay": 80,
+     "hours": 4
+    }
+   ],
+   "early": true,
+   "paidOn": "2026-11-29",
+   "situacao": "pago",
+   "idBanco": null,
+   "chave": ""
+  },
+  {
+   "id": "79a8c9de-6dbf-4712-9f59-72d7239759f3",
+   "date": "2026-12-01",
+   "fee": 1.6,
+   "total": 80,
+   "items": [
+    {
+     "id": "c4074ec9-a8e8-4832-befc-7c2809e2e734",
+     "key": "c4074ec9-a8e8-4832-befc-7c2809e2e734",
+     "mission": "c4074ec9-a8e8-4832-befc-7c2809e2e734",
+     "role": "caixa",
+     "place": "Mercado Modelo",
+     "date": "2026-12-01",
+     "pay": 80,
+     "hours": 4
+    }
+   ],
+   "early": true,
+   "paidOn": "2026-12-01",
+   "situacao": "pago",
+   "idBanco": null,
+   "chave": ""
+  }
+ ],
+ "holds": [],
+ "descontados": [],
+ "falhou": null,
+ "cancels": [],
+ "events": [
+  {
+   "id": "e1796821200079-65361635-7c4b-4ea1-8acc-8cd60feccc21",
+   "to": "voce",
+   "kind": "horas",
+   "title": "Horas confirmadas",
+   "text": "A loja confirmou as suas horas.",
+   "at": "2026-12-09T10:00"
+  }
+ ],
+ "pause": null,
+ "numeros": {
+  "avaliacoes": 6,
+  "cincoEstrelas": 6,
+  "funcoesFeitas": 1,
+  "pixRecebidos": 3,
+  "totalRecebido": 240,
+  "faltas": 0,
+  "cancelamentos": 0,
+  "pontuacao": {
+   "value": 85,
+   "isNew": false,
+   "parts": [
+    {
+     "id": "nota",
+     "name": "Nota das lojas",
+     "text": "5 de 5",
+     "got": 40,
+     "max": 40
+    },
+    {
+     "id": "presenca",
+     "name": "Presença",
+     "text": "100% das missões",
+     "got": 40,
+     "max": 40
+    },
+    {
+     "id": "feitas",
+     "name": "Experiência",
+     "text": "6 de 25 missões",
+     "got": 5,
+     "max": 20
+    }
+   ]
+  },
+  "seals": {
+   "confianca": false,
+   "pontual": true
+  },
+  "ganhas": []
+ },
+ "settings": {
+  "duasEtapas": false,
+  "nome": "Ana Ribeiro",
+  "apelido": "Ana",
+  "telefone": "",
+  "email": "autonomo-comum@exemplo.com",
+  "endereco": "",
+  "cep": "",
+  "cepLocalizado": false,
+  "contatoNome": "",
+  "contatoTelefone": "",
+  "foto": "",
+  "fotoBase": null,
+  "fotoCorte": null,
+  "bio": "",
+  "experiencias": [],
+  "transporte": "",
+  "bloqueados": [],
+  "notasContestadas": [],
+  "salvas": [],
+  "aviseMe": [],
+  "lojasBloqueadas": [],
+  "lojasEscondidas": [],
+  "chamados": [],
+  "pedidos": [],
+  "documentos": {
+   "identidade": "falta",
+   "selfie": "falta",
+   "endereco": "falta",
+   "alimentos": "falta"
+  },
+  "trocados": {},
+  "recusados": {},
+  "docPedido": null,
+  "aceite": "",
+  "aceites": [],
+  "termos": {
+   "versao": "0.2",
+   "data": "25 de dezembro de 2026",
+   "mudancas": [
+    [
+     "Confirmar a presença ficou mais importante",
+     "Confirme entre 12 e 2 horas antes. Quem não confirma perde o lugar e fica 24 horas sem reservar. Não conta como falta."
+    ],
+    [
+     "Falta suspende na hora",
+     "O tempo depende das faltas dos últimos 30 dias: 24 horas, 72 horas e 7 dias. As outras reservas são liberadas."
+    ],
+    [
+     "Reservas mais perto da data",
+     "Você vê e reserva missões de hoje até 5 dias à frente. A mesma pessoa faz no máximo 3 missões seguidas na mesma unidade. Depois de um dia inteiro sem missão ali, a conta recomeça."
+    ],
+    [
+     "Repasse e antecipação",
+     "O Pix cai toda sexta. Antecipar tem uma taxa, hoje de 2%, descontada de quem antecipa."
+    ],
+    [
+     "Carteira de trabalho digital",
+     "Se quiser, envie para comprovar experiência. Só a nossa equipe vê."
+    ],
+    [
+     "Onde ficam os seus arquivos",
+     "Na Cloudflare, cifrados por nós antes de sair daqui. Podem ficar fora do Brasil."
+    ],
+    [
+     "Regra nova não muda o que já foi feito",
+     "Uma reserva segue a regra do dia em que você reservou."
+    ]
+   ]
+  },
+  "nota": 0,
+  "notaTexto": "",
+  "conta": "ativa",
+  "contaMotivo": "",
+  "camiseta": null,
+  "mural": {
+   "reacoes": {},
+   "dicas": []
+  },
+  "carteira": null,
+  "vida": {
+   "tipo": "frase",
+   "salvas": []
+  },
+  "biometria": false,
+  "outroAparelho": false,
+  "verificacao": false,
+  "pix": "•••4725",
+  "pixTipo": "cpf",
+  "gastos": [],
+  "contestados": [],
+  "lidos": []
+ },
+ "configVersao": "1a691efde8893238",
+ "regrasVersao": 1,
+ "partes": {
+  "conta": "9366440511b7",
+  "day": "cc7d4957f8c2",
+  "worker": "d4e6c1e81ca0",
+  "missions": "4a7df4157f78",
+  "next": "cd4de017e78e",
+  "paid": "4f53cda18c2b",
+  "advances": "4b905fbc2709",
+  "holds": "4f53cda18c2b",
+  "descontados": "4f53cda18c2b",
+  "falhou": "74234e98afe7",
+  "cancels": "4f53cda18c2b",
+  "events": "a7cb5caf617a",
+  "pause": "74234e98afe7",
+  "numeros": "5b82baac56e6",
+  "settings": "5fc332aa88f8",
+  "configVersao": "94271e0fcc10",
+  "regrasVersao": "6b86b273ff34"
+ },
+ "agora": "2026-12-09T10:00:00-03:00",
+ "versao": "e6ca627ccb6c0609ba44b4d73e1"
+}

@@ -49,7 +49,7 @@ export default function SignupSheet({ item, onClose }) {
           <Locked title="Dados e documentos" text={item.feito ? "Estão guardados aqui." : "Confira os dois lados antes de decidir."} action="Abrir documentos" onSee={() => seeSignup(item.id)} onData={setRows} />
         </> : (
           <div className={styles.sides}>
-            <Viewer docs={item.docs} nome={item.nome} rows={rows} />
+            <Viewer docs={item.docs} nome={item.nome} rows={rows} files={rows.arquivos} item={item} />
             <div className={styles.side}>
               {step ? decide(close) : <>
                 <Part title="O que a pessoa escreveu"><Facts rows={rows} /></Part>

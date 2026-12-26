@@ -56,6 +56,8 @@
 .where { overflow-wrap: anywhere; }
 .extra { display: grid; justify-items: start; gap: 6px; margin-top: 10px; }
 .extra:empty { display: none; }
+/* Com os avisos à loja embaixo, o botão principal tem a mesma largura: os três formam um bloco. */
+.copy:has(> .extra > div) > .action > :is(button, a) { width: min(100%, 30rem); }
 .trial { min-height: 44px; text-align: left; font-size: var(--text-caption); text-decoration: underline; text-underline-offset: 4px; }
 .early { display: grid; border-top: 1px solid var(--line); }
 .early > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }

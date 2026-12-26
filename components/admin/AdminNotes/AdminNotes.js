@@ -9,7 +9,7 @@ import useAdmin from "@/hooks/useAdmin";
 import useFilters from "@/hooks/useFilters";
 import { waitOf } from "@/lib/admin/queues";
 import { plural } from "@/lib/company";
-import { dayShort } from "@/lib/missions";
+import { dayShort, sentence } from "@/lib/missions";
 import { has } from "@/lib/search";
 import { act } from "@/services/act";
 import { averages, decideNote, notesNow } from "@/services/admin/atendimento";
@@ -33,9 +33,9 @@ function NoteSheet({ note: n, onClose }) {
           after={out ? ["A nota e o comentário saem, e a média é refeita.", `${from(n)} recebe a resposta com o motivo.`, "Não dá para trazer a nota de volta."] : ["A nota e a média continuam como estão.", `${from(n)} recebe a resposta com o motivo.`, "Não dá para mudar esta decisão."]}><Effect note={n} out={out} /></Decide> : (
           <>
             <About items={[[`O que ${to(n)} escreveu`, <><span className={styles.stars}><Stars n={n.nota.stars} /></span>{n.nota.text ? `“${n.nota.text}”` : "Sem comentário."}</>]]} />
-            <Alert title={`O que ${from(n)} contestou`}><p>{n.motivo}. “{n.texto}”</p></Alert>
+            <Alert title={`O que ${from(n)} contestou`}><p>{sentence(n.motivo)} “{n.texto}”</p></Alert>
             <Facts rows={[["Missão", n.name], ["Loja", n.loja], ["Quem trabalhou", n.pessoa], ["Dia", dayShort(n.date)]]} />
-            {n.feito ? <About items={[[n.feito === "retirada" ? "Nota retirada" : "Nota mantida", `${n.resposta}.`]]} /> : <Foot><Button full onClick={() => setWay("manter")}>Manter a nota</Button><Button full variant="secondary" onClick={() => setWay("tirar")}>Retirar a nota</Button></Foot>}
+            {n.feito ? <About items={[[n.feito === "retirada" ? "Nota retirada" : "Nota mantida", sentence(n.resposta)]]} /> : <Foot><Button full onClick={() => setWay("manter")}>Manter a nota</Button><Button full variant="secondary" onClick={() => setWay("tirar")}>Retirar a nota</Button></Foot>}
           </>
         )}
       </>

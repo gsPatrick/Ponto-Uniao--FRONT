@@ -1,8 +1,11 @@
 /**
  * Segurança e fim da conta. Cada função é uma chamada da API, com o mesmo formato
- * de resposta e de erro. Na demonstração, quem responde é este aparelho.
+ * de resposta e de erro. Na demonstração, quem responde é este aparelho. Com a API, o que muda algo está em services/live/acoes/comuns.js.
  */
+import { api, LIVE } from "@/lib/api";
 import { BILLING } from "@/lib/rules";
+import { areaNow } from "@/services/live/base";
+import { link } from "@/services/live/ligar";
 import { getSnapshot, pauseOf } from "@/services/missions";
 import { getTrouble, trouble } from "@/services/trouble";
 
@@ -15,6 +18,11 @@ const reading = () => (getTrouble() === "servidor" ? trouble("") : null);
 
 /** Aparelhos com a conta aberta: { id, aparelho, navegador, ultimoAcesso, atual }. O atual vem primeiro. */
 export async function listSessions(store) {
+  if (LIVE) {
+    const { itens } = await api("GET", "/conta/sessoes", null, { area: areaNow() });
+    if (!Array.isArray(itens)) throw fail("resposta-invalida", undefined, "Não deu certo. Tente de novo.");
+    return itens.filter((s) => s?.id).map((s) => ({ ...s, aparelho: s.aparelho ?? "", navegador: s.navegador ?? "", atual: !!s.atual, ultimoAcesso: s.ultimoAcesso ?? s.desde ?? new Date().toISOString() })).sort((a, b) => b.atual - a.atual);
+  }
   await reading();
   const ua = navigator.userAgent;
   const find = (list) => list.find(([k]) => ua.includes(k))?.[1] || "";
@@ -26,9 +34,10 @@ export async function listSessions(store) {
   const other = { id: "outro", atual: false, ultimoAcesso: new Date(Date.now() - 864e5).toISOString(), aparelho: "Celular de exemplo", navegador: "" };
   return store.get().outroAparelho ? [here, other] : [here];
 }
-export const endSession = (store) => mustSave(store.save({ outroAparelho: false }));
-export const endOthers = endSession;
-export const setTwoSteps = (store, on) => mustSave(store.save({ duasEtapas: on }));
+const endNow = (store) => mustSave(store.save({ outroAparelho: false }));
+export const endSession = link("endSession", endNow);
+export const endOthers = link("endOthers", endNow);
+export const setTwoSteps = link("setTwoSteps", (store, on) => mustSave(store.save({ duasEtapas: on })));
 
 const held = () => ({
   autonomo: [{ id: "missao", texto: "Você tem missão reservada ou em andamento. Termine ou cancele antes." }, { id: "receber", texto: "Você tem valor a receber. Espere o Pix cair ou antecipe em Ganhos." }],
@@ -36,6 +45,11 @@ const held = () => ({
 });
 /** O que segura a saída, antes de pedir a senha: { pendencias: [{ id, texto }], inativada: { ate } | null }. */
 export async function checkExit(area, store) {
+  if (LIVE) {
+    const r = await api("GET", "/conta/excluir", null, { area });
+    if (!Array.isArray(r?.pendencias)) throw fail("resposta-invalida", undefined, "Não deu certo. Tente de novo."); // sem saber o que segura, a tela não pode oferecer a exclusão
+    return { pendencias: r.pendencias.filter((p) => p?.id && p.texto), inativada: r.inativada ? { ate: r.inativada.ate ?? "" } : null };
+  }
   await reading();
   return exitOf(area, store);
 }
@@ -43,9 +57,10 @@ function exitOf(area, store) {
   const pause = area === "autonomo" && pauseOf(getSnapshot());
   return { pendencias: store.get().impedida ? held()[area] : [], inativada: pause ? { ate: pause.until } : null };
 }
-/** Devolve null quando apagou, ou { situacao: "inativada", ate } quando a conta só parou até a suspensão terminar. */
-export async function deleteAccount(area, store) {
+async function deleteNow(area, store) {
   const { pendencias, inativada } = exitOf(area, store);
   if (pendencias.length) throw fail("conta-com-pendencia", 422, pendencias.map((p) => p.texto).join(" "), { pendencias });
   return inativada && { situacao: "inativada", ...inativada };
 }
+/** Devolve null quando apagou, ou { situacao: "inativada", ate } quando a conta só parou até a suspensão terminar. */
+export const deleteAccount = link("deleteAccount", deleteNow);

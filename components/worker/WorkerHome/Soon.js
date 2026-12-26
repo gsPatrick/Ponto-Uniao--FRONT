@@ -15,7 +15,7 @@ export default function Soon({ data, settings, onMission }) {
   return (
     <ul className={styles.root} aria-label="Para não perder">
       {last && <li><button type="button" onClick={() => onMission(last.id)}><Icon name="save" /><span><strong>Resta 1 lugar em uma missão salva</strong>{role(last.role).name}, {last.place}. {dayShort(last.date)}, {fullTime(last)}</span><Icon name="next" size={20} /></button></li>}
-      {lesson && <li><Link href="/autonomo/perfil?aba=cursos"><Icon name="calendar" /><span><strong>Seu curso presencial: {lesson.name}</strong>{whenOf(lesson)}. {lesson.place}</span><Icon name="next" size={20} /></Link></li>}
+      {lesson && <li><Link href="/autonomo/perfil?aba=cursos&tipo=presencial"><Icon name="calendar" /><span><strong>Seu curso presencial: {lesson.name}</strong>{whenOf(lesson)}. {lesson.place}</span><Icon name="next" size={20} /></Link></li>}
     </ul>
   );
 }

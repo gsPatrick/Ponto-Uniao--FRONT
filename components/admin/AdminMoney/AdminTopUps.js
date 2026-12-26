@@ -1,7 +1,8 @@
 "use client";
 /** Recargas: a empresa disse que pagou; o admin confere no banco e confirma. Só então vira saldo. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { About, Alert, Blank, Decide, Facts, Filters, Foot, Head, List, Part, Person, Row, Sum, Timeline, Total } from "@/components/admin/Kit";
+import { BigFile } from "@/components/admin/AdminPeople/RealFile";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import Segmented from "@/components/molecules/Segmented/Segmented";
@@ -12,6 +13,7 @@ import useAction from "@/hooks/useAction";
 import useAdmin from "@/hooks/useAdmin";
 import useExport from "@/hooks/useExport";
 import useFilters from "@/hooks/useFilters";
+import { LIVE } from "@/lib/api";
 import { PHASE, TOPUP_KINDS, TOPUP_TABS, dayOf, hourOf, topUpSheet, topUpTab, topUpValue, topUps, total } from "@/lib/admin/money";
 import { reais } from "@/lib/admin/pix";
 import { until, waitOf } from "@/lib/admin/queues";
@@ -25,13 +27,26 @@ import styles from "./Money.module.css";
 const TEXT = { conferir: "Total que as empresas dizem ter pago", esperando: "Total pedido, ainda sem pagamento", conferidas: "Total que chegou" };
 const NONE = { conferir: "Nenhuma recarga para conferir. Quando uma empresa avisar que pagou, aparece aqui.", esperando: "Nenhuma recarga esperando pagamento.", conferidas: "As recargas que você conferir ficam aqui." };
 const REFUSE = [["extrato", "Não achamos o Pix no extrato"], ["ilegivel", "O comprovante não dá para ler"], ["outra", "O comprovante é de outro pagamento"]];
-const whenOf = (r) => { if (r.fase === "conferencia") return waitOf(r); if (r.fase === "aguardando") return { text: until(r.venceEm).replace(/^./, (c) => c.toUpperCase()), late: false }; return { text: `${r.fase === "vencida" ? "Venceu" : "Conferida"} ${dayOf(r.conferidaEm || r.venceEm)}`, late: false }; };
+const whenOf = (r) => { if (r.fase === "conferencia") return waitOf(r); if (r.fase === "aguardando") return { text: until(r.venceEm).replace(/^./, (c) => c.toUpperCase()), late: false }; return { text: `${{ vencida: "Venceu", cancelada: "Cancelada" }[r.fase] || "Conferida"} ${dayOf(r.conferidaEm || r.venceEm)}`, late: false }; };
 
+/** O comprovante de verdade: abre na hora, e a moldura fica para abrir de novo. */
+function RealProof({ r, file }) {
+  const [big, setBig] = useState(true), [url, setUrl] = useState("");
+  useEffect(() => { const u = URL.createObjectURL(file); setUrl(u); return () => URL.revokeObjectURL(u); }, [file]);
+  return (
+    <>
+      <figure className={styles.proof}><Icon name="doc" size={34} /><figcaption><strong>Comprovante enviado</strong><span>{[r.informadaEm && `${dayOf(r.informadaEm)}, ${hourOf(r.informadaEm)}`, r.nome].filter(Boolean).join(". ")}</span></figcaption></figure>
+      <Button full variant="secondary" onClick={() => setBig(true)}>Ver comprovante</Button>
+      {big && url && <BigFile file={file} url={url} name="Comprovante" onClose={() => setBig(false)} />}
+    </>
+  );
+}
 /** O arquivo que a empresa mandou. Na demonstração, um exemplo; abrir fica registrado. */
 function Proof({ r }) {
   const [open, setOpen] = useState(false), { run, status, problem } = useAction();
-  const see = async () => { if (await run(() => act("seeProof", seeProof, r.id))) setOpen(true); };
+  const see = () => run(async () => setOpen((await act("seeProof", seeProof, r.id)) || true));
   if (!r.comprovante) return <About items={[["Sem comprovante", "A empresa só avisou que pagou. Procure o valor no extrato do seu banco."]]} />;
+  if (LIVE && open) return <RealProof r={r} file={open} />;
   return open ? <figure className={styles.proof}><Icon name="doc" size={34} /><figcaption><strong>Comprovante de exemplo</strong><span>{brl(r.valor)}, {dayOf(r.informadaEm)}, {hourOf(r.informadaEm)}</span><span>Pago por {r.nome}</span></figcaption></figure>
     : <><Button full variant="secondary" status={status} onClick={see}>Ver comprovante</Button><Problem problem={problem} onRetry={see} /></>;
 }

@@ -7,6 +7,7 @@ import TOPICS, { ELSEWHERE } from "@/components/app/Settings/topics";
 import { resetCases, sharedCases, workerCases } from "@/components/app/Simulate/demo";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { issueOf, mineOf } from "@/lib/worker";
 import { demoHold, demoIssue, demoPause, endPause, pauseOf, releaseHold, resetDemo, startEmpty, startFew, unconfirmed } from "@/services/missions";
@@ -36,5 +37,5 @@ export default function WorkerSettings() {
     ...sharedCases("autonomo", store, settings),
   ];
   const reset = () => { resetDemo(); resetCases(); notify("Demonstração reiniciada."); };
-  return <Settings topics={TOPICS} tops={TOPS} person={person} account="/autonomo/perfil" elsewhere={ELSEWHERE} demo={{ starts, cases, onReset: reset }} onDelete={resetDemo} />;
+  return <Settings topics={TOPICS} tops={TOPS} person={person} account="/autonomo/perfil" elsewhere={ELSEWHERE} demo={{ starts, cases, onReset: reset }} onDelete={LIVE ? () => {} : resetDemo} />;
 }

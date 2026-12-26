@@ -12,11 +12,12 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import SlideToReserve from "@/components/molecules/SlideToReserve/SlideToReserve";
 import TextField from "@/components/molecules/TextField/TextField";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { quoteAdvance } from "@/lib/advance";
 import { dayName, dayShort, role, shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
-import { isSending } from "@/lib/worker";
+import { byNewest, isSending, pixCode } from "@/lib/worker";
 import { choices } from "@/lib/config/listas";
 import { act } from "@/services/act";
 import { useConfig } from "@/services/config";
@@ -59,7 +60,7 @@ export function AdvanceSheet({ items, pix, next, back = "Voltar para Ganhos", on
           <BrandMark state="join" />
           <p className={`${styles.value} ${sum(sent.items) >= BIG ? styles.long : ""}`}>{brl(sum(sent.items) - sent.fee)}</p>
           <p>Cai até {untilText(sent.until)}, na chave {pix}. Avisamos quando sair. O Pix de {shortDate(next)} fica sem este valor.</p>
-          <p className={styles.note}>Demonstração: nenhum Pix foi enviado.</p>
+          {!LIVE && <p className={styles.note}>Demonstração: nenhum Pix foi enviado.</p>}
           <Button full onClick={close}>{back}</Button>
         </div>
       )}
@@ -85,7 +86,7 @@ export function AdvanceSheet({ items, pix, next, back = "Voltar para Ganhos", on
       <div className={styles.foot}>
         <Problem problem={problem} />
         {lack ? <p className={styles.note}>{lack}</p> : <SlideToReserve net label="Arraste para antecipar" doneLabel="Pedido feito" onComplete={send} />}
-        <p className={styles.note}>Demonstração: nenhum Pix será enviado.</p>
+        {!LIVE && <p className={styles.note}>Demonstração: nenhum Pix será enviado.</p>}
       </div>
     </Sheet>
   );
@@ -110,11 +111,11 @@ export function ReceiptSheet({ pix, account, onContest, onClose }) {
         <div><dt>{sending ? "Você vai receber" : pix.early && !pix.credito ? "Valor antecipado" : "Você recebeu"}</dt><dd>{brl(pix.total)}</dd></div>
       </dl>
       <p className={styles.key}><span>{pix.chave ? `${sending ? "Indo" : "Enviado"} para a chave` : "Sua chave Pix hoje"}<strong>{pix.chave ? mask(pix.chave) : account || "Nenhuma cadastrada"}</strong></span></p>
-      {pix.idBanco && <p className={styles.key}><span>Código no banco<strong>{pix.idBanco}</strong></span></p>}
+      {pixCode(pix) && <p className={styles.key}><span>{pixCode(pix)[0]}<strong>{pixCode(pix)[1]}</strong></span></p>}
       <Problem problem={problem} onRetry={save} />
       <Button full variant="secondary" status={status} onClick={save}>Baixar em planilha</Button>
       {onContest && !pix.credito && <Button full variant="quiet" onClick={onContest}>Contestar um valor</Button>}
-      <p className={styles.note}>Dados de exemplo, sem valor de comprovante bancário.</p>
+      {!LIVE && <p className={styles.note}>Dados de exemplo, sem valor de comprovante bancário.</p>}
     </Sheet>
   );
 }
@@ -125,7 +126,7 @@ const same = (a, b) => (a.mission && b.mission ? a.mission === b.mission : a.dat
 export function ContestSheet({ pixes, asked, onClose }) {
   const { motivos: { ganho }, limites } = useConfig();
   const open = asked.filter((c) => (c.situacao || "analise") === "analise");
-  const all0 = pixes.flatMap((p) => p.items.map((i, n) => ({ ...i, id: `${p.id}-${n}`, pix: p.id }))).filter((i) => !i.credito);
+  const all0 = pixes.flatMap((p) => p.items.map((i, n) => ({ ...i, id: `${p.id}-${n}`, pix: p.id }))).filter((i) => !i.credito).sort(byNewest);
   const [works] = useState(() => all0.filter((i) => !open.some((c) => c.pix === i.pix && same(c.item, i))));
   const { run, status, problem } = useAction();
   const [all, setAll] = useState(false);
@@ -158,7 +159,7 @@ export function ContestSheet({ pixes, asked, onClose }) {
           <div className={styles.foot}>
             <Problem problem={problem} onRetry={() => send(close)} />
             <Button full status={status} aria-disabled={!ready} onClick={() => send(close)}>Enviar</Button>
-            <p className={styles.note}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>
+            {!LIVE && <p className={styles.note}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>}
           </div>
         </>
       )}

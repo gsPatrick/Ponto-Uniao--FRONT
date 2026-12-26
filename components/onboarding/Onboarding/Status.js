@@ -4,11 +4,12 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import PhotoPick from "@/components/molecules/PhotoPick/PhotoPick";
+import { LIVE } from "@/lib/api";
 import { paperOf } from "@/lib/docs";
 import styles from "./Status.module.css";
 
 const ASK = "Veja o que precisa mudar e envie de novo.";
-const Demo = ({ children }) => <div className={styles.demo}><p>Demonstração: ninguém analisa de verdade ainda. Escolha o resultado para ver cada tela.</p><div>{children}</div></div>;
+const Demo = ({ children }) => !LIVE && <div className={styles.demo}><p>Demonstração: ninguém analisa de verdade ainda. Escolha o resultado para ver cada tela.</p><div>{children}</div></div>;
 const Check = ({ done, children }) => <li><BrandMark state={done ? "join" : "loading"} /><span>{children}<em>{done ? "Pronto" : "Em análise"}</em></span></li>;
 const Leave = ({ onClick }) => <button type="button" className={styles.leave} onClick={onClick}>Sair da conta</button>;
 /** "24/12, às 14h05" */

@@ -5,6 +5,7 @@ import Button from "@/components/atoms/Button/Button";
 import Checkbox from "@/components/atoms/Checkbox/Checkbox";
 import Problem from "@/components/app/Problem/Problem";
 import Sheet from "@/components/molecules/Sheet/Sheet";
+import { LIVE } from "@/lib/api";
 import { ROLES, role } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import useAction from "@/hooks/useAction";
@@ -46,7 +47,7 @@ export default function WorkerTraining({ roleId, done = false, onClose }) {
           ))}
           <Problem problem={problem} onRetry={() => finish(close)} />
           {done ? <Button full variant="secondary" onClick={close}>Fechar</Button> : <Button full disabled={!all} className={all ? "" : styles.off} status={status} onClick={() => finish(close)}>Concluir curso</Button>}
-          <p className={styles.note}>Orientação curta, de exemplo. Não é um curso oficial nem dá certificado.</p>
+          <p className={styles.note}>Orientação curta{!LIVE && ", de exemplo"}. Não é um curso oficial nem dá certificado.</p>
         </>
       )}
     </Sheet>

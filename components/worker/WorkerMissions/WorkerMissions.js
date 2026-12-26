@@ -33,7 +33,7 @@ import { addDays, agreed, byKm, bySoonest, dayName, dayShort, pay, role } from "
 import { bookingRules, lostTerm } from "@/lib/booking";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
-import { available, earned, finds, fullOnes, isHidden, located, matches, mineOf, received, upcoming } from "@/lib/worker";
+import { newestFirst, available, earned, finds, fullOnes, isHidden, located, matches, mineOf, received, upcoming } from "@/lib/worker";
 import { saveSettings } from "@/services/settings";
 import { lostSeat, noteOf, problemOf, sumText, urgent } from "@/components/worker/WorkerMission/say";
 import Filters from "./Filters";
@@ -89,7 +89,7 @@ export default function WorkerMissions() {
   const got = received(data).flatMap((p) => p.items);
   const closing = mine.filter((x) => !checking.includes(x)).filter(({ m, me }) => (m.canceled || ["finalizada", "falta", "barrada"].includes(me.status)) && !got.some((i) => i.id === m.id));
   const unsure = closing.filter(({ m, me }) => !m.canceled && me.status === "finalizada" && !me.hoursOk);
-  const ended = closing.filter((x) => !unsure.includes(x));
+  const ended = newestFirst(closing.filter((x) => !unsure.includes(x)));
   // A salva fica à vista mesmo antes de abrir, ou se bater com outra reserva: o cartão diz por quê.
   const saved = upcoming(missions).filter(seen).filter((m) => settings.salvas.includes(m.id)).sort(bySoonest);
   const history = [...got].sort((a, b) => b.date.localeCompare(a.date));
@@ -127,7 +127,7 @@ export default function WorkerMissions() {
     <li key={m.id} data-id={m.id}><MissionTile mission={m} active={shown?.id === m.id} onOpen={() => pick(m)} {...extra} /></li>
   );
   const openTile = (m) => tile(m, { note: noteOf(m, data, settings), saved: isSaved(m), onSave: () => toggle(m) });
-  const mineTile = ({ m, me }) => tile(m, { status: statusName(m, me), value: ["finalizada", "analise"].includes(me.status) ? earned(m, me) : agreed(m, me) * m.rate });
+  const mineTile = ({ m, me }) => tile(m, { me, status: statusName(m, me), value: ["finalizada", "analise"].includes(me.status) ? earned(m, me) : agreed(m, me) * m.rate });
   const mineList = (items, label) => <Paged items={items} size={PAGE} label={`Páginas, ${label}`} onTurn={([x]) => split && setPicked(x.m.id)}>{(part, page) => <ul key={page} className={styles.tiles}>{part.map(mineTile)}</ul>}</Paged>;
   const free = (d) => fits.filter((m) => m.date === d).length;
   const total = coming.reduce((t, { m, me }) => t + agreed(m, me) * m.rate, 0);

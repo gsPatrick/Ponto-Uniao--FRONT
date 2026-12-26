@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { forget, inApp } from "@/lib/apps";
 import { act } from "@/services/act";
+import { pushKey, register, testDevice } from "@/services/live/aparelho";
 import { getTrouble } from "@/services/trouble";
 
 const REST = 14 * 86400000; // "Agora não" vale por duas semanas
@@ -12,11 +14,21 @@ const same = (buf, key) => { const a = new Uint8Array(buf || 0), b = bytes(key);
 const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const can = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
-/** Registra este aparelho. Aproveita o registro que existir, se ainda for da nossa chave. */
-async function subscribe(area) {
+async function keyNow() {
+  if (LIVE) return pushKey();
   const res = await fetch("/api/avisos");
-  if (!res.ok) throw new Error("servidor");
-  const { chave } = await res.json();
+  if (!res.ok) throw Object.assign(new Error("servidor"), { code: res.status === 503 ? "desligado" : "" });
+  return (await res.json()).chave;
+}
+/** Registra este aparelho, no navegador e, com a API, na lista de quem recebe. */
+async function subscribe(area, again) {
+  const sub = await inBrowser(area);
+  if (LIVE) await register(area, sub, again);
+  return sub;
+}
+/** Aproveita o registro que existir, se ainda for da nossa chave. */
+async function inBrowser(area) {
+  const chave = await keyNow();
   const scope = `/${area}`;
   // Em desenvolvimento ninguém registrou ainda; na versão publicada é o mesmo registro do useUpdate.
   await navigator.serviceWorker.register("/sw.js", { scope, updateViaCache: "none" });
@@ -36,6 +48,7 @@ async function subscribe(area) {
  *        perguntar  nunca pedimos
  *        bloqueado  a pessoa negou; só ela libera, nos ajustes do aparelho
  *        ligado | desligado
+ *        brave      permitido, mas o Brave não deixa: a tela diz o que ligar
  *        falhou     permitido e pedido, mas este aparelho não está na lista de quem recebe
  * O pedido do sistema só pode ser feito uma vez: turnOn() sempre nasce de um toque.
  */
@@ -52,7 +65,7 @@ export default function usePush(area) {
     if (!can()) return setState(isIos() && !inApp() ? "instalar" : "sem");
     if (Notification.permission === "denied") return setState("bloqueado");
     if (Notification.permission === "default") return setState("perguntar");
-    if (!wanted) { forget(area); return setState("desligado"); }
+    if (!wanted) { forget(area); return setState((s) => (s === "brave" ? s : "desligado")); } // a pessoa foi às configurações do Brave e voltou: a explicação fica
     try {
       if (getTrouble() === "servidor") throw new Error("servidor"); // Simular
       await subscribe(area);
@@ -66,7 +79,7 @@ export default function usePush(area) {
     return () => document.removeEventListener("visibilitychange", back);
   }, [check]);
 
-  /** Devolve "ligado", "bloqueado", "perguntar" (a pessoa fechou a pergunta) ou "falhou". */
+  /** Devolve "ligado", "bloqueado", "perguntar" (a pessoa fechou a pergunta), "desligado-geral" (o serviço está fora), "brave" ou "falhou". */
   const turnOn = async () => {
     setBusy(true);
     turning.current = true;
@@ -74,11 +87,16 @@ export default function usePush(area) {
       const said = await Notification.requestPermission(); // primeiro de tudo: depois de esperar algo, o toque não vale mais
       if (said !== "granted") { const s = said === "denied" ? "bloqueado" : "perguntar"; setState(s); return s; }
       let timer;
-      try { await Promise.race([subscribe(area), new Promise((_, no) => { timer = setTimeout(() => no(new Error("demorou")), PATIENCE); })]); } finally { clearTimeout(timer); }
+      try { await Promise.race([subscribe(area, true), new Promise((_, no) => { timer = setTimeout(() => no(new Error("demorou")), PATIENCE); })]); } finally { clearTimeout(timer); }
       save("canalCelular", true);
       setState("ligado");
       return "ligado";
-    } catch { return "falhou"; } finally { turning.current = false; setBusy(false); }
+    } catch (e) {
+      if (e.code === "desligado") return "desligado-geral";
+      if (!navigator.brave || e.name !== "AbortError") return "falhou";
+      setState("brave"); // o Brave vem com o serviço de avisos desligado, e só a pessoa liga
+      return "brave";
+    } finally { turning.current = false; setBusy(false); }
   };
   const turnOff = async () => { save("canalCelular", false); await forget(area); setState("desligado"); };
 
@@ -86,6 +104,7 @@ export default function usePush(area) {
   const test = (kind) => act("testPush", send, kind);
   const send = async (kind) => {
     const sub = await subscribe(area);
+    if (LIVE) return testDevice(area, sub, kind);
     const res = await fetch("/api/avisos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub, area, kind }) });
     if (!res.ok) throw Object.assign(new Error("O teste não saiu."), { code: (await res.json().catch(() => ({}))).error || "falhou", status: res.status });
   };

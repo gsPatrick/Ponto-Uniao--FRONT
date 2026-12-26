@@ -5,6 +5,7 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
@@ -37,7 +38,7 @@ export default function Talk({ ticket: at, onClose }) {
   const now = useRef();
   now.current = ticket;
   useEffect(() => {
-    if (!waiting) return;
+    if (!waiting || LIVE) return; // com a API, quem responde é a equipe
     const read = setTimeout(() => editTicket(store, now.current, () => ({ situacao: "atendimento" })), READ);
     const answer = setTimeout(() => say(store, now.current, { de: "suporte", texto: autoReply(now.current), auto: true }, "respondido"), ANSWER);
     return () => { clearTimeout(read); clearTimeout(answer); };
@@ -74,7 +75,7 @@ export default function Talk({ ticket: at, onClose }) {
               <Problem problem={problem} onRetry={send} onRefresh={clear}>{problem?.code === "encerrado" && <button type="button" onClick={reopen}>Reabrir pedido</button>}</Problem>
               <Button full type="submit" status={status} disabled={!can} className={can ? "" : styles.off}>Enviar</Button>
               <button type="button" className={styles.link} onClick={() => move("closeTicket", "encerrado", "Pedido encerrado.")}>Já resolvi, encerrar pedido</button>
-              <p className={styles.soft}>Demonstração: a conversa fica neste aparelho e ninguém da equipe recebe ainda.</p>
+              {!LIVE && <p className={styles.soft}>Demonstração: a conversa fica neste aparelho e ninguém da equipe recebe ainda.</p>}
             </form>
           )}
         </>

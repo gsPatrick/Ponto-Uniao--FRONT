@@ -1,8 +1,12 @@
 /**
  * Problemas de mentira, para ver como cada tela se comporta quando algo dá errado.
  * Só existe na demonstração: com a API ligada, quem responde é ela, com os mesmos códigos.
+ * Aí sobram dois, de verdade: "carregar" (nada chegou) e "velho" (mostra o de antes). Vêm de services/live/base.js.
  */
+import { LIVE } from "@/lib/api";
+import { holdNotice } from "@/lib/notify";
 import CONFLICTS from "@/services/conflicts";
+import { onBase, readAgain, statusNow } from "@/services/live/base";
 
 const KEY = "ponto.problema";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -19,13 +23,14 @@ export const TROUBLES = [
   { id: "fila", name: "Recusada depois", text: "O que foi feito sem internet não é aceito quando ela volta." },
 ];
 const subs = new Set();
-export const getTrouble = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
-export function setTrouble(id) { try { if (id) sessionStorage.setItem(KEY, id); else sessionStorage.removeItem(KEY); } catch {} subs.forEach((f) => f()); }
-export const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); };
+export const getTrouble = () => { if (LIVE) return statusNow(); try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
+export function setTrouble(id) { if (LIVE) { if (!id && statusNow()) holdNotice(readAgain()); return; } try { if (id) sessionStorage.setItem(KEY, id); else sessionStorage.removeItem(KEY); } catch {} subs.forEach((f) => f()); }
+export const subscribe = LIVE ? (fn) => onBase(fn) : (fn) => { subs.add(fn); return () => subs.delete(fn); };
 
 /** O que a API responderia quando a situação mudou. Cada ação tem o seu, em services/conflicts. */
 export const conflictOf = (name) => { const [code, message, status = 409] = CONFLICTS[name] || ["situacao", "A situação mudou. Atualize e veja como ficou."]; return fail(code, status, message); };
 export async function trouble(name) {
+  if (LIVE) return;
   const id = getTrouble();
   const make = id === "mudou" ? () => conflictOf(name) : TROUBLES.find((t) => t.id === id)?.make;
   if (!make) return;

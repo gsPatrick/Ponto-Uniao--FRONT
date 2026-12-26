@@ -12,6 +12,7 @@ import * as daMissao from "@/services/admin/missoes";
 import { movesOf, openSeats, todayOf } from "@/services/admin/missoes";
 import { registroNow } from "@/services/admin/registro";
 import { isStuck, pixNow, toDo } from "@/services/admin/pix";
+import { linkRead } from "@/services/live/ligar";
 
 export { VOLUMES } from "@/services/admin/demo";
 const HOUR = 3600000, SUBJECTS = [dinheiro, cadastros, contas, daMissao, cursos, atendimento, comunidade];
@@ -23,7 +24,7 @@ const oldest = (a, b) => (a.ate || a.desde || a.pedidoEm || "").localeCompare(b.
 /** Fila com prazo da equipe: o mais perto, e se algum já passou. */
 const termIn = (l) => { const own = l.filter((x) => x.responderAte); return own.length ? { ate: own.reduce((a, x) => (x.responderAte < a ? x.responderAte : a), own[0].responderAte), atrasado: own.some((x) => x.atrasado) } : {}; };
 
-export function homeOf(which, now = Date.now()) {
+function homeOfDemo(which, now = Date.now()) {
   const volume = volumeOf(which), n = NUMBERS[volume], pix = pixNow(), others = Object.assign({}, ...SUBJECTS.map((x) => x.queues())), missoes = todayOf(volume, now);
   const doing = pix.filter(toDo), paid = pix.filter((p) => p.situacao === "pago"), failed = pix.filter((p) => p.situacao === "falhou"), sending = pix.filter((p) => p.situacao === "enviando");
   const itens = { ...others, pixDaSemana: doing.filter((p) => !p.early), antecipacoes: doing.filter((p) => p.early), pixComAlerta: sending.filter((p) => p.alerta), pixComFalha: failed, pixParados: pix.filter(isStuck) };
@@ -50,8 +51,13 @@ export function homeOf(which, now = Date.now()) {
 }
 
 /** GET /dinheiro/ganho. O mês de agora é o do Início; os outros, de exemplo, caem um pouco a cada mês para trás. */
-export function gainOf(which) {
+function gainOfDemo(which) {
   const volume = volumeOf(which), now = homeOf(volume).ganho, base = { missoes: now.missoes.taxa, antecipacoes: now.antecipacoes.taxa }, back = { novo: 1, poucos: 1, comum: 7, muitos: 12 }[volume], first = parse(`${monthKey(today())}-01`);
   const porMes = Array.from({ length: back }, (_, i) => { const d = new Date(first.getFullYear(), first.getMonth() - i, 1), k = i ? Math.max(0.12, 0.94 - i * 0.11 + (i % 3) * 0.05) : 1; return { mes: monthKey(iso(d)), missoes: cents(base.missoes * k), antecipacoes: cents(base.antecipacoes * k), quantas: Math.max(now.missoes.quantas ? 1 : 0, Math.round(now.missoes.quantas * k)), pedidos: Math.round(now.antecipacoes.quantas * k), previsto: i ? null : now.previsto }; }).reverse();
   return porMes.map((m, i) => ({ ...m, total: cents(m.missoes + m.antecipacoes), empresas: shopsOf(volume, m.missoes, (i + 1) / back) }));
 }
+
+const NONE = [], NO_HOME = { filas: {} };
+/* Sem a API, a demonstração acima. Com ela, o que está em services/live/acoes/. */
+export const homeOf = linkRead("homeOf", homeOfDemo, () => NO_HOME);
+export const gainOf = linkRead("gainOf", gainOfDemo, () => NONE);

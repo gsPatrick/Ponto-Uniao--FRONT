@@ -18,6 +18,7 @@ import PhotoSheet from "@/components/organisms/PhotoSheet/PhotoSheet";
 import WorkerTraining from "@/components/worker/WorkerTraining/WorkerTraining";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { notify } from "@/lib/notify";
 import Blank from "@/components/app/Blank/Blank";
 import myParts from "@/components/worker/myParts";
 import { act } from "@/services/act";
@@ -62,7 +63,8 @@ export default function WorkerProfile() {
           : <Blank title="Os cursos não estão disponíveis agora." text="Você pode reservar sem eles. O que você já concluiu continua valendo."><Button variant="secondary" onClick={() => go("perfil")}>Ver o Perfil</Button></Blank>}
       </div>
 
-      {sheet?.id === "foto" && <PhotoSheet start={foto ? { photo: fotoBase, crop: fotoCorte } : null} onClose={close} onSave={({ photo, crop, image }) => act("saveProfile", saveProfile, { foto: image, fotoBase: photo, fotoCorte: crop })} />}
+      {sheet?.id === "foto" && <PhotoSheet start={foto ? { photo: fotoBase, crop: fotoCorte } : null} onClose={close} onSave={({ photo, crop, image }) => act("saveProfile", saveProfile, { foto: image, fotoBase: photo, fotoCorte: crop })}
+        onRemove={async () => { await act("saveProfile", saveProfile, { foto: "", fotoBase: null, fotoCorte: null }); notify("Foto removida."); }} />}
       {sheet?.id === "editar" && <DataSheet item={sheet.item} settings={settings} onClose={close} />}
       {sheet?.id === "sobre" && <AboutSheet settings={settings} onClose={close} />}
       {sheet?.id === "documento" && <DocumentSheet item={sheet.item} name={name} onClose={close} />}

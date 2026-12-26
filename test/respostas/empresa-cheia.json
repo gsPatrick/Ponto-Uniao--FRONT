@@ -1,0 +1,831 @@
+{
+ "conta": "2db91053-2680-4274-a81d-9f27e14a99d4",
+ "day": "2026-12-26",
+ "company": {
+  "name": "Mercado 1",
+  "units": [
+   {
+    "id": "b4e81290-7de9-4e20-b374-48432fca826b",
+    "nome": "Centro",
+    "cep": "",
+    "endereco": "Rua Exemplo, 100",
+    "chegada": ""
+   },
+   {
+    "id": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+    "nome": "Vila",
+    "cep": "",
+    "endereco": "Rua Exemplo, 100",
+    "chegada": ""
+   }
+  ],
+  "managers": [
+   {
+    "id": "85f1e7a7-6e72-4924-8b2c-d9b4a586fd3b",
+    "nome": "Gestor 2",
+    "email": "gestor2@exemplo.com",
+    "papel": "dono",
+    "unidade": "",
+    "convite": false
+   },
+   {
+    "id": "459bbd29-6130-4ceb-a9e1-090e31220ad8",
+    "nome": "Lia Souza",
+    "email": "lia@exemplo.com",
+    "papel": "gerente",
+    "unidade": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+    "convite": true,
+    "conviteVenceEm": "2027-01-02T15:22:05.275Z"
+   }
+  ],
+  "favorites": [
+   "86d96b98-8f84-458b-8c21-89389b85ea8c"
+  ],
+  "blocked": [
+   "fb5ea1ee-b356-44ae-aeb7-d3e321e980d4"
+  ],
+  "wallet": {
+   "b4e81290-7de9-4e20-b374-48432fca826b": 5000,
+   "188fa57b-a8d9-4041-9e17-779ea3e0e696": 5000
+  },
+  "moves": [
+   {
+    "id": "759216ba-5d28-4383-9ec4-8eabf1c35637",
+    "unit": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+    "kind": "recarga",
+    "value": 5000,
+    "by": "",
+    "at": "2026-12-26T12:22",
+    "text": "Pix"
+   },
+   {
+    "id": "db77a2bd-6095-4722-b574-8021d118eb0f",
+    "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+    "kind": "recarga",
+    "value": 5000,
+    "by": "",
+    "at": "2026-12-26T12:22",
+    "text": "Pix"
+   }
+  ],
+  "recargas": [
+   {
+    "id": "92917021-b3f2-495c-a4b2-f15bdc95e681",
+    "metodo": "pix",
+    "codigo": "DEMONSTRACAO SEM VALOR PIX SALDO",
+    "qr": "DEMONSTRACAO SEM VALOR PIX SALDO",
+    "valor": 200,
+    "venceEm": "2026-12-29T15:22:04.943Z",
+    "situacao": "aberta",
+    "criadaEm": "2026-12-26T15:22:04.943Z",
+    "por": "Gestor 2",
+    "informadaEm": null,
+    "informadaPor": "",
+    "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+    "fase": "aguardando",
+    "motivo": "",
+    "recebido": null,
+    "conferidaEm": null,
+    "minimo": 50,
+    "pix": null,
+    "comprovante": false
+   }
+  ],
+  "invoices": [
+   {
+    "id": "1444c63a-d824-4713-af39-81103cf86721",
+    "month": -2,
+    "key": "2026-10",
+    "name": "Outubro de 2026",
+    "missions": 1,
+    "hours": 4,
+    "total": 88,
+    "taxa": 8,
+    "items": [
+     {
+      "id": "70a5b32e-7421-4493-b9b3-aa2ebe1ba42b",
+      "date": "2026-12-25",
+      "role": "caixa",
+      "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+      "people": 1,
+      "hours": 4,
+      "pay": 80,
+      "mission": "07996d71-57a1-4b22-ba97-52cc2c277aad",
+      "text": "Ana Dias"
+     }
+    ],
+    "status": "Em aberto",
+    "state": "vencida",
+    "vencimento": "2026-12-06",
+    "left": -20,
+    "fechadaEm": "2026-12-26",
+    "cobranca": null
+   }
+  ]
+ },
+ "missions": [
+  {
+   "id": "8e60a4d2-7534-4bdd-8f0e-a4e0713b2de3",
+   "role": "caixa",
+   "place": "Mercado 1",
+   "date": "2026-12-18",
+   "start": 4.366666666666666,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-18T07:22:00.000Z",
+   "company": "modelo",
+   "unit": "df08706b-60d7-47ce-9f2f-66fe859e6647",
+   "unitId": "df08706b-60d7-47ce-9f2f-66fe859e6647",
+   "km": 0,
+   "people": [
+    {
+     "id": "86d96b98-8f84-458b-8c21-89389b85ea8c",
+     "name": "Ana Dias",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 0,
+     "in": 204.36805555555554,
+     "out": 204.36805555555554,
+     "value": 80,
+     "ruleVersion": 1,
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:22",
+   "batch": "300df2ef-15f7-4ace-b128-656cf3090b58",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-13",
+   "settled": false,
+   "notes": "",
+   "address": "Rua Exemplo, 100",
+   "code": "123456"
+  },
+  {
+   "id": "8265a626-acb7-474f-9b07-f61a3ad87280",
+   "role": "limpeza",
+   "place": "Mercado 1",
+   "date": "2026-12-24",
+   "start": 10.366666666666667,
+   "hours": 4,
+   "seats": 3,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-24T13:22:00.000Z",
+   "company": "modelo",
+   "unit": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+   "unitId": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+   "km": 0,
+   "people": [
+    {
+     "id": "20e7f382-626f-452b-b2d4-dafd1d650879",
+     "name": "Rute Lima",
+     "status": "analise",
+     "hoursOk": false,
+     "rating": 0,
+     "issue": {
+      "to": 11,
+      "from": 8,
+      "text": "Saí mais cedo.",
+      "hours": 3,
+      "stage": "loja"
+     },
+     "ruleVersion": 1,
+     "foto": ""
+    },
+    {
+     "id": "fb5ea1ee-b356-44ae-aeb7-d3e321e980d4",
+     "name": "Davi Rocha",
+     "status": "falta",
+     "hoursOk": false,
+     "rating": 0,
+     "ruleVersion": 1,
+     "undoUntil": "2026-12-28T15:22:04.532Z",
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:22",
+   "batch": "884e296e-db55-476b-bc67-d9f46d7dc0b6",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-19",
+   "settled": false,
+   "notes": "",
+   "address": "Rua Exemplo, 100",
+   "code": "123456"
+  },
+  {
+   "id": "07996d71-57a1-4b22-ba97-52cc2c277aad",
+   "role": "caixa",
+   "place": "Mercado 1",
+   "date": "2026-12-25",
+   "start": 6.366666666666666,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-25T09:22:00.000Z",
+   "company": "modelo",
+   "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+   "unitId": "b4e81290-7de9-4e20-b374-48432fca826b",
+   "km": 0,
+   "people": [
+    {
+     "id": "86d96b98-8f84-458b-8c21-89389b85ea8c",
+     "name": "Ana Dias",
+     "status": "finalizada",
+     "hoursOk": true,
+     "rating": 5,
+     "in": 36.36805555555556,
+     "out": 36.36805555555556,
+     "value": 80,
+     "ratingText": "Pontual.",
+     "ruleVersion": 1,
+     "foto": ""
+    },
+    {
+     "id": "5a33fb41-dafd-428f-9912-6b42b3cc3877",
+     "name": "Caio Melo",
+     "status": "finalizada",
+     "hoursOk": false,
+     "rating": 0,
+     "in": 36.36805555555556,
+     "out": 36.36805555555556,
+     "value": 60,
+     "ruleVersion": 1,
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:22",
+   "batch": "ae749b27-1b88-4ab4-8c6b-41f17a71e5e0",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-20",
+   "settled": false,
+   "notes": "",
+   "address": "Rua Exemplo, 100",
+   "code": "123456"
+  },
+  {
+   "id": "c2162bf0-2f9b-452d-85cd-3d5d7fe85ba6",
+   "role": "caixa",
+   "place": "Mercado 1",
+   "date": "2026-12-26",
+   "start": 11.366666666666667,
+   "hours": 4,
+   "seats": 3,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": false,
+   "startsAt": "2026-12-26T14:22:00.000Z",
+   "company": "modelo",
+   "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+   "unitId": "b4e81290-7de9-4e20-b374-48432fca826b",
+   "km": 0,
+   "people": [
+    {
+     "id": "86d96b98-8f84-458b-8c21-89389b85ea8c",
+     "name": "Ana Dias",
+     "status": "presente",
+     "hoursOk": false,
+     "rating": 0,
+     "in": 12.368055555555555,
+     "extra": {
+      "hours": 1,
+      "stage": "pedida"
+     },
+     "ruleVersion": 1,
+     "foto": ""
+    },
+    {
+     "id": "fb5ea1ee-b356-44ae-aeb7-d3e321e980d4",
+     "name": "Davi Rocha",
+     "status": "barrada",
+     "hoursOk": false,
+     "rating": 0,
+     "denied": {
+      "at": 9,
+      "text": "Não me deixaram entrar.",
+      "stage": "loja"
+     },
+     "ruleVersion": 1,
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:22",
+   "batch": "ed6f7134-e84e-4be8-9761-fc56426eff68",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-21",
+   "settled": false,
+   "notes": "",
+   "address": "Rua Exemplo, 100",
+   "code": "123456"
+  },
+  {
+   "id": "a260219b-4af6-4867-ac75-cf65dedfcf37",
+   "role": "caixa",
+   "place": "Mercado 1",
+   "date": "2026-12-27",
+   "start": 8.366666666666667,
+   "hours": 4,
+   "seats": 4,
+   "rate": 20,
+   "bonus": 0,
+   "needs": {
+    "seal": "",
+    "rating": 4,
+    "trainings": [
+     "caixa"
+    ]
+   },
+   "perks": [
+    "lanche"
+   ],
+   "perkNames": [
+    "Lanche"
+   ],
+   "canceled": false,
+   "startsAt": "2026-12-27T11:22:00.000Z",
+   "company": "modelo",
+   "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+   "unitId": "b4e81290-7de9-4e20-b374-48432fca826b",
+   "km": 0,
+   "people": [
+    {
+     "id": "5a33fb41-dafd-428f-9912-6b42b3cc3877",
+     "name": "Caio Melo",
+     "status": "reservada",
+     "hoursOk": false,
+     "rating": 0,
+     "ruleVersion": 1,
+     "foto": ""
+    },
+    {
+     "id": "20e7f382-626f-452b-b2d4-dafd1d650879",
+     "name": "Rute Lima",
+     "status": "confirmada",
+     "hoursOk": false,
+     "rating": 0,
+     "ruleVersion": 1,
+     "foto": ""
+    }
+   ],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:22",
+   "batch": "a4bb1220-a65f-4368-94cf-4c2dae343bd0",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-22",
+   "settled": false,
+   "notes": "",
+   "address": "Rua Exemplo, 100",
+   "code": "123456"
+  },
+  {
+   "id": "1795821d-9810-41d3-91cc-d9f201318879",
+   "role": "caixa",
+   "place": "Mercado 1",
+   "date": "2026-12-28",
+   "start": 4.366666666666666,
+   "hours": 4,
+   "seats": 2,
+   "rate": 20,
+   "bonus": 0,
+   "needs": null,
+   "perks": [],
+   "perkNames": [],
+   "canceled": true,
+   "startsAt": "2026-12-28T07:22:00.000Z",
+   "company": "modelo",
+   "unit": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+   "unitId": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+   "km": 0,
+   "people": [],
+   "lost": [],
+   "by": "Gestor",
+   "at": "2026-12-26T12:22",
+   "batch": "2827ea4f-8ed0-4064-9013-5be666bd125d",
+   "baseRate": 20,
+   "rateKind": "fixo",
+   "prepaid": false,
+   "taxa": 10,
+   "ruleVersion": 1,
+   "rules": {
+    "CHECKIN_FROM": 0.5,
+    "CHECKOUT_UNTIL": 0.5,
+    "TOLERANCE": 0.16666666666666666,
+    "EXTRA_MAX": 2,
+    "SEATS_MAX": 20
+   },
+   "opensOn": "2026-12-23",
+   "settled": true,
+   "notes": "",
+   "address": "Rua Exemplo, 100",
+   "code": "123456"
+  }
+ ],
+ "events": [],
+ "numeros": {
+  "seats": 7,
+  "taken": 4,
+  "people": 4,
+  "hours": 8,
+  "rating": "5",
+  "missoes": 5,
+  "abertas": 2,
+  "gastoMes": {
+   "done": 308,
+   "booked": 264
+  },
+  "registros": {
+   "horarios": 4,
+   "avaliacoes": 1,
+   "publicadas": 6
+  },
+  "gastoPorMes": [
+   {
+    "mes": "2026-01",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-02",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-03",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-04",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-05",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-06",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-07",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-08",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-09",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-10",
+    "valor": 88
+   },
+   {
+    "mes": "2026-11",
+    "valor": 0,
+    "empty": true
+   },
+   {
+    "mes": "2026-12",
+    "valor": 308,
+    "now": true
+   }
+  ],
+  "porUnidade": {
+   "b4e81290-7de9-4e20-b374-48432fca826b": {
+    "seats": 7,
+    "missoes": 3,
+    "abertas": 2,
+    "taken": 4,
+    "people": 4,
+    "hours": 4,
+    "rating": "5",
+    "gastoMes": {
+     "done": 154,
+     "booked": 264
+    }
+   },
+   "188fa57b-a8d9-4041-9e17-779ea3e0e696": {
+    "seats": 0,
+    "missoes": 1,
+    "abertas": 0,
+    "taken": 0,
+    "people": 2,
+    "hours": 0,
+    "rating": "–",
+    "gastoMes": {
+     "done": 66,
+     "booked": 0
+    }
+   }
+  }
+ },
+ "settings": {
+  "duasEtapas": false,
+  "quem": "85f1e7a7-6e72-4924-8b2c-d9b4a586fd3b",
+  "nome": "Mercado 1",
+  "razao": "Mercado Ltda",
+  "cnpj": "00.000.000/0000-01",
+  "telefone": "",
+  "email": "loja@exemplo.com",
+  "segmento": "mercado",
+  "sobre": "",
+  "desde": "2026-01-01",
+  "procuracao": false,
+  "conta": "ativa",
+  "contaMotivo": "",
+  "contaOrigem": "",
+  "encerramentoPedidoEm": null,
+  "foto": "",
+  "fotoBase": null,
+  "fotoCorte": null,
+  "emailFatura": "loja@exemplo.com",
+  "pagamento": "boleto",
+  "pedido": "",
+  "separar": false,
+  "limite": "0",
+  "autoHoras": "nunca",
+  "modo": "saldo",
+  "unidades": [
+   {
+    "id": "b4e81290-7de9-4e20-b374-48432fca826b",
+    "nome": "Centro",
+    "cep": "",
+    "endereco": "Rua Exemplo, 100",
+    "chegada": ""
+   },
+   {
+    "id": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+    "nome": "Vila",
+    "cep": "",
+    "endereco": "Rua Exemplo, 100",
+    "chegada": ""
+   }
+  ],
+  "unidadesAntigas": [
+   {
+    "id": "df08706b-60d7-47ce-9f2f-66fe859e6647",
+    "nome": "Antiga"
+   }
+  ],
+  "gestores": [
+   {
+    "id": "85f1e7a7-6e72-4924-8b2c-d9b4a586fd3b",
+    "nome": "Gestor 2",
+    "email": "gestor2@exemplo.com",
+    "papel": "dono",
+    "unidade": "",
+    "convite": false
+   },
+   {
+    "id": "459bbd29-6130-4ceb-a9e1-090e31220ad8",
+    "nome": "Lia Souza",
+    "email": "lia@exemplo.com",
+    "papel": "gerente",
+    "unidade": "188fa57b-a8d9-4041-9e17-779ea3e0e696",
+    "convite": true,
+    "conviteVenceEm": "2027-01-02T15:22:05.275Z"
+   }
+  ],
+  "chamados": [],
+  "pedidos": [],
+  "documentos": {
+   "contrato-social": "falta",
+   "responsavel": "falta",
+   "procuracao": "falta"
+  },
+  "enviados": [],
+  "trocados": {},
+  "recusados": {},
+  "docPedido": null,
+  "aceite": "",
+  "aceites": [],
+  "termos": {
+   "versao": "0.2",
+   "data": "25 de dezembro de 2026",
+   "mudancas": [
+    [
+     "Como a empresa paga",
+     "A empresa paga antes, com saldo. O valor é separado ao publicar, e o que não for usado volta."
+    ],
+    [
+     "Taxa por missão",
+     "Ela entra por cima do valor das pessoas. Você vê a taxa antes de publicar."
+    ],
+    [
+     "Quando a missão abre",
+     "As reservas começam 5 dias antes. A mesma pessoa faz no máximo 3 missões seguidas na mesma unidade. Depois de um dia inteiro sem missão ali, a conta recomeça."
+    ],
+    [
+     "Quem não confirma perde o lugar",
+     "A confirmação fecha 2 horas antes, e a missão volta para a lista."
+    ],
+    [
+     "Onde ficam os arquivos",
+     "Na Cloudflare, cifrados por nós antes de sair daqui. Podem ficar fora do Brasil."
+    ],
+    [
+     "Falta não é cobrada",
+     "O valor e a taxa voltam para o saldo."
+    ],
+    [
+     "Regra nova não muda o que já foi feito",
+     "Uma missão segue a regra do dia em que foi publicada."
+    ]
+   ]
+  },
+  "nota": 0,
+  "notaTexto": "",
+  "biometria": false,
+  "outroAparelho": false,
+  "verificacao": false,
+  "semProcuracao": null,
+  "modelos": [
+   {
+    "id": "18734130-3b66-426a-9d2d-e76f2c3a9c64",
+    "seal": "",
+    "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+    "bonus": 10,
+    "hours": 4,
+    "notes": "Portão 2.",
+    "perks": [
+     "lanche"
+    ],
+    "seats": 2,
+    "start": 8,
+    "rating": 4,
+    "roleId": "caixa",
+    "contact": "",
+    "trainings": [
+     "caixa"
+    ],
+    "pay": {
+     "rate": 20,
+     "kind": "fixo",
+     "table": 20,
+     "min": null,
+     "max": null,
+     "was": 20,
+     "changed": false,
+     "note": ""
+    }
+   }
+  ],
+  "ultima": {
+   "id": "a260219b-4af6-4867-ac75-cf65dedfcf37",
+   "pay": {
+    "rate": 20,
+    "kind": "fixo",
+    "table": 20,
+    "min": null,
+    "max": null,
+    "was": 20,
+    "changed": false,
+    "note": ""
+   },
+   "roleId": "caixa",
+   "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+   "start": 8.366666666666667,
+   "hours": 4,
+   "seats": 4,
+   "perks": [
+    "lanche"
+   ],
+   "bonus": 0,
+   "rating": 4,
+   "trainings": [
+    "caixa"
+   ],
+   "seal": ""
+  },
+  "contestadas": [
+   {
+    "id": "56d7d19b-6e97-4512-aded-01ee8bb425d8",
+    "bill": "1444c63a-d824-4713-af39-81103cf86721",
+    "item": {
+     "id": "70a5b32e-7421-4493-b9b3-aa2ebe1ba42b",
+     "date": "2026-12-25",
+     "role": "caixa",
+     "unit": "b4e81290-7de9-4e20-b374-48432fca826b",
+     "people": 1,
+     "hours": 4,
+     "pay": 80,
+     "mission": "07996d71-57a1-4b22-ba97-52cc2c277aad",
+     "text": "Ana Dias"
+    },
+    "motivo": "Horas a mais",
+    "texto": "Foram 3 horas.",
+    "data": "2026-12-26",
+    "situacao": "analise",
+    "resposta": "",
+    "credito": null
+   }
+  ],
+  "notasContestadas": [],
+  "lidos": []
+ },
+ "configVersao": "e9cca069be036930",
+ "regrasVersao": 1,
+ "partes": {
+  "conta": "3181933a04c0",
+  "day": "2b35316104d6",
+  "company": "ab831e36994a",
+  "missions": "a293b105cd1f",
+  "events": "4f53cda18c2b",
+  "numeros": "5e6140613141",
+  "settings": "bc6e29b3cf27",
+  "configVersao": "a7faca65200b",
+  "regrasVersao": "6b86b273ff34"
+ },
+ "agora": "2026-12-26T12:22:05-03:00",
+ "versao": "6a31b5afc481716ef74f0ae9887"
+}

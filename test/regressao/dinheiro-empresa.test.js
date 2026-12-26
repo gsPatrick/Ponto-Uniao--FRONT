@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 const { phaseOf, topUpRule, topUps } = await import("@/lib/topup");
 const { costRows, costSum } = await import("@/lib/costs");
-const { moveSheet, partsText } = await import("@/lib/bills");
+const { moveSheet, partsText, unitName } = await import("@/lib/bills");
 const DAY = 864e5, at = (days) => new Date(Date.now() + days * DAY).toISOString();
 const ask = (extra) => ({ id: "r", unit: "Centro", valor: 500, situacao: "aberta", criadaEm: at(-1), venceEm: at(2), informadaEm: null, ...extra });
 
@@ -59,4 +59,13 @@ test("empresa bloqueada, desativada e reativada volta bloqueada; a dívida paga 
   const back = (s, invoices) => { const off = pauseShop(s, "Documentos vencidos"); assert.deepEqual([off.conta, off.contaMotivo], ["desativada", "Documentos vencidos"]); const on = resumeShop(off, invoices, DAY_NOW); assert.equal(on.bloqueioGuardado, null); return [on.conta, on.contaOrigem, on.contaMotivo]; };
   for (const l of [LATE, PAID]) assert.deepEqual(back(blockedAs("equipe", "Endereço em análise"), l), ["bloqueada", "equipe", "Endereço em análise"]);
   assert.deepEqual(back(blockedAs("divida", AUTO), LATE), ["bloqueada", "divida", AUTO]); assert.deepEqual(back(blockedAs("divida", AUTO), PAID), ["ativa", "", ""]); assert.deepEqual(back({ ...FREE }, LATE), ["ativa", "", ""]);
+});
+
+// 26/12/2026: com a API, a unidade removida aparecia pelo número interno no extrato, em Gastos e nas missões antigas.
+test("unidade removida continua com o nome no extrato, em Gastos e nas missões de antes", async () => {
+  (await import("../apoio/aparelho.js")).ligarAparelho();
+  const { companyStore } = await import("@/services/settings"), { ownMissions } = await import("@/lib/company"), units = [{ id: "u1", nome: "Centro" }];
+  companyStore.save({ unidadesAntigas: [{ id: "u2", nome: "Vila" }] });
+  assert.deepEqual(["u1", "u2"].map(unitName(units)), ["Centro", "Vila"]);
+  assert.deepEqual(ownMissions([{ id: "m", company: "modelo", unit: "u2", date: "2026-12-01", start: 8, hours: 4, people: [] }], units).map((m) => [m.unit, m.unitId]), [["Vila", "u2"]]);
 });

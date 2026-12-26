@@ -21,6 +21,7 @@ import useInstall from "@/hooks/useInstall";
 import useMedia from "@/hooks/useMedia";
 import useReveal from "@/hooks/useReveal";
 import { APPS } from "@/lib/apps";
+import copyText from "@/lib/copy";
 import { QR_LINK_SIDE, qrLink } from "@/lib/qr";
 import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteApp.module.css";
@@ -45,9 +46,7 @@ export default function SiteApp({ side = "autonomo", page = false }) {
 
   useEffect(() => { setQr(qrLink(window.location.origin + app.path)); setCopied(false); }, [app.path]);
 
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(window.location.origin + app.path); setCopied(true); } catch { setCopied(false); }
-  };
+  const copy = async () => setCopied(await copyText(window.location.origin + app.path));
   // O iPhone instala a partir da página do aplicativo, não do site.
   const start = () => (ready ? install() : device === "ios" && !page ? window.location.assign(`${app.path}?passos`) : setGuide(true));
   useEffect(() => { if (page && new URLSearchParams(window.location.search).has("passos")) setGuide(true); }, [page]);

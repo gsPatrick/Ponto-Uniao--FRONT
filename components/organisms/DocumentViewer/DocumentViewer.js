@@ -27,8 +27,8 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
   const [drag, setDrag] = useState(false);
   const stage = useRef(null);
   const fingers = useRef(new Map());
-  const pdf = file?.type === "application/pdf";
   const page = pages?.[at];
+  const pdf = (file ?? page?.file)?.type === "application/pdf";
 
   useEffect(() => {
     if (!file) return;
@@ -78,7 +78,7 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
   };
   const save = async () => {
     try {
-      if (file) saveBlob(file, file.name);
+      if (file ?? page?.file) saveBlob(file ?? page.file, (file ?? page.file).name);
       else saveBlob(await toPng(page.src), fileName(name, page.name));
       notify("Documento baixado.");
     } catch { notify("Não foi possível baixar. Tente de novo."); }
@@ -91,7 +91,7 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
       <div className={styles.left}>
         {pages?.length > TABS && <div className={styles.turn}><Pagination label="Páginas do documento" page={at + 1} size={1} total={pages.length} onPage={(n) => turn(n - 1)} /></div>}
         {pages?.length > 1 && pages.length <= TABS && <Segmented label="Partes do documento" options={pages.map((p, i) => ({ id: i, name: p.name }))} value={at} onChange={turn} />}
-        {pdf ? url && <iframe className={styles.pdf} src={url} title={file.name} /> : (
+        {pdf ? (url || page) && <iframe className={styles.pdf} src={page?.src || url} title={(file ?? page.file).name} /> : (
           <div ref={stage} className={`${styles.stage} ${drag ? styles.drag : ""} ${view.z > 1 ? styles.near : ""}`} tabIndex={0} role="group" aria-label="Documento. Use mais e menos para aproximar e as setas para mover."
             onPointerDown={down} onPointerMove={slide} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} onDoubleClick={() => (view.z > 1 ? setView({ ...START, r: view.r }) : zoom(2.2))}>
             <div className={styles.move} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})` }}>

@@ -6,6 +6,7 @@ import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import Vacancies from "@/components/molecules/Vacancies/Vacancies";
 import CompanyTeam from "@/components/company/CompanyTeam/CompanyTeam";
+import { LIVE } from "@/lib/api";
 import { plural } from "@/lib/company";
 import { closed } from "@/components/company/CompanyTeam/state";
 import { opensOn } from "@/lib/booking";
@@ -48,7 +49,7 @@ export default function Published({ ids, missions, known, onModel, onAgain }) {
         {(all || list.length <= SHOWN + 1 ? list : list.slice(0, SHOWN)).map((m) => <li key={m.id}><button type="button" onClick={() => setOpen(m.id)}><span><strong>{dayShort(m.date)}</strong>{hoursText(m)}. {plural(m.people.length, "pessoa", "pessoas")} de {m.seats}</span><Icon name="next" /></button></li>)}
         {!all && list.length > SHOWN + 1 && <li><button type="button" onClick={() => setAll(true)}><span><strong>Ver todas</strong>Mais {list.length - SHOWN} dias</span><Icon name="down" /></button></li>}
       </ul>
-      {!closed(first) && <p className={styles.soft}>Demonstração: pessoas de exemplo ocupam os lugares da primeira missão. O tempo real depende de quem está disponível.</p>}
+      {!LIVE && !closed(first) && <p className={styles.soft}>Demonstração: pessoas de exemplo ocupam os lugares da primeira missão. O tempo real depende de quem está disponível.</p>}
       {mission && <CompanyTeam key={mission.id} mission={mission} onClose={() => setOpen(null)} />}
     </div>
   );

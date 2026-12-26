@@ -1,0 +1,674 @@
+{
+ "versao": 1,
+ "atual": 1,
+ "atualizadaEm": null,
+ "regras": [
+  {
+   "regra": "TAXA_MISSAO_PCT",
+   "grupo": "dinheiro",
+   "nome": "Taxa da empresa",
+   "explica": "Porcentagem que a empresa paga por cima do valor da pessoa.",
+   "unidade": "%",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 10
+  },
+  {
+   "regra": "RECARGA_MIN",
+   "grupo": "dinheiro",
+   "nome": "Recarga mínima",
+   "explica": "O menor valor que a empresa pode pedir de saldo.",
+   "unidade": "R$",
+   "quando": "Vale para as recargas pedidas depois da troca.",
+   "valor": 50
+  },
+  {
+   "regra": "RECARGA_MAX",
+   "grupo": "dinheiro",
+   "nome": "Recarga máxima",
+   "explica": "O maior valor que a empresa pode pedir de saldo de uma vez.",
+   "unidade": "R$",
+   "quando": "Vale para as recargas pedidas depois da troca.",
+   "valor": 1000000
+  },
+  {
+   "regra": "RECARGA_DIAS",
+   "grupo": "dinheiro",
+   "nome": "Validade da recarga",
+   "explica": "Quanto tempo a empresa tem para pagar uma recarga pedida.",
+   "unidade": "dias",
+   "quando": "Vale para as recargas pedidas depois da troca.",
+   "valor": 3
+  },
+  {
+   "regra": "SALDO_BAIXO",
+   "grupo": "dinheiro",
+   "nome": "Aviso de saldo baixo",
+   "explica": "Abaixo deste valor, a unidade recebe um aviso por recarga.",
+   "unidade": "R$",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 200
+  },
+  {
+   "regra": "FATURA_LIGADA",
+   "grupo": "dinheiro",
+   "nome": "Fatura mensal",
+   "explica": "Desligada, toda empresa paga antes, com saldo. Ligada, volta a valer a forma de pagar de cada empresa.",
+   "unidade": "sim ou não",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": false
+  },
+  {
+   "regra": "FATURA_VENCE_DIA",
+   "grupo": "dinheiro",
+   "nome": "Vencimento da fatura",
+   "explica": "Dia do mês seguinte em que a fatura vence.",
+   "unidade": "dia do mês",
+   "quando": "Vale para as faturas fechadas depois da troca.",
+   "valor": 28
+  },
+  {
+   "regra": "FATURA_BLOQUEIA_DIAS",
+   "grupo": "dinheiro",
+   "nome": "Bloqueio por atraso",
+   "explica": "Dias de atraso da fatura até a empresa deixar de publicar.",
+   "unidade": "dias",
+   "quando": "Vale para as faturas fechadas depois da troca.",
+   "valor": 5
+  },
+  {
+   "regra": "SEGUIDAS_MAX",
+   "grupo": "reserva",
+   "nome": "Missões seguidas",
+   "explica": "Quantas missões seguidas a mesma pessoa pode ter no mesmo lugar. 0 desliga o limite.",
+   "unidade": "missões",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 3
+  },
+  {
+   "regra": "SEGUIDAS_ESCOPO",
+   "grupo": "reserva",
+   "nome": "Onde contam as seguidas",
+   "explica": "Conta as missões da mesma unidade ou de todas as unidades da empresa.",
+   "unidade": "unidade ou empresa",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": "unidade"
+  },
+  {
+   "regra": "SEGUIDAS_PAUSA_DIAS",
+   "grupo": "reserva",
+   "nome": "Pausa depois das seguidas",
+   "explica": "Dias inteiros sem missão ali para a conta recomeçar.",
+   "unidade": "dias",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 1
+  },
+  {
+   "regra": "RESERVA_DIAS",
+   "grupo": "reserva",
+   "nome": "Janela de reserva",
+   "explica": "Quantos dias antes a missão abre para reservar.",
+   "unidade": "dias",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 5
+  },
+  {
+   "regra": "CONFIRMA_DE_H",
+   "grupo": "reserva",
+   "nome": "Confirmação abre",
+   "explica": "Quantas horas antes do início a pessoa já pode confirmar a presença.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 12
+  },
+  {
+   "regra": "CONFIRMA_ATE_H",
+   "grupo": "reserva",
+   "nome": "Confirmação fecha",
+   "explica": "Quantas horas antes do início acaba o prazo. Sem confirmar, a pessoa perde o lugar.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "CANCELA_ATE_H",
+   "grupo": "reserva",
+   "nome": "Cancelar sem falta",
+   "explica": "Até quantas horas antes do início a pessoa pode cancelar.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "SUSPENSAO_DIAS",
+   "grupo": "faltas",
+   "nome": "Suspensão por falta",
+   "explica": "Dias de suspensão na primeira falta, na segunda e assim por diante. O último valor se repete.",
+   "unidade": "dias",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": [
+    1,
+    3,
+    7
+   ]
+  },
+  {
+   "regra": "FALTAS_JANELA_DIAS",
+   "grupo": "faltas",
+   "nome": "Janela das faltas",
+   "explica": "As faltas somam dentro destes dias. Depois, a conta zera.",
+   "unidade": "dias",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 30
+  },
+  {
+   "regra": "FALTA_DESFAZER_H",
+   "grupo": "faltas",
+   "nome": "Prazo para desfazer uma falta",
+   "explica": "Quantas horas a loja tem para desfazer uma falta marcada por engano, contadas de quando marcou. Depois, só pelo suporte.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 48
+  },
+  {
+   "regra": "SUSPENSAO_SEM_CONFIRMAR_H",
+   "grupo": "faltas",
+   "nome": "Suspensão de quem não confirma",
+   "explica": "Horas de suspensão de quem não confirmou no prazo. 0 desliga: a pessoa só perde o lugar.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 24
+  },
+  {
+   "regra": "ENTRADA_ANTES_MIN",
+   "grupo": "horas",
+   "nome": "Entrada antecipada",
+   "explica": "Quantos minutos antes do início o check-in abre.",
+   "unidade": "min",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 30
+  },
+  {
+   "regra": "SAIDA_ATE_MIN",
+   "grupo": "horas",
+   "nome": "Saída depois do fim",
+   "explica": "Até quantos minutos depois do fim o check-out ainda vale. Depois disso, a pessoa informa os horários e a loja confere.",
+   "unidade": "min",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 30
+  },
+  {
+   "regra": "TOLERANCIA_MIN",
+   "grupo": "horas",
+   "nome": "Tolerância",
+   "explica": "Até esta diferença, a pessoa recebe o combinado inteiro.",
+   "unidade": "min",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 10
+  },
+  {
+   "regra": "EXTRA_MAX_H",
+   "grupo": "horas",
+   "nome": "Hora extra máxima",
+   "explica": "Quanto tempo a mais a loja pode pedir em uma missão.",
+   "unidade": "h",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "VALOR_HORA_TIPO",
+   "grupo": "publicar",
+   "nome": "Quem decide o valor da hora",
+   "explica": "Fixo: vale o valor da função. Mínimo: a empresa pode pagar mais, nunca menos. Sugerido: a empresa muda como quiser, entre o piso e o teto.",
+   "unidade": "fixo, mínimo ou sugerido",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": "fixo"
+  },
+  {
+   "regra": "VALOR_HORA_PISO",
+   "grupo": "publicar",
+   "nome": "Piso do valor da hora",
+   "explica": "O menor valor por hora quando a empresa decide. Vale antes do adicional. 0 é sem piso.",
+   "unidade": "R$",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 0
+  },
+  {
+   "regra": "VALOR_HORA_TETO",
+   "grupo": "publicar",
+   "nome": "Teto do valor da hora",
+   "explica": "O maior valor por hora que a empresa pode escolher. Vale antes do adicional. 0 é sem teto.",
+   "unidade": "R$",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 0
+  },
+  {
+   "regra": "HORAS_MIN",
+   "grupo": "publicar",
+   "nome": "Duração mínima",
+   "explica": "A menor duração de uma missão.",
+   "unidade": "h",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 1
+  },
+  {
+   "regra": "HORAS_MAX",
+   "grupo": "publicar",
+   "nome": "Duração máxima",
+   "explica": "A maior duração de uma missão.",
+   "unidade": "h",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 8
+  },
+  {
+   "regra": "VAGAS_MAX",
+   "grupo": "publicar",
+   "nome": "Lugares por missão",
+   "explica": "O máximo de pessoas em uma missão.",
+   "unidade": "lugares",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 20
+  },
+  {
+   "regra": "MESES_A_FRENTE",
+   "grupo": "publicar",
+   "nome": "Antecedência máxima",
+   "explica": "Até quantos meses à frente a empresa publica.",
+   "unidade": "meses",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 3
+  },
+  {
+   "regra": "ADICIONAIS",
+   "grupo": "publicar",
+   "nome": "Adicionais",
+   "explica": "Porcentagens que a empresa pode oferecer sobre o valor da hora.",
+   "unidade": "%",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": [
+    0,
+    10,
+    20,
+    30,
+    50
+   ]
+  },
+  {
+   "regra": "NOTAS_MINIMAS",
+   "grupo": "publicar",
+   "nome": "Notas mínimas",
+   "explica": "Notas que a empresa pode exigir de quem reserva.",
+   "unidade": "estrelas",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": [
+    0,
+    4,
+    4.5
+   ]
+  },
+  {
+   "regra": "CONVITE_DIAS",
+   "grupo": "contas",
+   "nome": "Validade do convite",
+   "explica": "Quantos dias o gestor convidado tem para aceitar.",
+   "unidade": "dias",
+   "quando": "Vale para os convites enviados depois da troca. Os já enviados vencem no mesmo dia de antes.",
+   "valor": 7
+  },
+  {
+   "regra": "FATURA_PIX_H",
+   "grupo": "dinheiro",
+   "nome": "Validade do Pix da fatura",
+   "explica": "Por quantas horas o código Pix de uma fatura vale.",
+   "unidade": "h",
+   "quando": "Vale para as cobranças geradas depois da troca. As já geradas continuam como estavam.",
+   "valor": 24
+  },
+  {
+   "regra": "BOLETO_DIAS",
+   "grupo": "dinheiro",
+   "nome": "Prazo do boleto",
+   "explica": "Quantos dias, no mínimo, a empresa tem para pagar um boleto gerado agora.",
+   "unidade": "dias",
+   "quando": "Vale para as cobranças geradas depois da troca. As já geradas continuam como estavam.",
+   "valor": 3
+  },
+  {
+   "regra": "PAGAMENTO_INFORMADO_DIAS",
+   "grupo": "dinheiro",
+   "nome": "Espera do pagamento informado",
+   "explica": "Quando a empresa diz que já pagou, por quantos dias não dá para gerar outra cobrança da mesma fatura.",
+   "unidade": "dias",
+   "quando": "Vale para as cobranças geradas depois da troca. As já geradas continuam como estavam.",
+   "valor": 5
+  },
+  {
+   "regra": "FATURA_AVISA_DIAS",
+   "grupo": "dinheiro",
+   "nome": "Aviso antes do vencimento",
+   "explica": "Quantos dias antes de vencer a empresa recebe o aviso da fatura. 0 avisa só no dia.",
+   "unidade": "dias",
+   "quando": "Vale para as faturas fechadas depois da troca.",
+   "valor": 3
+  },
+  {
+   "regra": "FATURA_LIBERADA_DIAS",
+   "grupo": "dinheiro",
+   "nome": "Folga depois de liberar",
+   "explica": "Quando a equipe libera uma empresa com fatura vencida, por quantos dias ela publica antes de um novo bloqueio.",
+   "unidade": "dias",
+   "quando": "Vale para as faturas fechadas depois da troca.",
+   "valor": 7
+  },
+  {
+   "regra": "RECARGAS_PRONTAS",
+   "grupo": "dinheiro",
+   "nome": "Valores prontos de recarga",
+   "explica": "Os valores que a tela sugere na recarga. A empresa também pode escrever outro.",
+   "unidade": "R$",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": [
+    200,
+    500,
+    1000,
+    5000
+   ]
+  },
+  {
+   "regra": "RECARGA_NA_TELA_DIAS",
+   "grupo": "dinheiro",
+   "nome": "Recarga antiga na tela",
+   "explica": "Por quantos dias uma recarga resolvida ou vencida continua na lista da empresa.",
+   "unidade": "dias",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 30
+  },
+  {
+   "regra": "LIMITE_AVISO_PCT",
+   "grupo": "dinheiro",
+   "nome": "Aviso do limite do mês",
+   "explica": "Com quantos por cento do limite de gastos do mês a empresa recebe o aviso.",
+   "unidade": "%",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 80
+  },
+  {
+   "regra": "MADRUGADA_DE_H",
+   "grupo": "publicar",
+   "nome": "Noite começa",
+   "explica": "A partir desta hora a tela sugere o adicional da noite.",
+   "unidade": "h",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 22
+  },
+  {
+   "regra": "MADRUGADA_ATE_H",
+   "grupo": "publicar",
+   "nome": "Noite termina",
+   "explica": "Missão que começa antes desta hora também recebe a sugestão da noite.",
+   "unidade": "h",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 5
+  },
+  {
+   "regra": "ADICIONAL_NOITE_PCT",
+   "grupo": "publicar",
+   "nome": "Adicional sugerido à noite",
+   "explica": "A tela sugere o maior adicional da lista que não passe deste.",
+   "unidade": "%",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 20
+  },
+  {
+   "regra": "ADICIONAL_DOMINGO_PCT",
+   "grupo": "publicar",
+   "nome": "Adicional sugerido no domingo",
+   "explica": "A tela sugere o maior adicional da lista que não passe deste.",
+   "unidade": "%",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 20
+  },
+  {
+   "regra": "ADICIONAL_FACULTATIVO_PCT",
+   "grupo": "publicar",
+   "nome": "Adicional sugerido em ponto facultativo",
+   "explica": "A tela sugere o maior adicional da lista que não passe deste.",
+   "unidade": "%",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 20
+  },
+  {
+   "regra": "ADICIONAL_FERIADO_PCT",
+   "grupo": "publicar",
+   "nome": "Adicional sugerido em feriado",
+   "explica": "A tela sugere o maior adicional da lista que não passe deste.",
+   "unidade": "%",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 50
+  },
+  {
+   "regra": "VAGA_VAZIA_H",
+   "grupo": "publicar",
+   "nome": "Aviso de lugar vazio",
+   "explica": "Quantas horas antes do início a empresa é avisada de que ainda falta gente.",
+   "unidade": "h",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 24
+  },
+  {
+   "regra": "ATRASOS",
+   "grupo": "reserva",
+   "nome": "Tempos de atraso",
+   "explica": "Os minutos que a pessoa pode escolher para avisar a loja que vai atrasar.",
+   "unidade": "min",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": [
+    10,
+    20,
+    30,
+    45
+   ]
+  },
+  {
+   "regra": "SEGURO_ANTES_H",
+   "grupo": "seguro",
+   "nome": "Seguro: antes da missão",
+   "explica": "Quantas horas antes do início o seguro já vale. Siga a apólice.",
+   "unidade": "h",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "SEGURO_DEPOIS_H",
+   "grupo": "seguro",
+   "nome": "Seguro: depois da missão",
+   "explica": "Quantas horas depois do fim o seguro ainda vale. Siga a apólice.",
+   "unidade": "h",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "GUARDA_ACESSO_MESES",
+   "grupo": "contas",
+   "nome": "Guarda dos registros de acesso",
+   "explica": "Por quantos meses o IP e a data dos acessos ficam guardados depois que a pessoa exclui a conta. A lei pede pelo menos 6.",
+   "unidade": "meses",
+   "quando": "Vale para as contas excluídas depois da troca. As já excluídas seguem o prazo do dia da exclusão.",
+   "valor": 6
+  },
+  {
+   "regra": "RASCUNHO_DIAS",
+   "grupo": "contas",
+   "nome": "Cadastro abandonado",
+   "explica": "Depois de quantos dias sem mexer os dados de um cadastro não enviado são apagados.",
+   "unidade": "dias",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 180
+  }
+ ],
+ "funcoes": [],
+ "valores": {
+  "PIX_HOURS": 24,
+  "SLIP_DAYS": 3,
+  "PAID_NOTICE_DAYS": 5,
+  "BILL_WARN_DAYS": 3,
+  "BILL_GRACE_DAYS": 7,
+  "TOPUP": [
+   200,
+   500,
+   1000,
+   5000
+  ],
+  "TOPUP_SHOWN_DAYS": 30,
+  "LIMIT_WARN": 80,
+  "NIGHT_FROM": 22,
+  "NIGHT_TO": 5,
+  "NIGHT_BONUS": 20,
+  "SUNDAY_BONUS": 20,
+  "OPTIONAL_BONUS": 20,
+  "HOLIDAY_BONUS": 50,
+  "SEAT_WARN": 24,
+  "DELAYS": [
+   10,
+   20,
+   30,
+   45
+  ],
+  "COVER_BEFORE": 2,
+  "COVER_AFTER": 2,
+  "ACCESS_KEEP": 6,
+  "DRAFT_DAYS": 180,
+  "LIFE": false,
+  "COMMUNITY": false,
+  "SHIRT": true,
+  "INSURANCE": true,
+  "COURSES": true,
+  "CLASSES": true,
+  "ADVANCE": true,
+  "CONFIRM_FROM": 12,
+  "CONFIRM_UNTIL": 2,
+  "CANCEL_UNTIL": 2,
+  "CHECKIN_FROM": 0.5,
+  "TOLERANCE": 0.16666666666666666,
+  "PAUSE_DAYS": [
+   1,
+   3,
+   7
+  ],
+  "ABSENCE_WINDOW": 30,
+  "PAUSE_UNCONFIRMED": 24,
+  "EXTRA_MAX": 2,
+  "BOOK_AHEAD": 5,
+  "ROW_MAX": 3,
+  "ROW_SCOPE": "unidade",
+  "ROW_REST": 1,
+  "TOPUP_MIN": 50,
+  "BILLING": false,
+  "COMPANY_FEE": 10,
+  "RATE_KIND": "fixo",
+  "RATE_MIN": 0,
+  "RATE_MAX": 0,
+  "HOURS_MIN": 1,
+  "HOURS_MAX": 8,
+  "SEATS_MAX": 20,
+  "MONTHS_AHEAD": 3,
+  "BONUS": [
+   0,
+   10,
+   20,
+   30,
+   50
+  ],
+  "MIN_RATING": [
+   0,
+   4,
+   4.5
+  ],
+  "UNDO_ABSENCE": 48,
+  "CHECKOUT_UNTIL": 0.5,
+  "TOPUP_MAX": 1000000,
+  "TOPUP_DAYS": 3,
+  "INVITE_DAYS": 7,
+  "ROLES": [
+   {
+    "id": "caixa",
+    "name": "Operador de caixa",
+    "rate": 20
+   },
+   {
+    "id": "reposicao",
+    "name": "Reposição",
+    "rate": 18
+   },
+   {
+    "id": "estoque",
+    "name": "Estoque",
+    "rate": 18
+   },
+   {
+    "id": "padaria",
+    "name": "Padaria",
+    "rate": 19,
+    "training": true
+   },
+   {
+    "id": "hortifruti",
+    "name": "Hortifrúti",
+    "rate": 18
+   },
+   {
+    "id": "pedidos",
+    "name": "Pedidos online",
+    "rate": 18
+   },
+   {
+    "id": "limpeza",
+    "name": "Limpeza",
+    "rate": 17
+   },
+   {
+    "id": "acougue",
+    "name": "Açougue",
+    "rate": 21,
+    "training": true
+   },
+   {
+    "id": "embalagem",
+    "name": "Embalagem",
+    "rate": 17
+   },
+   {
+    "id": "producao",
+    "name": "Produção",
+    "rate": 18
+   },
+   {
+    "id": "carga",
+    "name": "Carga e expedição",
+    "rate": 20
+   },
+   {
+    "id": "atendimento",
+    "name": "Atendimento",
+    "rate": 18
+   },
+   {
+    "id": "promotor",
+    "name": "Promoção de vendas",
+    "rate": 20
+   },
+   {
+    "id": "inventario",
+    "name": "Inventário",
+    "rate": 20,
+    "seal": "confianca"
+   },
+   {
+    "id": "precos",
+    "name": "Pesquisa de preços",
+    "rate": 18,
+    "seal": "pontual"
+   }
+  ]
+ },
+ "mudancas": []
+}

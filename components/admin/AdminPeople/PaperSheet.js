@@ -19,7 +19,8 @@ import styles from "./People.module.css";
 export function PaperView({ paper }) {
   const rows = useMemo(() => privateOf(paper).filter(([k]) => /CPF|CNPJ|Nome completo|Raz|assina|Nasc/.test(k)), [paper]), docs = useMemo(() => [[paper.doc, paper.name || paper.docNome]], [paper]);
   const old = useMemo(() => rows.concat([["Emissão", "00/00/2024"]]), [rows]), now = useMemo(() => rows.concat([["Emissão", "00/00/2026"]]), [rows]);
-  return paper.anterior ? <Pair doc={paper.doc} name={paper.name || paper.docNome} nome={paper.nome} rows={now} old={old} before={dayOf(paper.anterior.em).toLowerCase()} /> : <Viewer docs={docs} nome={paper.nome} rows={now} />;
+  const files = { [paper.doc]: paper.arquivo }; // só com a API
+  return paper.anterior ? <Pair files={files} item={paper} doc={paper.doc} name={paper.name || paper.docNome} nome={paper.nome} rows={now} old={old} before={dayOf(paper.anterior.em).toLowerCase()} /> : <Viewer files={files} item={paper} docs={docs} nome={paper.nome} rows={now} />;
 }
 export default function PaperSheet({ item, onClose }) {
   const [rows, setRows] = useState(null), [step, setStep] = useState(""), card = item.tipo === "carteira", [jobs, setJobs] = useState(card ? item.funcoes : []), shop = item.area === "empresa", who = shop ? "A empresa" : "A pessoa", back = () => setStep(""), returns = oldComesBack(item);

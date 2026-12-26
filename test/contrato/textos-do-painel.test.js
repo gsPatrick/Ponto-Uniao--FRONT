@@ -37,3 +37,17 @@ test("o exemplo de aviso no celular sai com o texto verdadeiro, com dados de exe
   assert.equal(n("autonomo", "presenca").body, "Operador de caixa, amanhã, 14h às 18h. Sem isso, o lugar é liberado. (Teste)"); assert.equal(n("empresa", "chegou").title, "Caio chegou"); assert.equal(say("autonomo", "evento"), null);
   for (const [a, l] of Object.entries(SAMPLES)) for (const k of l) assert(n(a, k).title && !/[{}]|undefined/.test(`${n(a, k).title} ${n(a, k).body}`));
 });
+test("cada ação da equipe tem a mesma frase nos dois lados, e os assuntos do Registro são os da API", async () => {
+  const { ACOES_DA_EQUIPE } = await import(new URL("config/acoes-da-equipe.js", API)), { didText } = await import("@/lib/admin/log"), { GROUPS, inGroup } = await import("@/lib/admin/registry");
+  for (const [acao, frase] of Object.entries(ACOES_DA_EQUIPE)) { assert.equal(didText(acao), frase, acao); assert(GROUPS.slice(1).some(([id]) => inGroup(acao, id)), acao); }
+  const fonte = (await import("node:fs")).readFileSync(new URL("features/equipe-painel/registro.service.js", API), "utf8"); for (const [id, , comecos] of GROUPS.slice(1)) for (const c of comecos.filter((x) => x !== "conteudos.")) assert(fonte.includes(`"${c}"`), `${id}: ${c}`);
+});
+// 26/12/2026: a tela aceitava textos maiores do que a API: a explicação de um documento (400 e 200), o motivo de recusa (300 e 200), o combinado da Comunidade (400 e 160), a razão social e o horário. O admin escrevia, e o salvar seria recusado.
+test("todo texto que cabe na tela de Sistema cabe na API", async () => {
+  const { campoDe } = await import(new URL("config/conteudo/campos.js", API)), { COURSE_LIMITS: C, TIP_LIMITS: D, COVER_LIMITS: S } = await import("@/lib/admin/content");
+  const TELA = { documentos: { "autonomo.0.nome": 60, "autonomo.0.ajuda": 120, "autonomo.0.texto": 400, "empresa.0.texto": 400 }, recusas: { "itens.0.nome": 60, "itens.0.texto": 300 }, comunidade: { aviso: 400, "combinado.0": 400, "assuntos.0.nome": 60, "motivos.0.nome": 60 },
+    contatos: { whatsappMensagem: 200, horario: 200, endereco: 200, "redes.0.url": 200 }, empresa: { razao: 200, endereco: 200, rodape: 200, papel: 200, nomeDaTaxa: 200 }, privacidade: { encarregado: 200 }, papeis: { "fatura.titulo": 60, "fatura.observacao": 300 },
+    legal: { "textos.termos.lead": 3000, "textos.termos.summary.0": 3000, "textos.termos.sections.0.body.0": 3000 }, duvidas: { "trabalhar.0.q": 160, "trabalhar.0.a": 600 }, cursos: { "0.name": C.name, "0.points.0": C.point, "0.minutes": C.minutes }, dicas: { "0.title": D.title, "0.text": D.text },
+    seguro: { "cobre.0": S.line, "naoCobre.0": S.line, "passos.0": S.line, passoEmpresa: S.line, aviso: S.line, nota: S.note, "dados.0.0": S.fact, "dados.0.1": S.value }, motivos: { "falta.0.nome": 60 }, opcoes: { "gastos.0.nome": 60 }, motivosDaEquipe: { "cadastro.0.nome": 60 } };
+  for (const [chave, campos] of Object.entries(TELA)) for (const [campo, max] of Object.entries(campos)) { const c = campoDe(chave, campo); assert(c, `${chave}.${campo}`); assert(c.max >= max, `${chave}.${campo}: a tela aceita ${max} e a API, ${c.max}`); }
+});

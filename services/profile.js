@@ -1,16 +1,18 @@
 /**
  * O que a pessoa conta sobre ela e pede para a nossa equipe: perfil, contato, agenda, avaliações, camiseta e dicas.
- * Os dados têm o formato da API; ligar a API muda só este arquivo.
+ * Os dados têm o formato da API: com ela, cada ação e cada campo seguem o que está em services/live/acoes/autonomo.js.
  *
  * notasContestadas: { id, motivo, texto, data, situacao: "analise" | "aceita" | "negada", resposta, role, date, stars, place }
  * camiseta: { tamanho, modo, estado, em, motivo }   mural.dicas: { id, texto, data, situacao, motivo }
  */
 import { addDays, today } from "@/lib/missions";
+import { LIVE } from "@/lib/api";
 import { PROOF_DAYS } from "@/lib/rules";
 import { needPart } from "@/services/parts";
 import { rulesNow } from "@/services/rules";
 import { addWorkdays } from "@/lib/workdays";
 import { DEMO_CODE } from "@/services/auth";
+import { link } from "@/services/live/ligar";
 import { keep } from "@/services/money";
 import { editData } from "@/services/missions";
 import { workerStore } from "@/services/settings";
@@ -23,36 +25,39 @@ export function saveProfile(patch) { keep(patch); }
 export function saveAgenda(bloqueados) { keep({ bloqueados }); }
 
 /** E-mail e celular pedem a senha e um código. O código do celular vai para o e-mail atual, enquanto não há SMS. */
-export function sendContactCode(id, value) {
+function sendContactCodeNow(id, value) {
   if (value === get()[id]) throw refuse("mesmo-contato", id === "email" ? "Este já é o seu e-mail." : "Este já é o seu celular.", 422);
 }
-export function confirmContact(id, value, code) {
+function confirmContactNow(id, value, code) {
   if (code !== DEMO_CODE) throw refuse("codigo-incorreto", "Código incorreto. Confira os números e tente de novo.", 400);
   keep({ [id]: value });
 }
+export const sendContactCode = link("sendContactCode", sendContactCodeNow);
+export const confirmContact = link("confirmContact", confirmContactNow);
 
-export function contestReview({ id, role, date, stars, place }, motivo, texto) { keep({ notasContestadas: [{ id, motivo, texto, data: today(), situacao: "analise", resposta: "", role, date, stars, place }, ...get().notasContestadas] }); }
-export function withdrawReview(id) { keep({ notasContestadas: get().notasContestadas.filter((c) => c.id !== id) }); }
+export const contestReview = link("contestReview", ({ id, role, date, stars, place }, motivo, texto) => keep({ notasContestadas: [{ id, motivo, texto, data: today(), situacao: "analise", resposta: "", role, date, stars, place }, ...get().notasContestadas] }));
+export const withdrawReview = link("withdrawReview", (id) => keep({ notasContestadas: get().notasContestadas.filter((c) => c.id !== id) }));
 
-export function orderShirt(tamanho, modo) { needPart(rulesNow().values.SHIRT); keep({ camiseta: { tamanho, modo, estado: "pedida", em: today() } }); }
-export function cancelShirt() { keep({ camiseta: null }); }
+export const orderShirt = link("orderShirt", (tamanho, modo) => { needPart(rulesNow().values.SHIRT); keep({ camiseta: { tamanho, modo, estado: "pedida", em: today() } }); });
+export const cancelShirt = link("cancelShirt", () => keep({ camiseta: null }));
 
 const mural = () => ({ reacoes: {}, dicas: [], ...get().mural });
-export function sendTip(texto) { needPart(rulesNow().values.COMMUNITY); const m = mural(); keep({ mural: { ...m, dicas: [{ id: `s${Date.now()}`, texto, data: today(), situacao: "analise" }, ...m.dicas] } }); }
-export function withdrawTip(id) { const m = mural(); keep({ mural: { ...m, dicas: m.dicas.filter((d) => d.id !== id) } }); }
+export const sendTip = link("sendTip", (texto) => { needPart(rulesNow().values.COMMUNITY); const m = mural(); keep({ mural: { ...m, dicas: [{ id: `s${Date.now()}`, texto, data: today(), situacao: "analise" }, ...m.dicas] } }); });
+export const withdrawTip = link("withdrawTip", (id) => { const m = mural(); keep({ mural: { ...m, dicas: m.dicas.filter((d) => d.id !== id) } }); });
 
 /**
  * arquivo fica fora do navegador: documento não se guarda aqui.
  * Trocar a carteira aceita volta para análise: o que ela liberava fecha para reserva nova. O curso feito continua valendo.
  * antes: { em, liberadas } da que estava aceita. Se a nova não servir por erro de envio, o painel devolve por aqui.
  */
-export function sendWorkCard({ funcoes: asked }) {
+function sendWorkCardNow({ funcoes: asked }) {
   const last = get().carteira, old = last?.liberadas || [], funcoes = [...new Set([...old, ...asked])];
   keep({ carteira: { situacao: "analise", funcoes, aceitas: [], motivo: "", enviada: today(), ate: addWorkdays(today(), PROOF_DAYS), liberadas: [], ...(old.length && { antes: { em: (last.voltou && last.antes?.em) || last.enviada, liberadas: old } }) } });
   if (old.length) editData((s) => ({ worker: { ...s.worker, trainings: s.worker.trainings.filter((id) => !old.includes(id)) } }));
 }
-/** Fez o curso de uma função que a carteira tinha liberado: passa a contar como curso. */
-export function courseDone(id) { const c = get().carteira; if (c?.liberadas.includes(id)) keep({ carteira: { ...c, liberadas: c.liberadas.filter((x) => x !== id) } }); }
+export const sendWorkCard = link("sendWorkCard", sendWorkCardNow);
+/** Fez o curso de uma função que a carteira tinha liberado: passa a contar como curso. Com a API, é ela que troca. */
+export function courseDone(id) { if (LIVE) return; const c = get().carteira; if (c?.liberadas.includes(id)) keep({ carteira: { ...c, liberadas: c.liberadas.filter((x) => x !== id) } }); }
 
 /* Situações de exemplo, para Simular. */
 /** "analise", "aceita", "recusada", "voltou" (recusada, e a de antes vale), "verificacao" (recusada, e a conta em verificação) ou "" para nunca enviada. */

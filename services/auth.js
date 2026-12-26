@@ -17,7 +17,18 @@ export const DEMO_MAIL = { two: "duas@exemplo.com", steps: "etapas@exemplo.com",
 /** Conta de admin da demonstração. Não aparece em nenhuma tela: a entrada é a mesma de todos, e quem não tem a conta não deve saber que ela existe. */
 export const DEMO_ADMIN = "admin@exemplo.com";
 const isAdmin = (email) => email?.trim().toLowerCase() === DEMO_ADMIN;
-const named = (me) => (me?.tipo === "equipe" ? { ...me, tipo: "admin" } : me);
+const AREAS = { autonomo: "autonomo", empresa: "empresa", equipe: "admin" };
+const lost = () => Object.assign(new Error("Não deu certo. Tente de novo."), { code: "resposta-invalida" });
+/** A resposta de quem entrou, com o nome que a tela usa. Resposta vazia ou área que a tela não conhece é falha: nunca "Você entrou". */
+export function named(me) {
+  if (me?.duasEtapas || me?.confirmarEmail) return me;
+  if (Array.isArray(me?.escolher)) { const escolher = me.escolher.filter((a) => a === "autonomo" || a === "empresa"); if (escolher.length) return { escolher }; }
+  if (!AREAS[me?.tipo]) throw lost();
+  return { ...me, tipo: AREAS[me.tipo] };
+}
+/** Falha de rede ou da API na conferência automática: a tela pergunta de novo sozinha. */
+const again = (e) => { if (!e.status || e.status >= 500) e.wait ??= 5000; throw e; };
+const texts = (o, ...keys) => Object.fromEntries(keys.map((k) => [k, typeof o?.[k] === "string" ? o[k] : ""]));
 
 /** Devolve quem entrou, { duasEtapas }, { confirmarEmail } ou { escolher: [áreas] }. Na demonstração, quase sempre nada. */
 export async function login({ email, password, app }) {
@@ -56,7 +67,7 @@ function limit(value) {
 }
 /** Chamado assim que o CPF fica completo. */
 export async function checkCpf(cpf) {
-  if (LIVE) return void (await api("POST", "/acesso/cpf", { cpf }));
+  if (LIVE) return void (await api("POST", "/acesso/cpf", { cpf }).catch(again));
   limit(cpf);
   await wait(600);
   if (cpf === DEMO_TAKEN) throw new Error(CPF_TAKEN);
@@ -64,7 +75,10 @@ export async function checkCpf(cpf) {
 }
 /** Diz se o CNPJ está livre e devolve os dados públicos da empresa; null se a consulta estiver fora do ar. */
 export async function checkCnpj(cnpj) {
-  if (LIVE) return api("POST", "/acesso/cnpj", { cnpj }).catch((e) => { if (e.status === 502) return null; throw e; });
+  if (LIVE) {
+    const r = await api("POST", "/acesso/cnpj", { cnpj }).catch((e) => { if (e.status >= 500 || e.code === "resposta-invalida") return null; return again(e); }); // sem a consulta, a pessoa escreve o nome
+    return r?.razao ? { ...r, ...texts(r, "razao", "fantasia", "atividade"), endereco: texts(r.endereco, "cep", "rua", "numero", "complemento", "bairro", "cidade", "uf") } : null;
+  }
   limit(cnpj);
   if (cnpj === DEMO_TAKEN_CNPJ) { await wait(600); throw new Error(CNPJ_TAKEN); }
   let res;
@@ -92,7 +106,9 @@ export async function verifyCode({ email, code, reason, app }) {
   if (LIVE) {
     const r = await api("POST", "/acesso/codigo/conferir", { email, uso: USE[reason] || "cadastro", code, ...(app && { tipo: areaOnApi(app) }) });
     permit = r.permissao || "";
-    return named(r);
+    if (USE[reason] !== "senha") return named(r);
+    if (!permit) throw lost(); // sem o passe, a senha nova não seria aceita
+    return r;
   }
   await wait(800);
   if (code === DEMO_OLD) throw refuse("codigo-venceu", 410, "Este código não vale mais. Peça outro.");

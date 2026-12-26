@@ -13,6 +13,7 @@ import { closingOf } from "@/lib/closing";
 import { actor, ownMissions, prepaid } from "@/lib/company";
 import { addDays, parse, today } from "@/lib/missions";
 import { earned } from "@/lib/worker";
+import { link } from "@/services/live/ligar";
 import { editCompany, getSnapshot, payBill as settleBill, topUp } from "@/services/missions";
 import { companyStore } from "@/services/settings";
 import { rulesNow } from "@/services/rules";
@@ -37,7 +38,7 @@ function charge(way, valor, name, due, extra) {
 }
 
 /** O código para pagar a fatura. Abrir de novo devolve o mesmo, enquanto ele vale. */
-export async function chargeBill(id, way, { due, name }) {
+async function chargeBillNow(id, way, { due, name }) {
   const f = billOf(id);
   if (f.status === "Paga") throw refuse("ja-paga", "Esta fatura já foi paga.");
   if (isWaiting(f.cobranca)) throw refuse("pagamento-informado", `${f.cobranca.informadaPor} informou que já pagou esta fatura. Espere o banco confirmar.`);
@@ -47,12 +48,12 @@ export async function chargeBill(id, way, { due, name }) {
   return made;
 }
 /** Demonstração: o banco avisa que o pagamento caiu. */
-export async function payBill(id, way) {
+async function payBillNow(id, way) {
   if (billOf(id).status === "Paga") throw refuse("ja-paga", "Esta fatura já foi paga.");
   settleBill(id, WAYS[way]);
 }
 /** "Já paguei o boleto": não dá baixa, só avisa os outros gestores. on false desfaz. */
-export async function informPaid(made, on) {
+async function informPaidNow(made, on) {
   const change = on ? { informadaEm: now(), informadaPor: me() } : { informadaEm: null, informadaPor: "" };
   if (billOf(made.bill).status === "Paga") throw refuse("ja-paga", "Este pagamento já foi confirmado.");
   editBill(made.bill, (f) => ({ cobranca: { ...f.cobranca, ...change } }));
@@ -74,7 +75,7 @@ const newTopUp = (unit, value, extra) => {
   return { ...charge("pix", value, "", "", { unit }), id: `r${Date.now()}`, codigo: "", venceEm: new Date(Date.now() + days * 24 * HOUR).toISOString(), motivo: "", recebido: null, conferidaEm: null, comprovante: null, pix: payTo, minimo: min, ruleVersion: version, ...extra };
 };
 /** Pedir de novo o mesmo valor para a mesma unidade continua o pedido que está em aberto. */
-export async function chargeTopUp(unit, value) {
+async function chargeTopUpNow(unit, value) {
   if (companyStore.get().conta === "desativada") throw off();
   if (companyStore.get().encerramentoPedidoEm) throw refuse("empresa-encerrando", "A empresa está sendo encerrada, então não dá para pôr saldo.", 422);
   const { min, max } = topUpRule(rulesNow().values);
@@ -86,16 +87,16 @@ export async function chargeTopUp(unit, value) {
   return made;
 }
 /** "Já paguei". Vale também depois do prazo, ou de uma recusa. on false desfaz. */
-export async function informTopUp(id, on) {
+async function informTopUpNow(id, on) {
   openTopUp(id);
   editTopUp(id, on ? { situacao: "aberta", motivo: "", informadaEm: now(), informadaPor: me() } : { informadaEm: null, informadaPor: "" });
 }
-export async function cancelTopUp(id) {
+async function cancelTopUpNow(id) {
   if (isChecking(openTopUp(id))) throw refuse("em-conferencia", "Você disse que já pagou esta recarga. Espere a conferência.");
   editTopUp(id, { situacao: "cancelada" });
 }
 /** O arquivo fica com a nossa equipe; a demonstração guarda só o nome e o tamanho. */
-export async function attachProof(id, { name, size }) { openTopUp(id); editTopUp(id, { comprovante: { name, size } }); }
+async function attachProofNow(id, { name, size }) { openTopUp(id); editTopUp(id, { comprovante: { name, size } }); }
 
 /* O lado da equipe. O painel usa estas mesmas funções. */
 export async function confirmTopUp(id, received) {
@@ -113,12 +114,12 @@ export async function addBalance(unit, value, motivo) {
 }
 
 /** A empresa aponta uma cobrança errada. */
-export async function contest({ bill, item, motivo, texto }) {
+async function contestNow({ bill, item, motivo, texto }) {
   const { contestadas } = companyStore.get();
   if (contestadas.some((c) => c.item.id === item.id)) throw refuse("ja-contestada", "Esta missão já foi contestada.");
   companyStore.save({ contestadas: [{ id: `d${Date.now()}`, bill, item, motivo, texto, data: today(), situacao: "analise", resposta: "", credito: null }, ...contestadas] });
 }
-export async function withdrawContest(id) {
+async function withdrawContestNow(id) {
   const { contestadas } = companyStore.get();
   const found = contestadas.find((c) => c.id === id);
   if (found && (found.situacao || "analise") !== "analise") throw refuse("ja-respondida", "A equipe já respondeu esta contestação.", 422);
@@ -160,7 +161,7 @@ function closeLastBill() {
   editCompany((c) => ({ invoices: [{ id: `f0-${Date.now()}`, month: 0, missions: items.length, hours: sum("hours"), total: sum("pay"), items, status: "Em aberto", fechadaEm: today() }, ...c.invoices] }));
 }
 /** Pedir para encerrar a empresa. Devolve { situacao, pendencias, devolver, pagar }; sem nada a acertar, encerra na hora. */
-export async function requestClose() {
+async function requestCloseNow() {
   const look = () => closingOf(getSnapshot(), companyStore.get());
   if (companyStore.get().encerramentoPedidoEm) throw refuse("ja-pedido", "O encerramento já foi pedido.");
   const { podePedir, impede } = look();
@@ -172,13 +173,13 @@ export async function requestClose() {
   const left = look();
   return left.pendencias.length ? left : { ...left, situacao: "encerrada" };
 }
-export async function giveUpClose() {
+async function giveUpCloseNow() {
   if (!companyStore.get().encerramentoPedidoEm) throw refuse("sem-pedido", "O encerramento não foi pedido.", 422);
   companyStore.save({ encerramentoPedidoEm: "" });
 }
 
 /** Demonstração: o suporte devolve o saldo e os créditos. Sem mais nada a acertar, a empresa fica encerrada. */
-export async function finishClose() {
+async function finishCloseNow() {
   for (const [unit, value] of Object.entries(getSnapshot().company.wallet || {})) if (value > 0) await topUp(unit, -value, "Saldo devolvido", "", "devolucao");
   companyStore.save({ contestadas: companyStore.get().contestadas.map((c) => (c.credito ? { ...c, usado: true } : c)) });
   const left = closingOf(getSnapshot(), companyStore.get());
@@ -231,3 +232,17 @@ export function demoLate(on) {
   const f = firstOpen();
   if (f) editBill(f.id, () => ({ vencimento: on ? addDays(today(), -(INFORMED_DAYS + 1)) : undefined }));
 }
+
+/* Com a API ligada, cada uma vai para o endereço dela: services/live/acoes/empresa.js. */
+export const chargeBill = link("chargeBill", chargeBillNow);
+export const payBill = link("payBill", payBillNow);
+export const informPaid = link("informPaid", informPaidNow);
+export const chargeTopUp = link("chargeTopUp", chargeTopUpNow);
+export const informTopUp = link("informTopUp", informTopUpNow);
+export const cancelTopUp = link("cancelTopUp", cancelTopUpNow);
+export const attachProof = link("attachProof", attachProofNow);
+export const contest = link("contest", contestNow);
+export const withdrawContest = link("withdrawContest", withdrawContestNow);
+export const requestClose = link("requestClose", requestCloseNow);
+export const giveUpClose = link("giveUpClose", giveUpCloseNow);
+export const finishClose = link("finishClose", finishCloseNow);

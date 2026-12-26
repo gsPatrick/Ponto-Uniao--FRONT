@@ -59,6 +59,7 @@
   .bar { padding: 14px; } .bar > div { flex: 1 1 100%; } .bar button { flex: 1 1 8rem; }
 }
 @media (max-width: 380px) { .items li { gap: 8px; } .order button { width: 34px; } .week { gap: 4px; } .week button { font-size: 0.8125rem; } }
+@media (max-width: 340px) { .order { flex-direction: column; } .order button { height: 32px; } } /* lado a lado, "Atendimento" partia ao meio */
 .card { padding: clamp(18px, 2vw, 30px) clamp(18px, 2.2vw, 34px); border-radius: 28px; background: var(--surface); }
 .name { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.01em; }
 .say { max-width: 60ch; margin-top: 4px; color: var(--ink-soft); line-height: 1.45; }

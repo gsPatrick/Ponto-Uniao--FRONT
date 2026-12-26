@@ -24,9 +24,14 @@ test("prazo: próximo dia útil às 22h, pulando fim de semana e feriado", () =>
 });
 test("dia do repasse: sempre depois de hoje, de 1 a 7 dias", () => {
   for (let dia = 0; dia < 7; dia++) for (let n = 1; n <= 31; n++) {
-    const hoje = `2026-12-${String(n).padStart(2, "0")}`, r = payoutOf(hoje, dia), falta = (Date.parse(r) - Date.parse(hoje)) / 864e5;
+    const hoje = `2026-12-${String(n).padStart(2, "0")}`, r = payoutOf(hoje, dia, "manter"), falta = (Date.parse(r) - Date.parse(hoje)) / 864e5;
     assert.equal(new Date(`${r}T00:00:00Z`).getUTCDay(), dia); assert(falta >= 1 && falta <= 7);
   }
+});
+test("dia do repasse em feriado: Natal e Ano-Novo caem na sexta, e o Pix muda de dia como na API", () => {
+  assert.deepEqual(["2026-12-24", "2026-12-26"].map((d) => payoutOf(d, 5, "depois")), ["2026-12-28", "2027-01-04"]);
+  assert.deepEqual(["2026-12-22", "2026-12-24", "2026-12-26"].map((d) => payoutOf(d, 5, "antes")), ["2026-12-24", "2026-12-31", "2026-12-31"]);
+  assert.equal(payoutOf("2026-12-14", 6), "2026-12-19");
 });
 test("semanas do gráfico: vazia entra no buraco, e nenhum Pix some", () => {
   const pix = (date) => ({ date, items: [], total: 1 }), dias = (l) => l.map((w) => w.date + (w.empty ? " vazia" : ""));

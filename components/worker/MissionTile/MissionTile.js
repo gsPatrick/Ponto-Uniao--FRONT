@@ -6,7 +6,7 @@ import { brl } from "@/lib/themes";
 import styles from "./MissionTile.module.css";
 
 /** Missão na lista. place e children trocam o endereço e a última linha (a empresa mostra a unidade e os lugares). note é um aviso curto; status aparece nas que são da pessoa; value, quando o valor final difere do combinado. */
-export default function MissionTile({ mission: m, note, status, active, saved, value, place, children, onOpen, onSave }) {
+export default function MissionTile({ mission: m, me, note, status, active, saved, value, place, children, onOpen, onSave }) {
   const { name } = role(m.role);
   const extras = !children && extrasText(m);
   const where = place ?? [m.place, m.unit].filter(Boolean).join(", ");
@@ -17,7 +17,7 @@ export default function MissionTile({ mission: m, note, status, active, saved, v
         <span className={styles.text}>
           <strong>{name}</strong>
           <span title={where}>{where}</span>
-          <span><Icon name="clock" size={16} /><span>{dayShort(m.date)}, {fullTime(m)}</span></span>
+          <span><Icon name="clock" size={16} /><span>{dayShort(m.date)}, {fullTime(m, me)}</span></span>
           {children || (m.km != null && <span><Icon name="pin" size={16} />{km(m.km)}</span>)}
           {extras && <span><Icon name="gift" size={16} /><span>{extras}</span></span>}
         </span>

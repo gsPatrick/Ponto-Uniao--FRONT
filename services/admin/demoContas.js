@@ -1,11 +1,13 @@
 /** Quem são as pessoas e as empresas de exemplo do admin. Pix, filas e fichas usam os mesmos ids: p<n> é uma pessoa, e<n> é uma empresa. Com a API, este arquivo sai. */
 import { face } from "@/lib/faces";
-import { addDays, today } from "@/lib/missions";
+import { LIVE } from "@/lib/api";
+import { addDays, known, role, today } from "@/lib/missions";
 import { personName, shopName } from "@/services/admin/demo";
 
 const DAY = 864e5;
 export const JOBS = [["caixa", "Operador de caixa"], ["reposicao", "Reposição"], ["limpeza", "Limpeza"], ["acougue", "Açougue"], ["padaria", "Padaria"], ["estoque", "Estoque"]];
-export const jobName = (id) => JOBS.find(([x]) => x === id)?.[1] || id;
+/** Com a API, o nome é o do painel. */
+export const jobName = (id) => (LIVE && known(id) ? role(id).name : JOBS.find(([x]) => x === id)?.[1] || id);
 const CITY = ["São Paulo, SP", "Osasco, SP", "Guarulhos, SP", "Santo André, SP"], ROAD = ["Rua das Flores", "Rua do Comércio", "Avenida Central", "Rua da Escola"], AREA = ["Mercado", "Padaria", "Hortifrúti", "Atacado", "Mercearia", "Empório"];
 const plain = (t) => t.toLowerCase().normalize("NFD").replace(/[^a-z]/g, ""), at = (s, days) => new Date(s.em - days * DAY).toISOString();
 export const numberOf = (id) => Number(String(id).slice(1));

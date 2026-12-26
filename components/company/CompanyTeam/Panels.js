@@ -8,6 +8,7 @@ import TextField from "@/components/molecules/TextField/TextField";
 import { reasonName } from "@/components/worker/WorkerIssue/IssueSheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { late, priced, walletOf } from "@/lib/company";
 import { agreed, cutShort, endOf, hoursUntil, nowAt, pay, ruleOf, spanText, workedHours } from "@/lib/missions";
 import { dayOptions, readReport, withDay } from "@/lib/relato";
@@ -93,9 +94,9 @@ export function Offered({ m, p }) {
   return (
     <div className={styles.pair}>
       <p role="status"><strong>Esperando a resposta de {first(p)}.</strong> Pode aceitar ou pedir revisão.</p>
-      <p className={styles.soft}>Demonstração: responder por {first(p)}.</p>
+      {!LIVE && <p className={styles.soft}>Demonstração: responder por {first(p)}.</p>}
       {task.trouble}
-      <div className={styles.demo}><Button full variant="quiet" status={task.on("sim")} onClick={() => task.go("sim", `${first(p)} aceitou. ${goes(m)}`, "acceptOffer", acceptOffer, m.id, p.id)}>Aceitar</Button><Button full variant="quiet" status={task.on("nao")} onClick={() => task.go("nao", "O caso foi para revisão.", "askReview", askReview, m.id, p.id)}>Pedir revisão</Button></div>
+      {!LIVE && <div className={styles.demo}><Button full variant="quiet" status={task.on("sim")} onClick={() => task.go("sim", `${first(p)} aceitou. ${goes(m)}`, "acceptOffer", acceptOffer, m.id, p.id)}>Aceitar</Button><Button full variant="quiet" status={task.on("nao")} onClick={() => task.go("nao", "O caso foi para revisão.", "askReview", askReview, m.id, p.id)}>Pedir revisão</Button></div>}
     </div>
   );
 }
@@ -192,7 +193,7 @@ function Extra({ m, p }) {
     <div className={styles.pair}>
       <p role="status"><strong>Você pediu mais {spanText(extra.hours)}.</strong> Esperando a resposta de {who}.</p>
       {task.trouble}
-      {p.id !== ME && <><p className={styles.soft}>Demonstração: responder por {who}.</p>
+      {!LIVE && p.id !== ME && <><p className={styles.soft}>Demonstração: responder por {who}.</p>
         <div className={styles.demo}><Button full variant="quiet" onClick={() => task.go("sim", "", "answerExtra", answerExtra, m.id, true, p.id)}>Aceitar</Button><Button full variant="quiet" onClick={() => answerExtra(m.id, false, p.id)}>Recusar</Button></div></>}
     </div>
   );

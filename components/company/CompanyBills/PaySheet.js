@@ -8,6 +8,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import SlideToReserve from "@/components/molecules/SlideToReserve/SlideToReserve";
 import useAction from "@/hooks/useAction";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { dayOf, deadline, fit } from "@/lib/bills";
 import { FREE, freesNow } from "@/lib/blocked";
 import { actor } from "@/lib/company";
@@ -76,8 +77,8 @@ export default function PaySheet({ bill: b, settings, onReceipt, onClose }) {
         {(held || charge || paid) && <div className={styles.foot}>
           <Problem problem={problem} onRefresh={close} />
           {!held && charge?.metodo === "boleto" && <Button full variant="quiet" status={status} onClick={() => inform(charge, true)}>Já paguei este boleto</Button>}
-          <SlideToReserve key={held ? "banco" : "pagar"} net label={held ? "Simular a confirmação" : "Simular pagamento"} doneLabel="Paga" onComplete={() => pay(held ? held.metodo : way)} />
-          <p>Demonstração: arraste para ver a fatura paga. Nada é cobrado.</p>
+          {!LIVE && <SlideToReserve key={held ? "banco" : "pagar"} net label={held ? "Simular a confirmação" : "Simular pagamento"} doneLabel="Paga" onComplete={() => pay(held ? held.metodo : way)} />}
+          {!LIVE && <p>Demonstração: arraste para ver a fatura paga. Nada é cobrado.</p>}
         </div>}
       </>
     )}</Sheet>

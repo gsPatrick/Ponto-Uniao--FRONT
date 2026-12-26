@@ -1,17 +1,21 @@
 /**
- * Configurações da pessoa. Ficam neste aparelho até a API existir; depois,
- * só este arquivo muda. Todas as telas leem o mesmo lugar.
+ * Configurações da pessoa, lidas por todas as telas no mesmo lugar. Na demonstração, ficam neste aparelho.
+ * Com a API, vêm da base da área, e cada campo salvo vai para o endereço dele: services/live/ajustes.js.
  */
+import { LIVE } from "@/lib/api";
 import { VERSAO } from "@/lib/regras-texto/textos/meta"; // a conta de exemplo já aceitou o texto de agora
+import { restoreLive, saveLive } from "@/services/live/ajustes";
+import { nameNow, onBase, settingsNow } from "@/services/live/base";
+import { fit } from "@/services/live/vazio";
 import { onConfig } from "@/services/config";
 import { onRules } from "@/services/rules";
 
 const KEY = "ajustes";
-/** Pessoa de exemplo, até o login ser real. */
-export const PERSON = "Marina Alves";
+/** Pessoa de exemplo. As telas mostram este nome quando a pessoa não escolheu um apelido. */
+export let PERSON = LIVE ? "" : "Marina Alves"; // com a API, o nome de quem entrou, posto por makeLive
 export const DEFAULTS = {
   // Dados pessoais
-  apelido: "", telefone: "(11) 90000-0000", email: "marina@exemplo.com", endereco: "Rua Exemplo, 100, Centro", cep: "", // sem o CEP, as missões ficam sem distância
+  apelido: "", telefone: "(11) 90000-0000", email: "marina@exemplo.com", endereco: "Rua Exemplo, 100, Centro", enderecoPartes: {}, cep: "", // sem o CEP, as missões ficam sem distância
   contatoNome: "", contatoTelefone: "",
   // foto é o recorte pronto; fotoBase { src, w, h } e fotoCorte permitem ajustar depois.
   foto: "", fotoBase: null, fotoCorte: null,
@@ -46,7 +50,7 @@ export const DEFAULTS = {
 /** Proteção da conta: "Restaurar" não desliga as duas etapas nem traz de volta um aparelho que saiu. */
 const SAFE = ["duasEtapas", "biometria", "outroAparelho"];
 /** Dados da pessoa: "Restaurar" não mexe neles. */
-const MINE = [...SAFE, "verificacao", "apelido", "telefone", "email", "endereco", "cep", "pixTipo", "contatoNome", "contatoTelefone", "foto", "fotoBase", "fotoCorte", "pix", "meta", "lidos", "salvas", "gastos", "reserva", "contestados", "bio", "experiencias", "transporte", "bloqueados", "notasContestadas", "documentos", "trocados", "recusados", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "aviseMe", "lojasBloqueadas", "lojasEscondidas", "camiseta", "carteira", "turmas", "turmasCaso", "mural", "vida"];
+const MINE = [...SAFE, "verificacao", "apelido", "telefone", "email", "endereco", "enderecoPartes", "cep", "pixTipo", "contatoNome", "contatoTelefone", "foto", "fotoBase", "fotoCorte", "pix", "meta", "lidos", "salvas", "gastos", "reserva", "contestados", "bio", "experiencias", "transporte", "bloqueados", "notasContestadas", "documentos", "trocados", "recusados", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "aviseMe", "lojasBloqueadas", "lojasEscondidas", "camiseta", "carteira", "turmas", "turmasCaso", "mural", "vida"];
 
 /** Empresa de exemplo. O CNPJ é o modelo oficial do formato com letras; não é de ninguém. */
 const COMPANY = {
@@ -129,9 +133,26 @@ function makeStore(key, defaults, mine) {
     },
   };
 }
-export const workerStore = makeStore(KEY, DEFAULTS, MINE);
-export const companyStore = makeStore("ajustes.empresa", COMPANY, COMPANY_DATA);
-export const adminStore = makeStore("ajustes.admin", ADMIN, ADMIN_DATA);
+/** O exemplo sem a pessoa do exemplo: enquanto a base não chega, ninguém vê o nome, o e-mail nem a chave de outra pessoa. */
+const SAMPLE = ["telefone", "email", "endereco", "pix", "nome", "razao", "cnpj", "emailFatura", "quem"];
+const LISTS = ["unidades", "gestores", "turmas"]; // turmas nulas seriam as de exemplo
+const blank = (defaults) => Object.fromEntries(Object.entries(defaults).map(([k, v]) => [k, SAMPLE.includes(k) ? "" : LISTS.includes(k) ? [] : v]));
+function makeLive(area, sample) {
+  const defaults = blank(sample);
+  let seen, state = defaults;
+  const get = () => { const now = settingsNow(area); if (now !== seen) { seen = now; PERSON = nameNow(area) || PERSON; state = now ? { ...defaults, ...fit(defaults, now) } : defaults; } return state; };
+  const save = (patch) => saveLive(area, patch, get());
+  return {
+    defaults, get, save, set: (id, value) => save({ [id]: value }),
+    subscribe: (fn) => onBase(fn, area),
+    restore: () => restoreLive(area),
+    clear() { import("@/services/attachments").then((m) => m.sweepAttachments(0)).catch(() => {}); },
+  };
+}
+const store = (area, key, defaults, mine) => (LIVE ? makeLive(area, defaults) : makeStore(key, defaults, mine));
+export const workerStore = store("autonomo", KEY, DEFAULTS, MINE);
+export const companyStore = store("empresa", "ajustes.empresa", COMPANY, COMPANY_DATA);
+export const adminStore = store("admin", "ajustes.admin", ADMIN, ADMIN_DATA);
 export const storeOf = (area) => ({ empresa: companyStore, admin: adminStore })[area] || workerStore;
 
 // Atalhos das telas do autônomo.

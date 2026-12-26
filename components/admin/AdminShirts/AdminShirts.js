@@ -11,7 +11,7 @@ import useFilters from "@/hooks/useFilters";
 import { waitOf } from "@/lib/admin/queues";
 import { SHIRT_TABS, nextStep, shirtText, stateText } from "@/lib/admin/requests";
 import { plural } from "@/lib/company";
-import { iso, shortDate } from "@/lib/missions";
+import { iso, sentence, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { has } from "@/lib/search";
 import { act } from "@/services/act";
@@ -32,7 +32,7 @@ function ShirtSheet({ shirt: c, onClose }) {
         <Person name={c.nome} foto={c.foto} text={stateText(c)} />
         {refusing ? <Decide reasons={NO} action="Recusar pedido" done="Pedido recusado." onBack={() => setRefusing(false)} onDone={close} onRun={({ text }) => act("refuseShirt", refuseShirt, c.id, text)} after={["A pessoa recebe um aviso e lê o motivo.", "Ela pode fazer outro pedido.", "Este pedido não volta."]} /> : (
           <>
-            {c.motivo && <Alert title="Pedido recusado"><p>{c.motivo}.</p></Alert>}
+            {c.motivo && <Alert title="Pedido recusado"><p>{sentence(c.motivo)}</p></Alert>}
             <Facts rows={[["Tamanho", c.tamanho], ["Como recebe", c.modo === "entrega" ? "Em casa" : "Vai retirar"], ["Endereço", c.endereco], ["Pedido em", dayOf(c.desde)]]} />
             <Problem problem={problem} onRetry={() => move(close)} />
             {step && <Foot>

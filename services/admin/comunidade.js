@@ -4,8 +4,9 @@ import { personName, sample } from "@/services/admin/demo";
 import { postPhoto } from "@/services/admin/pictures";
 import { apply, fail, live, record, waitingOf } from "@/services/admin/store";
 import { configNow } from "@/services/config";
+import { link, linkRead } from "@/services/live/ligar";
 
-const HOUR = 3600000, NAME = "comunidade", PAST = { novo: 0, poucos: 1, comum: 3, muitos: 40 };
+const NONE = [], HOUR = 3600000, NAME = "comunidade", PAST = { novo: 0, poucos: 1, comum: 3, muitos: 40 };
 const TEXTS = ["Fui na loja da avenida ontem e o encarregado de lá não respeita ninguém. Fica de olho quem for.", "Cheguei quinze minutos antes e deu tempo de tomar água e achar o vestiário com calma. Recomendo.", "Vendo uniforme quase novo, tamanho M. Quem quiser, me chama.", "Vocês separam quanto do Pix da semana? Queria uma ideia para guardar uma parte.", "Hoje a prateleira ficou assim. Deu orgulho."];
 const LONG = "Hoje aprendi que organizar a bancada antes de começar poupa metade do tempo, e que perguntar cedo evita refazer depois. ";
 /** denunciada, à espera, contestada e perfil denunciado, nesta ordem. Cada item traz só um motivo para estar aqui. */
@@ -33,9 +34,9 @@ export const comunidadeNow = live((s) => {
   };
 });
 /** O que o Início, o menu, a agenda e o sino contam. */
-export const queues = () => waitingOf(comunidadeNow());
-export const postsNow = live(() => comunidadeNow().comunidade);
-export const tipsNow = live(() => comunidadeNow().dicas);
+export const queues = () => waitingOf({ comunidade: postsNow(), dicas: tipsNow() });
+export const postsNow = linkRead("postsNow", live(() => comunidadeNow().comunidade), () => NONE);
+export const tipsNow = linkRead("tipsNow", live(() => comunidadeNow().dicas), () => NONE);
 
 export const isOut = (x) => x.situacao === "retirada" || x.situacao === "parado";
 const limitedOf = (p) => ({ novo: true, tipo: "perfil", nome: p.nome, conta: p.conta, rosto: p.rosto, desde: new Date().toISOString(), pai: "", texto: "", assunto: "", foto: "", denuncias: [], contestacao: null, de: p.de });
@@ -43,7 +44,7 @@ const limitedOf = (p) => ({ novo: true, tipo: "perfil", nome: p.nome, conta: p.c
  * decisao: "publicar" aprova, mantém ou devolve; "retirar" tira do ar; "limitar" tira e deixa a pessoa só lendo.
  * No perfil: "liberar" ou "parar". Sair do ar e parar pedem motivo, que a pessoa lê. Vai em POST /comunidade/itens e /comunidade/perfis.
  */
-export function decidePost(id, decisao, motivo = "") {
+export const decidePost = link("decidePost", (id, decisao, motivo = "") => {
   const p = postsNow().find((x) => x.id === id) || fail("nao-existe", "Não encontramos esta publicação.", 404), why = motivo.trim(), profile = p.tipo === "perfil", out = ["retirar", "limitar", "parar"].includes(decisao), waits = !p.feito;
   if (out && isOut(p) && !p.contestacao) fail("ja-decidido", "Isto já saiu da Comunidade.", 409);
   if (!out && !waits && !isOut(p)) fail("ja-decidido", "Outra pessoa já decidiu.", 409);
@@ -54,11 +55,11 @@ export function decidePost(id, decisao, motivo = "") {
   if (decisao !== "limitar") return;
   const mine = postsNow().find((x) => x.tipo === "perfil" && x.conta === p.conta);
   record(NAME, "comunidade.perfil-parar", [{ ...base, id: mine?.id || p.de.perfil, patch: { ...(!mine && limitedOf(p)), ...closed, situacao: "parado", motivo: why, feito: "parar" }, detalhe }]);
-}
+});
 /** Publicar escolhe o assunto do mural; recusar pede motivo. A publicada ainda pode sair. */
-export function decideTip(id, decisao, { assunto = "", motivo = "" } = {}) {
+export const decideTip = link("decideTip", (id, decisao, { assunto = "", motivo = "" } = {}) => {
   const d = tipsNow().find((x) => x.id === id) || fail("nao-existe", "Não encontramos esta dica.", 404), situacao = decisao === "publicar" ? "publicada" : "recusada";
   if (d.situacao === situacao) fail("ja-decidido", "Esta dica já está assim.", 409);
   if (situacao === "recusada" && motivo.trim().length < 5) fail("dado-invalido", "Escolha o motivo.", 400);
   record(NAME, `dica.${decisao}`, [{ id, nome: d.nome, alvo: d.conta, patch: { situacao, feito: decisao, motivo: situacao === "recusada" ? motivo.trim() : "", ...(assunto && { assunto }), mudouEm: new Date().toISOString() }, detalhe: motivo ? { motivo: motivo.trim() } : {} }]);
-}
+});

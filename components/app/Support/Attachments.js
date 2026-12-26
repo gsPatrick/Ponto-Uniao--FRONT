@@ -6,6 +6,8 @@ import Icon from "@/components/atoms/Icon/Icon";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import DocumentViewer from "@/components/organisms/DocumentViewer/DocumentViewer";
 import { saveBlob } from "@/components/organisms/DocumentViewer/save";
+import useSaver from "@/hooks/useSaver";
+import { LIVE } from "@/lib/api";
 import { fileSize } from "@/lib/file";
 import { openAttachment } from "@/services/attachments";
 import styles from "./Attach.module.css";
@@ -34,7 +36,7 @@ function Viewer({ item, details, onClose }) {
   if (file === undefined) return null;
   return (
     <Sheet title={item.nome} wide={!!file && !plain} onClose={onClose}>
-      {!file ? <p>Este arquivo não está mais neste aparelho. Na demonstração, ele some quando os dados do navegador são apagados.</p>
+      {!file ? <p>{LIVE ? "Não deu para abrir este arquivo. Feche e tente de novo." : "Este arquivo não está mais neste aparelho. Na demonstração, ele some quando os dados do navegador são apagados."}</p>
         : plain ? <div className={styles.plain}><Icon name="doc" size={40} /><p>Este aparelho abre PDF fora do aplicativo.</p><Button full onClick={() => saveBlob(file, file.name)}>Baixar e abrir</Button></div>
           : <DocumentViewer file={file} name={item.id} status="Anexo da conversa" details={facts} />}
     </Sheet>
@@ -42,9 +44,9 @@ function Viewer({ item, details, onClose }) {
 }
 /** details: linhas extras ao lado do arquivo aberto, como [["Enviado por", "Marina"]]. */
 export default function Attachments({ items, details = [] }) {
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(null), saver = useSaver(); // economizando internet, a foto vira o nome do arquivo e só baixa no toque
   if (!items?.length) return null;
-  const photos = items.filter((x) => x.tipo === "imagem"), others = items.filter((x) => x.tipo !== "imagem");
+  const photos = items.filter((x) => x.tipo === "imagem" && !saver), others = items.filter((x) => !photos.includes(x));
   return (
     <div className={styles.sent}>
       {photos.length > 0 && <div className={`${styles.photos} ${photos.length > 1 ? styles.many : ""}`}>{photos.map((x) => <Photo key={x.id} item={x} onOpen={() => setOpen(x)} />)}</div>}

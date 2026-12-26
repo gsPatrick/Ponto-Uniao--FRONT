@@ -4,6 +4,7 @@ import Link from "next/link";
 import Avatar from "@/components/atoms/Avatar/Avatar";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Paged from "@/components/molecules/Paged/Paged";
+import { openIn } from "@/lib/admin/missions";
 import { queuesOf } from "@/lib/admin/queues";
 import { spanText, time } from "@/lib/missions";
 import { brl } from "@/lib/themes";
@@ -17,7 +18,7 @@ const Calm = ({ children }) => <div className={styles.calm}><BrandMark state="em
 const wait = (m) => Math.max(0, ...m.semCheckin.map((p) => p.minutos));
 /** Quem não fez check-in vem primeiro, depois lugar vazio de missão que não terminou: ainda dá tempo de chamar alguém. */
 export function Today({ missoes, hoje, className }) {
-  const open = (m) => (m.state === "encerrada" ? 0 : m.seats - m.reservadas), list = [...missoes].sort((a, b) => wait(b) - wait(a) || (open(b) > 0) - (open(a) > 0) || (a.state === "encerrada") - (b.state === "encerrada") || a.start - b.start), risk = missoes.filter((m) => open(m) > 0).length, gone = hoje.semCheckin.pessoas;
+  const open = (m) => (m.state === "encerrada" ? 0 : m.seats - m.reservadas), list = [...missoes].sort((a, b) => wait(b) - wait(a) || (open(b) > 0) - (open(a) > 0) || (a.state === "encerrada") - (b.state === "encerrada") || a.start - b.start), risk = missoes.filter((m) => openIn(m) > 0).length, gone = hoje.semCheckin.pessoas;
   return (
     <section className={className}>
       <div className={styles.head}><h2>Missões de hoje</h2><p>{missoes.length ? `${num(hoje.missoes)} no dia, ${num(hoje.acontecendo)} agora${gone ? `, ${num(gone)} sem check-in` : ""}${risk ? `, ${num(risk)} com lugar vazio` : ""}` : ""}</p></div>

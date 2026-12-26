@@ -11,6 +11,7 @@ import useFreeScreen from "@/hooks/useFreeScreen";
 import useSettings from "@/hooks/useSettings";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { legalFor } from "@/lib/legal/meta";
 import { today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -62,7 +63,7 @@ function Asking({ area, who = "", onLeave }) {
             <h3>O que mudou</h3>
             <ul className={styles.changes}>{changes.map(([name, text]) => <li key={name}><strong>{name}</strong>{text}</li>)}</ul>
             <ul className={styles.links}>{legalFor(area).map((l) => <li key={l.href}><a href={l.href} target="_blank" rel="noopener"><Icon name="doc" /><span>{l.name}<span className="sr-only"> (abre em outra aba)</span></span></a></li>)}</ul>
-            <p className={styles.soft}>Demonstração: os textos são uma minuta e o aceite fica só neste aparelho.</p>
+            {!LIVE && <p className={styles.soft}>Demonstração: os textos são uma minuta e o aceite fica só neste aparelho.</p>}
             </div>
             <div className={styles.acts}>
               <Problem problem={problem?.code === "dado-invalido" ? { ...problem, title: "Saiu outra versão", next: "atualizar" } : problem} onRetry={accept} />

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
+import { LIVE } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { today } from "@/lib/missions";
 import { useShell } from "@/components/app/AppShell/AppShell";
@@ -74,7 +75,7 @@ export function SupportSheet({ kind, where = "", onClose }) {
           <AttachField files={files} disabled={status !== "idle"} />
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full type="submit" status={status} disabled={!ready} className={ready ? "" : styles.off}>Enviar</Button>
-          <p className={styles.note}>{subject && text.trim().length > 9 ? "Você acompanha a resposta em Ajuda. Demonstração: ninguém recebe ainda." : "Escolha um assunto e escreva pelo menos 10 letras."}</p>
+          <p className={styles.note}>{subject && text.trim().length > 9 ? `Você acompanha a resposta em Ajuda.${LIVE ? "" : " Demonstração: ninguém recebe ainda."}` : "Escolha um assunto e escreva pelo menos 10 letras."}</p>
         </form>
       )}
     </Sheet>

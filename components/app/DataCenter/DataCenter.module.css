@@ -72,6 +72,7 @@
 .form, .field { display: grid; gap: 12px; }
 .form { gap: 22px; }
 .field h3, .field label { font-weight: 700; }
+.bad { font-size: var(--text-caption); font-weight: 600; color: var(--bad); }
 .field textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 400 1rem/1.5 var(--font-body); resize: vertical; }
 
 @media (hover: hover) { .doc:hover .icon { transform: rotate(-6deg) scale(1.06); } .doc:hover strong { text-decoration: underline; text-underline-offset: 4px; } .get:hover { background: var(--accent); color: var(--on-accent); } .rights li > *:hover .icon { transform: rotate(-6deg) scale(1.06); } }

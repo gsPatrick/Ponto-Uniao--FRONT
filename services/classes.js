@@ -1,10 +1,12 @@
 /**
  * Turmas presenciais e a inscrição da pessoa. Na demonstração, ficam em settings.turmas, e as duas áreas leem o mesmo lugar.
- * null quer dizer os exemplos. Com a API, só este arquivo muda: ela confere tudo de novo e responde com os mesmos códigos.
+ * null quer dizer os exemplos. Com a API, ela confere tudo de novo e responde com os mesmos códigos.
  */
+import { LIVE } from "@/lib/api";
 import { classAt, canLeave, leftIn, meIn, saysClass, started } from "@/lib/classes";
 import { addDays, parse, role, time, today } from "@/lib/missions";
 import { clashOf } from "@/lib/worker";
+import { link } from "@/services/live/ligar";
 import { keep } from "@/services/money";
 import { editData, getSnapshot, ME } from "@/services/missions";
 import { needPart } from "@/services/parts";
@@ -22,7 +24,7 @@ const START = () => [
 /** Fora da tela: a lista de agora. Na tela, classesOf(settings). */
 let start = null, day = "";
 export function classesOf(settings) {
-  if (settings.turmas) return settings.turmas;
+  if (settings.turmas || LIVE) return settings.turmas || []; // com a API, nunca os exemplos
   if (day !== today()) { day = today(); start = START(); }
   return start;
 }
@@ -31,7 +33,7 @@ const put = (id, change) => { const list = classesNow(); keep({ turmas: list.map
 const find = (id) => { const t = classesNow().find((x) => x.id === id); if (!t) throw refuse("nao-existe", "Não encontramos esta turma.", 404); return t; };
 const until = (me) => rulesOf(me.ruleVersion).CLASS_CANCEL_UNTIL;
 
-export function joinClass(id) {
+function joinClassNow(id) {
   const t = find(id);
   if (meIn(t)) return;
   needPart(rulesNow().values.CLASSES);
@@ -45,15 +47,18 @@ export function joinClass(id) {
   if (other) throw refuse("horario-de-turma", `Você já tem uma turma neste horário: ${saysClass(other)}.`, 422);
   put(id, () => ({ people: [...t.people, { id: ME, name: getSnapshot().worker.name, stage: null, on: today(), at: new Date().toISOString(), ruleVersion: rulesNow().version }] }));
 }
-export function leaveClass(id) {
+function leaveClassNow(id) {
   const t = find(id), me = meIn(t);
   if (!me) return;
   if (started(t) || me.stage) throw refuse("turma-comecou", "A turma já começou, então não dá mais para cancelar.", 422);
   if (!canLeave(t, me, until(me))) throw refuse("prazo", "O prazo para cancelar terminou. Se não puder ir, fale com o suporte.", 422);
   put(id, () => ({ people: t.people.filter((p) => p.id !== ME) }));
 }
+export const joinClass = link("joinClass", joinClassNow);
+export const leaveClass = link("leaveClass", leaveClassNow);
 /** A conta parou: os lugares das turmas que ainda não começaram ficam livres, sem olhar o prazo. Reativar não devolve. */
 export function leaveAllClasses() {
+  if (LIVE) return; // a API já libera os lugares
   const list = workerStore.get().turmas, mine = (t) => t.date && !t.canceled && !started(t) && meIn(t) && !meIn(t).stage;
   if (list?.some(mine)) keep({ turmas: list.map((t) => (mine(t) ? { ...t, people: t.people.filter((p) => p.id !== ME) } : t)) });
 }

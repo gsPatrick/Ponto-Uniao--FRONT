@@ -24,7 +24,8 @@ const GONE = ["sumiu", "nao-existe"];
 const LOOK = 12000; // o teste leva 5 segundos; depois disto, a pergunta faz sentido
 /** O teste saiu e nada apareceu: quase sempre é o próprio aparelho segurando. */
 const MUTE = "Não chegou? Veja se o Não perturbe ou o modo foco do aparelho está ligado, e se a economia de bateria não segura o aplicativo.";
-const RESULT = { ligado: "Avisos ligados neste aparelho.", bloqueado: "O aparelho bloqueou os avisos. Veja como liberar em Configurações.", falhou: "Não deu para ligar agora. Tente de novo." };
+const RESULT = { ligado: "Avisos ligados neste aparelho.", bloqueado: "O aparelho bloqueou os avisos. Veja como liberar em Configurações.", falhou: "Não deu para ligar agora. Tente de novo.", "desligado-geral": FAIL.desligado };
+const BRAVE = "Nas configurações do Brave, em Privacidade e segurança, ligue “Usar os serviços do Google para mensagens push”. Depois, tente de novo.";
 /** Onde liberar depois de negar: cada sistema tem o seu caminho. */
 function unlock(name) {
   const ua = navigator.userAgent;
@@ -48,6 +49,7 @@ export function PushCard() {
     sem: "Este navegador não recebe avisos. Tente pelo Chrome, no Android, ou pelo aplicativo instalado, no iPhone.",
     bloqueado: "Os avisos estão bloqueados neste aparelho.",
     ligado: "Chegam mesmo com o aplicativo fechado.",
+    brave: `O Brave está segurando os avisos. ${BRAVE}`,
     falhou: "Você ligou os avisos, mas este aparelho não está recebendo agora.",
   }[state] || "Receba na hora, mesmo com o aplicativo fechado.";
 
@@ -74,7 +76,7 @@ export function PushCard() {
           : <Switch checked={on || busy || state === "falhou"} onChange={flip} label={<><strong>Avisos neste aparelho</strong>{text}</>} />}
       </div>
       {state === "instalar" && <Button as={Link} href={`${app.path}?passos`}>Baixar o aplicativo</Button>}
-      {state === "falhou" && !busy && <Button variant="secondary" onClick={() => flip(true)}>Tentar de novo</Button>}
+      {["falhou", "brave"].includes(state) && !busy && <Button variant="secondary" onClick={() => flip(true)}>Tentar de novo</Button>}
       {on && asks && <p className={styles.mute} role="status">{MUTE}</p>}
       {on && <Button variant="quiet" status={sending ? "loading" : "idle"} onClick={sample}><Icon name="bell" />Enviar um teste</Button>}
     </section>
@@ -91,16 +93,16 @@ export function PushInvite({ area }) {
   const [gone, setGone] = useState(false);
   const timer = useRef();
   useEffect(() => () => clearTimeout(timer.current), []);
-  if (gone || (!busy && (state !== "perguntar" || resting))) return null;
+  if (gone || (!busy && ((state !== "perguntar" && state !== "brave") || resting))) return null;
   const yes = async () => { const r = await turnOn(); if (RESULT[r]) notify(RESULT[r]); if (r === "perguntar") { later(); setGone(true); } };
-  const [title, text] = ASK[area];
+  const [title, text] = state === "brave" ? ["O Brave está segurando os avisos", BRAVE] : ASK[area];
   return (
     <aside className={styles.invite} aria-label="Ativar avisos">
       <span className={styles.bell} aria-hidden="true"><Icon name="bell" size={26} /></span>
-      <p><strong>{busy ? "Ligando os avisos" : title}</strong><span className={busy ? "" : styles.why}>{busy ? "Na primeira vez, pode levar alguns segundos." : text}</span></p>
+      <p><strong>{busy ? "Ligando os avisos" : title}</strong><span className={busy || state === "brave" ? "" : styles.why}>{busy ? "Na primeira vez, pode levar alguns segundos." : text}</span></p>
       <div className={styles.acts}>
         <button type="button" disabled={busy} onClick={() => { later(); setGone(true); }}>Agora não</button>
-        <Button status={busy ? "loading" : "idle"} onClick={yes}>Ativar avisos</Button>
+        <Button status={busy ? "loading" : "idle"} onClick={yes}>{state === "brave" ? "Tentar de novo" : "Ativar avisos"}</Button>
       </div>
     </aside>
   );

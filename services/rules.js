@@ -1,7 +1,8 @@
 "use client";
 /**
  * As regras do negócio em versões, com histórico. Uma versão nunca muda nem some; voltar atrás é publicar outra.
- * Na demonstração, tudo fica neste aparelho e passa de uma aba para a outra. Com a API, só este arquivo muda.
+ * Na demonstração, tudo fica neste aparelho e passa de uma aba para a outra. Com a API, o site lê as públicas de /config,
+ * e cada área lê as dela, com services/live/regras.js. Versão antiga é buscada quando a tela pede.
  *
  *   ação nova        const { version, values } = rulesNow();  guarde ruleVersion: version no registro
  *   já existe        rulesOf(x.ruleVersion, m.role).CANCEL_UNTIL      sem versão, vale a 1
@@ -13,6 +14,9 @@ import { useSyncExternalStore } from "react";
 import { applyRules, FIRST_RULES } from "@/lib/rules";
 import { applyRoles, FIRST_ROLES } from "@/lib/missions";
 import { checkRules, diffRules, forRole, RULE, ruleWarnings, WITH_PASSWORD } from "@/lib/ruleList";
+import { LIVE } from "@/lib/api";
+import { addGate, onFresh, redraw, RULES } from "@/services/live/base";
+import { readRules, readVersion, sendRules } from "@/services/live/regras";
 
 const KEY = "ponto.regras";
 const WRONG = "errada123"; // a senha que mostra a recusa, a mesma da entrada do painel
@@ -42,6 +46,7 @@ function set(next) {
 export function startRules() {
   if (on) return;
   on = true;
+  if (LIVE) return subs.forEach((fn) => fn()); // o que chegou antes da primeira pintura
   window.addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) set(read()); });
   const found = read();
   if (found.length > 1) set(found); else state = found;
@@ -51,13 +56,66 @@ export const onRules = (fn) => { subs.add(fn); return () => subs.delete(fn); };
 
 export const rulesNow = () => last();
 /** roleId: a função da missão. Ela pode ter regras próprias, que vencem as gerais. */
-export const rulesOf = (version = 1, roleId) => forRole((all().find((v) => v.version === version) ?? FIRST).values, roleId);
+export const rulesOf = (version = 1, roleId) => forRole((all().find((v) => v.version === version) ?? (LIVE ? ask(version) : FIRST)).values, roleId);
 /** As de agora para uma função: para a missão ou a reserva que vai nascer. */
 export const rulesFor = (roleId) => forRole(last().values, roleId);
+
+/* Com a API. */
+let area = "", asked = {}, story = [];
+const complete = (values) => ({ ...FIRST.values, ...values });
+const isList = (v) => Array.isArray(v?.ROLES) && v.ROLES.length > 0;
+/** As públicas, de /config. O layout chama com o que montou o HTML, e services/config.js a cada leitura. Área logada tem as dela, mais completas. */
+export function publicRules(config, quiet) {
+  const values = { ...config?.regras, ROLES: config?.funcoes };
+  if (area || !isList(values)) return;
+  const next = [{ ...FIRST, values: complete(values) }];
+  if (state && !diffRules(state.at(-1).values, next[0].values).length) return;
+  if (!quiet) return set(next);
+  state = next; applyRules(next[0].values); applyRoles(next[0].values.ROLES);
+}
+function put(at, r) {
+  area = at; asked = {}; story = r.history ?? [];
+  const now = { version: r.version, values: complete(r.values), mudou: [], em: r.em, por: r.por, motivo: r.motivo };
+  set([...(state ?? []).filter((v) => v.kept && v.version !== now.version), now]);
+}
+const waiting = {}; // área: a leitura que está andando
+async function load(at) {
+  try {
+    const r = await readRules(at);
+    if (!isList(r.values)) throw Object.assign(new Error("Não deu certo. Tente de novo."), { code: "resposta-invalida" });
+    try { localStorage.setItem(RULES + at, JSON.stringify(r)); } catch {}
+    put(at, r);
+  } catch (e) { if (!e.code && !e.status) console.error(e); }
+  waiting[at] = null; tried = at;
+  redraw(at);
+}
+let tried = "", when = 0;
+const TEAM = 60000; // o painel não recebe a versão junto: confere no máximo a cada minuto
+const start = (at) => { when = Date.now(); waiting[at] ??= load(at); };
+if (LIVE) {
+  onFresh((at, { regrasVersao }) => { if (at === "admin" ? Date.now() - when > TEAM : area !== at || regrasVersao !== last().version) start(at); });
+  // A tela não abre com a regra de exemplo: espera a de verdade, a guardada neste aparelho ou a certeza de que não veio.
+  addGate((at) => {
+    if (area === at || tried === at) return true;
+    try { const r = JSON.parse(localStorage.getItem(RULES + at)); if (isList(r?.values)) { queueMicrotask(() => { if (area !== at) { put(at, r); redraw(at); } }); return false; } } catch {}
+    if (!waiting[at]) queueMicrotask(() => start(at));
+    return false;
+  });
+}
+/** Versão que ainda não veio: a tela mostra a de agora e troca quando chegar. */
+function ask(version) {
+  if (area && !asked[version] && version < last().version) {
+    const at = area;
+    asked[version] = readVersion(at, version).then((values) => { if (area === at) { set([{ version, values: complete(values), mudou: [], em: "", por: "", motivo: "", kept: true }, ...state].sort((a, b) => a.version - b.version)); redraw(at); } })
+      .catch((e) => { if (!e.code && !e.status) console.error(e); setTimeout(() => { delete asked[version]; }, 30000); });
+  }
+  return last();
+}
 /** { version, values, updatedAt, reason, by }. Na primeira pintura, os valores iniciais. */
 const views = new WeakMap();
 const view = (v) => { if (!views.has(v)) views.set(v, { version: v.version, values: v.values, updatedAt: v.em, reason: v.motivo, by: v.por }); return views.get(v); };
-export const useRules = () => useSyncExternalStore(onRules, () => view((state ?? START).at(-1)), () => view(FIRST));
+const first = () => view(LIVE && state ? state[0] : FIRST);
+export const useRules = () => useSyncExternalStore(onRules, () => view((state ?? START).at(-1)), first);
 
 const maskKey = (v) => (!v ? "" : v.includes("@") ? v.replace(/^(.{2}).*(@.*)$/, "$1•••$2") : `•••${v.slice(-4)}`);
 const hide = (m) => (m.regra === "PAY_TO" && m.item === "chave" ? { ...m, antes: maskKey(m.antes), depois: maskKey(m.depois) } : m);
@@ -65,9 +123,10 @@ const hide = (m) => (m.regra === "PAY_TO" && m.item === "chave" ? { ...m, antes:
  * [{ versao, em, por, motivo, mudou: [{ regra, item?, antes, depois }] }], da mais nova à mais antiga, com a chave Pix escondida.
  * rule: só as trocas daquela regra. Tela de quem não é da equipe não mostra `por`, `motivo` nem as regras do outro público.
  */
-export const rulesHistory = ({ rule, from, to } = {}) => all().slice(1).reverse()
+const told = () => (LIVE ? story : all().slice(1).reverse().map((v) => ({ versao: v.version, em: v.em, por: v.por, motivo: v.motivo, mudou: v.mudou })));
+export const rulesHistory = ({ rule, from, to } = {}) => told()
   .filter((v) => (!from || day(v.em) >= from) && (!to || day(v.em) <= to))
-  .map((v) => ({ versao: v.version, em: v.em, por: v.por, motivo: v.motivo, mudou: v.mudou.filter((m) => !rule || m.regra === rule).map(hide) }))
+  .map((v) => ({ ...v, mudou: v.mudou.filter((m) => !rule || m.regra === rule).map(hide) }))
   .filter((v) => v.mudou.length);
 const day = (at) => new Date(at).toLocaleDateString("sv-SE");
 
@@ -83,6 +142,7 @@ export function previewRules({ base, values }) {
  * Use com act("publishRules", publishRules, dados).
  */
 export async function publishRules({ base, values, reason = "", password = "", by = "Equipe" }) {
+  if (LIVE) { try { const r = await sendRules({ base, values, reason: reason.trim(), password }); await load("admin"); return r; } catch (e) { if (e.code === "regra-mudou") load("admin"); throw e; } }
   await new Promise((r) => setTimeout(r, 500));
   const write = () => {
     state = read(); // outra aba pode ter salvado enquanto este pedido andava
@@ -107,4 +167,4 @@ export async function publishRules({ base, values, reason = "", password = "", b
   return navigator.locks ? navigator.locks.request(KEY, write) : write();
 }
 /** Demonstração: volta à versão 1 e apaga o histórico deste aparelho. */
-export function resetRules() { try { localStorage.removeItem(KEY); } catch {} set(START); }
+export function resetRules() { if (LIVE) return; try { localStorage.removeItem(KEY); } catch {} set(START); }

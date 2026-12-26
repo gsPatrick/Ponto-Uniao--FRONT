@@ -31,7 +31,7 @@ function afterOf(x, way) {
   const both = `${x.nome} e a loja recebem um aviso com o motivo.`, hours = ["As horas ficam confirmadas, e o valor entra no próximo Pix da semana.", both, FINAL];
   if (x.tipo === "horas") return hours;
   if (way === "certa") return ["A pessoa continua podendo reservar.", "O valor do lugar volta para a loja.", both, FINAL];
-  if (way === "falta") return [`A pessoa fica sem reservar por ${unitText(pauseDays(x.vez), "dias")}.${x.vez > 1 ? ` É a ${x.vez}ª falta recente dela.` : ""}`, "O valor do lugar volta para a loja.", both, "Se for engano, dá para desfazer em Faltas."];
+  if (way === "falta") return [`A pessoa fica sem reservar por ${unitText(x.pausa ?? pauseDays(x.vez), "dias")}.${x.vez > 1 ? ` É a ${x.vez}ª falta recente dela.` : ""}`, "O valor do lugar volta para a loja.", both, "Se for engano, dá para desfazer em Faltas."];
   if (way === "aceitar") return ["A falta deixa de contar.", x.suspensao ? "A suspensão desta falta termina agora." : "A suspensão desta falta já tinha terminado.", "Se houver uma falta mais nova, a suspensão dela pode ficar menor.", both, FINAL];
   return ["A falta continua contando.", x.suspensao ? `A pessoa fica sem reservar ${until(x.suspensao.ate)}.` : "A suspensão desta falta já terminou.", both, "A pessoa pode explicar de novo."];
 }

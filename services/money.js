@@ -1,13 +1,14 @@
 /**
  * O dinheiro da pessoa que depende da loja, do banco ou da nossa equipe: chave Pix, contestações, gastos e planilhas.
- * Os dados têm o formato da API; ligar a API muda só este arquivo.
+ * Os dados têm o formato da API: com ela, cada ação segue o que está em services/live/acoes/autonomo.js.
  *
- * Pix: { id, date, total, fee, items, early, situacao: "enviando" | "pago" | "falhou", paidOn, motivo, chave, idBanco, credito }
+ * Pix: { id, date, total, fee, items, early, situacao: "enviando" | "pago" | "falhou", paidOn, motivo, chave, idBanco, fimAFim, credito }
  * contestados: { id, pix, item, motivo, texto, data, situacao: "analise" | "aceita" | "negada", resposta, credito }
  */
 import download from "@/lib/download";
 import { addDays, clock, today } from "@/lib/missions";
 import statement from "@/lib/statement";
+import { link } from "@/services/live/ligar";
 import { editData, getSnapshot } from "@/services/missions";
 import { workerStore } from "@/services/settings";
 
@@ -17,13 +18,13 @@ export function keep(patch) { if (!workerStore.save(patch)) throw refuse("sem-es
 const list = (id) => workerStore.get()[id];
 
 /** A API confere a senha e esconde a chave na resposta. */
-export function saveKey({ tipo, chave }) { keep({ pix: chave, pixTipo: tipo }); }
+export const saveKey = link("saveKey", ({ tipo, chave }) => keep({ pix: chave, pixTipo: tipo }));
 
-export function contestEarning(fields) { keep({ contestados: [{ id: `c${Date.now()}`, ...fields, data: today(), situacao: "analise", resposta: "", credito: null }, ...list("contestados")] }); }
-export function withdrawEarning(id) { keep({ contestados: list("contestados").filter((c) => c.id !== id) }); }
+export const contestEarning = link("contestEarning", (fields) => keep({ contestados: [{ id: `c${Date.now()}`, ...fields, data: today(), situacao: "analise", resposta: "", credito: null }, ...list("contestados")] }));
+export const withdrawEarning = link("withdrawEarning", (id) => keep({ contestados: list("contestados").filter((c) => c.id !== id) }));
 
-export function saveCost(cost) { keep({ gastos: [...list("gastos").filter((g) => g.id !== cost.id), { ...cost, id: cost.id || `g${Date.now()}` }] }); }
-export function removeCost(id) { keep({ gastos: list("gastos").filter((g) => g.id !== id) }); }
+export const saveCost = link("saveCost", (cost) => keep({ gastos: [...list("gastos").filter((g) => g.id !== cost.id), { ...cost, id: cost.id || `g${Date.now()}` }] }));
+export const removeCost = link("removeCost", (id) => keep({ gastos: list("gastos").filter((g) => g.id !== id) }));
 
 export function exportStatement(name, pixes) { download(`ponto-uniao-${name}.csv`, `\ufeff${statement(pixes)}`, "text/csv;charset=utf-8"); }
 

@@ -12,6 +12,7 @@ import Paged from "@/components/molecules/Paged/Paged";
 import { Bars, Card } from "@/components/worker/WorkerEarnings/parts";
 import Problem from "@/components/app/Problem/Problem";
 import useExport from "@/hooks/useExport";
+import { LIVE } from "@/lib/api";
 import { actor, can, costSheet, limitOf, monthCost, seenBills, unitsOf } from "@/lib/company";
 import { count, monthKey, monthName } from "@/lib/missions";
 import { balances, deadline, fit, hoursText, readBill, unitName } from "@/lib/bills";
@@ -61,7 +62,7 @@ export default function Billing({ data, list: every, settings, onEdit }) {
       </div>
       {ON && all && <PayMode company={company} settings={settings} />}
       <Problem problem={out.problem} onRetry={() => run("gastos")} />
-      <Items groups={all ? billingFields(ON, true) : readOnly(billingFields(ON, false), settings)} run={run} note={`Demonstração: valores de exemplo, e nada é cobrado ou enviado.${all ? " O limite avisa, mas não impede de publicar." : ` Estas escolhas valem para a empresa inteira. Quer mudar algo? ${askText(settings, "dinheiro", "")}`}`} />
+      <Items groups={all ? billingFields(ON, true) : readOnly(billingFields(ON, false), settings)} run={run} note={`${LIVE ? "" : "Demonstração: valores de exemplo, e nada é cobrado ou enviado."}${all ? " O limite avisa, mas não impede de publicar." : ` Estas escolhas valem para a empresa inteira. Quer mudar algo? ${askText(settings, "dinheiro", "")}`}`} />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { usePhoto } from "@/components/app/Settings/Photo";
 import { Distribution, ReviewList, ReviewsSheet } from "@/components/organisms/Reviews/Reviews";
 import { Card } from "@/components/worker/WorkerEarnings/parts";
 import { askText } from "@/components/company/NoAccess/NoAccess";
+import { LIVE } from "@/lib/api";
 import { average, can, numbers } from "@/lib/company";
 import { photoOf } from "@/lib/faces";
 import { companyReviews } from "@/services/missions";
@@ -60,7 +61,7 @@ export default function Profile({ data, list, settings, onEdit }) {
         </Card>
         <Card title="Sua nota">
           <Distribution list={reviews} />
-          <p className={styles.soft}>{reviews.length ? "Avaliações e fotos de exemplo." : "A nota aparece depois da primeira missão."}</p>
+          <p className={styles.soft}>{reviews.length ? !LIVE && "Avaliações e fotos de exemplo." : "A nota aparece depois da primeira missão."}</p>
         </Card>
         <Card title="Avaliações" action={reviews.length > 0 && <button type="button" onClick={() => setAll(true)}>Abrir tudo ({reviews.length})</button>}>
           {!reviews.length && <p className={styles.soft}>Depois de cada missão, quem trabalhou dá as estrelas e conta como foi. Os comentários ficam aqui.</p>}

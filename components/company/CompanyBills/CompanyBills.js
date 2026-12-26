@@ -21,6 +21,7 @@ import Segmented from "@/components/molecules/Segmented/Segmented";
 import { Card } from "@/components/worker/WorkerEarnings/parts";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { balances, billable, openBills, shownBills } from "@/lib/bills";
 import { FREE, blockedAs } from "@/lib/blocked";
 import { actor, can, ownMissions, prepaid, unitsOf } from "@/lib/company";
@@ -77,9 +78,9 @@ export default function CompanyBills() {
       <div className={styles.tabs}><Segmented label="Partes do pagamento" options={tabs} value={id} onChange={go} /></div>
       <div key={id} className={styles.screen}>
         {id === "fatura" ? <Invoices {...same} /> : id === "saldo" ? <CompanyWallet {...same} /> : id === "gastos" ? <Costs {...same} /> : <Refunds {...same} />}
-        <p className={styles.demo}>Demonstração: valores e prazos são de exemplo. Nada é cobrado.
+        {!LIVE && <p className={styles.demo}>Demonstração: valores e prazos são de exemplo. Nada é cobrado.
           {BILLING && !off && (blocked || openBills(company.invoices, day).length > 0) && <button type="button" onClick={() => { if (!blocked) demoLate(true); store.save(blocked ? FREE : blockedAs("divida")); }}>{blocked ? "Liberar a conta" : "Simular conta bloqueada"}</button>}
-        </p>
+        </p>}
       </div>
     </>
   );

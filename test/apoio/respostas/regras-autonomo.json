@@ -1,0 +1,561 @@
+{
+ "versao": 1,
+ "atual": 1,
+ "atualizadaEm": null,
+ "regras": [
+  {
+   "regra": "REPASSE_DIA_SEMANA",
+   "grupo": "dinheiro",
+   "nome": "Dia do repasse",
+   "explica": "Dia da semana em que a equipe faz o Pix dos autônomos. 0 é domingo, 5 é sexta.",
+   "unidade": "dia da semana",
+   "quando": "Vale para as horas confirmadas depois da troca. As já confirmadas mantêm a data prevista.",
+   "valor": 5
+  },
+  {
+   "regra": "TAXA_ANTECIPACAO_PCT",
+   "grupo": "dinheiro",
+   "nome": "Taxa da antecipação",
+   "explica": "Descontada de quem pede para receber antes do repasse.",
+   "unidade": "%",
+   "quando": "Vale para as antecipações pedidas depois da troca.",
+   "valor": 2
+  },
+  {
+   "regra": "ANTECIPACAO_DIAS_UTEIS",
+   "grupo": "dinheiro",
+   "nome": "Prazo da antecipação",
+   "explica": "Em quantos dias úteis o Pix antecipado sai. 0 é no mesmo dia, ou no próximo dia útil.",
+   "unidade": "dias úteis",
+   "quando": "Vale para as antecipações pedidas depois da troca.",
+   "valor": 1
+  },
+  {
+   "regra": "ANTECIPACAO_ATE_H",
+   "grupo": "dinheiro",
+   "nome": "Hora-limite da antecipação",
+   "explica": "Até que hora do dia prometido o Pix antecipado sai.",
+   "unidade": "h",
+   "quando": "Vale para as antecipações pedidas depois da troca.",
+   "valor": 22
+  },
+  {
+   "regra": "SEGUIDAS_MAX",
+   "grupo": "reserva",
+   "nome": "Missões seguidas",
+   "explica": "Quantas missões seguidas a mesma pessoa pode ter no mesmo lugar. 0 desliga o limite.",
+   "unidade": "missões",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 3
+  },
+  {
+   "regra": "SEGUIDAS_ESCOPO",
+   "grupo": "reserva",
+   "nome": "Onde contam as seguidas",
+   "explica": "Conta as missões da mesma unidade ou de todas as unidades da empresa.",
+   "unidade": "unidade ou empresa",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": "unidade"
+  },
+  {
+   "regra": "SEGUIDAS_PAUSA_DIAS",
+   "grupo": "reserva",
+   "nome": "Pausa depois das seguidas",
+   "explica": "Dias inteiros sem missão ali para a conta recomeçar.",
+   "unidade": "dias",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 1
+  },
+  {
+   "regra": "RESERVA_DIAS",
+   "grupo": "reserva",
+   "nome": "Janela de reserva",
+   "explica": "Quantos dias antes a missão abre para reservar.",
+   "unidade": "dias",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 5
+  },
+  {
+   "regra": "CONFIRMA_DE_H",
+   "grupo": "reserva",
+   "nome": "Confirmação abre",
+   "explica": "Quantas horas antes do início a pessoa já pode confirmar a presença.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 12
+  },
+  {
+   "regra": "CONFIRMA_ATE_H",
+   "grupo": "reserva",
+   "nome": "Confirmação fecha",
+   "explica": "Quantas horas antes do início acaba o prazo. Sem confirmar, a pessoa perde o lugar.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "CANCELA_ATE_H",
+   "grupo": "reserva",
+   "nome": "Cancelar sem falta",
+   "explica": "Até quantas horas antes do início a pessoa pode cancelar.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "SUSPENSAO_DIAS",
+   "grupo": "faltas",
+   "nome": "Suspensão por falta",
+   "explica": "Dias de suspensão na primeira falta, na segunda e assim por diante. O último valor se repete.",
+   "unidade": "dias",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": [
+    1,
+    3,
+    7
+   ]
+  },
+  {
+   "regra": "FALTAS_JANELA_DIAS",
+   "grupo": "faltas",
+   "nome": "Janela das faltas",
+   "explica": "As faltas somam dentro destes dias. Depois, a conta zera.",
+   "unidade": "dias",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 30
+  },
+  {
+   "regra": "SUSPENSAO_SEM_CONFIRMAR_H",
+   "grupo": "faltas",
+   "nome": "Suspensão de quem não confirma",
+   "explica": "Horas de suspensão de quem não confirmou no prazo. 0 desliga: a pessoa só perde o lugar.",
+   "unidade": "h",
+   "quando": "Vale para as reservas feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 24
+  },
+  {
+   "regra": "ENTRADA_ANTES_MIN",
+   "grupo": "horas",
+   "nome": "Entrada antecipada",
+   "explica": "Quantos minutos antes do início o check-in abre.",
+   "unidade": "min",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 30
+  },
+  {
+   "regra": "SAIDA_ATE_MIN",
+   "grupo": "horas",
+   "nome": "Saída depois do fim",
+   "explica": "Até quantos minutos depois do fim o check-out ainda vale. Depois disso, a pessoa informa os horários e a loja confere.",
+   "unidade": "min",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 30
+  },
+  {
+   "regra": "TOLERANCIA_MIN",
+   "grupo": "horas",
+   "nome": "Tolerância",
+   "explica": "Até esta diferença, a pessoa recebe o combinado inteiro.",
+   "unidade": "min",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 10
+  },
+  {
+   "regra": "EXTRA_MAX_H",
+   "grupo": "horas",
+   "nome": "Hora extra máxima",
+   "explica": "Quanto tempo a mais a loja pode pedir em uma missão.",
+   "unidade": "h",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "PRIMEIRA_PONTUACAO",
+   "grupo": "perfil",
+   "nome": "Pontuação inicial",
+   "explica": "Com quantos pontos uma conta nova começa.",
+   "unidade": "pontos",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 70
+  },
+  {
+   "regra": "PERTO_KM",
+   "grupo": "perfil",
+   "nome": "Aviso de missão perto",
+   "explica": "Até quantos quilômetros da pessoa uma missão nova vira o aviso Missão perto de você.",
+   "unidade": "km",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 30
+  },
+  {
+   "regra": "CARTEIRA_ANALISE_DIAS",
+   "grupo": "perfil",
+   "nome": "Análise da carteira de trabalho",
+   "explica": "Prazo para a equipe responder a carteira enviada.",
+   "unidade": "dias úteis",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 3
+  },
+  {
+   "regra": "TURMA_CANCELA_ATE_H",
+   "grupo": "perfil",
+   "nome": "Cancelar a inscrição em turma",
+   "explica": "Até quantas horas antes do começo a pessoa pode cancelar e liberar o lugar. 0 é até o começo.",
+   "unidade": "h",
+   "quando": "Vale para as inscrições feitas depois da troca. As já feitas continuam como estavam.",
+   "valor": 24
+  },
+  {
+   "regra": "ATRASOS",
+   "grupo": "reserva",
+   "nome": "Tempos de atraso",
+   "explica": "Os minutos que a pessoa pode escolher para avisar a loja que vai atrasar.",
+   "unidade": "min",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": [
+    10,
+    20,
+    30,
+    45
+   ]
+  },
+  {
+   "regra": "PESO_NOTA",
+   "grupo": "reputacao",
+   "nome": "Peso da nota",
+   "explica": "Quantos dos 100 pontos vêm da nota das lojas. Os três pesos precisam somar 100.",
+   "unidade": "pontos",
+   "quando": "Vale na hora para todos, ou só nas missões novas: é a escolha em Troca dos pesos vale para.",
+   "valor": 40
+  },
+  {
+   "regra": "PESO_PRESENCA",
+   "grupo": "reputacao",
+   "nome": "Peso da presença",
+   "explica": "Quantos dos 100 pontos vêm da presença.",
+   "unidade": "pontos",
+   "quando": "Vale na hora para todos, ou só nas missões novas: é a escolha em Troca dos pesos vale para.",
+   "valor": 40
+  },
+  {
+   "regra": "PESO_EXPERIENCIA",
+   "grupo": "reputacao",
+   "nome": "Peso da experiência",
+   "explica": "Quantos dos 100 pontos vêm das missões feitas.",
+   "unidade": "pontos",
+   "quando": "Vale na hora para todos, ou só nas missões novas: é a escolha em Troca dos pesos vale para.",
+   "valor": 20
+  },
+  {
+   "regra": "EXPERIENCIA_MISSOES",
+   "grupo": "reputacao",
+   "nome": "Missões para a experiência cheia",
+   "explica": "Com quantas missões feitas a pessoa ganha todos os pontos da experiência.",
+   "unidade": "missões",
+   "quando": "Vale na hora para todos, ou só nas missões novas: é a escolha em Troca dos pesos vale para.",
+   "valor": 25
+  },
+  {
+   "regra": "PONTUACAO_VALE",
+   "grupo": "reputacao",
+   "nome": "Troca dos pesos vale para",
+   "explica": "Todos: a pontuação de todo mundo muda na hora. Novas: cada missão conta com os pesos do dia em que foi publicada.",
+   "unidade": "opção",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": "todos"
+  },
+  {
+   "regra": "SELO_CONFIANCA_NOTA",
+   "grupo": "reputacao",
+   "nome": "Conquista Confiança: nota",
+   "explica": "A nota mínima para ter a conquista.",
+   "unidade": "estrelas",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 4.5
+  },
+  {
+   "regra": "SELO_CONFIANCA_MISSOES",
+   "grupo": "reputacao",
+   "nome": "Conquista Confiança: missões",
+   "explica": "Quantas missões feitas a conquista pede.",
+   "unidade": "missões",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 10
+  },
+  {
+   "regra": "SELO_PONTUAL_PCT",
+   "grupo": "reputacao",
+   "nome": "Conquista Pontual: presença",
+   "explica": "A presença mínima para ter a conquista.",
+   "unidade": "%",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 95
+  },
+  {
+   "regra": "SELO_PONTUAL_MISSOES",
+   "grupo": "reputacao",
+   "nome": "Conquista Pontual: missões",
+   "explica": "Quantas missões feitas a conquista pede.",
+   "unidade": "missões",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 5
+  },
+  {
+   "regra": "META_MISSOES",
+   "grupo": "reputacao",
+   "nome": "Metas: missões",
+   "explica": "Com quantas missões feitas a pessoa ganha cada uma das cinco conquistas. Quem já ganhou não perde.",
+   "unidade": "missões",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": [
+    1,
+    10,
+    25,
+    50,
+    100
+   ]
+  },
+  {
+   "regra": "META_FUNCOES",
+   "grupo": "reputacao",
+   "nome": "Meta: funções diferentes",
+   "explica": "Em quantas funções a pessoa precisa trabalhar. Quem já ganhou não perde.",
+   "unidade": "funções",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 3
+  },
+  {
+   "regra": "META_PIX",
+   "grupo": "reputacao",
+   "nome": "Meta: repasses",
+   "explica": "Quantos repasses a pessoa precisa receber. Quem já ganhou não perde.",
+   "unidade": "repasses",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 5
+  },
+  {
+   "regra": "META_NOTA",
+   "grupo": "reputacao",
+   "nome": "Meta: nota",
+   "explica": "A nota da conquista Muito bem avaliado. Quem já ganhou não perde.",
+   "unidade": "estrelas",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 4.8
+  },
+  {
+   "regra": "META_CINCO",
+   "grupo": "reputacao",
+   "nome": "Metas: cinco estrelas",
+   "explica": "Quantas avaliações com cinco estrelas para cada uma das duas conquistas. Quem já ganhou não perde.",
+   "unidade": "avaliações",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": [
+    10,
+    30
+   ]
+  },
+  {
+   "regra": "META_CURSOS",
+   "grupo": "reputacao",
+   "nome": "Metas: cursos",
+   "explica": "Quantos cursos concluídos para cada uma das duas conquistas. Quem já ganhou não perde.",
+   "unidade": "cursos",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": [
+    1,
+    3
+   ]
+  },
+  {
+   "regra": "SEGURO_ANTES_H",
+   "grupo": "seguro",
+   "nome": "Seguro: antes da missão",
+   "explica": "Quantas horas antes do início o seguro já vale. Siga a apólice.",
+   "unidade": "h",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "SEGURO_DEPOIS_H",
+   "grupo": "seguro",
+   "nome": "Seguro: depois da missão",
+   "explica": "Quantas horas depois do fim o seguro ainda vale. Siga a apólice.",
+   "unidade": "h",
+   "quando": "Vale para as missões publicadas depois da troca. As já publicadas continuam como estavam.",
+   "valor": 2
+  },
+  {
+   "regra": "GUARDA_ACESSO_MESES",
+   "grupo": "contas",
+   "nome": "Guarda dos registros de acesso",
+   "explica": "Por quantos meses o IP e a data dos acessos ficam guardados depois que a pessoa exclui a conta. A lei pede pelo menos 6.",
+   "unidade": "meses",
+   "quando": "Vale para as contas excluídas depois da troca. As já excluídas seguem o prazo do dia da exclusão.",
+   "valor": 6
+  },
+  {
+   "regra": "RASCUNHO_DIAS",
+   "grupo": "contas",
+   "nome": "Cadastro abandonado",
+   "explica": "Depois de quantos dias sem mexer os dados de um cadastro não enviado são apagados.",
+   "unidade": "dias",
+   "quando": "Vale na próxima ação de cada pessoa. O que já foi feito não muda.",
+   "valor": 180
+  }
+ ],
+ "funcoes": [],
+ "valores": {
+  "DELAYS": [
+   10,
+   20,
+   30,
+   45
+  ],
+  "WEIGHT_RATING": 40,
+  "WEIGHT_PRESENCE": 40,
+  "WEIGHT_DONE": 20,
+  "VETERAN": 25,
+  "SCORE_FOR": "todos",
+  "TRUST_RATING": 4.5,
+  "TRUST_DONE": 10,
+  "PUNCTUAL_RATE": 95,
+  "PUNCTUAL_DONE": 5,
+  "GOAL_DONE": [
+   1,
+   10,
+   25,
+   50,
+   100
+  ],
+  "GOAL_ROLES": 3,
+  "GOAL_PAYOUTS": 5,
+  "GOAL_RATING": 4.8,
+  "GOAL_FIVES": [
+   10,
+   30
+  ],
+  "GOAL_COURSES": [
+   1,
+   3
+  ],
+  "COVER_BEFORE": 2,
+  "COVER_AFTER": 2,
+  "ACCESS_KEEP": 6,
+  "DRAFT_DAYS": 180,
+  "LIFE": false,
+  "COMMUNITY": false,
+  "SHIRT": true,
+  "INSURANCE": true,
+  "COURSES": true,
+  "CLASSES": true,
+  "ADVANCE": true,
+  "CONFIRM_FROM": 12,
+  "CONFIRM_UNTIL": 2,
+  "CANCEL_UNTIL": 2,
+  "CHECKIN_FROM": 0.5,
+  "TOLERANCE": 0.16666666666666666,
+  "PAUSE_DAYS": [
+   1,
+   3,
+   7
+  ],
+  "ABSENCE_WINDOW": 30,
+  "PAUSE_UNCONFIRMED": 24,
+  "EXTRA_MAX": 2,
+  "BOOK_AHEAD": 5,
+  "ROW_MAX": 3,
+  "ROW_SCOPE": "unidade",
+  "ROW_REST": 1,
+  "PAYOUT_DAY": 5,
+  "ADVANCE_FEE": 2,
+  "CHECKOUT_UNTIL": 0.5,
+  "FIRST_SCORE": 70,
+  "NEAR_KM": 30,
+  "ADVANCE_UNTIL": 22,
+  "ADVANCE_DAYS": 1,
+  "PROOF_DAYS": 3,
+  "CLASS_CANCEL_UNTIL": 24,
+  "ROLES": [
+   {
+    "id": "caixa",
+    "name": "Operador de caixa",
+    "rate": 20
+   },
+   {
+    "id": "reposicao",
+    "name": "Reposição",
+    "rate": 18
+   },
+   {
+    "id": "estoque",
+    "name": "Estoque",
+    "rate": 18
+   },
+   {
+    "id": "padaria",
+    "name": "Padaria",
+    "rate": 19,
+    "training": true
+   },
+   {
+    "id": "hortifruti",
+    "name": "Hortifrúti",
+    "rate": 18
+   },
+   {
+    "id": "pedidos",
+    "name": "Pedidos online",
+    "rate": 18
+   },
+   {
+    "id": "limpeza",
+    "name": "Limpeza",
+    "rate": 17
+   },
+   {
+    "id": "acougue",
+    "name": "Açougue",
+    "rate": 21,
+    "training": true
+   },
+   {
+    "id": "embalagem",
+    "name": "Embalagem",
+    "rate": 17
+   },
+   {
+    "id": "producao",
+    "name": "Produção",
+    "rate": 18
+   },
+   {
+    "id": "carga",
+    "name": "Carga e expedição",
+    "rate": 20
+   },
+   {
+    "id": "atendimento",
+    "name": "Atendimento",
+    "rate": 18
+   },
+   {
+    "id": "promotor",
+    "name": "Promoção de vendas",
+    "rate": 20
+   },
+   {
+    "id": "inventario",
+    "name": "Inventário",
+    "rate": 20,
+    "seal": "confianca"
+   },
+   {
+    "id": "precos",
+    "name": "Pesquisa de preços",
+    "rate": 18,
+    "seal": "pontual"
+   }
+  ]
+ },
+ "mudancas": []
+}

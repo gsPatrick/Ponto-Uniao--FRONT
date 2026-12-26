@@ -8,6 +8,7 @@ import { checkingIds } from "@/services/admin/cadastros";
 import { personName, shopName } from "@/services/admin/demo";
 import { retidosNow } from "@/services/admin/dinheiro";
 import { adminNow, fail, live, record } from "@/services/admin/store";
+import { link, linkRead } from "@/services/live/ligar";
 
 const HOUR = 3600000, FEE = 0.02;
 const cents = (n) => Math.round(n * 100) / 100;
@@ -37,7 +38,7 @@ let born = "", base = [];
 /** Os Pix de exemplo, com a chave inteira. Só este arquivo vê. */
 const baseOf = (s) => { const key = `${s.volume}${s.dia}${s.em}`; if (born !== key) { base = make(s); born = key; } return base; };
 /** Todos os Pix, como estão agora. A chave inteira nunca entra: só showKey a devolve, e a consulta fica registrada. */
-export const pixNow = live((s) => {
+const pixNowDemo = live((s) => {
   const now = Date.now(), mine = s.mudou.pix || {}, checking = checkingIds(), held = Object.fromEntries(retidosNow().filter((x) => !x.feito).map((x) => [x.conta, x.valor]));
   // voltou e taxaVoltou: a parte que o banco devolveu e a taxa dela. foi: o Pix antes de qualquer mudança.
   return baseOf(s).map(({ chaveInteira, ...p }) => { const x = { ...p, voltou: 0, taxaVoltou: 0, foi: { total: p.total, fee: p.fee }, emVerificacao: checking.has(p.conta), retido: held[p.conta] || 0, era: p.situacao, chave: maskKey(chaveInteira), ...mine[p.id] }; return { ...x, atrasado: !!x.ate && x.situacao === "enviando" && Date.parse(x.ate) < now }; });
@@ -53,7 +54,7 @@ const change = (acao, list) => record("pix", acao, list.map(([p, patch, value = 
  * Marca como feitos. conferidos: { id: trocadaEm } diz qual troca de chave a pessoa conferiu; se a chave mudou de novo, não vale.
  * Um que não pode não impede os outros. Devolve { feitos, falhas: [{ id, nome, message }] }.
  */
-export function payPix(ids, conferidos = {}) {
+function payPixDemo(ids, conferidos = {}) {
   const ok = [], falhas = [], em = new Date().toISOString();
   for (const id of new Set(ids)) {
     const p = pixNow().find((x) => x.id === id), no = (message) => falhas.push({ id, nome: p?.nome || "", message });
@@ -71,7 +72,7 @@ export function payPix(ids, conferidos = {}) {
  * O banco devolveu depois de pago: o valor volta para o que a pessoa tem a receber.
  * valor: o total que voltou até agora, somado. Sem ele, voltou tudo. A taxa da antecipação volta na mesma proporção.
  */
-export function returnedPix(id, motivo, valor) {
+function returnedPixDemo(id, motivo, valor) {
   const p = get(id), text = motivo.trim();
   if (p.situacao !== "pago") fail("ainda-nao-pago", "Este Pix ainda não foi marcado como feito.", 409);
   if (text.length < 5) fail("dado-invalido", "Conte o que o banco informou.", 400);
@@ -84,20 +85,20 @@ export function returnedPix(id, motivo, valor) {
   change("pix.devolvido", [[p, { total, fee, voltou: 0, taxaVoltou: 0, situacao: "falhou", motivo: text, pagoEm: null, pedidoEm: new Date().toISOString() }, total]]);
 }
 /** Volta para a fila com a chave de agora. A taxa da antecipação continua a do pedido. */
-export function resendPix(id) {
+function resendPixDemo(id) {
   const p = get(id);
   if (p.situacao !== "falhou") fail("situacao", "Este Pix já voltou para a fila.");
   change("pix.reenviar", [[p, { situacao: "enviando", motivo: "", date: today(), ate: null, espera: null, modo: "manual", pedidoEm: new Date().toISOString() }]]);
 }
 /** Pix do automático que só esperava a conferência da chave: segue sozinho. Na demonstração, sai na hora. */
-export function releasePix(id, conferido) {
+function releasePixDemo(id, conferido) {
   const p = get(id);
   if (p.espera?.motivo !== "chave" || p.situacao !== "enviando") fail("situacao", "Este Pix não espera mais a conferência.");
   if (conferido !== p.alerta?.trocadaEm) fail("conferir-chave", "A chave Pix mudou. Confira de novo.", 409);
   change("pix.soltar", [[p, { situacao: "pago", pagoEm: new Date().toISOString(), espera: null }]]);
 }
 /** Só o dono: tira do automático e passa para a equipe pagar à mão. */
-export function assumePix(id, senha, motivo) {
+function assumePixDemo(id, senha, motivo) {
   const p = get(id);
   if (!isStuck(p)) fail("situacao", "Este Pix não está parado.");
   if (senha.length < 8) fail("senha-incorreta", "Senha incorreta.");
@@ -105,9 +106,19 @@ export function assumePix(id, senha, motivo) {
   change("pix.assumir", [[p, { modo: "manual", espera: null }]]);
 }
 /** A chave inteira: só enquanto falta pagar, e cada consulta fica registrada. Quem chama não guarda. */
-export function showKey(id) {
+function showKeyDemo(id) {
   const p = get(id);
   if (p.situacao !== "enviando") fail("situacao", "A chave inteira só aparece enquanto o Pix não foi feito.");
   change("pix.ver-chave", [[p]]);
   const s = adminNow(); return s.mudou.chaves?.[p.conta]?.inteira || baseOf(s).find((x) => x.id === id).chaveInteira; // trocada pela equipe, vale a nova
 }
+
+const NONE = [];
+/* Sem a API, a demonstração acima. Com ela, o que está em services/live/acoes/. */
+export const pixNow = linkRead("pixNow", pixNowDemo, () => NONE);
+export const payPix = link("payPix", payPixDemo);
+export const returnedPix = link("returnedPix", returnedPixDemo);
+export const resendPix = link("resendPix", resendPixDemo);
+export const releasePix = link("releasePix", releasePixDemo);
+export const assumePix = link("assumePix", assumePixDemo);
+export const showKey = link("showKey", showKeyDemo);

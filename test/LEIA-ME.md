@@ -20,9 +20,15 @@ Rodada travada não segura a fila: com 7 minutos sem nenhuma saída, ela encerra
 Se o Chrome abrir e não responder, só ele é trocado, uma vez, e o resumo avisa. Nenhum teste é repetido.
 Com menos de 4 GB livres no disco, nada roda. No fim, perfis e capturas da rodada são apagados; para ver a imagem de uma falha, acrescente `-- --manter`.
 
+### Com a API
+- `node test/navegador.mjs --com-api respostas/arquivo.spec.js`: o site ligado, e a API de mentira responde o que o teste mandar (`apoio/api-de-mentira.js`).
+- `FRENTE=f1 node test/ligado.mjs ligado/arquivo.spec.js`: site e API de verdade, com banco e portas próprios.
+- Contas, portas e exemplos: `Maturacao/paginas/BASE-DA-INTEGRACAO.md`.
+
 ## Onde pôr
 - Conta ou regra: `unidade/` ou `regressao/`, com nome `.test.js`.
 - Precisa de navegador: `telas/<área>/`, `regressao/`, `visual/`, com nome `.spec.js`.
+- Tela com a API: `respostas/` (cada resposta possível) e `ligado/` (a API de verdade).
 - Tela nova: uma linha em `apoio/telas-do-site.js`. Sem ela, `npm test` falha.
 
 ## Escrever

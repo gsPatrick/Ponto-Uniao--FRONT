@@ -42,17 +42,18 @@ export function RequestSheet({ kind, onClose }) {
   const { run, status, problem } = useAction();
   const [type, setType] = useState(kind);
   const [text, setText] = useState("");
+  const [tried, setTried] = useState(false);
   const ask = () => mustSave(store.save({ pedidos: [{ id: Date.now(), tipo: type, assunto: lgpd.pedidos.find((a) => a.id === type)?.name, texto: text.trim(), data: today(), prazo: addDays(today(), limites.prazoDosDados) }, ...store.get().pedidos] }));
-  const send = async (close) => { if (type && await run(() => act("askData", ask))) { notify("Pedido registrado."); close(); } };
+  const send = async (close) => { setTried(true); if (type && await run(() => act("askData", ask))) { notify("Pedido registrado."); close(); } };
   return (
     <Sheet title="Pedido sobre os dados" onClose={onClose}>
       {(close) => (
         <form className={styles.form} onSubmit={(e) => { e.preventDefault(); send(close); }}>
-          <div className={styles.field}><h3>O que você quer?</h3><Chips label="Tipo de pedido" options={lgpd.pedidos.map((a) => [a.id, a.name])} value={type} onChange={setType} /></div>
+          <div className={styles.field}><h3>O que você quer?</h3><Chips label="Tipo de pedido" options={lgpd.pedidos.map((a) => [a.id, a.name])} value={type} onChange={setType} />{tried && !type && <p className={styles.bad} role="alert">Escolha o que você quer.</p>}</div>
           <div className={styles.field}><label htmlFor={id}>Quer explicar melhor?</label><textarea id={id} rows={4} maxLength={max} value={text} onChange={(e) => setText(e.target.value)} /></div>
           <Problem problem={problem} onRetry={() => send(close)} />
-          <Button full type="submit" status={status} disabled={!type}>Registrar pedido</Button>
-          <p className={styles.soft}>Demonstração: o pedido fica salvo neste aparelho e ninguém recebe ainda.</p>
+          <Button full type="submit" status={status} aria-disabled={!type}>Registrar pedido</Button>
+          {!LIVE && <p className={styles.soft}>Demonstração: o pedido fica salvo neste aparelho e ninguém recebe ainda.</p>}
         </form>
       )}
     </Sheet>

@@ -11,7 +11,7 @@ export function Papers({ f }) {
   return (
     <>
       <Part title="Enviados">{papers.length ? <Names items={papers.map((d) => ({ id: d.id, name: d.name, text: `${RESULT(d)}. ${dayOf(d.decididoEm || d.desde)}`, onOpen: () => router.push(`/admin/documentos?abrir=${d.id}`) }))} /> : <Soft>Nada enviado depois do cadastro.</Soft>}</Part>
-      {asked.length > 0 && <Part title="Você pediu"><Names items={asked.map((p) => ({ id: p.documento, name: p.documento, text: `${p.motivo}. Até ${dayShort(p.ate).toLowerCase()}` }))} /></Part>}
+      {asked.length > 0 && <Part title="Você pediu"><Names items={asked.map((p) => ({ id: p.documento, name: p.documento, text: `${p.motivo}.${p.ate ? ` Até ${dayShort(p.ate).toLowerCase()}` : ""}` }))} /></Part>}
       {f.alertas.length > 0 && <Part title="Verificações"><Names items={f.alertas.map((a) => ({ id: a.id, name: a.docNome, text: `${a.nota}. ${ALERT[a.situacao]}`, onOpen: () => router.push(`/admin/verificacao?abrir=${a.id}`) }))} /></Part>}
     </>
   );

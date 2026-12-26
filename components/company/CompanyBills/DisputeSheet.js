@@ -10,6 +10,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import look from "@/components/worker/WorkerEarnings/Sheets.module.css";
 import useAction from "@/hooks/useAction";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { unitName } from "@/lib/bills";
 import { dayShort, role } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -54,7 +55,7 @@ export default function DisputeSheet({ bills, bill, units, onClose }) {
             notify("Contestação registrada.");
             close();
           }}>Enviar</Button>
-          <p className={look.note}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>
+          {!LIVE && <p className={look.note}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>}
         </div>
       </>
     )}</Sheet>

@@ -22,6 +22,7 @@ import useAction from "@/hooks/useAction";
 import useDraft from "@/hooks/useDraft";
 import useTheme from "@/hooks/useTheme";
 import useTrouble from "@/hooks/useTrouble";
+import { LIVE } from "@/lib/api";
 import { closeSession, openSession, route } from "@/lib/apps";
 import { explain } from "@/lib/problems";
 import { act } from "@/services/act";
@@ -149,7 +150,7 @@ export default function Onboarding({ flow }) {
   /** Aprovado: o que a pessoa preencheu vira a conta dela, e a área abre. */
   const enter = async () => {
     if (!(await job("signupEnter", store.enter))) return;
-    flow.finish(d);
+    if (!LIVE) flow.finish(d); // com a API, ela já criou a conta
     openSession(flow.area.slice(1));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setOut(true);
@@ -215,7 +216,7 @@ export default function Onboarding({ flow }) {
               <p>{flow.welcome(d)}</p>
               {trap}
               <Button variant="secondary" status={sending} onClick={enter}>Abrir minha área</Button>
-              <p className={styles.small}>{flow.demo}</p>
+              {!LIVE && <p className={styles.small}>{flow.demo}</p>}
             </div>
           )}
         </div>

@@ -6,6 +6,7 @@ import { addDays, monthKey, today } from "@/lib/missions";
 import { COMPANY_FEE, LOW_BALANCE, TOPUP_DAYS } from "@/lib/rules";
 import { personName, sample, shopName } from "@/services/admin/demo";
 import { adminNow, apply, fail, live, record } from "@/services/admin/store";
+import { link, linkRead } from "@/services/live/ligar";
 
 const HOUR = 3600000, UNITS = 300, cents = (n) => Math.round(n * 100) / 100, sumOf = (l, get) => l.reduce((t, x) => t + Math.round(get(x) * 100), 0) / 100;
 const ROLES = ["Operador de caixa", "Reposição", "Limpeza", "Açougue"], WHO = ["Sônia Prado", "Marcos Tavares", "Júlia Antunes"];
@@ -29,10 +30,10 @@ const baseUnits = live(({ volume }) => {
 /** O que foi feito aqui no saldo das empresas, do mais novo ao mais antigo. */
 const movesNow = live(() => apply("movimentos", []).sort((a, b) => b.at.localeCompare(a.at)));
 /** Todas as unidades, com o saldo de agora. */
-export const saldosNow = live(() => { const plus = {}; for (const m of movesNow()) plus[m.unit] = cents((plus[m.unit] || 0) + m.value); return baseUnits().map((u) => (plus[u.id] ? { ...u, saldo: cents(u.saldo + plus[u.id]) } : u)); });
+const saldosNowDemo = live(() => { const plus = {}; for (const m of movesNow()) plus[m.unit] = cents((plus[m.unit] || 0) + m.value); return baseUnits().map((u) => (plus[u.id] ? { ...u, saldo: cents(u.saldo + plus[u.id]) } : u)); });
 
 /** Recargas: as que esperam conferência são a fila; as outras contam a história. */
-export const recargasNow = live(({ volume, em }) => {
+const recargasNowDemo = live(({ volume, em }) => {
   const units = baseUnits(), used = new Set(), many = volume === "muitos", at = (h) => new Date(em - h * HOUR).toISOString();
   const unitOf = (id, fase) => { const u = units.find((x) => x.empresa.id === id && x.fase === fase && !used.has(x.id)) || units.find((x) => x.empresa.id === id) || units[0]; used.add(u.id); return u; };
   const make = (id, u, fase, valor, desde, extra) => ({ id, fase, nome: u.empresa.nome, empresa: u.empresa, unidade: { id: u.id, nome: u.nome }, valor, total: valor, recebido: null, motivo: "", por: WHO[u.id.length % 3], criadaEm: new Date(Date.parse(desde) - 2 * HOUR).toISOString(), venceEm: new Date(Date.parse(desde) + TOPUP_DAYS * 24 * HOUR).toISOString(), informadaEm: desde, desde, conferidaEm: null, comprovante: null, ...extra });
@@ -45,20 +46,20 @@ export const recargasNow = live(({ volume, em }) => {
   return apply("recargas", [...wait, ...open, ...past]);
 });
 const month = (d) => new Date(`${d}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-export const faturasNow = live(({ volume, em }) => {
+const faturasNowDemo = live(({ volume, em }) => {
   const many = volume === "muitos", late = sample("faturasVencidas", volume, em).map((f, i) => ({ ...f, empresa: shop(i + 1, many), nome: shopName(i + 1, many), state: "vencida", left: f.total, pagaEm: null }));
   const more = (state, n, from) => Array.from({ length: n }, (_, i) => { const back = state === "aberta" ? 0 : 1 + Math.floor(i / 2), vencimento = addDays(today(), state === "aberta" ? 6 + i : -12 - i * 15), total = 180 + ((i * 7) % 11) * 94.5; return { id: `${state}-${i}`, state, empresa: shop((i + from) % UNITS, many), nome: shopName((i + from) % UNITS, many), total, left: state === "paga" ? 0 : total, vencimento, desde: `${addDays(vencimento, -20)}T12:00:00.000Z`, pagaEm: state === "paga" ? `${addDays(vencimento, -2)}T14:10:00.000Z` : null, metodo: state === "paga" ? "pix" : null, back }; });
   const [open, paid] = { novo: [0, 0], poucos: [0, 0], comum: [2, 7], muitos: [60, 200] }[volume];
   return apply("faturas", [...late, ...more("aberta", open, 2), ...more("paga", paid, 1)].map((f) => { const competencia = monthKey(addDays(f.vencimento, -28)); return { ...f, competencia, name: `Fatura de ${month(competencia)}`, notaFiscal: f.state === "paga" && Number(f.id.split("-")[1]) % 3 ? String(1040 + Number(f.id.split("-")[1])) : "" }; }));
 });
 const jobOf = (i, many) => ({ place: shopName(i % 6, many), role: ROLES[i % 4], date: addDays(today(), -3 - (i % 20)), start: 8 + (i % 6), hours: 4 + (i % 3) });
-export const retidosNow = live(({ volume, em }) => {
+const retidosNowDemo = live(({ volume, em }) => {
   const many = volume === "muitos", WHY = ["A loja contestou as horas depois de confirmar", "Entrada e saída não batem com a escala", "Duas missões no mesmo horário"];
   const wait = sample("retidos", volume, em).map((r, i) => ({ ...r, item: jobOf(i, many), motivo: WHY[i % 3], situacao: i % 3 === 0 ? "contestado" : "analise", texto: i % 3 === 0 ? "Eu trabalhei até o fim. O gerente da tarde me liberou." : "", fim: null }));
   const past = Array.from({ length: { novo: 0, poucos: 0, comum: 3, muitos: 90 }[volume] }, (_, i) => ({ id: `retido-fim-${i}`, conta: `p${i + 30}`, nome: personName(i + 30, many), valor: 88 + i, item: jobOf(i + 2, many), motivo: WHY[i % 3], situacao: i % 3 === 1 ? "descontado" : "liberado", desconto: i % 3 === 1 ? 20 : 0, texto: "", desde: new Date(em - (90 + i * 30) * HOUR).toISOString(), fim: new Date(em - (60 + i * 30) * HOUR).toISOString(), feito: "antes" }));
   return apply("retidos", [...wait, ...past]);
 });
-export const contestacoesNow = live(({ volume, em }) => {
+const contestacoesNowDemo = live(({ volume, em }) => {
   const many = volume === "muitos";
   const one = (r, i) => { const bill = i % 2 === 1, item = jobOf(i, many), valor = many && i === 0 ? 9999999.99 : 88 + (i % 5) * 18, units = baseUnits(), u = units[(i * 3 + 1) % Math.max(1, units.length)]; return { ...r, tipo: bill ? "fatura" : "ganho", ...(bill ? { conta: undefined, empresa: true, nome: u.empresa.nome, unit: u.id } : {}), de: bill ? u.empresa.nome : r.nome, loja: bill ? u.nome : item.place, role: item.role, date: item.date, hours: item.hours, valor, motivo: bill ? "A pessoa saiu mais cedo" : "Trabalhei mais horas", texto: bill ? "Saiu às 14h, e a cobrança veio até as 16h." : "Fiquei uma hora a mais porque a outra pessoa atrasou.", situacao: "analise", resposta: "", credito: null }; };
   const wait = sample("contestacoes", volume, em).map(one);
@@ -69,7 +70,7 @@ export const contestacoesNow = live(({ volume, em }) => {
 export const queues = () => ({ recargas: recargasNow().filter((r) => r.fase === "conferencia"), faturasVencidas: faturasNow().filter((f) => f.state === "vencida"), contestacoes: contestacoesNow().filter((c) => !c.feito), retidos: retidosNow().filter((r) => !r.feito) });
 
 /** No formato de GET /dinheiro/saldos-baixos. A recarga em aberto é a mesma da fila de recargas. */
-export const lowNow = live(() => {
+const lowNowDemo = live(() => {
   const open = recargasNow().filter((r) => r.fase === "conferencia" || r.fase === "aguardando");
   const itens = saldosNow().filter((u) => u.saldo < LOW_BALANCE).sort((a, b) => a.saldo - b.saldo).map((u) => { const r = open.find((x) => x.unidade.id === u.id); return { empresa: u.empresa, unidade: { id: u.id, nome: u.nome }, saldo: u.saldo, reservado: u.reservado, recarga: r ? { id: r.id, fase: r.fase, valor: r.valor, criadaEm: r.criadaEm, informadaEm: r.informadaEm } : null }; });
   return { minimo: LOW_BALANCE, empresas: new Set(itens.map((x) => x.empresa.id)).size, itens, total: itens.length };
@@ -84,7 +85,7 @@ export function moneyNow() {
   };
 }
 /** Os movimentos de uma empresa, no formato de GET /dinheiro/empresas/:id/movimentos. Os de exemplo somam exatamente o saldo de cada unidade. */
-export function movesOfCompany(empresa) {
+function movesOfCompanyDemo(empresa) {
   const { em, volume } = adminNow(), units = saldosNow().filter((u) => u.empresa.id === empresa), base = baseUnits(), day = (n, h) => new Date(em - (n * 24 + h) * HOUR).toISOString();
   const old = units.flatMap((u) => {
     const start = base.find((x) => x.id === u.id).saldo, n = volume === "muitos" && empresa === "e2" ? 298 : 5, jobs = Array.from({ length: n }, (_, i) => ({ id: `${u.id}-m${i}`, unit: u.id, kind: i % 5 === 3 ? "estorno" : "missao", value: i % 5 === 3 ? 44 : -(88 + ((i * 3) % 5) * 44), by: "Sistema", at: day(1 + i, 3), text: i % 5 === 3 ? "Lugar que ninguém ocupou" : `${ROLES[i % 4]}, ${1 + (i % 3)} ${i % 3 ? "pessoas" : "pessoa"}` }));
@@ -102,25 +103,25 @@ const reasonOk = (t) => t.trim().length >= 10 || fail("dado-invalido", "Conte o 
 
 const topUp = (id) => recargasNow().find((r) => r.id === id) || fail("nao-existe", "Esta recarga não está mais aqui.", 404);
 /** Sem `recebido`, chegou o valor pedido. Vale também para a recusada e a vencida: se o dinheiro apareceu, ele é da empresa. */
-export function confirmTopUp(id, recebido) {
+function confirmTopUpDemo(id, recebido) {
   const r = topUp(id), came = recebido ?? r.valor;
   if (r.fase === "confirmada" || r.fase === "diferente") fail("ja-conferida", "Esta recarga já foi conferida.", 409);
   if (!(came > 0)) fail("valor", "Escreva quanto chegou.");
   record("recargas", "recarga.confirmar", [{ id, nome: `${r.nome}, ${r.unidade.nome}`, centavos: Math.round(came * 100), patch: { fase: came === r.valor ? "confirmada" : "diferente", recebido: came, motivo: "", conferidaEm: new Date().toISOString() } }], move(r.unidade.id, "recarga", came, "Pix"));
 }
-export function refuseTopUp(id, motivo) {
+function refuseTopUpDemo(id, motivo) {
   const r = topUp(id);
   if (r.fase !== "conferencia") fail("ja-conferida", "Esta recarga já foi conferida.", 409);
   reasonOk(motivo); record("recargas", "recarga.recusar", [{ id, nome: `${r.nome}, ${r.unidade.nome}`, centavos: Math.round(r.valor * 100), patch: { fase: "recusada", motivo, conferidaEm: new Date().toISOString() } }]);
 }
 /** Abrir o comprovante fica registrado. */
-export const seeProof = (id) => { const r = topUp(id); record("recargas", "recarga.ver-comprovante", [{ id, nome: `${r.nome}, ${r.unidade.nome}` }]); };
-export function addBalance(unidade, valor, motivo) {
+const seeProofDemo = (id) => { const r = topUp(id); record("recargas", "recarga.ver-comprovante", [{ id, nome: `${r.nome}, ${r.unidade.nome}` }]); };
+function addBalanceDemo(unidade, valor, motivo) {
   const u = unitOf(unidade); if (!(valor > 0)) fail("valor", "Escolha um valor."); reasonOk(motivo);
   record("dinheiro", "saldo.adicionar", [{ id: u.id, nome: say(u), centavos: Math.round(valor * 100), detalhe: { motivo } }], move(u.id, "adicionado", valor, motivo));
 }
 /** A loja já gastou: `sem-fundo` traz quanto falta, e só segue com mesmoAssim. */
-export function fixBalance(empresa, movimento, valor, motivo, mesmoAssim = false) {
+function fixBalanceDemo(empresa, movimento, valor, motivo, mesmoAssim = false) {
   const m = movesOfCompany(empresa).itens.find((x) => x.id === movimento) || fail("nao-existe", "Este movimento não está mais aqui.", 404), u = unitOf(m.unit);
   if (!(valor > 0) || valor > (m.corrigivel || 0)) fail("valor", "O valor é maior do que resta desta entrada."); reasonOk(motivo);
   if (u.saldo - valor < 0 && !mesmoAssim) throw Object.assign(new Error("A loja já usou parte deste saldo."), { code: "sem-fundo", status: 409, falta: cents(valor - Math.max(0, u.saldo)) });
@@ -129,12 +130,12 @@ export function fixBalance(empresa, movimento, valor, motivo, mesmoAssim = false
 
 const heldOf = (id) => { const r = retidosNow().find((x) => x.id === id) || fail("nao-existe", "Este valor não está mais aqui.", 404); return r.feito ? fail("ja-respondida", "Outra pessoa da equipe já decidiu.") : r; };
 const settle = (acao, r, patch, centavos, detalhe) => record("retidos", acao, [{ id: r.id, nome: r.nome, alvo: r.conta, centavos: Math.round(centavos * 100), detalhe, patch: { feito: "sim", fim: new Date().toISOString(), ...patch } }]);
-export function releaseHeld(id) { const r = heldOf(id); settle("retido.liberar", r, { situacao: "liberado", desconto: 0 }, r.valor); }
-export function cutHeld(id, desconto, motivo) {
+function releaseHeldDemo(id) { const r = heldOf(id); settle("retido.liberar", r, { situacao: "liberado", desconto: 0 }, r.valor); }
+function cutHeldDemo(id, desconto, motivo) {
   const r = heldOf(id); if (!(desconto > 0)) fail("valor", "Escolha quanto descontar."); if (desconto > r.valor) fail("desconto-alto", "O desconto é maior que o valor."); reasonOk(motivo);
   settle("retido.descontar", r, { situacao: "descontado", desconto, porque: motivo }, desconto, { motivo });
 }
-export function answerDispute(id, { aceitar, credito, resposta }) {
+function answerDisputeDemo(id, { aceitar, credito, resposta }) {
   const c = contestacoesNow().find((x) => x.id === id) || fail("nao-existe", "Esta contestação não está mais aqui.", 404);
   if (c.feito) fail("ja-respondida", "Outra pessoa da equipe já respondeu.", 409); reasonOk(resposta);
   if (aceitar && !(credito > 0)) fail("valor", "Escolha o valor."); if (aceitar && c.tipo === "fatura" && credito > c.valor) fail("credito-alto", "O valor é maior que o cobrado.");
@@ -142,12 +143,12 @@ export function answerDispute(id, { aceitar, credito, resposta }) {
 }
 
 /** O bloqueio de cada empresa mudado aqui: { id: { bloqueada, motivo, origem } }. A página de Empresas lê o mesmo. */
-export const blocksNow = live((s) => s.mudou.bloqueios || {});
-export function blockCompany(empresa, bloquear, motivo) {
+const blocksNowDemo = live((s) => s.mudou.bloqueios || {});
+function blockCompanyDemo(empresa, bloquear, motivo) {
   reasonOk(motivo); if (!!blocksNow()[empresa.id]?.bloqueada === bloquear) fail("situacao", bloquear ? "Esta empresa já está bloqueada." : "Esta empresa já está liberada.", 409);
   record("bloqueios", bloquear ? "empresa.bloquear" : "empresa.liberar", [{ id: empresa.id, nome: empresa.nome, alvo: empresa.id, detalhe: { motivo }, patch: { bloqueada: bloquear, motivo: bloquear ? motivo : "", origem: bloquear ? "equipe" : null } }]);
 }
-export function setInvoice(id, numero) {
+function setInvoiceDemo(id, numero) {
   const f = faturasNow().find((x) => x.id === id) || fail("nao-existe", "Esta fatura não está mais aqui.", 404), n = numero.trim(); if (!n) fail("dado-invalido", "Escreva o número da nota.", 400);
   record("faturas", "fatura.nota-fiscal", [{ id, nome: f.nome, patch: { notaFiscal: n } }]);
 }
@@ -165,3 +166,24 @@ export function shopsOf(volume, total, share = 1) {
   list[0].taxa = cents(list[0].taxa + total - sumOf(list, (x) => x.taxa)); return list.map((x) => ({ ...x, base: cents((x.taxa * 100) / COMPANY_FEE) }));
 }
 export const topShops = (volume, total) => shopsOf(volume, total).slice(0, 5);
+
+const NONE = [], NOTHING = { minimo: 0, itens: [], total: 0 };
+/* Sem a API, a demonstração acima. Com ela, o que está em services/live/acoes/. */
+export const saldosNow = linkRead("saldosNow", saldosNowDemo, () => NONE);
+export const recargasNow = linkRead("recargasNow", recargasNowDemo, () => NONE);
+export const faturasNow = linkRead("faturasNow", faturasNowDemo, () => NONE);
+export const retidosNow = linkRead("retidosNow", retidosNowDemo, () => NONE);
+export const contestacoesNow = linkRead("contestacoesNow", contestacoesNowDemo, () => NONE);
+export const lowNow = linkRead("lowNow", lowNowDemo, () => NOTHING);
+export const movesOfCompany = linkRead("movesOfCompany", movesOfCompanyDemo, () => NOTHING);
+export const blocksNow = linkRead("blocksNow", blocksNowDemo, () => NOTHING);
+export const confirmTopUp = link("confirmTopUp", confirmTopUpDemo);
+export const refuseTopUp = link("refuseTopUp", refuseTopUpDemo);
+export const seeProof = link("seeProof", seeProofDemo);
+export const addBalance = link("addBalance", addBalanceDemo);
+export const fixBalance = link("fixBalance", fixBalanceDemo);
+export const releaseHeld = link("releaseHeld", releaseHeldDemo);
+export const cutHeld = link("cutHeld", cutHeldDemo);
+export const answerDispute = link("answerDispute", answerDisputeDemo);
+export const blockCompany = link("blockCompany", blockCompanyDemo);
+export const setInvoice = link("setInvoice", setInvoiceDemo);

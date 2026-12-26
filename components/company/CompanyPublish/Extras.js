@@ -9,6 +9,7 @@ import Segmented from "@/components/molecules/Segmented/Segmented";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
 import { isRole, trainingsNow } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { LIVE } from "@/lib/api";
 import { plural } from "@/lib/company";
 import { suggestBonus } from "@/lib/holidays";
 import { role } from "@/lib/missions";
@@ -117,7 +118,7 @@ export function Needs({ form, set, known, fits, seats, any, rules: { MIN_RATING,
           <p><strong>{fits} de {plural(known, "pessoa", "pessoas")}</strong> que já {known === 1 ? "trabalhou" : "trabalharam"} aqui {fits === 1 ? "pode" : "podem"} reservar.{fits < seats && ` É menos do que ${seats === 1 ? "o lugar" : `os ${seats} lugares`} desta missão.`}</p>
           <span className={styles.crew} style={{ "--a": fits / known }} aria-hidden="true"><i /><b /></span>
         </>}
-        <p className={styles.soft}>{!any ? "Sem exigência, a missão abre para mais gente." : "Quanto mais você pede, menos gente pode reservar."}{any && roleId && known > 0 && " A conta usa perfis de exemplo e não inclui quem ainda não veio."}</p>
+        <p className={styles.soft}>{!any ? "Sem exigência, a missão abre para mais gente." : "Quanto mais você pede, menos gente pode reservar."}{any && roleId && known > 0 && (LIVE ? " A conta não inclui quem ainda não veio." : " A conta usa perfis de exemplo e não inclui quem ainda não veio.")}</p>
         {ROW_MAX > 0 && <p className={styles.soft}>Cada pessoa faz no máximo {plural(ROW_MAX, "missão seguida", "missões seguidas")} na mesma {ROW_SCOPE === "empresa" ? "empresa" : "unidade"}. Depois de {plural(ROW_REST, "dia", "dias")} sem missão ali, pode reservar de novo.</p>}
       </div>
       {all && <CourseSheet courses={courses} value={wanted} onChange={pick} onClose={() => setAll(false)} />}

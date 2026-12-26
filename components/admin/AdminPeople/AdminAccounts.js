@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Blank, Filters, Head, List, Row, Soft } from "@/components/admin/Kit";
 import useAdmin from "@/hooks/useAdmin";
 import useFilters from "@/hooks/useFilters";
+import { LIVE } from "@/lib/api";
 import { KINDS, byName, done, since, stateOf } from "@/lib/admin/accounts";
 import { count } from "@/lib/missions";
 import { brl } from "@/lib/themes";
@@ -19,6 +20,8 @@ const SAYS = {
   autonomo: ["Autônomos", "Quem trabalha pelo Ponto União. Toque em alguém para ver a ficha.", "Buscar pelo nome ou cidade", "Quando você aprovar o primeiro cadastro, a pessoa aparece aqui."],
   empresa: ["Empresas", "Quem publica missões. Toque em uma para ver a ficha.", "Buscar pelo nome ou cidade", "Quando você aprovar o primeiro cadastro, a empresa aparece aqui."],
 };
+/** O id da API não diz a área: só abre a conta que está na lista desta página. */
+const inList = (list, id) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id || "") && list.some((c) => c.id === id);
 export default function AdminAccounts({ area }) {
   const shop = area === "empresa", all = useAdmin(shop ? empresasNow : pessoasNow), out = useAdmin(excluidasNow), kinds = KINDS[area], f = useFilters({ kinds: [...kinds.map(([id]) => id), ...(shop ? [] : ["excluidas"])] }), { kind, query } = f, [title, text, search, none] = SAYS[area], total = totalOf(area);
   const gone = kind === "excluidas";
@@ -29,11 +32,11 @@ export default function AdminAccounts({ area }) {
     <>
       <Head title={title} text={text} />
       <Filters kinds={all.length ? [...kinds.map(([id, name, test]) => [id, name, id === "todos" ? total : all.filter(test).length]), ...(!shop && out.length ? [["excluidas", "Excluídos", out.length]] : [])] : []} kind={kind} onKind={(k) => f.go(f.tab, k)} />
-      {all.length > 0 && <div className={styles.part}><Soft>{gone ? "Quem já excluiu a conta. Não entra na conta de Todos." : `A mesma ${shop ? "empresa" : "pessoa"} pode estar em mais de um grupo.`}{!gone && total > all.length && <> A demonstração abre {all.length.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}. Os outros números são só destas.</>}</Soft></div>}
+      {all.length > 0 && <div className={styles.part}><Soft>{gone ? "Quem já excluiu a conta. Não entra na conta de Todos." : `A mesma ${shop ? "empresa" : "pessoa"} pode estar em mais de um grupo.`}{!gone && total > all.length && <> {LIVE ? "A lista" : "A demonstração"} abre {all.length.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}. Os outros números são só destas.</>}</Soft></div>}
       {list.length || query ? <List label={title} search={gone ? "Buscar pelo código" : search} items={list} filters={f} row={gone ? goneRow : row} />
         : all.length ? <Blank action={{ name: shop ? "Ver todas" : "Ver todos", onClick: () => f.go(f.tab) }}>{shop ? "Nenhuma empresa assim agora." : "Ninguém assim agora."}</Blank> : <Blank>{none}</Blank>}
-      {!shop && /^x\d+$/.test(f.open || "") && <GoneSheet key={f.open} id={f.open} onClose={() => f.show(null)} />}
-      {f.open && /^[pe]\d+$/.test(f.open) && (f.open[0] === "e") === shop && <AccountSheet key={f.open} id={f.open} onClose={() => f.show(null)} />}
+      {!shop && (/^x\d+$/.test(f.open || "") || inList(out, f.open)) && <GoneSheet key={f.open} id={f.open} onClose={() => f.show(null)} />}
+      {f.open && ((/^[pe]\d+$/.test(f.open) && (f.open[0] === "e") === shop) || inList(all, f.open)) && <AccountSheet key={f.open} id={f.open} onClose={() => f.show(null)} />}
     </>
   );
 }

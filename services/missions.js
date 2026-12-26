@@ -1,9 +1,10 @@
 /**
- * Missões, ganhos e faturas. Enquanto a API não existe, tudo fica neste
- * aparelho (localStorage) com dados de exemplo. As áreas do autônomo e da
- * empresa leem o mesmo lugar: o que uma faz aparece na outra, mesmo em outra aba.
+ * Missões, ganhos e faturas. Na demonstração, tudo fica neste aparelho
+ * (localStorage) com dados de exemplo. As áreas do autônomo e da empresa
+ * leem o mesmo lugar: o que uma faz aparece na outra, mesmo em outra aba.
  *
- * As telas só usam as funções exportadas; ligar a API muda apenas este arquivo.
+ * Com a API, o retrato vem de services/live/base.js, e cada ação exportada com
+ * `link` segue o que está em services/live/acoes/. As telas não sabem a diferença.
  */
 import { addDays, agreed, clock, dayShort, hourText, hoursUntil, iso, monthKey, nowAt, overlaps, parse, pay, role, ROLES, shortDate, time, toHours, today, workedHours } from "@/lib/missions";
 import { FIRST_RULES } from "@/lib/rules";
@@ -11,11 +12,14 @@ import { notOpenYet, rowLimit, sameTerms, termOf, termsOf } from "@/lib/booking"
 import { classAt, saysClass } from "@/lib/classes";
 import { readReport, withDay } from "@/lib/relato";
 import { feeOf, withFee } from "@/lib/fee";
+import { LIVE } from "@/lib/api";
 import { queued } from "@/lib/outbox";
 import { CHECKING_SAYS, proxyStop } from "@/lib/blocked";
 import { payoutOf, quoteAdvance } from "@/lib/advance";
 import { clashOf, earnings, qualifies, reviewOf } from "@/lib/worker";
 import { rateOf } from "@/lib/rate";
+import { baseNow, onBase, redraw } from "@/services/live/base";
+import { link, linkRead } from "@/services/live/ligar";
 import { needPart } from "@/services/parts";
 import { onRules, rulesFor, rulesNow, rulesOf } from "@/services/rules";
 import { companyStore, workerStore } from "@/services/settings";
@@ -183,12 +187,14 @@ const read = () => {
   return null;
 };
 const save = (next) => {
+  if (LIVE) return console.error("Dado de exemplo não entra na conta de verdade.");
   state = next;
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
   subs.forEach((fn) => fn());
 };
 
 export function getSnapshot() {
+  if (LIVE) return baseNow();
   if (!state) {
     state = read();
     if (!state) { state = seed(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
@@ -196,7 +202,7 @@ export function getSnapshot() {
   return state;
 }
 /** Regra trocada no painel: a tela aberta desenha de novo, com os mesmos dados. */
-onRules(() => { if (state) { state = { ...state }; subs.forEach((fn) => fn()); } });
+onRules(() => { if (LIVE) return redraw(); if (state) { state = { ...state }; subs.forEach((fn) => fn()); } });
 /** O relógio também muda os dados: confirmação que venceu, sobra de missão paga antes. */
 const tick = () => { const s = getSnapshot(); const next = sweep(s); if (next !== s) save(next); };
 let clockwork;
@@ -206,6 +212,7 @@ const onStorage = (e) => {
   subs.forEach((fn) => fn());
 };
 export function subscribe(fn) {
+  if (LIVE) return onBase(fn);
   if (!subs.size) { window.addEventListener("storage", onStorage); clockwork = setInterval(tick, 20000); }
   subs.add(fn);
   return () => { subs.delete(fn); if (!subs.size) { window.removeEventListener("storage", onStorage); clearInterval(clockwork); } };
@@ -290,7 +297,7 @@ function noClass(m, then) {
   if (t) throw Object.assign(new Error(`Você tem uma turma neste horário: ${saysClass(t)}. ${then}`), { code: "horario-de-turma", status: 422 });
 }
 /** seen: a versão das regras que a tela mostrou. Se um prazo ou uma suspensão mudou desde então, a pessoa vê o novo antes de aceitar. */
-export function reserve(id, seen, before) {
+function reserveNow(id, seen, before) {
   const { version } = rulesNow(), kind = byId(id).role, values = rulesFor(kind); // as da função, se ela tiver as próprias
   if (seen && seen !== version && !sameTerms(rulesOf(seen, kind), values)) throw Object.assign(new Error("As regras da reserva mudaram. Veja os novos prazos e reserve de novo."), { code: "regra-mudou", status: 409, ruleVersion: version });
   before?.();
@@ -302,7 +309,7 @@ export function reserve(id, seen, before) {
     return { people: [...m.people, { id: ME, name: getSnapshot().worker.name, status: hoursUntil(m) < values.CONFIRM_FROM ? "confirmada" : "reservada", hoursOk: false, rating: 0, ruleVersion: version }] };
   });
 }
-export function cancelReservation(id) {
+function cancelReservationNow(id) {
   const s = getSnapshot();
   const m = s.missions.find((x) => x.id === id);
   save({ ...s, cancels: [{ role: m.role, place: m.place, date: m.date, on: today() }, ...(s.cancels || [])] });
@@ -313,7 +320,7 @@ const STARS = [5, 5, 4, 5, 5, 5, 5, 4, 5, 5, 5, 5];
 const WORDS = ["Chegou no horário e deixou tudo organizado.", "Entendeu rápido o que precisava ser feito.", "Bom trabalho. Só faltou avisar na saída.", "Muita atenção com os clientes.", "Ajudou a equipe sem ninguém pedir.", "Trabalho rápido e cuidadoso.", "Seguiu tudo o que foi combinado.", "Foi bem. Pode conferir melhor as validades.", "Já pode voltar!"];
 const OLD = ["caixa", "reposicao", "estoque", "limpeza"];
 /** Avaliações de exemplo: as missões pagas e, antes delas, outras até o total de missões feitas. */
-export function reviews({ paid, worker }) {
+function reviewsNow({ paid, worker }) {
   const items = paid.flatMap((w) => w.items).sort((a, b) => b.date.localeCompare(a.date));
   const first = items.at(-1);
   const older = Array.from({ length: Math.max(0, worker.done - items.length) }, (_, n) => ({ role: OLD[n % OLD.length], place: first.place, date: addDays(first.date, -4 * (n + 1)) }));
@@ -321,7 +328,7 @@ export function reviews({ paid, worker }) {
   .map((i, n) => ({ id: `${i.date}-${i.role}`, role: i.role, place: i.place, date: i.date, stars: STARS[n % STARS.length], text: WORDS[n % WORDS.length] }));
 }
 /** O que quem trabalhou achou da empresa: exemplos e, antes deles, as notas dadas neste aparelho. */
-export function companyReviews({ missions, day }) {
+function companyReviewsNow({ missions, day }) {
   if (!missions.some((m) => m.company === "modelo" && m.date < day && m.people.length)) return []; // ninguém trabalhou ainda
   const mine = missions.filter((m) => m.company === "modelo").flatMap((m) => m.people.filter((p) => p.storeRating > 0).map((p) => ({ id: `${m.id}-${p.id}`, who: p.id, name: p.name, role: m.role, date: m.date, stars: p.storeRating, text: p.storeText })));
   const samples = [["caixa", 4, 5, "Me explicaram tudo na chegada. Equipe tranquila."], ["reposicao", 7, 4, "Bom lugar. Demorou um pouco para liberarem a entrada."], ["estoque", 9, 5, "Tudo organizado e com água à disposição."], ["limpeza", 12, 5, "Material separado e horário respeitado."], ["pedidos", 15, 3, "Fiquei sem saber com quem falar no começo."], ["caixa", 18, 5, "Fui bem recebido e saí no horário certo."], ["reposicao", 22, 5, "Voltaria com certeza."], ["estoque", 26, 4, "Muito peso, mas a equipe ajudou."]]
@@ -329,7 +336,7 @@ export function companyReviews({ missions, day }) {
   return [...mine, ...samples];
 }
 async function confirmPresenceNow(id) { await wait(700); editPerson(id, ME, { status: "confirmada" }); }
-export async function checkCode(id, typed) {
+async function checkCodeNow(id, typed) {
   await wait(700);
   if (getSnapshot().missions.find((m) => m.id === id).code !== typed) throw Object.assign(new Error("Código incorreto. Confira com a loja."), { code: "codigo", status: 400 });
 }
@@ -347,7 +354,7 @@ const settle = (id, hours, who = ME, by = "") => {
   const value = cents(hours * m.rate);
   // O dia do repasse é o da regra deste instante, e fica guardado.
   const { version, values } = rulesNow();
-  editPerson(id, who, { status: "finalizada", hoursOk: true, value, payOn: payoutOf(today(), values.PAYOUT_DAY), payRule: version });
+  editPerson(id, who, { status: "finalizada", hoursOk: true, value, payOn: payoutOf(today(), values.PAYOUT_DAY, values.PAYOUT_HOLIDAY), payRule: version });
   refund(id, cents(costFor(m, agreed(m, m.people.find((p) => p.id === who))) - costFor(m, hours)), "Horas não trabalhadas", by, cents(agreed(m, m.people.find((p) => p.id === who)) * m.rate - value));
 };
 const settleIssueNow = (id, who = ME) => settle(id, mineIn(id, who).issue.hours, who);
@@ -403,7 +410,7 @@ export function demoIssue() {
 /** stars 0 é "agora não": a missão sai da frente sem nota. */
 const rateStoreNow = (id, stars, text = "") => editPerson(id, ME, { storeRating: stars, storeText: text });
 /** items: ganhos já confirmados que a pessoa quer receber agora. seen: { fee, until }, o que a tela mostrou. O Pix espera a equipe enviar. */
-export function advance(items, seen) {
+function advanceNow(items, seen) {
   const s = getSnapshot();
   const { version, values } = rulesNow();
   needPart(values.ADVANCE);
@@ -434,7 +441,7 @@ const checked = () => {
   if (s.verificacao) throw Object.assign(new Error(CHECKING_SAYS), { code: "conta-em-verificacao", status: 422 });
   if (stop) throw Object.assign(new Error(stop.texto), { code: "sem-procuracao", status: 422, estado: stop.estado });
 };
-export async function publish({ roleId, unit, days, start, hours, seats, notes, needs = null, perks = [], bonus = 0, rate: wanted = 0, by = "", address = "", prepaid = false, total: seen, ruleVersion }) {
+async function publishNow({ roleId, unit, days, start, hours, seats, notes, needs = null, perks = [], bonus = 0, rate: wanted = 0, by = "", address = "", prepaid = false, total: seen, ruleVersion }) {
   await wait(900);
   checked();
   const s = getSnapshot();
@@ -471,7 +478,7 @@ export function simulateArrivals(id) {
   return () => timers.forEach(clearTimeout);
 }
 /** Só o que não muda o combinado com quem já reservou. */
-export async function editDetails(id, { seats, notes }) {
+async function editDetailsNow(id, { seats, notes }) {
   await wait(600);
   const m = byId(id);
   if (seats > m.seats) { checked(); if (m.prepaid) covered(getSnapshot().company, m.unit, (seats - m.seats) * costs(m)); }
@@ -483,12 +490,12 @@ export const editData = (change) => { const s = getSnapshot(); save({ ...s, ...c
 /** Muda só os dados da empresa. É por aqui que services/billing.js grava cobranças, recargas e contestações. */
 export const editCompany = (change) => { const s = getSnapshot(); save({ ...s, company: { ...s.company, ...change(s.company) } }); };
 /** Demonstração: o pagamento cai na hora. method: "Pix" ou "Boleto". */
-export function payBill(id, method) {
+function payBillNow(id, method) {
   const s = getSnapshot();
   save({ ...s, company: { ...s.company, invoices: s.company.invoices.map((f) => (f.id === id ? { ...f, status: "Paga", paidOn: today(), method, cobranca: null } : f)) } });
 }
 /** motivo é opcional, até 200 letras. Só a equipe lê: quem reservou nunca vê. */
-export const cancelMission = (id, motivo = "") => { const m = byId(id); const back = m.people.filter((p) => p.status === "falta" || p.denied?.stage === "certa").length; refund(id, cents(costs(m) * (m.seats - back)), "Missão cancelada", boss()); editMission(id, () => ({ canceled: true, settled: true, ...(motivo && { cancelReason: motivo.slice(0, 200) }) })); };
+const cancelMissionNow = (id, motivo = "") => { const m = byId(id); const back = m.people.filter((p) => p.status === "falta" || p.denied?.stage === "certa").length; refund(id, cents(costs(m) * (m.seats - back)), "Missão cancelada", boss()); editMission(id, () => ({ canceled: true, settled: true, ...(motivo && { cancelReason: motivo.slice(0, 200) }) })); };
 /** Confirma o que o check-in e o check-out registraram. */
 const confirmHoursNow = (id, who) => { const m = byId(id); settle(id, workedHours(m, m.people.find((p) => p.id === who)), who, boss()); };
 /** Guarda a situação anterior, para a loja poder desfazer. */
@@ -588,7 +595,7 @@ export function startFew(name) {
   const paid = seed().paid.at(-1);
   const open = s.missions.find((m) => m.role === "caixa" && hoursUntil(m) > 0 && m.people.length < m.seats);
   save({ ...s, worker: { ...s.worker, rating: 5, done: 1 }, paid: [{ ...paid, items: paid.items.slice(0, 1) }] });
-  if (open) reserve(open.id);
+  if (open) reserveNow(open.id);
 }
 
 /** Conta recém-aprovada: nenhuma missão feita, nenhum Pix, nenhuma nota. */
@@ -664,10 +671,10 @@ const toggleBlockNow = (who) => {
   const blocked = flip(s.company.blocked, who);
   save({ ...s, company: { ...s.company, blocked, favorites: (s.company.favorites || []).filter((x) => x !== who || !blocked.includes(who)) }, missions: s.missions.map((m) => (m.company === "modelo" ? { ...m, barred: blocked } : m)) });
 };
-export async function topUp(unit, value, method, by, kind = "recarga") { await wait(700); const s = getSnapshot(); save({ ...s, company: moved(s.company, unit, value, kind, by, method) }); }
+async function topUpNow(unit, value, method, by, kind = "recarga") { await wait(700); const s = getSnapshot(); save({ ...s, company: moved(s.company, unit, value, kind, by, method) }); }
 
 /** O que se sabe de uma pessoa, para o perfil que a empresa abre. Os números das pessoas de exemplo são inventados, mas fixos. */
-export function personCard(id, name) {
+function personCardNow(id, name) {
   const card = readCard(id, name);
   // Quem já foi avaliado por esta empresa veio pelo menos aquelas vezes.
   return { ...card, here: Math.max(card.here, card.reviews.filter((r) => r.place === "Mercado Modelo").length) };
@@ -675,7 +682,7 @@ export function personCard(id, name) {
 function readCard(id, name) {
   const s = getSnapshot();
   const here = s.missions.filter((m) => m.company === "modelo" && m.people.some((p) => p.id === id && ["finalizada", "analise"].includes(p.status))).length; // a mesma conta da lista de pessoas
-  if (id === ME) return { id, name: s.worker.name, rating: s.worker.rating, done: s.worker.done, here, trainings: s.worker.trainings, presence: null, reviews: reviews(s) };
+  if (id === ME) return { id, name: s.worker.name, rating: s.worker.rating, done: s.worker.done, here, trainings: s.worker.trainings, presence: null, reviews: reviewsNow(s) };
   const n = Number(id.replace(/\D/g, "")) || 0;
   const done = Math.max(6 + ((n * 7) % 40), here); // ninguém fez mais missões aqui do que no total
   return {
@@ -713,31 +720,48 @@ export function demoHold() {
 }
 
 /* Valem também sem internet: entram na fila de envio (lib/outbox.js). As outras pedem conexão na tela. */
-export const confirmPresence = queued("confirmPresence", confirmPresenceNow);
-export const checkIn = queued("checkIn", checkInNow);
-export const checkOut = queued("checkOut", checkOutNow);
-export const checkInManual = queued("checkInManual", checkInManualNow);
-export const reportHours = queued("reportHours", reportHoursNow);
-export const settleIssue = queued("settleIssue", settleIssueNow);
-export const acceptOffer = queued("acceptOffer", acceptOfferNow);
-export const askReview = queued("askReview", askReviewNow);
-export const rateStore = queued("rateStore", rateStoreNow);
-export const finishTraining = queued("finishTraining", finishTrainingNow);
-export const justify = queued("justify", justifyNow);
-export const confirmHours = queued("confirmHours", confirmHoursNow);
-export const markAbsent = queued("markAbsent", markAbsentNow);
-export const undoAbsent = queued("undoAbsent", undoAbsentNow);
-export const ratePerson = queued("ratePerson", ratePersonNow);
-export const warnLate = queued("warnLate", warnLateNow);
-export const reportDenied = queued("reportDenied", reportDeniedNow);
-export const answerDenied = queued("answerDenied", answerDeniedNow);
-export const offerExtra = queued("offerExtra", offerExtraNow);
-export const answerExtra = queued("answerExtra", answerExtraNow);
-export const storeDisagrees = queued("storeDisagrees", storeDisagreesNow);
-export const letIn = queued("letIn", letInNow);
-export const letOut = queued("letOut", letOutNow);
-export const fillHours = queued("fillHours", fillHoursNow);
-export const proposeHours = queued("proposeHours", proposeHoursNow);
-export const toggleFavorite = queued("toggleFavorite", toggleFavoriteNow);
-export const toggleBlock = queued("toggleBlock", toggleBlockNow);
-export const appealHold = queued("appealHold", appealHoldNow);
+const off = (name, run) => link(name, queued(name, run));
+export const confirmPresence = off("confirmPresence", confirmPresenceNow);
+export const checkIn = off("checkIn", checkInNow);
+export const checkOut = off("checkOut", checkOutNow);
+export const checkInManual = off("checkInManual", checkInManualNow);
+export const reportHours = off("reportHours", reportHoursNow);
+export const settleIssue = off("settleIssue", settleIssueNow);
+export const acceptOffer = off("acceptOffer", acceptOfferNow);
+export const askReview = off("askReview", askReviewNow);
+export const rateStore = off("rateStore", rateStoreNow);
+export const finishTraining = off("finishTraining", finishTrainingNow);
+export const justify = off("justify", justifyNow);
+export const confirmHours = off("confirmHours", confirmHoursNow);
+export const markAbsent = off("markAbsent", markAbsentNow);
+export const undoAbsent = off("undoAbsent", undoAbsentNow);
+export const ratePerson = off("ratePerson", ratePersonNow);
+export const warnLate = off("warnLate", warnLateNow);
+export const reportDenied = off("reportDenied", reportDeniedNow);
+export const answerDenied = off("answerDenied", answerDeniedNow);
+export const offerExtra = off("offerExtra", offerExtraNow);
+export const answerExtra = off("answerExtra", answerExtraNow);
+export const storeDisagrees = off("storeDisagrees", storeDisagreesNow);
+export const letIn = off("letIn", letInNow);
+export const letOut = off("letOut", letOutNow);
+export const fillHours = off("fillHours", fillHoursNow);
+export const proposeHours = off("proposeHours", proposeHoursNow);
+export const toggleFavorite = off("toggleFavorite", toggleFavoriteNow);
+export const toggleBlock = off("toggleBlock", toggleBlockNow);
+export const appealHold = off("appealHold", appealHoldNow);
+
+/* Só com internet: a resposta depende do que os outros fizeram. */
+export const reserve = link("reserve", reserveNow);
+export const cancelReservation = link("cancelReservation", cancelReservationNow);
+export const checkCode = link("checkCode", checkCodeNow);
+export const advance = link("advance", advanceNow);
+export const publish = link("publish", publishNow);
+export const editDetails = link("editDetails", editDetailsNow);
+export const cancelMission = link("cancelMission", cancelMissionNow);
+export const payBill = link("payBill", payBillNow);
+export const topUp = link("topUp", topUpNow);
+
+/* O que a demonstração inventa e a API guarda à parte. */
+export const reviews = linkRead("reviews", reviewsNow, () => []);
+export const companyReviews = linkRead("companyReviews", companyReviewsNow, () => []);
+export const personCard = linkRead("personCard", personCardNow, (id, name) => ({ id, name, rating: 0, done: 0, here: 0, trainings: [], presence: null, reviews: [] }));

@@ -60,7 +60,7 @@ export function Row({ name, foto, icon, text, flags = [], mid, when, late, value
       <span className={styles.who}><strong>{name}</strong>{text && <span>{text}</span>}{flags.map(([t, hot]) => <span key={t} className={hot ? styles.hot : styles.flag}>{t}</span>)}</span>
       {mid && <span className={styles.key}>{mid}</span>}
       {when && <span className={`${styles.when} ${late ? styles.late : ""}`}>{when}</span>}
-      {value !== undefined && <b>{typeof value === "number" ? brl(value) : value}</b>}{onOpen && <Icon name="next" size={20} />}
+      {value !== undefined && <b className={String(value).length > 20 ? styles.long : undefined}>{typeof value === "number" ? brl(value) : value}</b>}{onOpen && <Icon name="next" size={20} />}
     </>
   );
   const look = `${styles.line} ${mid ? "" : styles.noMid} ${value === undefined ? styles.noValue : ""}`;

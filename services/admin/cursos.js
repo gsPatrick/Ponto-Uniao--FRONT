@@ -4,8 +4,9 @@ import { addDays, hoursUntil, iso, parse, today } from "@/lib/missions";
 import { CLASS_SEATS } from "@/lib/rules";
 import { personName, sample } from "@/services/admin/demo";
 import { apply, fail, liveByMinute, record } from "@/services/admin/store";
+import { link, linkRead } from "@/services/live/ligar";
 
-const HOUR = 3600000, end = (t) => parse(t.date).getTime() + (t.start + t.hours) * HOUR;
+const NONE = [], HOUR = 3600000, end = (t) => parse(t.date).getTime() + (t.start + t.hours) * HOUR;
 const KINDS = [["Caixa na prática", "caixa", "Abertura, troco e fechamento, em um caixa de treino."], ["Açougue na prática", "acougue", "Higiene, uso da faca e cuidado com o frio."], ["Boas-vindas à loja", "", "Como se apresentar e o que esperar do primeiro dia."], ["Padaria na prática", "padaria", "Forno, balcão e validade dos produtos."]];
 const LONG = "Boas práticas de atendimento, higiene e segurança na loja";
 const team = (n, from, many, stage) => Array.from({ length: n }, (_, i) => ({ conta: `p${from + i * 3}`, name: personName(from + i * 3, many), stage: stage(i), marcadaEm: null }));
@@ -34,7 +35,7 @@ function baseOf(s) {
 }
 const withMarks = ({ marcas, ...t }) => (marcas ? { ...t, people: t.people.map((p) => (marcas[p.conta] ? { ...p, ...marcas[p.conta] } : p)) } : t);
 /** Todas as turmas, com quem se inscreveu. nome e desde: o que a fila e a agenda mostram. */
-export const cursosNow = liveByMinute((s) => apply("cursos", baseOf(s)).map((t) => ({ ...withMarks(t), nome: t.name, desde: new Date(end(t)).toISOString() })));
+export const cursosNow = linkRead("cursosNow", liveByMinute((s) => apply("cursos", baseOf(s)).map((t) => ({ ...withMarks(t), nome: t.name, desde: new Date(end(t)).toISOString() }))), () => NONE);
 /** O que o Início, o menu, a agenda e o sino contam. */
 export const queues = () => ({ turmas: cursosNow().filter(toMark) });
 
@@ -43,7 +44,7 @@ const open = (id) => { const t = get(id); if (t.canceled) fail("turma-cancelada"
 const FIELDS = ["name", "text", "curso", "place", "how", "date", "start", "hours", "seats"];
 export const NEW = () => ({ name: "", text: "", curso: "", place: "", how: "", date: "", start: 9, hours: 3, seats: CLASS_SEATS });
 /** id vazio cria. Menos lugares do que inscritos não tira ninguém: só fecha novas inscrições. */
-export function saveClass(id, data) {
+export const saveClass = link("saveClass", (id, data) => {
   const old = id ? open(id) : null, t = Object.fromEntries(FIELDS.map((k) => [k, typeof data[k] === "string" ? data[k].trim() : data[k]]));
   const wrong = Object.values(classErrors(t, { started: !!old && begun(old) }))[0];
   if (wrong) fail("dado-invalido", wrong, 400);
@@ -51,21 +52,21 @@ export function saveClass(id, data) {
   if (old) return record("cursos", "turma.editar", [{ id, nome: t.name, alvo: id, patch: t }]);
   const made = `nova-${Date.now()}`;
   record("cursos", "turma.criar", [{ id: made, nome: t.name, alvo: made, patch: { ...t, novo: true, canceled: false, reason: "", people: [] } }]);
-}
+});
 /** O motivo é o que os inscritos leem. */
-export function cancelClass(id, motivo) {
+export const cancelClass = link("cancelClass", (id, motivo) => {
   const t = open(id), text = motivo.trim();
   if (text.length < 10) fail("dado-invalido", "Explique em pelo menos 10 letras. A pessoa vai ler.", 400);
   if (t.people.some((p) => p.stage === "concluiu")) fail("turma-concluida", "Alguém já concluiu esta turma. Tire a marca antes de cancelar.");
   record("cursos", "turma.cancelar", [{ id, nome: t.name, alvo: id, patch: { canceled: true, reason: text }, detalhe: { motivo: text } }]);
-}
-/** marks: { conta: "concluiu" | "presente" | "faltou" | "inscrita" }. "inscrita" tira a marca. Na API, uma chamada por marca, com `null` no lugar de "inscrita". */
-export function markClass(id, marks) {
+});
+/** marks: { conta: "concluiu" | "presente" | "faltou" | "inscrita" }. "inscrita" tira a marca. Na API vão todas juntas, com `null` no lugar de "inscrita". */
+export const markClass = link("markClass", (id, marks) => {
   const t = get(id), em = new Date().toISOString(), ids = Object.keys(marks);
   if (t.canceled) fail("turma-cancelada", "Esta turma foi cancelada.");
   if (hoursUntil(t) > 0) fail("cedo", "Marque a presença depois que a turma começar.");
   if (ids.some((c) => !t.people.some((p) => p.conta === c))) fail("nao-existe", "Alguém desta lista não está mais na turma. Atualize a página.", 404);
   const marcas = Object.fromEntries([...t.people.filter((p) => p.marcadaEm), ...ids.map((c) => ({ conta: c, stage: marks[c], marcadaEm: marks[c] === "inscrita" ? null : em }))].map((p) => [p.conta, { stage: p.stage, marcadaEm: p.marcadaEm }]));
   record("cursos", "turma.marcar", [{ id, nome: t.name, alvo: id, patch: { marcas }, detalhe: { pessoas: ids.length } }]);
-}
+});
 

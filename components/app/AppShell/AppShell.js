@@ -30,7 +30,8 @@ import OldApp from "@/components/app/OldApp/OldApp";
 import { isOld } from "@/components/app/OldApp/version";
 import Farewell from "@/components/app/Farewell/Farewell";
 import { PageHead } from "@/components/app/Page/Page";
-import AutoPush from "@/components/app/Push/AutoPush";
+import AutoPush from "@/components/app/Push/AutoPush"; // só na demonstração: com a API, quem avisa é ela
+import { LIVE } from "@/lib/api";
 import { PushInvite } from "@/components/app/Push/Push";
 import Refused, { useRefused } from "@/components/app/Refused/Refused";
 import SessionEnd from "@/components/app/SessionEnd/SessionEnd";
@@ -46,6 +47,7 @@ import useDraft from "@/hooks/useDraft";
 import useDemo from "@/hooks/useDemo";
 import usePrefs from "@/hooks/usePrefs";
 import useSettings, { SettingsStore } from "@/hooks/useSettings";
+import useSharedLook from "@/hooks/useSharedLook";
 import useTrouble from "@/hooks/useTrouble";
 import useTheme from "@/hooks/useTheme";
 import { closeSession, route } from "@/lib/apps";
@@ -53,6 +55,7 @@ import { adminItems, barOf } from "@/lib/admin/menu";
 import { ACCESS, actor, can, prepaid } from "@/lib/company";
 import { shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
+import { countScreen } from "@/services/usage";
 import { useRules } from "@/services/rules";
 import { companyDraft, workerDraft } from "@/services/onboarding";
 import { ME } from "@/services/missions";
@@ -115,6 +118,7 @@ export default function AppShell({ area, counts = {}, children }) {
   const path = usePathname();
   const store = storeOf(area);
   const [settings] = useSettings(store);
+  useEffect(() => { countScreen(area, path, settings.melhorar); }, [area, path, settings.melhorar]);
   const company = area === "empresa", admin = area === "admin";
   const off = settings.conta === "desativada";
   const me = company && actor(settings);
@@ -148,7 +152,7 @@ export default function AppShell({ area, counts = {}, children }) {
   const blocked = !!useDraft(signup) && !admin && signup.isPending();
   const ready = demo && !blocked;
   useEffect(() => { if (blocked) window.location.replace(route(area === "empresa" ? "/cadastro/empresa" : "/cadastro")); }, [blocked, area]);
-  const [theme, setTheme, themeChoice] = useTheme();
+  const [theme, showTheme, themeChoice] = useTheme();
   const [prefs, savePref] = usePrefs();
   const [away, setAway] = useState(false);
   const [wide, setWide] = useState(false); // recolhido, mas aberto pela aba
@@ -190,7 +194,10 @@ export default function AppShell({ area, counts = {}, children }) {
   const point = (e, name) => { const b = e.currentTarget.getBoundingClientRect(); setTip({ name, y: b.top + b.height / 2 }); };
   const unpoint = () => setTip(null);
 
-  const setPref = (key, id) => { savePref(key, id); if (key === "menu") { setDrawer(false); setWide(false); } };
+  // Com a API, a aparência segue a conta em todo aparelho.
+  const pick = useSharedLook(settings, store, (key, id, event) => (key === "tema" ? showTheme(id, event) : savePref(key, id)));
+  const setTheme = (id, event) => pick("tema", id, event);
+  const setPref = (key, id) => { pick(key, id); if (key === "menu") { setDrawer(false); setWide(false); } };
   const pulled = prefs.menu === "recolhido" ? wide : drawer;
   const pull = () => { setTip(null); setAccount(false); (prefs.menu === "recolhido" ? setWide : setDrawer)(!pulled); };
 
@@ -284,7 +291,7 @@ export default function AppShell({ area, counts = {}, children }) {
         {menuOpen && <More items={items} active={items[index]} counts={ready ? counts : {}} most={most} onClose={() => setMenuOpen(false)} />}
         {tip && <div className={styles.tip} style={{ transform: `translateY(${tip.y}px)` }} aria-hidden="true"><span>{tip.name}</span></div>}
         <Offline />
-        {ready && !admin && <AutoPush area={area} />}
+        {ready && !admin && !LIVE && <AutoPush area={area} />}
         <PullRefresh />
         <main className={styles.main}>
           {ready && !stale && bars.length > 0 && trouble !== "carregar" && <div className={styles.bars}>{bars}</div>}

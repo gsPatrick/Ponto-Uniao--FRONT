@@ -21,6 +21,7 @@ import useTick from "@/components/worker/WorkerMission/useTick";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { agreed, confirmOpens, dayName, dayShort, hoursUntil, nowAt, role, ruleOf, spanText, workedHours } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { lostTerm, termOf } from "@/lib/booking";
@@ -104,7 +105,7 @@ function CodeSheet({ mission, me, out, onNoCode, onClose }) {
           {qr && !scan && status === "idle" && <Button full onClick={() => { setError(""); setScan(true); }}><Icon name="camera" />Ler QR Code</Button>}
           {!scan && <CodeInput ref={input} value={code} onChange={(v) => change(v, close)} error={error || wrong} busy={status !== "idle"} done={status === "done"} />}
           {!wrong && <Problem problem={problem} onRetry={stuck ? () => enter(close) : undefined} />}
-          <p className={styles.demo}>Demonstração: o código desta missão é <strong>{mission.code}</strong>.</p>
+          {!LIVE && <p className={styles.demo}>Demonstração: o código desta missão é <strong>{mission.code}</strong>.</p>}
           {!stuck ? <button type="button" className={styles.stuck} onClick={() => (out ? (close(), onNoCode()) : setStuck(true))}>Não consegui o código</button> : (
             <div className={styles.manual}>
               <p>Registramos que você chegou agora. Como faltou o código, a loja confere seus horários no fim, e o pagamento pode demorar mais.</p>
@@ -157,6 +158,8 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
   const timer = useRef();
   useTick();
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Com missão, o leitor de QR Code já fica guardado no aparelho: na loja pode não haver internet.
+  useEffect(() => { if (mission) canScan(); }, [!mission]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!mission) {
     const wait = verificacao ? "a verificação" : pauseOf(data) ? "a suspensão" : ""; // sem poder reservar, "seu lugar está livre" seria mentira
@@ -186,7 +189,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
     <div className={styles.box}>
     <section className={`${styles.panel} ${styles[status]}`} aria-label="Sua missão">
       <div className={styles.copy}>
-        <p className={styles.when}><span>{dayName(mission.date)}, {fullTime(mission)}</span>{(status === "reservada" || status === "confirmada") && <Countdown mission={mission} />}</p>
+        <p className={styles.when}><span>{dayName(mission.date)}, {fullTime(mission, me)}</span>{(status === "reservada" || status === "confirmada") && <Countdown mission={mission} />}</p>
         <h2 className={styles.title}>{role(mission.role).name}</h2>
         <p className={styles.where}>{mission.place}{mission.unit && `, ${mission.unit}`}{mission.address && status !== "finalizada" && <span>{mission.address}</span>}</p>
         <div key={status} className={styles.action}>
@@ -205,8 +208,8 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
         <div className={styles.extra}>
           <TellStore mission={mission} me={me} />
           {status !== "finalizada" && <button type="button" className={styles.more} onClick={onOpen}>Ver detalhes</button>}
-          {waiting && <button type="button" className={styles.trial} onClick={() => demoArrive(mission.id)}>Demonstração: começar agora</button>}
-          {status === "presente" && leftOf(mission, me) > ruleOf(mission, "TOLERANCE") && <button type="button" className={styles.trial} onClick={() => demoFinish(mission.id)}>Demonstração: passar o tempo</button>}
+          {!LIVE && waiting && <button type="button" className={styles.trial} onClick={() => demoArrive(mission.id)}>Demonstração: começar agora</button>}
+          {!LIVE && status === "presente" && leftOf(mission, me) > ruleOf(mission, "TOLERANCE") && <button type="button" className={styles.trial} onClick={() => demoFinish(mission.id)}>Demonstração: passar o tempo</button>}
         </div>
       </div>
       {/* A avaliação tem o cartão dela: o recibo fica com a missão, e a pergunta não se mistura com os números. */}
@@ -220,7 +223,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
 }
 
 function Mark({ status }) {
-  const [x, y] = DOT[status];
+  const [x, y] = DOT[status] ?? DOT.problema;
   return (
     <svg viewBox="0 0 64 64" className={styles.mark} aria-hidden="true">
       <path key={status} className={styles.cup} d="M14 24v10a18 18 0 0 0 36 0V24" />

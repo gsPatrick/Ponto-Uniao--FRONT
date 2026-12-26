@@ -12,6 +12,7 @@ import PersonSheet from "@/components/company/PersonSheet/PersonSheet";
 import Paged from "@/components/molecules/Paged/Paged";
 import Search, { has } from "@/components/molecules/Search/Search";
 import Segmented from "@/components/molecules/Segmented/Segmented";
+import { LIVE } from "@/lib/api";
 import { can, plural } from "@/lib/company";
 import { photoOf } from "@/lib/faces";
 import { dayShort } from "@/lib/missions";
@@ -89,7 +90,7 @@ export default function People({ data, list, settings }) {
       )}
       {rows[kind].length > 0 && !found.length && <Empty action={<button type="button" className={styles.link} onClick={() => setQuery("")}>Limpar busca</button>}>Ninguém com “{query.trim()}”.</Empty>}
       {kind === "bloqueados" && !blocks && rows.bloqueados.length > 0 && <p className={styles.note}>Você vê a lista, mas não muda. {askText(settings, "pessoas")}</p>}
-      <p className={styles.note}>Demonstração: pessoas e fotos de exemplo.</p>
+      {!LIVE && <p className={styles.note}>Demonstração: pessoas e fotos de exemplo.</p>}
       {open && <PersonSheet id={open.id} name={open.name} onClose={() => setOpen(null)} />}
     </>
   );

@@ -13,6 +13,7 @@
  * `demo` o que Simular oferece (starts, cases, onReset) e `onDelete` o fim da conta.
  */
 import { closeSession, route } from "@/lib/apps";
+import copyText from "@/lib/copy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Avatar from "@/components/atoms/Avatar/Avatar";
@@ -146,7 +147,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
     baixar: async () => { if (await copying.run(() => ask("copyData", saveCopy, area, store))) notify("Cópia baixada."); },
     guardar: async () => {
       if (!needNet()) return;
-      const reg = await navigator.serviceWorker.getRegistration(`/${area}`);
+      const reg = await navigator.serviceWorker?.getRegistration(`/${area}`);
       if (!reg?.active) return notify("As telas são guardadas alguns segundos depois de abrir. Tente de novo.");
       notify("Guardando as telas.");
       const line = new MessageChannel();
@@ -157,9 +158,9 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
     compartilhar: async () => {
       const url = window.location.origin;
       try {
-        if (navigator.share) await navigator.share({ title: "Ponto União", url });
-        else { await navigator.clipboard.writeText(url); notify("Endereço copiado."); }
-      } catch {}
+        if (navigator.share) return await navigator.share({ title: "Ponto União", url });
+      } catch (e) { if (e.name === "AbortError") return; } // a pessoa desistiu; se o aparelho recusou, copia
+      notify(await copyText(url) ? "Endereço copiado." : `Não deu para copiar. O endereço é ${window.location.host}.`);
     },
     recomecar: demo?.onReset,
   };

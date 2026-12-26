@@ -199,7 +199,7 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
 
   const facts = (
     <ul className={styles.facts}>
-      <li><Icon name="clock" /><span>{dayName(mission.date)}, {fullTime(mission)}</span></li>
+      <li><Icon name="clock" /><span>{dayName(mission.date)}, {fullTime(mission, mine)}</span></li>
       <li><Icon name="pin" /><span>{mission.place}{mission.unit && `, ${mission.unit}`}{mission.address && <><br />{mission.address}</>}<br />{km(mission.km)}</span></li>
       {mission.perks?.length > 0 && <li><Icon name="gift" /><span>A loja oferece: {perkNames(mission).join(", ")}</span></li>}
     </ul>

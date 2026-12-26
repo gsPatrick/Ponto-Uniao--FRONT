@@ -2,6 +2,7 @@
  * Configurações da empresa: só como o aplicativo se comporta.
  * Dados do negócio ficam em Conta. O que é igual ao do autônomo vem de lá.
  */
+import { LIVE } from "@/lib/api";
 import SHARED from "@/components/app/Settings/topics";
 
 const shared = (id, change = {}) => ({ ...SHARED.find((t) => t.id === id), ...change });
@@ -16,14 +17,14 @@ const topics = (billing) => [
   shared("avisos", {
     groups: without("avisos", "antes", "comprovante"),
     extra: [["vagas", "Lugares vazios perto do início", "aviso vagas"], ["chegadas", "Chegadas", "aviso check-in"], ["horas", "Horas para confirmar", "aviso"], ["faturas", billing ? "Faturas e limite" : "Saldo e limite", "aviso"]],
-    note: "O sino do Início já segue estas escolhas. Os avisos no aparelho saem sozinhos, com os dados deste aparelho. Demonstração: o e-mail entra com o sistema.",
+    note: `O sino do Início já segue estas escolhas. Os avisos no aparelho saem sozinhos, com os dados deste aparelho.${LIVE ? "" : " Demonstração: o e-mail entra com o sistema."}`,
   }),
   shared("aplicativo", { groups: without("aplicativo", "geolocation") }),
   shared("personalizacao"),
   shared("acessibilidade"),
   shared("privacidade", {
     text: "Seus dados", groups: without("privacidade", "ocultar", "localizacao", "fotoLojas").map((g) => ({ ...g, items: g.items.flatMap((i) => (i.id === "central" ? [{ ...i, href: "/empresa/documentos" }] : i.id === "excluir" ? [LEAVE, i] : [i])) })),
-    note: "A cópia dos dados já é de verdade. Excluir apaga só o que está neste aparelho.",
+    note: LIVE ? undefined : "A cópia dos dados já é de verdade. Excluir apaga só o que está neste aparelho.",
   }),
   shared("armazenamento", {
     words: ["Simular empresa nova", "Simular termos novos", "Simular documento pedido", "Simular conta desativada"],

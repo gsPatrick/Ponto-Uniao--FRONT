@@ -18,6 +18,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
 import look from "@/components/app/Settings/Sheets.module.css";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { dayOf } from "@/lib/bills";
 import { publishStop } from "@/lib/blocked";
 import { CLOSE_WORD, closingOf } from "@/lib/closing";
@@ -69,7 +70,7 @@ function AskSheet({ stops, onDone, onClose }) {
         <TextField label={`Para confirmar, escreva ${CLOSE_WORD}`} value={word} autoComplete="off" maxLength={20} state={tried && !okWord ? "error" : "idle"} error={`Escreva ${CLOSE_WORD}.`} onChange={(e) => setWord(e.target.value)} />
         <Problem problem={wrong ? null : problem} onRefresh={close} />
         <Button full type="submit" status={status} className={look.danger}>Pedir encerramento</Button>
-        <p className={look.note}>Dá para desistir enquanto faltar algo. Missões, {BILLING && "faturas, "}razão social e CNPJ ficam guardados por lei. Demonstração: qualquer senha serve.</p>
+        <p className={look.note}>Dá para desistir enquanto faltar algo. Missões, {BILLING && "faturas, "}razão social e CNPJ ficam guardados por lei.{!LIVE && " Demonstração: qualquer senha serve."}</p>
       </form>
     )}</Sheet>
   );
@@ -87,7 +88,7 @@ export default function CloseCompany({ data, settings }) {
     const left = await finishClose();
     if (left.situacao === "encerrada") setSheet("fim"); else notify("O saldo foi devolvido. Ainda falta o que está na lista.");
   });
-  const out = (e) => { giveUpClose().catch(() => {}); leave({ currentTarget: e?.currentTarget || document.body }); };
+  const out = (e) => { if (!LIVE) giveUpClose().catch(() => {}); leave({ currentTarget: e?.currentTarget || document.body }); };
   return (
     <>
       {now.situacao === "nenhum" ? (
@@ -107,9 +108,9 @@ export default function CloseCompany({ data, settings }) {
             <Problem problem={problem} />
             <div className={styles.acts}>
               <Button variant="secondary" status={status} onClick={drop}>{sure ? "Confirmar desistência" : "Desistir de encerrar"}</Button>
-              <button type="button" className={styles.demo} onClick={finish}>Simular a conclusão</button>
+              {!LIVE && <button type="button" className={styles.demo} onClick={finish}>Simular a conclusão</button>}
             </div>
-            <p className={look.note}>Demonstração: a conclusão devolve o saldo e encerra se não faltar mais nada.</p>
+            {!LIVE && <p className={look.note}>Demonstração: a conclusão devolve o saldo e encerra se não faltar mais nada.</p>}
           </div>
         </section>
       )}
@@ -119,7 +120,7 @@ export default function CloseCompany({ data, settings }) {
           <div className={styles.end} role="status">
             <BrandMark state="join" />
             <p>Obrigado por ter usado o Ponto União. O acesso de todos os gestores terminou.</p>
-            <p className={look.note}>Demonstração: nada foi apagado. Ao entrar de novo, a empresa de exemplo continua.</p>
+            {!LIVE && <p className={look.note}>Demonstração: nada foi apagado. Ao entrar de novo, a empresa de exemplo continua.</p>}
             <Button full onClick={out}>Sair</Button>
           </div>
         </Sheet>

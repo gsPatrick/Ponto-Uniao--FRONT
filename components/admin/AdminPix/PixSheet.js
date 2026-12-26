@@ -29,7 +29,7 @@ function Key({ pix }) {
   const copy = async () => { try { await navigator.clipboard.writeText(key); notify("Chave copiada."); } catch { notify("Não deu para copiar. Selecione a chave e copie."); } };
   return (
     <div className={styles.key}>
-      <span>Chave Pix, {KEY_TYPE[pix.pixTipo]}</span><strong>{key || pix.chave}</strong>
+      <span>Chave Pix{KEY_TYPE[pix.pixTipo] && `, ${KEY_TYPE[pix.pixTipo]}`}</span><strong>{key || pix.chave}</strong>
       {pix.situacao === "enviando" && (key ? <Button onClick={copy}>Copiar chave</Button> : <Button variant="secondary" status={status} onClick={see}>Ver chave</Button>)}
       {pix.situacao === "enviando" && !key && <small>Ver a chave inteira fica registrado com o seu nome.</small>}
       <Problem problem={problem} onRetry={see} />

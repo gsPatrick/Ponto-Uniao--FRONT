@@ -11,6 +11,7 @@ import Paged from "@/components/molecules/Paged/Paged";
 import { Card } from "@/components/worker/WorkerEarnings/parts";
 import useSettings from "@/hooks/useSettings";
 import { useRules } from "@/services/rules";
+import { LIVE } from "@/lib/api";
 import { partOn } from "@/lib/parts";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
@@ -82,7 +83,7 @@ export default function TipsWall() {
             </ul>}</Paged>
           ) : <p>As que você mandar ficam aqui. Nada vai para o mural sem a equipe ler antes.</p>}
           <Problem problem={back.problem} />
-          <p className={styles.note}>Demonstração: as dicas são de exemplo, ninguém recebe as sugestões ainda e as suas reações ficam só neste aparelho.</p>
+          {!LIVE && <p className={styles.note}>Demonstração: as dicas são de exemplo, ninguém recebe as sugestões ainda e as suas reações ficam só neste aparelho.</p>}
         </Card>
       </div>
     </div>

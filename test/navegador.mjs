@@ -4,6 +4,7 @@
  * Rodada sem nenhuma saída por 7 minutos travou: encerra o que ela abriu, avisa e termina com erro, para a fila andar.
  *   --manter   deixa as capturas da falha em node_modules/.cache/testes, para investigar
  *   --congelar abre um site só da rodada, de uma cópia do código, para ninguém editar no meio. Use na bateria oficial
+ *   --com-api  o mesmo, com NEXT_PUBLIC_API=sim: para os testes que respondem pela API (apoio/api-de-mentira.js)
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
@@ -14,7 +15,7 @@ import { ANOTADO } from "./apoio/navegador-pronto.mjs";
 import { abrirRodada, conferirEspaco } from "./apoio/rodada.mjs";
 import { encerrarFilhos, esperarVez, SEM_PROGRESSO, vigiar } from "./apoio/vez.mjs";
 
-const cwd = fileURLToPath(new URL("../", import.meta.url)), args = process.argv.slice(2), manter = args.includes("--manter"), congelar = args.includes("--congelar");
+const cwd = fileURLToPath(new URL("../", import.meta.url)), args = process.argv.slice(2), manter = args.includes("--manter"), comApi = args.includes("--com-api"), congelar = comApi || args.includes("--congelar");
 try { conferirEspaco(); } catch (e) { console.error(e.message); process.exit(1); }
 const vez = process.env.TESTE_TEM_A_VEZ ? null : await esperarVez(); // na prova, quem espera é o provar.mjs
 const rodada = abrirRodada(), capturas = manter ? join(cwd, "node_modules/.cache/testes", `rodada-${process.pid}`) : join(rodada.pasta, "capturas");
@@ -28,8 +29,8 @@ const vigia = vigiar({ sinal: vez?.sinal, async aoTravar() {
   await (encerrando = encerrarFilhos());
   if (!filho) sair();
 } });
-if (congelar) try { site = await subirSite(cwd, rodada.pasta); } catch (e) { console.error(e.message); rodada.fechar(); process.exit(1); }
-filho = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "-c", "test/playwright.config.mjs", ...args.filter((a) => !["--manter", "--congelar"].includes(a))], { cwd, stdio: ["inherit", "pipe", "pipe"], env: { ...process.env, ...(process.stdout.isTTY && !process.env.NO_COLOR && { FORCE_COLOR: "1" }), ...rodada.env, TESTE_CAPTURAS: capturas, ...(site && { SITE_URL: site.endereco }) } });
+if (congelar) try { site = await subirSite(cwd, rodada.pasta, { env: { NEXT_PUBLIC_API: comApi ? "sim" : "", API_URL: "" } }); } catch (e) { console.error(e.message); rodada.fechar(); process.exit(1); }
+filho = spawn(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "-c", "test/playwright.config.mjs", ...args.filter((a) => !["--manter", "--congelar", "--com-api"].includes(a))], { cwd, stdio: ["inherit", "pipe", "pipe"], env: { ...process.env, ...(process.stdout.isTTY && !process.env.NO_COLOR && { FORCE_COLOR: "1" }), ...rodada.env, TESTE_CAPTURAS: capturas, ...(site && { SITE_URL: site.endereco }) } });
 vigia.progresso();
 filho.stdout.on("data", (t) => { vigia.progresso(); process.stdout.write(t); }); filho.stderr.on("data", (t) => { vigia.progresso(); process.stderr.write(t); });
 // O Ctrl+C também chega ao Playwright, que fecha o navegador antes de sair. Aqui só esperamos por ele.

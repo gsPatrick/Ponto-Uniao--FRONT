@@ -107,5 +107,13 @@ export async function arrastarPonto(page, nome, parte = 1) {
   const fim = x + (pista.width - p.width - 12) * parte;
   await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(fim, y, { steps: 12 }); await page.mouse.up();
 }
+/** A tela parou de mudar: tem texto, nada ocupado, e duas leituras seguidas iguais. No lugar de esperar um tempo fixo. */
+export async function quieta(page) {
+  let antes = null;
+  await expect.poll(async () => {
+    const [texto, ocupados] = await page.evaluate(() => [document.body.innerText, document.querySelectorAll("main [aria-busy=true]").length]), igual = texto === antes; antes = texto;
+    return igual && !!texto.trim() && !ocupados;
+  }, { intervals: [200, 300, 400], timeout: 30_000 }).toBe(true);
+}
 /** Nada passa da borda da tela. Mede contra a largura pedida: innerWidth pode crescer junto com a página. */
 export const cabe = (page) => expect.poll(() => page.evaluate((w) => document.documentElement.scrollWidth - w, page.viewportSize().width)).toBeLessThanOrEqual(0);

@@ -9,6 +9,10 @@ import arrumar from "@/lib/config/arrumar";
 import INICIAL from "@/lib/config/inicial";
 import { configNow, onConfig, publishConfig } from "@/services/config";
 import { rulesNow } from "@/services/rules";
+import { LIVE } from "@/lib/api";
+import { onBase } from "@/services/live/base";
+import { pastNow, viewNow } from "@/services/live/conteudos";
+import { link } from "@/services/live/ligar";
 
 /** Nenhuma fila: aqui ninguém espera a equipe. */
 export const queues = () => ({});
@@ -26,20 +30,21 @@ const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); };
 
 const firsts = new Map(), first = (id) => { if (!firsts.has(id)) firsts.set(id, CONTENT[id].first(BASE)); return firsts.get(id); };
 const seeIn = (valores) => (id) => valores[id] ?? first(id);
-export const contentNow = (id) => seeIn(now().valores)(id);
+export const contentNow = (id) => (LIVE ? viewNow().value(id) : seeIn(now().valores)(id));
 /** Os motivos ligados agora, prontos para o Decide: [[id, nome, texto]]. */
 export const reasonsNow = (id, grupo) => contentNow(id).filter((i) => i.on && (!grupo || i.grupo === grupo)).map((i) => [i.id, i.name, i.text]);
 /** { version, value(id), versions }. */
 const views = new WeakMap(), view = (s) => { if (!views.has(s)) views.set(s, { version: s.versoes.at(-1)?.versao ?? 0, value: seeIn(s.valores), versions: s.versoes }); return views.get(s); };
-export const useContent = () => useSyncExternalStore(subscribe, () => view(now()), () => view(EMPTY));
+const listen = LIVE ? (fn) => onBase(fn, "admin") : subscribe, shown = LIVE ? viewNow : () => view(now()), before = LIVE ? viewNow : () => view(EMPTY);
+export const useContent = () => useSyncExternalStore(listen, shown, before);
 /** [{ versao, em, por, motivo, mudou: [{ conteudo, itens: [{ name, from, to }], antes }] }], da mais nova à mais antiga. */
-export const contentHistory = () => now().versoes.toReversed();
+export const contentHistory = () => (LIVE ? pastNow() : now().versoes.toReversed());
 
 /**
  * Salva de uma vez tudo o que mudou. values: { id: valor inteiro }. Recusa como a API: 409 conteudo-mudou, 422 nada-mudou, pede-senha, senha-incorreta, 400 dado-invalido.
  * Use com act("publishContent", publishContent, dados).
  */
-export async function publishContent({ base, values, reason = "", password = "", by = "Equipe" }) {
+async function publishHere({ base, values, reason = "", password = "", by = "Equipe" }) {
   await new Promise((r) => setTimeout(r, 400));
   const write = () => {
     const s = read(), see = seeIn(s.valores), version = s.versoes.at(-1)?.versao ?? 0, ids = Object.keys(values).filter((id) => !same(values[id], see(id)));
@@ -66,5 +71,6 @@ export async function publishContent({ base, values, reason = "", password = "",
   };
   return navigator.locks ? navigator.locks.request(KEY, write) : write();
 }
+export const publishContent = link("publishContent", publishHere);
 // "Recomeçar a demonstração" volta a configuração ao começo e apaga estas versões junto (services/config.js, resetConfig).
 if (typeof window !== "undefined") onConfig(() => { if (state && state !== EMPTY && !localStorage.getItem(KEY)) set(EMPTY); });

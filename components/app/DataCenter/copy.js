@@ -2,6 +2,7 @@
 import { actor, can, ownMissions, seenBills, unitsOf } from "@/lib/company";
 import download from "@/lib/download";
 import { ownCopy } from "@/lib/worker";
+import { link } from "@/services/live/ligar";
 import { getSnapshot, personCard } from "@/services/missions";
 
 const NAME = "ponto-uniao-meus-dados.json";
@@ -32,8 +33,10 @@ function company(s) {
   const who = (ids = []) => ids.map((id) => ({ id, nome: all.find((p) => p.id === id)?.name || personCard(id)?.name || "" }));
   return { configuracoes: s, missoes: ownMissions(missions, s.unidades), faturas: c.invoices, saldo: c.wallet || {}, movimentos: c.moves || [], favoritos: who(c.favorites), naoRecebe: who(c.blocked) };
 }
-export function saveCopy(area, store) {
+function copyNow(area, store) {
   const s = store.get();
   const data = area !== "empresa" ? { configuracoes: s, ...worker() } : can(s, "conta") ? company(s) : manager(s);
   download(NAME, JSON.stringify(data, null, 2), "application/json");
 }
+/** Com a API, a cópia é a dela, com tudo o que ela guarda. */
+export const saveCopy = link("copyData", copyNow);

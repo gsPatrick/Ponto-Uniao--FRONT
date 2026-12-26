@@ -7,13 +7,14 @@ import Button from "@/components/atoms/Button/Button";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import PhotoPick from "@/components/molecules/PhotoPick/PhotoPick";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { docOf, inReview } from "./docs";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
-import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
+import { sendDocument } from "@/services/documents";
 import styles from "./ExtraDoc.module.css";
 
 export default function ExtraDoc({ area }) {
@@ -32,7 +33,7 @@ export default function ExtraDoc({ area }) {
   // O arquivo escolhido continua no lugar se o envio falhar.
   const send = async () => {
     setTried(true);
-    if (!file || !(await run(() => act("sendDocument", () => mustSave(mark("analise", { ...ask, situacao: "analise", recusado: false, arquivo: file.name || "Foto", enviado: today() })))))) return;
+    if (!file || !(await run(() => act("sendDocument", sendDocument, ask.doc, file, () => mark("analise", { ...ask, situacao: "analise", recusado: false, arquivo: file.name || "Foto", enviado: today() }))))) return;
     setFile(null);
     setTried(false);
     notify("Documento enviado para análise.");
@@ -48,7 +49,7 @@ export default function ExtraDoc({ area }) {
           {!sent && !ask.suporte && ask.ate && <p className={styles.until}>{late ? `O prazo terminou em ${shortDate(ask.ate)}. Envie assim que puder.` : `Envie até ${shortDate(ask.ate)}.`}</p>}
         </div>
       </div>
-      {sent ? (
+      {sent ? !LIVE && (
         <div className={styles.side}>
           <p className={styles.soft}>Demonstração: ninguém analisa ainda. Veja como fica depois.</p>
           <div className={styles.acts}>
@@ -64,7 +65,7 @@ export default function ExtraDoc({ area }) {
             : <FilePick label={doc.name} hint={doc.hint} value={file} onPick={pick} missing={tried} />}
           <Problem problem={problem} onRetry={send} />
           <Button full type="submit" status={status}>{status === "loading" ? "Enviando" : "Enviar para análise"}</Button>
-          <p className={styles.soft}>Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página.</p>
+          {!LIVE && <p className={styles.soft}>Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página.</p>}
         </form>
       )}
     </section>

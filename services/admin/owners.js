@@ -3,7 +3,10 @@
  * DEMONSTRAÇÃO: as contas são de exemplo, e as trocas ficam neste aparelho.
  */
 import { useSyncExternalStore } from "react";
+import { LIVE } from "@/lib/api";
 import { fail, ME, record } from "@/services/admin/store";
+import { onBase } from "@/services/live/base";
+import { link, linkRead } from "@/services/live/ligar";
 
 const KEY = "ponto.donos", WRONG = "errada123";
 const FIRST = [
@@ -17,13 +20,14 @@ if (typeof window !== "undefined") window.addEventListener("storage", (e) => { i
 const subscribe = (f) => { subs.add(f); state = null; return () => subs.delete(f); };
 /** Donos primeiro, e depois por e-mail, como a API manda. */
 const sorted = (l) => l.toSorted((a, b) => b.dono - a.dono || a.email.localeCompare(b.email));
-export const useOwners = () => useSyncExternalStore(subscribe, now, () => FIRST);
+const NONE = [], shown = linkRead("ownersNow", now, () => NONE);
+export const useOwners = () => useSyncExternalStore(LIVE ? (f) => onBase(f, "admin") : subscribe, shown, () => (LIVE ? NONE : FIRST));
 export const isMe = (c) => c.id === ME.id;
 /** A conta de quem está usando é dona? As partes de dinheiro automático só abrem para dono. */
 export const iOwn = (list) => list.some((c) => isMe(c) && c.dono);
 export const lastOwner = (list, id) => list.filter((c) => c.dono && c.situacao === "ativa").every((c) => c.id === id);
 
-export async function setOwner({ id, dono, senha }) {
+async function setHere({ id, dono, senha }) {
   await new Promise((r) => setTimeout(r, 500));
   const list = read(), c = list.find((x) => x.id === id);
   if (!iOwn(list)) fail("so-o-dono", "Só um dono muda isto.", 403);
@@ -38,3 +42,4 @@ export async function setOwner({ id, dono, senha }) {
   put(next); record("donos", dono ? "equipe.dono.dar" : "equipe.dono.tirar", [{ id, nome: c.email }]);
   return next;
 }
+export const setOwner = link("setOwner", setHere);

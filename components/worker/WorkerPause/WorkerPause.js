@@ -16,6 +16,7 @@ import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import { fullTime } from "@/components/worker/WorkerMission/say";
+import { LIVE } from "@/lib/api";
 import { count, dayName, parse, role, shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { horas, suspensao } from "@/lib/regras-texto/escrever";
@@ -47,7 +48,7 @@ function JustifySheet({ onClose }) {
           <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={limites.justificativa} value={text} onChange={(e) => setText(e.target.value)} /></label>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full aria-disabled={!reason} status={status} onClick={() => send(close)}>Enviar</Button>
-          <p className={styles.soft}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>
+          {!LIVE && <p className={styles.soft}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>}
         </>
       )}
     </Sheet>
@@ -70,7 +71,7 @@ export default function WorkerPause() {
           <BrandMark state="join" />
           <p>Nada impede você de reservar missões.</p>
           <Button as={Link} href="/autonomo/missoes">Ver missões</Button>
-          <Button variant="quiet" onClick={demoPause}>Simular suspensão</Button>
+          {!LIVE && <Button variant="quiet" onClick={demoPause}>Simular suspensão</Button>}
         </div>
       </>
     );
@@ -132,7 +133,7 @@ export default function WorkerPause() {
           <p className={styles.soft}>{PAUSE_UNCONFIRMED > 0 && `Quem não confirma a presença fica ${horas(PAUSE_UNCONFIRMED)} sem reservar, sem contar falta. `}Cancelar até {horas(CANCEL_UNTIL)} antes não suspende.</p>
         </section>
 
-        <div className={styles.demo}><p>{absent ? "Demonstração: escolha a resposta da equipe." : "Demonstração: pule o tempo da suspensão."}</p>{pause.appeal && <Button variant="secondary" onClick={() => { denyAppeal(); notify("Justificativa não aceita."); }}>Não aceitar</Button>}<Button variant="secondary" onClick={() => { endPause(); notify(pauseOf(getSnapshot()) ? "Esta falta saiu. Outra ainda vale." : "Reservas liberadas."); }}>Liberar agora</Button></div>
+        {!LIVE && <div className={styles.demo}><p>{absent ? "Demonstração: escolha a resposta da equipe." : "Demonstração: pule o tempo da suspensão."}</p>{pause.appeal && <Button variant="secondary" onClick={() => { denyAppeal(); notify("Justificativa não aceita."); }}>Não aceitar</Button>}<Button variant="secondary" onClick={() => { endPause(); notify(pauseOf(getSnapshot()) ? "Esta falta saiu. Outra ainda vale." : "Reservas liberadas."); }}>Liberar agora</Button></div>}
       </div>
       {asking && <JustifySheet onClose={() => setAsking(false)} />}
     </>

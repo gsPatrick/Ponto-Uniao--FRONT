@@ -9,14 +9,17 @@
 import { VERSION } from "@/components/app/OldApp/version";
 import { inApp } from "@/lib/apps";
 import { CANAIS, existe, temCanal } from "@/lib/config/avisos";
+import { LIVE } from "@/lib/api";
 import { contactsOf } from "@/lib/contact";
 
+/** Aviso que só é verdade sem a API. */
+const demoOnly = (text) => (LIVE ? undefined : text);
 const HOURS = Array.from({ length: 24 }, (_, h) => [String(h), `${h}h`]);
 
 /** O que a pessoa não consegue tirar do sino. */
 const MUST = "Os de segurança, dinheiro e dados pessoais aparecem sempre.";
 const TOPICS = [
-  { id: "seguranca", note: "Demonstração: as escolhas ficam salvas neste aparelho, mas só terão efeito com o sistema real.", section: "Conta", name: "Segurança", icon: "lock", text: "Rosto, digital, senha e aparelhos", words: ["Face ID", "Touch ID", "Biometria", "Entrar com rosto ou digital"], groups: [
+  { id: "seguranca", note: demoOnly("Demonstração: as escolhas ficam salvas neste aparelho, mas só terão efeito com o sistema real."), section: "Conta", name: "Segurança", icon: "lock", text: "Rosto, digital, senha e aparelhos", words: ["Face ID", "Touch ID", "Biometria", "Entrar com rosto ou digital"], groups: [
     { title: "Acesso", items: [
       { t: "link", id: "senha", name: "Senha", text: "Receba um código e crie outra.", href: "/entrar?etapa=esqueci", label: "Trocar" },
       { t: "switch", sure: true, id: "duasEtapas", name: "Verificação em duas etapas", text: "Pede um código ao entrar em aparelho novo." },
@@ -39,7 +42,7 @@ const TOPICS = [
       { t: "choice", id: "silencioDe", name: "Começa às", options: HOURS, show: "silencio" },
       { t: "choice", id: "silencioAte", name: "Termina às", options: HOURS, show: "silencio" },
     ] },
-  ], words: ["Notificações", "Push", "Avisos neste aparelho"], note: "Os avisos no aparelho já saem sozinhos, com os dados deste aparelho. Demonstração: o e-mail entra com o sistema." },
+  ], words: ["Notificações", "Push", "Avisos neste aparelho"], note: `Os avisos no aparelho já saem sozinhos, com os dados deste aparelho.${demoOnly(" Demonstração: o e-mail entra com o sistema.") ?? ""}` },
   { id: "aplicativo", section: "Preferências", name: "Aplicativo", icon: "download", text: "Instalação, internet e permissões", words: ["Instalar", "Baixar o aplicativo", "Atualização", "Versão nova"], groups: [
     { title: "Sem internet", items: [
       { t: "live", id: "conexao", name: "Conexão" },
@@ -72,7 +75,7 @@ const TOPICS = [
     ] },
   ] },
 
-  { id: "privacidade", note: "Demonstração: as escolhas de compartilhamento só terão efeito com o sistema real. A cópia dos dados já é de verdade.", section: "Privacidade", name: "Privacidade", icon: "shield", text: "O que aparece e seus dados", groups: [
+  { id: "privacidade", note: demoOnly("Demonstração: as escolhas de compartilhamento só terão efeito com o sistema real. A cópia dos dados já é de verdade."), section: "Privacidade", name: "Privacidade", icon: "shield", text: "O que aparece e seus dados", groups: [
     { title: "O que aparece", items: [
       { t: "switch", id: "ocultar", name: "Ocultar valores ao abrir", text: "O Início abre com o saldo escondido." },
       { t: "choice", id: "localizacao", name: "Localização", text: "Para mostrar missões perto de você.", options: [["uso", "Durante o uso"], ["nunca", "Nunca"]] },
@@ -84,17 +87,17 @@ const TOPICS = [
       { t: "action", id: "excluir", name: "Excluir conta", text: "Apaga seus dados. Não dá para desfazer.", label: "Excluir", danger: true },
     ] },
   ] },
-  { id: "armazenamento", note: "Demonstração: a economia de internet só terá efeito com o sistema real.", section: "Privacidade", name: "Dados e armazenamento", icon: "disk", text: "Economia, limpeza e demonstração", words: ["Simular conta nova", "Simular suspensão", "Simular check-in esquecido", "Simular valor retido", "Simular termos novos", "Simular documento pedido", "Simular conta desativada"], groups: [
+  { id: "armazenamento", section: "Privacidade", name: "Dados e armazenamento", icon: "disk", text: "Economia, limpeza e demonstração", words: ["Simular conta nova", "Simular suspensão", "Simular check-in esquecido", "Simular valor retido", "Simular termos novos", "Simular documento pedido", "Simular conta desativada"], groups: [
     { title: "Internet", items: [
       { t: "switch", id: "economia", name: "Economizar internet", text: "Carrega menos imagens fora do Wi‑Fi." },
     ] },
     { title: "Limpeza", items: [
       { t: "action", id: "padrao", name: "Restaurar configurações", text: "Voltam ao padrão. Seus dados ficam.", label: "Restaurar" },
     ] },
-    { title: "Demonstração", items: [
+    ...(LIVE ? [] : [{ title: "Demonstração", items: [
       { t: "action", id: "simular", name: "Simular situações", text: "Conta nova, falta, termos novos, documento pedido e outras.", label: "Abrir" },
       { t: "action", id: "recomecar", name: "Recomeçar", text: "Missões e ganhos voltam ao começo, e as simulações são desfeitas.", label: "Recomeçar" },
-    ] },
+    ] }]),
   ] },
   { id: "termos", section: "Privacidade", name: "Termos legais", icon: "doc", text: "Regras e textos completos", groups: [], words: ["Termos de uso", "Política de privacidade", "Trabalho por conta própria"] },
 

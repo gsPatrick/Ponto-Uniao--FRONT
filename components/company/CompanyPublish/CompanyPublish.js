@@ -22,7 +22,7 @@ import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { actor, can, limitOf, monthCost, ownMissions, plural, prepaid, roleOpen, unitsOf, walletOf } from "@/lib/company";
-import { ROLES, addDays, dayShort, hourText, hoursUntil, monthKey, overlaps, parse, role, spanText, time, today } from "@/lib/missions";
+import { ROLES, addDays, dayShort, hourText, hoursUntil, monthKey, overlaps, parse, known, role, spanText, time, today } from "@/lib/missions";
 import { opensOn } from "@/lib/booking";
 import { feeOf, withFee } from "@/lib/fee";
 import { notify } from "@/lib/notify";
@@ -83,7 +83,7 @@ function Form() {
     const [draft, wanted, date] = [readDraft(), query.get("funcao"), query.get("dia")];
     const again = missions.find((m) => m.id === query.get("repetir") && m.company === "modelo");
     const next = again ? fromMission(again) : { ...draft };
-    if (role(wanted)) next.roleId = wanted;
+    if (known(wanted)) next.roleId = wanted;
     next.days = clean({ days: next.days }).days;
     if (/^\d{4}-\d{2}-\d{2}$/.test(date || "") && !next.days.includes(date)) next.days = [...next.days, date];
     next.days = next.days.filter((d) => d >= day && d <= endFor(next.roleId)).sort();

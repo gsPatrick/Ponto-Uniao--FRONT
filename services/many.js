@@ -21,7 +21,7 @@ const unit = (i) => (i ? `Unidade Zona Norte ${String(i).padStart(2, "0")}` : "I
 const UNITS = many(50, (i) => ({ id: unit(i), nome: unit(i), cep: "01000-000", endereco: say(140), chegada: say(140) }));
 const tickets = () => many(300, (i) => ({ id: 1000 + i, tipo: i % 2 ? "problema" : "suporte", assunto: "Pagamento", texto: say(500), onde: "", data: today() }));
 const worker = () => ({
-  apelido: LONG.slice(0, 30), email: MAIL, endereco: say(140), cep: "01000-000", contatoNome: LONG.slice(0, 50), contatoTelefone: "(11) 90000-0000", pix: MAIL, pixTipo: "email", bio: say(300), meta: MAX, chamados: tickets(),
+  apelido: LONG.slice(0, 30), email: MAIL, endereco: say(140), enderecoPartes: { rua: say(120), numero: "123456789 AB", complemento: say(60), bairro: say(80), cidade: say(80), uf: "SP" }, cep: "01000-000", contatoNome: LONG.slice(0, 50), contatoTelefone: "(11) 90000-0000", pix: MAIL, pixTipo: "email", bio: say(300), meta: MAX, chamados: tickets(),
   transporte: "onibus", experiencias: ["Atendimento", "Supermercado", "Restaurante", "Limpeza", "Estoque", "Vendas", "Eventos", "Entregas"],
   gastos: many(300, (i) => ({ id: `g${i}`, tipo: ["Transporte", "Alimentação", "Uniforme", "Celular", "Outro"][i % 5], valor: i ? 12.5 : MAX, data: addDays(today(), -(i % 60)), nota: say(40) })), bloqueados: many(60, (i) => addDays(today(), 20 + i * 2)),
 });

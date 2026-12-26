@@ -32,10 +32,12 @@ export default function sealList(data) {
     ...s,
     ok: hasSeal(data, s.id),
     steps: steps(data, s.id),
-    roles: ROLES.filter((r) => r.seal === s.id).map((r) => ({ ...r, jobs: open.filter((m) => m.role === r.id).length })),
+    roles: openRoles().filter((r) => r.seal === s.id).map((r) => ({ ...r, jobs: open.filter((m) => m.role === r.id).length })),
     // Vagas de outras funções em que a loja pediu esta conquista.
     asked: open.filter((m) => m.needs?.seal === s.id && !ROLES.some((r) => r.id === m.role && r.seal === s.id)).length,
   }));
 }
+/** As que recebem missão nova. A que a equipe desligou não conta nem pede curso. Lida na hora: a equipe troca as funções. */
+export const openRoles = () => ROLES.filter((r) => !r.inactive);
 /** Funções que a pessoa já pode reservar, contando curso e conquista. */
-export const freeRoles = (data) => ROLES.filter((r) => qualifies({ role: r.id }, data));
+export const freeRoles = (data) => openRoles().filter((r) => qualifies({ role: r.id }, data));

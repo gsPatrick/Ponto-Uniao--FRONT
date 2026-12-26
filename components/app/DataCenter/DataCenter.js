@@ -25,6 +25,7 @@ import ExtraDoc from "@/components/app/ExtraDoc/ExtraDoc";
 import { docNow } from "@/components/app/ExtraDoc/docs";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import contaPropria from "@/lib/legal/contaPropria";
 import privacidade from "@/lib/legal/privacidade";
 import termos from "@/lib/legal/termos";
@@ -36,6 +37,7 @@ import Problem from "@/components/app/Problem/Problem";
 import { termsNow } from "@/components/app/Terms/now";
 import useAction from "@/hooks/useAction";
 import { act } from "@/services/act";
+import { openPapers } from "@/services/live/documentos";
 import { saveCopy } from "./copy";
 import kept from "./kept";
 import Law from "./Law";
@@ -106,6 +108,7 @@ function Papers({ groups, name, onOpen }) {
     try {
       const file = sentFile(d.id);
       if (file) saveBlob(file, file.name);
+      else if (LIVE && d.state) for (const p of await openPapers(d.id)) saveBlob(p.file, p.file.name);
       else for (const p of d.make ? d.make() : samples(d, name)) saveBlob(await toPng(p.src), fileName(d.id, p.name));
       notify("Documento baixado.");
     } catch { notify("Não foi possível baixar. Tente de novo."); }
@@ -127,7 +130,7 @@ function Papers({ groups, name, onOpen }) {
                         <span className={styles.icon}><Icon name={d.icon || "doc"} size={24} /></span>
                         <span className={styles.text}><strong>{d.name}</strong>{d.state ? d.now : d.text}</span>
                       </button>
-                      {(!d.state || d.state === "ok" || sentFile(d.id)) && <button type="button" className={styles.get} aria-label={`Baixar ${d.name}`} onClick={() => get(d)}><Icon name="download" size={22} /></button>}
+                      {(!d.state || d.state === "ok" || (LIVE && d.state === "analise") || sentFile(d.id)) && <button type="button" className={styles.get} aria-label={`Baixar ${d.name}`} onClick={() => get(d)}><Icon name="download" size={22} /></button>}
                     </li>
                   ))}
                 </ul>}</Paged>
@@ -136,7 +139,7 @@ function Papers({ groups, name, onOpen }) {
           ))}
         </div>
       ) : <Empty>Nenhum documento com “{query.trim()}”.</Empty>}
-      <p className={styles.note}>Demonstração: os documentos são exemplos e não têm valor legal.</p>
+      {!LIVE && <p className={styles.note}>Demonstração: os documentos são exemplos e não têm valor legal.</p>}
     </>
   );
 }

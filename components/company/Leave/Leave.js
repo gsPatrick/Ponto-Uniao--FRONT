@@ -10,6 +10,7 @@ import { Secret, isWrong } from "@/components/app/Settings/Password";
 import styles from "@/components/app/Settings/Sheets.module.css";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { actor } from "@/lib/company";
 import { act } from "@/services/act";
 import { leaveCompany, leaveStop } from "@/services/company";
@@ -52,7 +53,7 @@ export default function LeaveSheet({ settings, onClose }) {
           <Secret value={senha} error={wrong ? problem.text : tried && !senha ? "Digite a sua senha." : ""} onChange={(v) => { setSenha(v); clear(); }} />
           {!wrong && <Problem problem={problem} onRetry={go} onRefresh={close} />}
           <Button full type="submit" status={status} className={senha ? styles.danger : styles.off}>Deixar a empresa</Button>
-          <p className={styles.note}>Demonstração: qualquer senha serve, e ao entrar de novo você usa a conta de outro gestor.</p>
+          {!LIVE && <p className={styles.note}>Demonstração: qualquer senha serve, e ao entrar de novo você usa a conta de outro gestor.</p>}
         </form>
       )}
     </Sheet>

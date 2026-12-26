@@ -9,6 +9,7 @@ import Problem from "@/components/app/Problem/Problem";
 import Paged from "@/components/molecules/Paged/Paged";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { canLeave, classAt, ended, leaveBy, leftIn, meIn, saysClass, shown, started, whenOf } from "@/lib/classes";
 import { role, time } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -30,7 +31,7 @@ const DONE = {
 /** O que dizer para quem está na turma: [desenho, título, texto]. */
 function myState(t, me) {
   if (t.canceled) return ["empty", "Turma cancelada", t.reason];
-  if (me.stage) return DONE[me.stage];
+  if (DONE[me.stage]) return DONE[me.stage];
   if (ended(t)) return ["loading", "A turma terminou", "A equipe ainda vai confirmar a sua presença."];
   if (started(t)) return ["join", "Acontecendo agora", "Procure a equipe no local."];
   return ["join", "Seu lugar está garantido", canLeave(t, me, until(me)) ? `Dá para cancelar até ${leaveBy(t, me, until(me))}.` : "O prazo para cancelar terminou. Se não puder ir, fale com o suporte."];
@@ -94,7 +95,7 @@ export default function Classes({ data, settings }) {
   return (
     <>
       <Paged items={list} size={PAGE} label="Páginas de turmas">{(part) => <ul className={styles.classes}>{part.map((t) => <ClassCard key={t.id} t={t} missions={data.missions} list={all} onLeave={setLeaving} />)}</ul>}</Paged>
-      <p className={styles.note}>Turmas de exemplo.</p>
+      {!LIVE && <p className={styles.note}>Turmas de exemplo.</p>}
       {leaving && <LeaveSheet t={leaving} onClose={() => setLeaving(null)} />}
     </>
   );

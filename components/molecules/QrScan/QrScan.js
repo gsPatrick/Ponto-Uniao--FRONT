@@ -2,6 +2,7 @@
 /** Lê um QR Code pela câmera de trás. onRead recebe o texto; a câmera desliga ao sair. */
 import { useEffect, useRef, useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
+import { qrReader } from "@/lib/leitor-de-qr";
 import styles from "./QrScan.module.css";
 
 const EVERY = 220;
@@ -11,10 +12,10 @@ const WHY = {
   NotReadableError: "Outro programa está usando a câmera. Feche e tente de novo.",
 };
 
-/** Nem todo navegador lê QR Code sozinho; sem isso, a tela fica só com o código. */
+/** Dá para ler pela câmera? Já deixa o leitor carregado, para abrir na hora e funcionar se a internet cair. */
 export async function canScan() {
-  if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) return false;
-  try { return (await window.BarcodeDetector.getSupportedFormats()).includes("qr_code"); } catch { return false; }
+  if (!navigator.mediaDevices?.getUserMedia) return false;
+  try { return !!(await qrReader()); } catch { return false; }
 }
 
 export default function QrScan({ onRead, onFail }) {
@@ -27,19 +28,20 @@ export default function QrScan({ onRead, onFail }) {
     let stream;
     let timer;
     let gone = false;
-    const reader = new window.BarcodeDetector({ formats: ["qr_code"] });
+    let read;
     const look = async () => {
       if (gone) return;
       try {
-        const [hit] = video.current.readyState >= 2 ? await reader.detect(video.current) : [];
-        if (hit && !gone) return last.current.onRead(hit.rawValue);
+        const hit = video.current.readyState >= 2 ? await read(video.current) : "";
+        if (hit && !gone) return last.current.onRead(hit);
       } catch {}
       timer = setTimeout(look, EVERY);
     };
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then((s) => {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(async (s) => {
       stream = s;
       if (gone) return s.getTracks().forEach((t) => t.stop());
       video.current.srcObject = s;
+      read = await qrReader();
       look();
     }).catch((e) => !gone && last.current.onFail(WHY[e.name] || "Não deu para abrir a câmera. Digite o código."));
     return () => { gone = true; clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); };

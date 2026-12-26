@@ -8,9 +8,9 @@ import Icon from "@/components/atoms/Icon/Icon";
 import DayStrip from "@/components/molecules/DayStrip/DayStrip";
 import PayChart from "@/components/organisms/PayChart/PayChart";
 import { fullTime } from "@/components/worker/WorkerMission/say";
-import { ROLES, addDays, role, shortDate, weekday } from "@/lib/missions";
+import { addDays, role, shortDate, weekday } from "@/lib/missions";
 import { fit } from "@/lib/themes";
-import { freeRoles } from "@/components/worker/WorkerProfile/sealData";
+import { freeRoles, openRoles } from "@/components/worker/WorkerProfile/sealData";
 import { grade, settledOnly } from "@/lib/worker";
 import styles from "./Cards.module.css";
 
@@ -123,7 +123,7 @@ export function Numbers({ data, hidden }) {
       <dl className={styles.stats}>
         <div><dt>Nota das lojas</dt><dd>{grade(worker)}</dd></div>
         <div><dt>Missões feitas</dt><dd>{worker.done.toLocaleString("pt-BR")}</dd></div>
-        <div><dt>Funções liberadas</dt><dd>{open} <small>de {ROLES.length}</small></dd></div>
+        <div><dt>Funções liberadas</dt><dd>{open} <small>de {openRoles().length}</small></dd></div>
         <div><dt>{paid.length ? `Últimos ${paid.length} repasses` : "Repasses recebidos"}</dt><dd style={fit(got)}><Money value={got} hidden={hidden} /></dd></div>
       </dl>
     </section>

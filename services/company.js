@@ -2,6 +2,7 @@
 import { actor, ownMissions } from "@/lib/company";
 import { isOver } from "@/lib/missions";
 import { phaseOf } from "@/lib/topup";
+import { link, linkRead } from "@/services/live/ligar";
 import { getSnapshot } from "@/services/missions";
 import { rulesNow } from "@/services/rules";
 import { companyStore } from "@/services/settings";
@@ -15,7 +16,7 @@ const until = () => new Date(Date.now() + (rulesNow().values.INVITE_DAYS ?? 7) *
 const owners = () => get().gestores.filter((g) => g.papel === "dono" && !g.convite);
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export async function saveUnit(u) {
+async function saveUnitNow(u) {
   const { unidades } = get();
   if (unidades.some((x) => x.id !== u.id && same(x.nome, u.nome))) throw refuse("nome-repetido", "Já existe uma unidade com este nome.");
   if (u.id) return companyStore.save({ unidades: unidades.map((x) => (x.id === u.id ? u : x)) });
@@ -33,7 +34,7 @@ export function unitStop(id, { missions, company }, { unidades }) {
   if (company.wallet?.[id]) return ["com-saldo", "Esta unidade ainda tem saldo. Use o saldo ou fale com o suporte antes de remover."];
   return null;
 }
-export async function removeUnit(id) {
+async function removeUnitNow(id) {
   const stop = unitStop(id, getSnapshot(), get());
   if (stop) throw refuse(...stop, 422);
   const { unidades, gestores } = get();
@@ -44,13 +45,13 @@ export async function removeUnit(id) {
 const free = (g) => { if (get().gestores.some((x) => x.id !== g.id && same(x.email, g.email))) throw refuse("email-repetido", "Este e-mail já tem acesso."); };
 const edit = (id, change) => companyStore.save({ gestores: get().gestores.map((g) => (g.id === id ? { ...g, ...change } : g)) });
 /** Convite novo. Trocar o e-mail ou reenviar também gera outro, e o endereço antigo deixa de valer. */
-export async function inviteManager(g) {
+async function inviteManagerNow(g) {
   free(g);
   const made = { ...g, id: `g${Date.now()}`, convite: true, conviteVenceEm: until() };
   companyStore.save({ gestores: [...get().gestores, made] });
   return made;
 }
-export async function resendInvite(id) {
+async function resendInviteNow(id) {
   const g = get().gestores.find((x) => x.id === id);
   if (!g?.convite) throw refuse("convite-usado", "Esta pessoa já entrou.", 422);
   const made = { ...g, id: `g${Date.now()}`, conviteVenceEm: until() };
@@ -58,7 +59,7 @@ export async function resendInvite(id) {
   return made;
 }
 /** Devolve o gestor; com `novo`, o e-mail do convite mudou e há outro endereço para mandar. */
-export async function saveManager(g) {
+async function saveManagerNow(g) {
   const old = get().gestores.find((x) => x.id === g.id);
   if (!old) throw refuse("nao-existe", "Não encontramos este gestor.", 404);
   if (old.papel === "dono" && g.papel !== "dono" && owners().length === 1) throw refuse("unico-responsavel", LAST, 422);
@@ -71,7 +72,7 @@ export async function saveManager(g) {
   edit(g.id, { nome: g.nome, papel: g.papel, unidade: g.unidade });
   return g;
 }
-export async function removeManager(id, wasInvite) {
+async function removeManagerNow(id, wasInvite) {
   const { gestores, quem } = get();
   const g = gestores.find((x) => x.id === id);
   if (!g) throw refuse("nao-existe", "Não encontramos este gestor.", 404);
@@ -87,8 +88,8 @@ export function leaveStop(settings) {
   return me.papel !== "dono" || rest.some((g) => g.papel === "dono") ? null : { others: rest.length > 0 };
 }
 /** Sair da empresa. Na API é a mesma rota de remover, com o próprio id: revoga, nunca apaga. */
-export const leaveCompany = () => removeManager(actor(get()).id);
-export async function savePayMode(modo) { companyStore.save({ modo }); }
+const leaveCompanyNow = () => removeManager(actor(get()).id);
+async function savePayModeNow(modo) { companyStore.save({ modo }); }
 
 /** Simular: um convite que ninguém aceitou a tempo. */
 const LATE = "g900";
@@ -97,3 +98,15 @@ export function demoLateInvite(on) {
   const rest = get().gestores.filter((g) => g.id !== LATE);
   companyStore.save({ gestores: on ? [...rest, { id: LATE, nome: "Otávio Lins", email: "otavio@exemplo.com", papel: "financeiro", unidade: "", convite: true, conviteVenceEm: new Date(Date.now() - DAY).toISOString() }] : rest });
 }
+
+/* Com a API ligada, cada uma vai para o endereço dela: services/live/acoes/empresa.js. */
+export const saveUnit = link("saveUnit", saveUnitNow);
+export const removeUnit = link("removeUnit", removeUnitNow);
+export const inviteManager = link("inviteManager", inviteManagerNow);
+export const resendInvite = link("resendInvite", resendInviteNow);
+export const saveManager = link("saveManager", saveManagerNow);
+export const removeManager = link("removeManager", removeManagerNow);
+export const leaveCompany = link("leaveCompany", leaveCompanyNow);
+export const savePayMode = link("savePayMode", savePayModeNow);
+/** O caminho do convite, para copiar. `until`: até quando vale. */
+export const inviteLink = linkRead("inviteOf", (id) => `/convite?g=${encodeURIComponent(id)}`, () => "");

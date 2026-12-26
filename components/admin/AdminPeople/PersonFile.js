@@ -13,10 +13,12 @@ import { Papers } from "./FilePapers";
 import { Story } from "./FileStory";
 import styles from "./People.module.css";
 
-const STATE = { enviando: "Para fazer", falhou: "Falhou", pago: "Feito", devolvido: "Devolvido" }, KEY = { cpf: "CPF", telefone: "Celular", email: "E-mail" };
+const STATE = { enviando: "Para fazer", falhou: "Falhou", pago: "Feito", devolvido: "Devolvido" }, KEY = { cpf: "CPF", telefone: "Celular", celular: "Celular", email: "E-mail", aleatoria: "Chave aleatória" };
+/** Quem ainda não pôs a chave não tem tipo: só o texto. */
+const keyText = ({ tipo, texto }) => [KEY[tipo], texto].filter(Boolean).join(", ");
 const Some = ({ items, none, size = 6, label }) => (items.length ? <Paged items={items} size={size} label={label}>{(part) => <Names items={part} />}</Paged> : <Soft>{none}</Soft>);
 function Summary({ f }) {
-  return <Part title="Resumo"><Facts rows={[["No Ponto União desde", since(f.criadoEm)], ["Funções", f.funcoes.map(jobName).join(", ")], ["Missões", done(f.missoesFeitas)], ["Nota das lojas", f.nota ? f.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "Ainda sem nota"], ["Faltas", f.faltas ? count(f.faltas, "falta", "faltas") : "Nenhuma"], ["Para receber", f.naFila ? brl(f.naFila) : "Nada agora"], ["Chave Pix", `${KEY[f.chave.tipo]}, ${f.chave.texto}`]]} /></Part>;
+  return <Part title="Resumo"><Facts rows={[["No Ponto União desde", since(f.criadoEm)], ["Funções", f.funcoes.map(jobName).join(", ")], ["Missões", done(f.missoesFeitas)], ["Nota das lojas", f.nota ? f.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "Ainda sem nota"], ["Faltas", f.faltas ? count(f.faltas, "falta", "faltas") : "Nenhuma"], ["Para receber", f.naFila ? brl(f.naFila) : "Nada agora"], ["Chave Pix", keyText(f.chave)]]} /></Part>;
 }
 function Missions({ f }) {
   const line = (m) => ({ id: m.id, name: `${m.role}, ${m.place}`, text: `${m.unit}. ${dayShort(m.date)}, ${time(m)}` });
@@ -33,7 +35,7 @@ function Money({ f }) {
   const router = useRouter(), pix = [...f.pix].sort((a, b) => b.date.localeCompare(a.date));
   return (
     <>
-      <Part title="Dinheiro"><Facts rows={[["Para fazer", brl(f.naFila)], f.voltou > 0 && ["Voltou e precisa de outro Pix", brl(f.voltou)], f.retido > 0 && ["Retido", brl(f.retido)], ["Já recebeu", brl(f.recebido)], ["Chave Pix", `${KEY[f.chave.tipo]}, ${f.chave.texto}`]].filter(Boolean)} />
+      <Part title="Dinheiro"><Facts rows={[["Para fazer", brl(f.naFila)], f.voltou > 0 && ["Voltou e precisa de outro Pix", brl(f.voltou)], f.retido > 0 && ["Retido", brl(f.retido)], ["Já recebeu", brl(f.recebido)], ["Chave Pix", keyText(f.chave)]].filter(Boolean)} />
         {!f.podeTrocarChave && <p className={styles.hint}>Com a conta ativa, só a própria pessoa troca a chave.</p>}
         {f.retido > 0 && <p className={styles.links}><Link href="/admin/retidos">Ver valores retidos</Link></p>}</Part>
       <Part title="Pix"><Some items={pix.map((p) => ({ id: p.id, name: p.early ? "Antecipação" : "Pix da semana", text: `${STATE[p.situacao] || "Em andamento"}. ${dayShort(p.date)}`, value: p.total, onOpen: () => router.push(`/admin/pix?abrir=${p.id}`) }))} none="Nenhum Pix ainda. O primeiro aparece quando uma loja confirmar as horas." label="Páginas do Pix" /></Part>

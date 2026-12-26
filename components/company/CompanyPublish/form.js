@@ -1,6 +1,6 @@
 /** O formulário da missão: valores iniciais, conferência e textos. Rascunho e modelo antigos passam por clean(). */
 import { plural, roleOpen } from "@/lib/company";
-import { addDays, dayName, fullTime, role } from "@/lib/missions";
+import { addDays, dayName, fullTime, known, role } from "@/lib/missions";
 import { partOn } from "@/lib/parts";
 import { perksNow } from "@/lib/perks";
 import { SEALS, sealName } from "@/lib/rules";
@@ -20,7 +20,7 @@ const only = (list, known) => known.filter((id) => (Array.isArray(list) ? list :
 export function clean(f = {}) {
   const { BONUS, HOURS_MAX, HOURS_MIN, MIN_RATING, SEATS_MAX } = rulesFor(f.roleId);
   return {
-    roleId: role(f.roleId) ? f.roleId : "", unit: f.unit || "", days: (Array.isArray(f.days) ? f.days : []).filter((d) => DAY.test(d)),
+    roleId: known(f.roleId) ? f.roleId : "", unit: f.unit || "", days: (Array.isArray(f.days) ? f.days : []).filter((d) => DAY.test(d)),
     start: half(f.start, 0, LAST_START, 8), hours: half(f.hours, HOURS_MIN, HOURS_MAX, 4), seats: Math.min(SEATS_MAX, Math.max(1, Math.round(f.seats) || 1)),
     notes: String(f.notes || "").slice(0, MAX_TEXT), contact: f.contact || "",
     rating: MIN_RATING.includes(f.rating) ? f.rating : 0, trainings: partOn("cursos") ? only(f.trainings, trainingsNow().map((t) => t.id)) : [], seal: SEALS.some((s) => s.id === f.seal) ? f.seal : "",

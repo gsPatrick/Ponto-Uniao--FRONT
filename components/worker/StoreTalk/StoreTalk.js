@@ -13,6 +13,7 @@ import { canCheckIn, extraAsked, extraClash, fullTime, leftOf, moment, nameOf } 
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { classAt, saysClass } from "@/lib/classes";
 import { hoursUntil, role, ruleOf, spanText } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -45,7 +46,7 @@ function LateSheet({ mission, late, onClose }) {
           <p className={styles.soft}>O horário da missão não muda. {ruleOf(mission, "TOLERANCE") > 0 ? `Passando de ${spanText(ruleOf(mission, "TOLERANCE"))} de atraso, o` : "O"} valor conta a partir do seu check-in.</p>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full status={status} onClick={() => send(close)}>Avisar a loja</Button>
-          {mission.company !== "modelo" && <p className={styles.soft}>Demonstração: esta loja é um exemplo e não recebe o aviso.</p>}
+          {!LIVE && mission.company !== "modelo" && <p className={styles.soft}>Demonstração: esta loja é um exemplo e não recebe o aviso.</p>}
         </>
       )}
     </Sheet>
@@ -155,13 +156,13 @@ export function DeniedState({ mission, me }) {
         {decisao?.motivo && <div><dt>Resposta da equipe</dt><dd>{decisao.motivo}</dd></div>}
       </dl>
       <p><strong>{title}.</strong> {about}</p>
-      {stage === "revisao" && !decisao && (
+      {!LIVE && stage === "revisao" && !decisao && (
         <div className={styles.demo}>
           <p>Demonstração: escolha a decisão da equipe.</p>
           <div className={styles.pair}><button type="button" onClick={team(true)}>Você veio</button><button type="button" onClick={team(false)}>Falta</button></div>
         </div>
       )}
-      {stage === "loja" && (
+      {!LIVE && stage === "loja" && (
         <div className={styles.demo}>
           <p>Demonstração: escolha a resposta da loja.</p>
           <div className={styles.pair}><button type="button" onClick={reply(true)}>Confirma</button><button type="button" onClick={reply(false)}>Discorda</button></div>

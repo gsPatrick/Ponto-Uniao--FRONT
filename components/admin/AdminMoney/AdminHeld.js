@@ -9,6 +9,7 @@ import useFilters from "@/hooks/useFilters";
 import { HELD_STATE, OPEN_TABS, dayOf, jobText, openList, total } from "@/lib/admin/money";
 import { waitOf } from "@/lib/admin/queues";
 import { plural } from "@/lib/company";
+import { sentence } from "@/lib/missions";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { cutHeld, releaseHeld, retidosNow } from "@/services/admin/dinheiro";
@@ -27,7 +28,7 @@ function Held({ r, onClose }) {
       <>
         <Person name={r.nome} text={HELD_STATE[r.situacao]} />
         <Total label={r.feito ? "Foi para a pessoa" : w.text} value={r.feito ? paid(r) : r.valor} late={w.late} />
-        <About items={[["Por que está parado", `${r.motivo}.`], r.texto && ["O que a pessoa disse", r.texto], r.porque && ["Motivo do desconto", `${r.porque}.`]].filter(Boolean)} />
+        <About items={[["Por que está parado", sentence(r.motivo)], r.texto && ["O que a pessoa disse", r.texto], r.porque && ["Motivo do desconto", sentence(r.porque)]].filter(Boolean)} />
         {!r.feito && <Foot><Button full onClick={() => setStep("liberar")}>Pagar tudo</Button><Button full variant="secondary" onClick={() => setStep("descontar")}>Descontar uma parte</Button></Foot>}
         <Facts rows={[["Loja", r.item.place], ["Missão", jobText(r.item)], ["Valor da missão", brl(r.valor)], ["Desconto", r.desconto > 0 && brl(r.desconto)], ["Parado desde", dayOf(r.desde).replace(/^./, (c) => c.toUpperCase())]]} />
       </>

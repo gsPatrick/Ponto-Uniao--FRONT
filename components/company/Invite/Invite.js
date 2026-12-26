@@ -27,6 +27,7 @@ import useAction from "@/hooks/useAction";
 import useSettings from "@/hooks/useSettings";
 import useTheme from "@/hooks/useTheme";
 import useTrouble from "@/hooks/useTrouble";
+import { LIVE } from "@/lib/api";
 import { openSession, route } from "@/lib/apps";
 import { ACCESS } from "@/lib/company";
 import { LEGAL_VERSION } from "@/lib/legal/meta";
@@ -100,7 +101,7 @@ function Accept({ guest, settings, onProgress, onFail, onStart, onAccept }) {
         <Button full type="submit" status={done ? "done" : status} doneLabel="Tudo certo">Aceitar e entrar</Button>
         <p className={form.legal}>Você entra com o e-mail {hideMail(guest.email)}. Ao aceitar, concorda com os <a className={form.doc} href="/termos" target="_blank" rel="noopener">Termos de uso<span className="sr-only"> (abre em outra aba)</span></a> e a <a className={form.doc} href="/privacidade" target="_blank" rel="noopener">Política de privacidade<span className="sr-only"> (abre em outra aba)</span></a>.</p>
       </div>
-      <p className={form.demo}>Demonstração: a senha não é guardada, e o convite só vale neste navegador.</p>
+      {!LIVE && <p className={form.demo}>Demonstração: a senha não é guardada, e o convite só vale neste navegador.</p>}
     </form>
   );
 }

@@ -11,6 +11,7 @@ import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { dayName, dayShort, role, sentence, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
@@ -58,7 +59,7 @@ export function HoldList({ holds, onOpen }) {
         {holds.map((h) => (
           <li key={h.id}><button type="button" onClick={() => onOpen(h.id)}>
             <span className={part.art}><RoleArt role={h.role} /></span>
-            <span className={part.name}><strong>{role(h.role).name}</strong><span>{STAGE[h.stage]}. {sentence(h.reason)} {isHeld(h) ? "Retido" : "Terminou"} em {shortDate(isHeld(h) ? h.on : h.freed || h.on)}.</span></span>
+            <span className={part.name}><strong>{role(h.role).name}</strong><span>{STAGE[h.stage] ?? STAGE.analise}. {sentence(h.reason)} {isHeld(h) ? "Retido" : "Terminou"} em {shortDate(isHeld(h) ? h.on : h.freed || h.on)}.</span></span>
             <b><Money value={h.value} /></b><Icon name="next" size={18} />
           </button></li>
         ))}
@@ -71,7 +72,7 @@ export function HoldList({ holds, onOpen }) {
 export function HoldHelp({ holds, items, next }) {
   if (holds.some(isHeld)) return null;
   const first = next.items[0]; // é este que a demonstração retém
-  const can = first && items.some((i) => i.key === `${first.date}-${first.role}-${first.place}`);
+  const can = !LIVE && first && items.some((i) => i.key === `${first.date}-${first.role}-${first.place}`);
   return (
     <>
       <p>Se algo no registro da missão não bater, o valor pode ficar em análise. Você vê o motivo e pode contestar.</p>
@@ -92,7 +93,7 @@ export function HoldSheet({ off, hold, advance, onClose }) {
   };
   return (
     <Sheet title="Valor retido" onClose={onClose}>
-      <div className={styles.head}><p className={styles.value}><Money value={hold.value} /></p><p className={styles.state}><BrandMark key={hold.stage} state={isHeld(hold) ? "loading" : "join"} />{STAGE[hold.stage]}</p></div>
+      <div className={styles.head}><p className={styles.value}><Money value={hold.value} /></p><p className={styles.state}><BrandMark key={hold.stage} state={isHeld(hold) ? "loading" : "join"} />{STAGE[hold.stage] ?? STAGE.analise}</p></div>
       <dl className={styles.facts}>
         <div><dt>Missão</dt><dd>{role(hold.role).name}, {hold.place}</dd></div>
         <div><dt>Dia da missão</dt><dd>{dayName(hold.date)}</dd></div>
@@ -101,7 +102,7 @@ export function HoldSheet({ off, hold, advance, onClose }) {
         {hold.freed && <div><dt>Terminou em</dt><dd>{dayName(hold.freed)}</dd></div>}
         {hold.discount > 0 && <div><dt>Desconto</dt><dd><Money value={hold.discount} /></dd></div>}
       </dl>
-      <section className={styles.next}><h3>{isHeld(hold) ? "O que acontece agora" : "Como terminou"}</h3><ul>{NEXT(advance)[hold.stage].map((t) => <li key={t}>{t}</li>)}</ul></section>
+      <section className={styles.next}><h3>{isHeld(hold) ? "O que acontece agora" : "Como terminou"}</h3><ul>{(NEXT(advance)[hold.stage] ?? NEXT(advance).analise).map((t) => <li key={t}>{t}</li>)}</ul></section>
       {hold.stage === "analise" && off && <p className={styles.soft}>Com a conta desativada, a contestação é com o suporte.</p>}
       {hold.stage === "analise" && !off && (
         <form className={styles.form} onSubmit={(e) => { e.preventDefault(); send(); }}>
@@ -112,7 +113,7 @@ export function HoldSheet({ off, hold, advance, onClose }) {
         </form>
       )}
       {hold.text && <section className={styles.next}><h3>O que você contou</h3><p>{hold.text}</p></section>}
-      {isHeld(hold) && (
+      {!LIVE && isHeld(hold) && (
         <div className={styles.demo}>
           <p>Demonstração: ninguém recebe a contestação ainda, e o prazo da análise será definido.</p>
           <Button full variant="quiet" onClick={() => { releaseHold(hold.id); notify("Valor liberado para o próximo Pix."); }}>Simular liberação</Button>

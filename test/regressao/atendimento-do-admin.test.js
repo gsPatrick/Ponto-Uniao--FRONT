@@ -52,3 +52,5 @@ test("o Registro escreve frases, junta a ação de agora e filtra por assunto, p
   assert(so({ period: "hoje" }).length < rows.length); assert(so({ query: p.nome }).length >= 1); for (const r of rows) assert(!/undefined|NaN|[a-z]+\.[a-z]+/.test(rl.sentence(r, me)), rl.sentence(r, me));
 });
 test("toda ação daqui tem frase própria", () => { for (const a of ["pedido.responder", "pedido.encerrado", "revisao.aceitar", "revisao.negar", "nota.retirar", "nota.manter", "camiseta.etapa", "dica.publicar", "dica.recusar", "comunidade.publicar", "comunidade.retirar", "comunidade.perfil-parar", "comunidade.perfil-liberar"]) assert(!/^(Fez uma|Mexeu|Tratou)/.test(didText(a)), a); });
+// 26/12/2026: quem trocava um texto ou uma lista em Sistema não achava a mudança no Registro com o assunto "Sistema". O filtro procurava "conteudo.", e a ação se chama "conteudos.publicar".
+test("trocar um texto em Sistema aparece no assunto Sistema do Registro", () => { assert(rl.inGroup("conteudos.publicar", "regras")); assert(rl.inGroup("conteudo.trocar", "regras")); assert(!rl.inGroup("conta.abrir", "regras")); });

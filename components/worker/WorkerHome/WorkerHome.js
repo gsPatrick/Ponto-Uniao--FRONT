@@ -21,7 +21,7 @@ import useSettings from "@/hooks/useSettings";
 import { byKm, bySoonest, dayShort, hoursUntil, pay, ruleOf } from "@/lib/missions";
 import { extrasText, fullTime, lostSeat, noteOf, problemOf, reachable } from "@/components/worker/WorkerMission/say";
 import { termOf } from "@/lib/booking";
-import { asCard, available, isHidden, located, matches, needsMe, mineOf, notices, payWeeks, weekPlan } from "@/lib/worker";
+import { asCard, asksRating, available, isHidden, located, matches, needsMe, mineOf, notices, payWeeks, weekPlan } from "@/lib/worker";
 import moneyOf from "@/components/worker/WorkerEarnings/money";
 import KeySheet from "@/components/worker/WorkerEarnings/KeySheet";
 import { Hidden, mask } from "@/components/worker/WorkerEarnings/parts";
@@ -61,7 +61,7 @@ export default function WorkerHome() {
   const now = clean.find(({ me }) => me.status === "presente")
     || ahead.find(pressing)
     || mine.find(({ m, me }) => needsMe(problemOf(m, me)))
-    || mine.find(({ me }) => me.status === "finalizada" && me.storeRating === undefined)
+    || mine.find(({ m, me }) => asksRating(m, me, data.day))
     || ahead.find(({ m, me }) => hoursUntil(m) <= termOf(me, "CONFIRM_FROM", m.role))
     || mine.find(({ me }) => me.status === "barrada" && me.denied?.on === data.day)
     || ahead[0];

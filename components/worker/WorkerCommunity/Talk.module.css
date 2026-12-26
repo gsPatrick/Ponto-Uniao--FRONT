@@ -23,6 +23,8 @@
 .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
 .clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .photo { display: block; width: 100%; max-height: 560px; object-fit: contain; border-radius: 20px; background: var(--surface-2); }
+.unloaded { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 120px; border: 0; border-radius: 20px; background: var(--surface-2); color: inherit; font: inherit; font-weight: 650; cursor: pointer; }
+.unloaded:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .mine, .sum { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
 .mine svg { font-size: 34px; }

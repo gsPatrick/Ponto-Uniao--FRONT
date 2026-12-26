@@ -20,6 +20,7 @@ import { useConfig } from "@/services/config";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import EMERGENCY from "@/lib/emergency";
 import { dayShort, endOf, hourText, hoursUntil, role, shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -28,7 +29,7 @@ import { conta } from "@/lib/regras-texto/escrever";
 import { frases, preencher } from "@/lib/regras-texto/frases";
 import { APOIO, coverSrc, PASSO_DO_PEDIDO } from "@/lib/config/apoio";
 import { COVER } from "@/lib/rules";
-import { mineOf } from "@/lib/worker";
+import { accidentDay, mineOf } from "@/lib/worker";
 import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
 import { needPart } from "@/services/parts";
@@ -62,7 +63,8 @@ function Claim({ mission, onDone }) {
   const on = useLive().INSURANCE;
   const list = recent(missions); // só as que o seguro já cobre: a que ainda vai começar não entra
   const [pick, setPick] = useState((list.find((m) => m.id === mission?.id) || (mission && on ? null : list[0]))?.id || NONE);
-  const [day, setDay] = useState(today());
+  const [chosen, setDay] = useState(null);
+  const day = chosen ?? accidentDay(list, pick); // até a pessoa escolher, acompanha a missão
   const [place, setPlace] = useState("loja");
   const [text, setText] = useState("");
   const [tried, setTried] = useState(false);
@@ -93,7 +95,7 @@ function Claim({ mission, onDone }) {
       {/* a missão saiu do alcance: o relato fica, só a escolha dela volta ao começo */}
       <Problem problem={problem} onRetry={() => send()} onRefresh={() => { setPick(NONE); clear(); }} />
       <Button full type="submit" status={status}>Registrar pedido</Button>
-      <p className={styles.soft}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>
+      {!LIVE && <p className={styles.soft}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>}
     </form>
   );
 }

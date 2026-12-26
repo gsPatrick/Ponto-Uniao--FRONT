@@ -8,6 +8,7 @@ import Problem from "@/components/app/Problem/Problem";
 import Chips from "@/components/molecules/Chips/Chips";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { role, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { grade, presence, seals } from "@/lib/worker";
@@ -98,7 +99,7 @@ export function ContestSheet({ review, onClose }) {
           <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={limites.contestacaoDaNota} value={text} onChange={(e) => setText(e.target.value)} /></label>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full status={status} aria-disabled={!reason} onClick={() => send(close)}>Enviar</Button>
-          <p className={styles.note}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>
+          {!LIVE && <p className={styles.note}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>}
         </>
       )}
     </Sheet>

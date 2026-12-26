@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Invite from "@/components/company/Invite/Invite";
+import gate from "@/components/templates/AuthGate/AuthGate.module.css";
 
 export const metadata = { title: "Convite | Ponto União", robots: { index: false }, referrer: "no-referrer" };
 
@@ -9,7 +11,8 @@ export default function Page({ searchParams }) {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: look }} />
-      <Invite id={String(searchParams.g || "")} />
+      {/* Com a API, espera a resposta com o mesmo fundo de antes da primeira pintura. */}
+      <Suspense fallback={<main className={gate.gate} />}><Invite id={String(searchParams.g || "")} /></Suspense>
     </>
   );
 }

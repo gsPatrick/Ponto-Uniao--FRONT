@@ -7,6 +7,7 @@ import { useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { dayShort, hourText, spanText, toHours } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
@@ -44,15 +45,15 @@ export default function WorkerIssue({ mission: m, issue, onAct, onDone }) {
     );
   }
 
-  const { stage, offer } = issue;
+  const { stage, offer } = issue, at = STEP[stage] ?? 1;
   // "horario": o check-in e o check-out existem, mas a loja discorda do tempo.
   const logged = issue.kind === "horario";
   const steps = [logged ? "Check-out feito" : issue.auto ? "Registro recebido" : "Você enviou", stage === "outro" ? "Loja discordou" : "Loja confere", ...(stage === "revisao" ? ["Equipe revisa"] : []), "Entra no Pix"];
   return (
     <div className={styles.root}>
-      <ol className={styles.path} style={{ "--n": steps.length, "--i": STEP[stage] }}>
+      <ol className={styles.path} style={{ "--n": steps.length, "--i": at }}>
         <span className={styles.lane} aria-hidden="true"><i /></span>
-        {steps.map((s, i) => <li key={s} aria-current={i === STEP[stage] ? "step" : undefined} className={i <= STEP[stage] ? styles.past : ""}>{s}</li>)}
+        {steps.map((s, i) => <li key={s} aria-current={i === at ? "step" : undefined} className={i <= at ? styles.past : ""}>{s}</li>)}
       </ol>
       <dl className={styles.facts}>
         <div><dt>{logged || issue.auto ? "Ficou registrado" : "Você informou"}</dt><dd>{range(issue.from, issue.to, issue.outDay)}</dd></div>
@@ -76,7 +77,7 @@ export default function WorkerIssue({ mission: m, issue, onAct, onDone }) {
       {stage === "loja" && issue.auto && <Button full onClick={() => setAsking(true)}>Corrigir horários</Button>}
       {asking && <IssueSheet mission={m} kind={issue.kind} onSent={() => { onAct?.(); onDone(); }} onClose={() => setAsking(false)} />}
       {stage === "revisao" && <p>Vocês informaram horários diferentes. Uma pessoa da equipe vai ouvir os dois lados.</p>}
-      {stage !== "outro" && (
+      {!LIVE && stage !== "outro" && (
         <div className={`${styles.demo} ${styles.act}`}>
           <p>Demonstração: escolha a resposta.</p>
           {stage === "loja" ? (

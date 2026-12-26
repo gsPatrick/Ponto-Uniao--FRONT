@@ -5,6 +5,7 @@
  */
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import { api, areaOnApi, LIVE } from "@/lib/api";
+import { named } from "@/services/auth";
 
 const KNOWN = "ponto.rosto."; // a chave deste aparelho, por área
 const DEMO = "ponto.rosto.demo";
@@ -101,7 +102,7 @@ export async function enterWithKey({ area = "", auto = false } = {}) {
       return {};
     }
     try {
-      const me = await api("POST", "/acesso/biometria", { desafio, resposta: res, ...(area && { tipo: areaOnApi(area) }) }), mine = me?.tipo === "equipe" ? { ...me, tipo: "admin" } : me;
+      const mine = named(await api("POST", "/acesso/biometria", { desafio, resposta: res, ...(area && { tipo: areaOnApi(area) }) }));
       know(mine.tipo, res.id);
       return mine;
     } catch (e) {

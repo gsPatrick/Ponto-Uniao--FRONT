@@ -17,7 +17,7 @@ globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k
 globalThis.window = Object.assign(new EventTarget(), { localStorage: globalThis.localStorage });
 const loja = await import("@/services/missions");
 const { companyStore } = await import("@/services/settings");
-const { PROXY_SAYS } = await import("@/lib/blocked");
+const { PROXY_SAYS, publishStop } = await import("@/lib/blocked");
 const { explain } = await import("@/lib/problems");
 const { addDays, today } = await import("@/lib/missions");
 
@@ -42,4 +42,9 @@ test("os textos são os da API, não acusam, e a saída é Documentos", () => {
   const api = readFileSync(new URL("../Ponto-Uniao--API/src/features/documentos/procuracao.service.js", RAIZ), "utf8").replaceAll("${PEDE}", "Para publicar ou aumentar lugares, ");
   for (const texto of Object.values(PROXY_SAYS)) { assert.ok(api.includes(texto), texto); assert.doesNotMatch(texto, /fraude|suspeita/i); }
   assert.equal(explain({ code: "sem-procuracao", status: 422, message: "x" }).next.name, "Abrir Documentos");
+});
+test("com a API, a tela para com o estado e o texto que vieram, também quando a saída é o suporte", () => {
+  const texto = "Texto pronto da API.", para = (estado) => publishStop({ ...companyStore.get(), semProcuracao: { estado, texto } });
+  for (const estado of ["falta", "analise", "suporte"]) assert.deepEqual([para(estado)?.id, para(estado)?.text], ["procuracao", texto], estado);
+  assert.equal(para("falta").go[1], "Abrir Documentos"); assert.equal(para("suporte").go[1], "Falar com o suporte");
 });

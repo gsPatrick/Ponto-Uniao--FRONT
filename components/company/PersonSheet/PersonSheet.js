@@ -13,6 +13,7 @@ import { trainingsNow } from "@/components/worker/WorkerTraining/WorkerTraining"
 import useTask from "@/components/company/CompanyTeam/useTask";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { average, can } from "@/lib/company";
 import { photoOf } from "@/lib/faces";
 import { role } from "@/lib/missions";
@@ -86,7 +87,7 @@ export default function PersonSheet({ id, name, onClose }) {
               <Button full variant="quiet" onClick={() => setAsking(false)}>Voltar</Button>
             </div>
           ) : <button type="button" className={styles.block} onClick={() => (blocked ? block() : setAsking(true))}><Icon name="block" />{blocked ? "Desbloquear pessoa" : "Bloquear pessoa"}</button>}
-          {id !== ME && <p className={styles.soft}>Demonstração: pessoa e avaliações de exemplo.</p>}
+          {!LIVE && id !== ME && <p className={styles.soft}>Demonstração: pessoa e avaliações de exemplo.</p>}
         </div>
       </Sheet>
       {all && <div className={styles.layer} onCancel={(e) => e.stopPropagation()}><ReviewsSheet title="Avaliações" list={reviews} onClose={() => setAll(false)} /></div>}

@@ -9,6 +9,7 @@ import Select from "@/components/atoms/Select/Select";
 import Chips from "@/components/molecules/Chips/Chips";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { useRules } from "@/services/rules";
@@ -133,7 +134,7 @@ export default function Extract({ data, settings, money, onSheet }) {
             <Problem problem={doc.problem} onRetry={() => csv(doc, thisYear, `informe-${year}`)} />
             <Button full variant="secondary" status={doc.status} onClick={() => csv(doc, thisYear, `informe-${year}`)}>Baixar informe</Button>
             {pixes.some(isSending) && <p className={styles.note}>O Pix que ainda não foi enviado entra aqui depois do envio.</p>}
-            <p className={styles.note}>Demonstração, sem valor fiscal.</p>
+            {!LIVE && <p className={styles.note}>Demonstração, sem valor fiscal.</p>}
           </Card>
         )}
         {!holds.some(isHeld) && <Card title="Quando um valor é retido"><HoldHelp holds={holds} items={money.items} next={{ ...data.next, date: money.next.date }} /></Card>}

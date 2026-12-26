@@ -10,6 +10,7 @@ import Problem from "@/components/app/Problem/Problem";
 import bills from "@/components/company/CompanyBills/CompanyBills.module.css";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import useAction from "@/hooks/useAction";
+import { LIVE } from "@/lib/api";
 import { dayOf, fit } from "@/lib/bills";
 import { actor } from "@/lib/company";
 import { shortDate } from "@/lib/missions";
@@ -77,8 +78,8 @@ export default function TopUpStatus({ item: r, place, settings, onAgain, onClose
         {phase === "aguardando" && <button type="button" className={styles.link} onClick={cancel}>Cancelar recarga</button>}
         {phase === "conferencia" && <button type="button" className={styles.link} onClick={() => inform(false)}>Ainda não paguei</button>}
         {done && <Button full onClick={onClose}>Pronto</Button>}
-        {phase === "conferencia" && <div className={styles.play}><p>Demonstração: responda no lugar da nossa equipe.</p><div>{[["confirmada", "Confirmar"], ["diferente", "Veio menos"], ["recusada", "Não chegou"]].map(([id, name]) => <button key={id} type="button" onClick={() => answerTopUp(id, r.id)}>{name}</button>)}</div></div>}
-        {phase === "aguardando" && <p>Demonstração: nada é cobrado.</p>}
+        {!LIVE && phase === "conferencia" && <div className={styles.play}><p>Demonstração: responda no lugar da nossa equipe.</p><div>{[["confirmada", "Confirmar"], ["diferente", "Veio menos"], ["recusada", "Não chegou"]].map(([id, name]) => <button key={id} type="button" onClick={() => answerTopUp(id, r.id)}>{name}</button>)}</div></div>}
+        {!LIVE && phase === "aguardando" && <p>Demonstração: nada é cobrado.</p>}
       </div>
     </>
   );

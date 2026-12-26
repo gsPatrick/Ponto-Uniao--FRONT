@@ -6,6 +6,7 @@ import { documentsOf } from "@/components/worker/WorkerProfile/content";
 import { mask, pixName } from "@/components/worker/WorkerEarnings/parts";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import download from "@/lib/download";
 import contaPropria from "@/lib/legal/contaPropria";
 import { LEGAL_VERSION } from "@/lib/legal/meta";
@@ -15,7 +16,7 @@ import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
 import { acceptance, paper } from "@/lib/papers";
 import statement from "@/lib/statement";
 import { brl } from "@/lib/themes";
-import { isSending, ownCopy, payDay, received, settledOnly } from "@/lib/worker";
+import { isSending, ownCopy, payDay, pixCode, received, settledOnly } from "@/lib/worker";
 import { getSnapshot } from "@/services/missions";
 
 const LAST = 3;
@@ -46,8 +47,8 @@ export default function WorkerData() {
       extra: [{ name: "Baixar planilha", onClick: () => download("ponto-uniao-extrato.csv", `\ufeff${statement(sure)}`, "text/csv;charset=utf-8") }] },
     ...(year ? [{ id: `informe-${year}`, icon: "calendar", name: `Informe de ${year}`, text: "Quanto você recebeu em cada mês", details: [["Ano", year], ["Total", brl(yearSum)]],
       make: () => paper({ kind: "informe", data: { ano: year }, fields: [["Nome", name], ["Total do ano", brl(yearSum)]], rows: months.map((m) => [monthName(m), brl(mine.filter((p) => monthKey(payDay(p)) === m).reduce((t, p) => t + p.total, 0))]) }) }] : []),
-    ...sure.slice(0, LAST).map((p) => ({ id: `pix-${p.id}`, name: `Comprovante de ${shortDate(p.date)}`, text: `${count(p.items.length)}, ${brl(p.total)}`, status: "Pix enviado", details: [["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(p.idBanco ? [["Código no banco", p.idBanco]] : [])],
-      make: () => paper({ kind: "pix", when: payDay(p), signed: p.papel, fields: [["Para", name], ["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(p.idBanco ? [["Código no banco", p.idBanco]] : [])], rows: p.items.map(line) }) })),
+    ...sure.slice(0, LAST).map((p) => ({ id: `pix-${p.id}`, name: `Comprovante de ${shortDate(p.date)}`, text: `${count(p.items.length)}, ${brl(p.total)}`, status: "Pix enviado", details: [["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(pixCode(p) ? [pixCode(p)] : [])],
+      make: () => paper({ kind: "pix", when: payDay(p), signed: p.papel, fields: [["Para", name], ["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(pixCode(p) ? [pixCode(p)] : [])], rows: p.items.map(line) }) })),
   ] : [];
 
   const groups = [
@@ -55,6 +56,7 @@ export default function WorkerData() {
     { title: "Pagamentos", items: money, link: pixes.length > 0 && ["/autonomo/ganhos?aba=extrato", "Ver extrato"], empty: "Depois do primeiro Pix, os comprovantes, o extrato e o informe do ano ficam aqui." },
     { title: "Termos aceitos", items: LEGAL.map(([doc, href]) => ({ id: `aceite-${href.slice(1)}`, icon: "check", name: doc.title, text: `Versão ${LEGAL_VERSION}, aceita no cadastro`, status: "Aceito no cadastro", details: [["Versão", LEGAL_VERSION], ["Conta", name]], make: () => acceptance(doc, name), extra: [{ name: "Ler o texto completo", href }] })) },
   ];
+  const has = (id) => !LIVE || ["ok", "analise"].includes(s.documentos[id]);
   const fields = [
     { title: "Quem é você", href: "/autonomo/perfil#dados", items: [
       { name: "Nome", value: name, why: "Aparece para a loja da missão." },
@@ -73,8 +75,8 @@ export default function WorkerData() {
       { name: "Gastos anotados", value: count(s.gastos.length, "gasto", "gastos"), why: "Só você vê." },
     ] },
     { title: "Mais protegidos", href: "/autonomo/configuracoes?topico=privacidade", items: [
-      { name: "Selfie", value: "Guardada", why: "Comparada com o documento. Com reconhecimento facial, a lei trata como dado sensível." },
-      { name: "Documento com foto", value: "Guardado", why: "Confirma a sua identidade. A loja não vê." },
+      { name: "Selfie", value: has("selfie") ? "Guardada" : "", why: "Comparada com o documento. Com reconhecimento facial, a lei trata como dado sensível." },
+      { name: "Documento com foto", value: has("identidade") ? "Guardado" : "", why: "Confirma a sua identidade. A loja não vê." },
       { name: "Localização", value: s.localizacao === "uso" ? "Só durante o uso" : "Desligada", why: "Mostra missões perto de você." },
     ] },
   ];

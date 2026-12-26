@@ -6,6 +6,7 @@ import { personName, sample, shopName } from "@/services/admin/demo";
 import { postPhoto } from "@/services/admin/pictures";
 import { apply, fail, live, record, waitingOf } from "@/services/admin/store";
 import { configNow } from "@/services/config";
+import { link, linkRead } from "@/services/live/ligar";
 
 const HOUR = 3600000, NAME = "atendimento", QUEUES = ["suporte", "lgpd", "seguro", "contas", "avaliacoes", "camisetas"];
 const KIND = { suporte: "suporte", lgpd: "dados", seguro: "acidente", contas: "conta" };
@@ -55,51 +56,64 @@ export const atendimentoNow = live((s) => {
 export const queues = () => waitingOf(atendimentoNow());
 
 /** Tudo o que chega na caixa de entrada, em uma lista só. */
-export const requestsNow = live(() => {
+const requestsNowDemo = live(() => {
   const a = atendimentoNow();
   return [...a.suporte, ...a.lgpd, ...a.seguro, ...a.contas];
 });
-export const notesNow = live(() => atendimentoNow().avaliacoes);
-export const shirtsNow = live(() => atendimentoNow().camisetas);
+const notesNowDemo = live(() => atendimentoNow().avaliacoes);
+const shirtsNowDemo = live(() => atendimentoNow().camisetas);
 
 const get = (list, id, what) => list.find((x) => x.id === id) || fail("nao-existe", `Não encontramos ${what}.`, 404);
 const open = (id) => { const p = get(requestsNow(), id, "este pedido"); if (p.situacao === "encerrado") fail("encerrado", "Este pedido foi encerrado."); return p; };
 const who = (p) => ({ id: p.id, nome: p.nome, alvo: p.conta });
-export function replyRequest(id, texto, anexos = []) {
+function replyRequestDemo(id, texto, anexos = []) {
   const p = open(id), text = texto.trim();
   if (!text && !anexos.length) fail("dado-invalido", "Escreva a resposta ou anexe um arquivo.", 400);
   const em = new Date().toISOString();
   record(NAME, "pedido.responder", [{ ...who(p), patch: { situacao: "respondido", feito: "respondido", mudouEm: em, conversa: [...p.conversa, { de: "suporte", texto: text, em: stampOf(em), ...(anexos.length && { anexos }) }] }, detalhe: { assunto: p.assunto, ...(anexos.length && { anexos: anexos.length }) } }]);
 }
-export function closeRequest(id) {
+function closeRequestDemo(id) {
   const p = open(id);
   record(NAME, "pedido.encerrado", [{ ...who(p), patch: { situacao: "encerrado", feito: "encerrado", mudouEm: new Date().toISOString() }, detalhe: { assunto: p.assunto } }]);
 }
 /** Aceitar reativa a conta. A resposta entra na conversa, e o pedido encerra. */
-export function decideReview(id, aceita, motivo) {
+function decideReviewDemo(id, aceita, motivo) {
   const p = open(id), em = new Date().toISOString(), text = motivo.trim();
   if (p.fila !== "contas") fail("situacao", "Este pedido não é de revisão da conta.");
   if (text.length < 5) fail("dado-invalido", "Escolha o motivo.", 400);
   record(NAME, aceita ? "revisao.aceitar" : "revisao.negar", [{ ...who(p), patch: { situacao: "encerrado", feito: aceita ? "aceito" : "negado", mudouEm: em, conversa: [...p.conversa, { de: "suporte", texto: `${aceita ? "A sua conta voltou a funcionar." : "A conta continua como está."} ${text}.`, em: stampOf(em) }] }, detalhe: { motivo: text } }], aceita ? { contas: { [p.conta]: { situacao: "ativa", motivo: "", origem: null } } } : {});
 }
 /** A média de quem recebeu a nota, com ela e sem ela. Só uma nota: sem ela, não há média. */
-export const averages = ({ media: { nota, quantas }, nota: { stars } }) => ({ antes: nota, quantas, depois: quantas > 1 ? Math.round(((nota * quantas - stars) / (quantas - 1)) * 10) / 10 : null });
-export function decideNote(id, aceita, resposta) {
+const averagesDemo = ({ media: { nota, quantas }, nota: { stars } }) => ({ antes: nota, quantas, depois: quantas > 1 ? Math.round(((nota * quantas - stars) / (quantas - 1)) * 10) / 10 : null });
+function decideNoteDemo(id, aceita, resposta) {
   const n = get(notesNow(), id, "esta contestação");
   if (n.feito) fail("ja-decidido", "Outra pessoa já decidiu.", 409);
   record(NAME, aceita ? "nota.retirar" : "nota.manter", [{ ...who(n), nome: n.quem === "loja" ? n.loja : n.pessoa, patch: { feito: aceita ? "retirada" : "mantida", resposta }, detalhe: { motivo: resposta } }]);
 }
 const STEPS = ["pedida", "separada", "pronta", "entregue"];
 /** Uma etapa de cada vez, como na API. Uma que já mudou não impede as outras: devolve { feitas, falhas }. */
-export function moveShirts(ids, estado) {
+function moveShirtsDemo(ids, estado) {
   const all = shirtsNow(), ok = [], falhas = [];
   for (const id of new Set(ids)) { const c = all.find((x) => x.id === id); if (c && STEPS.indexOf(estado) === STEPS.indexOf(c.estado) + 1 && STEPS.includes(c.estado)) ok.push(c); else falhas.push(id); }
   if (!ok.length) fail("etapa", "Esta não é a próxima etapa do pedido.");
   record(NAME, "camiseta.etapa", ok.map((c) => ({ ...who(c), patch: { estado, ...(!["pedida", "separada"].includes(estado) && { feito: estado }) }, detalhe: { de: c.estado, para: estado } })));
   return { feitas: ok.map((c) => c.id), falhas };
 }
-export function refuseShirt(id, motivo) {
+function refuseShirtDemo(id, motivo) {
   const c = get(shirtsNow(), id, "este pedido");
   if (!["pedida", "separada", "pronta"].includes(c.estado)) fail("etapa", "Este pedido já terminou.");
   record(NAME, "camiseta.etapa", [{ ...who(c), patch: { estado: "recusada", motivo, feito: "recusada" }, detalhe: { de: c.estado, para: "recusada", motivo } }]);
 }
+
+const NONE = [], NO_NOTE = { antes: null, quantas: 0, depois: null };
+/* Sem a API, a demonstração acima. Com ela, o que está em services/live/acoes/. */
+export const requestsNow = linkRead("requestsNow", requestsNowDemo, () => NONE);
+export const notesNow = linkRead("notesNow", notesNowDemo, () => NONE);
+export const shirtsNow = linkRead("shirtsNow", shirtsNowDemo, () => NONE);
+export const averages = linkRead("averages", averagesDemo, () => NO_NOTE);
+export const replyRequest = link("replyRequest", replyRequestDemo);
+export const closeRequest = link("closeRequest", closeRequestDemo);
+export const decideReview = link("decideReview", decideReviewDemo);
+export const decideNote = link("decideNote", decideNoteDemo);
+export const moveShirts = link("moveShirts", moveShirtsDemo);
+export const refuseShirt = link("refuseShirt", refuseShirtDemo);

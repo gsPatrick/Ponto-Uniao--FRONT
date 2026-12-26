@@ -23,6 +23,7 @@
 .key, .when { min-width: 0; overflow-wrap: anywhere; color: var(--ink-soft); }
 .when.late { color: var(--bad); font-weight: 650; }
 .line b { text-align: right; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+.line b.long { max-width: 14ch; white-space: normal; overflow-wrap: anywhere; } /* nome escrito pela equipe; valor em reais nunca chega a isto */
 .line > svg { transition: transform var(--tempo-entrada) var(--ease-saida); }
 @media (hover: hover) { .line:hover > svg { transform: translateX(4px); } .line:hover strong { text-decoration: underline; text-underline-offset: 4px; } }
 .empty { display: grid; justify-items: start; gap: 14px; padding: clamp(24px, 3vw, 44px); border-radius: 32px; background: var(--surface); font-size: 72px; }
@@ -54,6 +55,8 @@
   .bar { padding: 14px; } .bar button { flex: 1 1 12rem; }
 }
 @media (max-width: 360px) { .line { grid-template-columns: 40px minmax(0, 1fr); } .line b { grid-area: 4 / 2; text-align: left; } }
+/* nome comprido embaixo: ao lado, espremia "Receber em casa" até partir a palavra */
+@media (min-width: 361px) and (max-width: 560px) { .line b.long { grid-area: 4 / 2 / auto / span 2; max-width: none; text-align: left; } }
 .icon { display: grid; place-items: center; width: 1em; height: 1em; border-radius: 50%; background: var(--surface-2); }
 .noMid { grid-template-columns: 46px minmax(0, 2fr) minmax(0, 1fr) minmax(7rem, auto) 20px; }
 .noValue { grid-template-columns: 46px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 20px; }

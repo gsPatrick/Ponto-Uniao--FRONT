@@ -13,6 +13,7 @@ import { isOpen, ticketsOf } from "@/components/app/Support/tickets";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
+import { LIVE } from "@/lib/api";
 import { shownBills } from "@/lib/bills";
 import { can, plural } from "@/lib/company";
 import { shortDate, today } from "@/lib/missions";
@@ -47,7 +48,7 @@ function ReviewSheet({ onClose }) {
           <textarea id={id} rows={6} maxLength={max} value={text} onChange={(e) => setText(e.target.value)} />
           <Problem problem={problem} onRetry={() => send(close)} onRefresh={close} />
           <Button full type="submit" status={status} disabled={!ready} className={ready ? "" : styles.off}>Enviar</Button>
-          <p className={styles.soft}>{ready ? "Demonstração: o pedido fica salvo aqui, mas ninguém recebe ainda." : `Escreva pelo menos ${MIN} letras.`}</p>
+          <p className={styles.soft}>{ready ? (LIVE ? "" : "Demonstração: o pedido fica salvo aqui, mas ninguém recebe ainda.") : `Escreva pelo menos ${MIN} letras.`}</p>
         </form>
       )}
     </Sheet>
@@ -136,8 +137,8 @@ export default function Disabled({ area, onLeave }) {
         </section>
       </div>
       <div className={styles.demo}>
-        <p>Demonstração: esta conta foi desativada em Simular.</p>
-        <div><button type="button" onClick={onLeave}>Sair da conta</button><Button variant="secondary" onClick={() => { store.save({ conta: "ativa", contaMotivo: "" }); notify("Conta reativada."); }}>Reativar a conta</Button></div>
+        {!LIVE && <p>Demonstração: esta conta foi desativada em Simular.</p>}
+        <div><button type="button" onClick={onLeave}>Sair da conta</button>{!LIVE && <Button variant="secondary" onClick={() => { store.save({ conta: "ativa", contaMotivo: "" }); notify("Conta reativada."); }}>Reativar a conta</Button>}</div>
       </div>
       {sheet === REVIEW && <ReviewSheet onClose={() => setSheet("")} />}
       {sheet && sheet !== REVIEW && <Talk ticket={sheet} onClose={() => setSheet("")} />}

@@ -1,9 +1,12 @@
 /**
  * O que mudou no painel, em um lugar só. Demonstração: os itens nascem do volume escolhido em Simular, e neste aparelho fica só a diferença.
  * Início, menu, agenda, sino e páginas leem daqui: uma ação muda todos, e toda ação vira uma linha do Registro.
+ * Com a API ligada, este arquivo só avisa que algo mudou: os dados vêm de services/live/, e nada daqui é exemplo nem fica no aparelho.
  */
+import { LIVE } from "@/lib/api";
 import { today } from "@/lib/missions";
 import { volumeOf } from "@/services/admin/demo";
+import { baseNow } from "@/services/live/base";
 import { adminStore } from "@/services/settings";
 
 const KEY = "ponto.admin", KEEP = 200; // linhas do registro guardadas no aparelho
@@ -12,15 +15,20 @@ const subs = new Set(), read = () => { try { return JSON.parse(localStorage.getI
 let state; // { volume, dia, em: quando a demonstração começou, mudou: { assunto: { id: campos } }, acoes: [] }
 const write = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 const fresh = () => ({ volume: volumeOf(adminStore.get().volume), dia: today(), em: Date.now(), mudou: {}, acoes: [] });
+/** Ligado à API: vazio, sem exemplo, e um objeto novo a cada vez que a base ou uma lista lida à parte muda. */
+let view, blank;
+function liveNow() { const now = baseNow("admin"); if (!blank || view !== now) { view = now; blank = { volume: "novo", dia: today(), em: Date.now(), mudou: {}, acoes: [] }; } return blank; }
 /** O retrato de agora. Trocar de volume ou de dia recomeça a demonstração. "Há quanto tempo espera" conta de `em`: assim o aviso lido continua o mesmo. */
 export function adminNow() {
+  if (LIVE) return liveNow();
   if (!state) state = read();
   if (state.volume !== volumeOf(adminStore.get().volume) || state.dia !== today()) { state = fresh(); write(); }
   return state;
 }
 function save(next) { state = next; write(); subs.forEach((f) => f()); }
-export const resetAdmin = () => save(fresh());
-if (typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY) { state = read(); subs.forEach((f) => f()); } });
+export const resetAdmin = () => { if (!LIVE) save(fresh()); };
+if (!LIVE && typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY) { state = read(); subs.forEach((f) => f()); } });
+/** Com a API, adminStore.subscribe já ouve a base (onBase): ouvir outra vez com a mesma função deixaria um relógio solto. */
 export const subscribeAdmin = (fn) => { subs.add(fn); const off = adminStore.subscribe(fn); return () => { subs.delete(fn); off(); }; };
 
 /** Guarda o resultado até algo mudar. O mesmo objeto enquanto nada muda: serve direto em useAdmin. */
@@ -41,6 +49,7 @@ export const fail = (code, message, status = 422) => { throw Object.assign(new E
  * list: [{ id, nome, alvo, patch, centavos, detalhe }]. Sem patch, só registra. outros: { outroAssunto: { id: campos } }, para o que muda junto.
  */
 export function record(assunto, acao, list, outros = {}) {
+  if (LIVE) fail("nao-ligado", "Esta parte ainda não está pronta.", 501); // ação sem link(): recusa, nunca finge que deu certo
   const s = adminNow(), em = new Date().toISOString(), mudou = { ...s.mudou };
   const put = (area, id, patch) => { mudou[area] = { ...mudou[area], [id]: { ...mudou[area]?.[id], ...patch } }; };
   for (const x of list) if (x.patch) put(assunto, x.id, x.patch);
