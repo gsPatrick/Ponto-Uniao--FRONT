@@ -10,8 +10,8 @@
  *   nova      50 | 50
  *   sucesso   marca 100
  *
- * app: a porta de um dos aplicativos (/autonomo/entrar, /empresa/entrar). Não volta
- * ao site, e o cadastro já é do tipo certo.
+ * app: a porta de um dos aplicativos (/autonomo/entrar, /empresa/entrar, /admin/entrar). Não volta
+ * ao site, e o cadastro já é do tipo certo. No do admin não há cadastro.
  *
  * `view` move os painéis na hora; `shown` troca o formulário depois que o
  * anterior sai, para um nunca aparecer por cima do outro.
@@ -66,12 +66,12 @@ export default function AuthGate({ app = "" }) {
   useEffect(() => {
     const read = () => {
       const view = new URLSearchParams(window.location.search).get("etapa");
-      show({ view: LINKABLE.includes(view) ? view : "inicio", email: "", reason: "" });
+      show({ view: LINKABLE.includes(view) && !(app === "admin" && view === "cadastro") ? view : "inicio", email: "", reason: "" });
     };
     if (new URLSearchParams(window.location.search).has("etapa")) read();
     window.addEventListener("popstate", read);
     return () => { window.removeEventListener("popstate", read); clearTimeout(timer.current); };
-  }, [show]);
+  }, [show, app]);
 
   // Vindo do site, a marca cobre a tela inteira; aqui ela solta e abre a porta.
   useEffect(() => {

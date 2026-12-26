@@ -5,6 +5,7 @@ import ganhos from "./ganhos";
 import missoes from "./missoes";
 import empresa from "./empresa";
 import ajustes from "./ajustes";
+import admin from "./admin";
 
-const CONFLICTS = { ...acesso, ...trabalho, ...ganhos, ...missoes, ...empresa, ...ajustes };
+const CONFLICTS = { ...acesso, ...trabalho, ...ganhos, ...missoes, ...empresa, ...ajustes, ...admin };
 export default CONFLICTS;

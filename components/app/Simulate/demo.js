@@ -7,6 +7,7 @@ import { onlyOn } from "@/lib/parts";
 import { setTrouble } from "@/services/trouble";
 import { clearRefused } from "@/lib/outbox";
 import { autoIssue, DEMO_OFF, demoAutoIssue, demoNoPlace, demoPersonLeft, demoRoleOff, demoUnconfirmed, noPlace, personLeft, reviews, unconfirmed } from "@/services/missions";
+import { resetConfig } from "@/services/config";
 import { resetRules } from "@/services/rules";
 import { communityCase, demoCommunity } from "@/services/community";
 import { classCase, demoClasses, leaveAllClasses } from "@/services/classes";
@@ -113,6 +114,7 @@ export function resetCases() {
   setTrouble("");
   clearRefused();
   resetRules();
+  resetConfig();
   for (const store of [workerStore, companyStore]) {
     const s = store.get();
     const { documentos, ...ask } = dropDoc(s);

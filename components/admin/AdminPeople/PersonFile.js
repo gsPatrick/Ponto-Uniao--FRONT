@@ -1,0 +1,43 @@
+"use client";
+/** Os assuntos da ficha de quem trabalha. Cada um mostra o que as outras páginas sabem desta pessoa. */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Paged from "@/components/molecules/Paged/Paged";
+import { Facts, Names, Part, Soft } from "@/components/admin/Kit";
+import { done, since } from "@/lib/admin/accounts";
+import { dayOf as low } from "@/lib/admin/money";
+import { count, dayShort, time } from "@/lib/missions";
+import { brl } from "@/lib/themes";
+import { jobName } from "@/services/admin/demoContas";
+import { Papers } from "./FilePapers";
+import { Story } from "./FileStory";
+import styles from "./People.module.css";
+
+const STATE = { enviando: "Para fazer", falhou: "Falhou", pago: "Feito", devolvido: "Devolvido" }, KEY = { cpf: "CPF", telefone: "Celular", email: "E-mail" };
+const Some = ({ items, none, size = 6, label }) => (items.length ? <Paged items={items} size={size} label={label}>{(part) => <Names items={part} />}</Paged> : <Soft>{none}</Soft>);
+function Summary({ f }) {
+  return <Part title="Resumo"><Facts rows={[["No Ponto União desde", since(f.criadoEm)], ["Funções", f.funcoes.map(jobName).join(", ")], ["Missões", done(f.missoesFeitas)], ["Nota das lojas", f.nota ? f.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "Ainda sem nota"], ["Faltas", f.faltas ? count(f.faltas, "falta", "faltas") : "Nenhuma"], ["Para receber", f.naFila ? brl(f.naFila) : "Nada agora"], ["Chave Pix", `${KEY[f.chave.tipo]}, ${f.chave.texto}`]]} /></Part>;
+}
+function Missions({ f }) {
+  const line = (m) => ({ id: m.id, name: `${m.role}, ${m.place}`, text: `${m.unit}. ${dayShort(m.date)}, ${time(m)}` });
+  return (
+    <>
+      {f.missoes.agora.length > 0 && <Part title="Trabalhando agora"><Names items={f.missoes.agora.map(line)} /></Part>}
+      <Part title="Marcadas"><Some items={f.missoes.futuras.map(line)} none="Nenhuma missão marcada." label="Páginas das missões" /></Part>
+      <Part title="Faltas"><Some items={f.listaDeFaltas.map((x) => ({ id: x.id, name: `${x.mission.name}, ${x.place}`, text: `${dayShort(x.mission.date)}. ${x.vez}ª falta${x.suspensao ? `, suspensa até ${low(x.suspensao.ate)}` : ""}` }))} none="Nenhuma falta." label="Páginas das faltas" /></Part>
+      {f.notas.length > 0 && <Part title="Notas que contestou"><Some items={f.notas.map((n) => ({ id: n.id, name: `${count(n.nota.stars, "estrela", "estrelas")}, ${n.loja}`, text: `${n.motivo}. ${n.feito ? (n.feito === "retirada" ? "Retirada" : "Mantida") : "Esperando resposta"}` }))} label="Páginas das notas" /></Part>}
+    </>
+  );
+}
+function Money({ f }) {
+  const router = useRouter(), pix = [...f.pix].sort((a, b) => b.date.localeCompare(a.date));
+  return (
+    <>
+      <Part title="Dinheiro"><Facts rows={[["Para fazer", brl(f.naFila)], f.voltou > 0 && ["Voltou e precisa de outro Pix", brl(f.voltou)], f.retido > 0 && ["Retido", brl(f.retido)], ["Já recebeu", brl(f.recebido)], ["Chave Pix", `${KEY[f.chave.tipo]}, ${f.chave.texto}`]].filter(Boolean)} />
+        {!f.podeTrocarChave && <p className={styles.hint}>Com a conta ativa, só a própria pessoa troca a chave.</p>}
+        {f.retido > 0 && <p className={styles.links}><Link href="/admin/retidos">Ver valores retidos</Link></p>}</Part>
+      <Part title="Pix"><Some items={pix.map((p) => ({ id: p.id, name: p.early ? "Antecipação" : "Pix da semana", text: `${STATE[p.situacao] || "Em andamento"}. ${dayShort(p.date)}`, value: p.total, onOpen: () => router.push(`/admin/pix?abrir=${p.id}`) }))} none="Nenhum Pix ainda. O primeiro aparece quando uma loja confirmar as horas." label="Páginas do Pix" /></Part>
+    </>
+  );
+}
+export const PERSON = [["resumo", "Resumo", Summary], ["missoes", "Missões", Missions], ["dinheiro", "Dinheiro", Money], ["documentos", "Documentos", Papers], ["historico", "Histórico", Story]];

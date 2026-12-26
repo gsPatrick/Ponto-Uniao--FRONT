@@ -1,6 +1,7 @@
 "use client";
 /** Situação do aplicativo neste aparelho: instalado ou não, e a versão. */
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Button from "@/components/atoms/Button/Button";
 import Link from "next/link";
 import { useShell } from "@/components/app/AppShell/AppShell";
@@ -10,9 +11,12 @@ import { APPS } from "@/lib/apps";
 import { notify } from "@/lib/notify";
 import styles from "./AppCard.module.css";
 
+const InstallGuide = dynamic(() => import("@/components/organisms/InstallGuide/InstallGuide"), { ssr: false });
+
 export default function AppCard() {
   const { area } = useShell();
-  const { device } = useInstall(area);
+  const { device, ready, status, install } = useInstall(area);
+  const [steps, setSteps] = useState(false);
   const online = useOnline();
   const [busy, setBusy] = useState(false);
   const app = APPS[area];
@@ -30,9 +34,19 @@ export default function AppCard() {
   };
   if (!device) return null;
   const inside = device === "app";
+  const [icon, own] = [<img key="i" src={`/icones/${area}-192.png`} alt="" width={72} height={72} />, area === "admin"];
+  // O do admin instala daqui mesmo: o site público não fala dele. E ele não guarda telas no aparelho.
+  if (own) return (
+    <section className={styles.card}>
+      {icon}
+      <p><strong>{app.short}</strong>{inside ? "Instalado neste aparelho. Abre sempre na versão mais nova." : ready || device !== "computador" ? "Você está no navegador. O aplicativo abre direto da tela inicial." : "Para instalar, abra no Chrome ou no Edge e toque no ícone de instalar, na barra de endereço."}</p>
+      {!inside && (ready ? <Button status={status} onClick={install}>Instalar</Button> : device !== "computador" && <Button onClick={() => setSteps(true)}>Ver como instalar</Button>)}
+      {steps && <InstallGuide device={device} ready={ready} onInstall={install} onCopy={() => navigator.clipboard?.writeText(window.location.origin + app.home).then(() => notify("Endereço copiado."), () => {})} onClose={() => setSteps(false)} />}
+    </section>
+  );
   return (
     <section className={styles.card}>
-      <img src={`/icones/${area}-192.png`} alt="" width={72} height={72} />
+      {icon}
       <p><strong>{app.short}</strong>{inside ? "Instalado neste aparelho. As versões novas entram sozinhas." : "Você está no navegador. O aplicativo abre direto da tela inicial."}</p>
       {inside ? <Button variant="secondary" status={busy ? "loading" : "idle"} disabled={!online} onClick={look}>Procurar atualização</Button>
         : <Button as={Link} href={app.path}>Baixar o aplicativo</Button>}

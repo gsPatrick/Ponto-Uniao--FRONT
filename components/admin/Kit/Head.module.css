@@ -1,0 +1,7 @@
+.pages { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: clamp(14px, 1.8vw, 24px); }
+.pages a { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: var(--ink-soft); text-decoration: none; transition: color var(--tempo-entrada); }
+.pages a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; border-radius: 3px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--tempo-mola) var(--mola); }
+.pages a[aria-current] { color: var(--ink); }
+.pages a[aria-current]::after { transform: none; }
+.pages b { font-size: var(--text-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .pages a:hover { color: var(--ink); } }

@@ -33,6 +33,9 @@
 .quote { overflow-wrap: anywhere; }
 .open { grid-template-columns: minmax(0, 1fr); }
 .open p { overflow-wrap: anywhere; }
+.why { display: grid; gap: 10px; }
+.why h4 { font-size: 1rem; font-weight: 650; }
+.why p { font-size: var(--text-caption); color: var(--ink-soft); }
 .pair, .other { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .other { gap: 12px; }
 .times { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 12px; }

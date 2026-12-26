@@ -9,6 +9,7 @@
  * Serve as duas áreas: `topics` é o mapa, `tops` são os tópicos com desenho
  * próprio, `account` a tela com os dados da conta, `who` a linha embaixo do nome,
  * `sheets` as folhas só desta área, por ação,
+ * `title`, `first` e `hint` servem a página Sistema do admin; `door` é o atalho no fim da lista, para uma página vizinha,
  * `demo` o que Simular oferece (starts, cases, onReset) e `onDelete` o fim da conta.
  */
 import { closeSession, route } from "@/lib/apps";
@@ -42,7 +43,7 @@ const COMMON = { seguranca: Keys, aplicativo: AppCard, personalizacao: Look, ter
 const FIRST = "personalizacao";
 const FOUND = 2400;
 
-export default function Settings({ topics, tops, person, account, elsewhere, who = "Ver a conta", demo, sheets = {}, onDelete }) {
+export default function Settings({ topics, tops, person, account, elsewhere, who = "Ver a conta", demo, sheets = {}, onDelete, title = "Configurações", first = FIRST, hint = "Nada encontrado. Tente outra palavra, como “Pix” ou “senha”.", door }) {
   const { contatos, avisos } = useConfig();
   const { area, leave, setPref, setTheme } = useShell();
   const TOPICS = useMemo(() => withNotices(withContacts(topics, contatos), avisos, area), [topics, contatos, avisos, area]);
@@ -95,7 +96,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
     last.current = topic;
   }, [topic, moved]);
 
-  const current = topic || FIRST;
+  const current = topic || first;
   // O ponto para na altura do item aberto, qualquer que seja o tamanho do texto.
   useEffect(() => {
     const place = () => { list.current?.parentElement.style.setProperty("--h", `${list.current.parentElement.offsetHeight}px`); const el = list.current?.querySelector(`[data-id="${current}"]`); if (el) setY(el.offsetTop + el.offsetHeight / 2); };
@@ -160,7 +161,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
         else { await navigator.clipboard.writeText(url); notify("Endereço copiado."); }
       } catch {}
     },
-    recomecar: demo.onReset,
+    recomecar: demo?.onReset,
   };
   // O que não é ação direta abre uma folha.
   const act = (id, item, on) => {
@@ -177,7 +178,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
 
   return (
     <div className={`${styles.root} ${topic ? styles.inside : ""} ${moved ? styles.moved : ""}`}>
-      <div className={styles.head}><PageHead title="Configurações" /></div>
+      <div className={styles.head}><PageHead title={title} /></div>
       <div className={styles.side}>
         <label className={styles.search}>
           <Icon name="search" /><span className="sr-only">Buscar nas configurações</span>
@@ -193,7 +194,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
                   <span><strong>{r.name}</strong><span className={styles.where}>{r.where}</span></span>
                 </button>
               ))}
-              {!results.length && <p className={styles.none}>Nada encontrado. Tente outra palavra, como “Pix” ou “senha”.</p>}
+              {!results.length && <p className={styles.none}>{hint}</p>}
             </>
           ) : (
             <>
@@ -201,7 +202,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
               {sections.map((s, i) => (
                 <div key={s} className={styles.section}>
                   <h2>{s}</h2>
-                  {i === 0 && (
+                  {i === 0 && person && (
                     <button type="button" className={styles.person} onClick={() => router.push(account)}>
                       <Avatar name={person} src={settings.foto} className={styles.avatar} />
                       <span><strong>{person}</strong><span className={styles.sub}>{who}</span></span>
@@ -217,13 +218,14 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
                   ))}
                 </div>
               ))}
+              {door && <div className={styles.section}><h2>{door.section}</h2><button type="button" onClick={() => router.push(door.href)}><span className={styles.icon}><Icon name={door.icon} size={22} /></span><span><strong>{door.name}</strong><span className={styles.sub}>{door.text}</span></span><span className={styles.next}><Icon name="next" /></span></button></div>}
             </>
           )}
         </nav>
       </div>
       <section key={current} ref={panel} tabIndex={-1} className={styles.panel} aria-label={name}>
         <div className={styles.bar}>
-          <button type="button" className={styles.back} aria-label="Voltar às configurações" onClick={back}><Icon name="back" size={24} /></button>
+          <button type="button" className={styles.back} aria-label="Voltar à lista" onClick={back}><Icon name="back" size={24} /></button>
           <h2 className={styles.title}>{name}</h2>
         </div>
         {Top && <Top />}

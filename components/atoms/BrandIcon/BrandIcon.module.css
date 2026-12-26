@@ -1,0 +1,4 @@
+/* O fio separa o preto do TikTok do fundo escuro, e o branco da Efí do fundo claro. */
+.root { flex-shrink: 0; display: grid; place-items: center; border-radius: 30%; box-shadow: 0 0 0 1px var(--line); }
+.root svg { width: 56%; height: 56%; fill: #fff; }
+.root img { width: 58%; height: 58%; object-fit: contain; }

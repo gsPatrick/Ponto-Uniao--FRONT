@@ -16,7 +16,7 @@ import { SITE } from "@/lib/siteTexts";
 import styles from "./AuthPanel.module.css";
 
 /** Áreas que já existem. */
-const AREA = { autonomo: "Abrir minha área", empresa: "Abrir minha área", cadastro: "Completar cadastro", "cadastro/empresa": "Completar cadastro" };
+const AREA = { autonomo: "Abrir minha área", empresa: "Abrir minha área", admin: "Abrir minha área", cadastro: "Completar cadastro", "cadastro/empresa": "Completar cadastro" };
 const START = { esqueci: [-46, 38], cadastro: [-40, 24], nova: [-42, 4] };
 
 /** Sobe em arco, da posição inicial até pairar sobre o U. */

@@ -33,3 +33,4 @@
 .soft { font-size: var(--text-caption); color: var(--ink-soft); }
 .bad { font-size: var(--text-caption); font-weight: 600; color: var(--bad); }
 @keyframes chega { from { transform: translateX(-90px); } }
+.image { width: 100%; height: auto; border-radius: 20px; background: var(--surface-2); }

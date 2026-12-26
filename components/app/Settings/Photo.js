@@ -34,17 +34,18 @@ export function usePhoto(logo = false) {
   return { foto, sure, remove, edit: () => setSheet(foto ? "ajustar" : "nova"), change: () => setSheet("nova"), adjust: () => setSheet("ajustar"), view };
 }
 
-export default function Photo() {
+/** name e text: para a área em que a foto não aparece para as lojas. */
+export default function Photo({ name, text }) {
   const [{ apelido, fotoLojas }] = useSettings();
   const { foto, sure, remove, edit, change, adjust, view } = usePhoto();
   return (
     <section className={styles.card} data-item="foto">
       <button type="button" className={styles.face} aria-label={foto ? "Ajustar foto de perfil" : "Adicionar foto de perfil"} onClick={edit}>
-        <Avatar name={apelido || PERSON} src={foto} />
+        <Avatar name={name || apelido || PERSON} src={foto} />
       </button>
       <div className={styles.text}>
         <h3>Foto de perfil</h3>
-        <p>{fotoLojas ? "As lojas em que você reservar veem esta foto." : "As lojas não veem a sua foto. Você pode mudar em Privacidade."}</p>
+        <p>{text || (fotoLojas ? "As lojas em que você reservar veem esta foto." : "As lojas não veem a sua foto. Você pode mudar em Privacidade.")}</p>
       </div>
       <div className={styles.actions}>
         <Button onClick={change}>{foto ? "Trocar foto" : "Adicionar foto"}</Button>

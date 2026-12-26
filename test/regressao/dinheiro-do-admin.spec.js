@@ -1,0 +1,28 @@
+/** 25/12/2026: as páginas de Dinheiro do admin, do clique ao saldo. */
+import { abrir, expect, guardar, largura, noAdmin, test } from "../apoio/tela.js";
+
+const linhas = (page, nome) => page.getByRole("region", { name: nome }).getByRole("listitem");
+test("do Início para a recarga, confirmar outro valor, e o saldo da unidade recebe o que chegou", async ({ page }) => {
+  await noAdmin(page); await largura(page, 1470); await abrir(page, "/admin"); await page.locator("main").getByRole("link", { name: "Recargas para conferir" }).first().click(); await expect(page).toHaveURL(/\/admin\/recargas/);
+  await linhas(page, "Lista de recargas").filter({ hasText: "Padaria Exemplo" }).getByRole("button").click(); const folha = page.getByRole("dialog"); await folha.getByRole("button", { name: "Ver comprovante" }).click(); await expect(folha).toContainText("Comprovante de exemplo");
+  await folha.getByRole("button", { name: "O dinheiro chegou" }).click(); await folha.getByRole("button", { name: "Outro valor" }).click(); await expect(folha.getByRole("button", { name: "Pôr no saldo" })).toBeDisabled();
+  await folha.getByLabel("Quanto chegou, em reais").fill("180,50"); await expect(folha).toContainText("fica com R$ 198,90 de saldo"); await folha.getByRole("button", { name: "Pôr R$ 180,50 no saldo" }).click(); await expect(folha).toBeHidden(); await expect(linhas(page, "Lista de recargas")).toHaveCount(1);
+  await page.getByRole("navigation", { name: "Páginas deste assunto" }).getByRole("link", { name: "Saldos" }).click(); await linhas(page, "Lista de saldos").filter({ hasText: "Padaria Exemplo" }).getByRole("button").click(); await expect(page.getByRole("dialog")).toContainText("R$ 198,90"); await expect(page.getByRole("dialog")).toContainText("180,50");
+});
+test("recusar e pôr saldo só com motivo; corrigir avisa quanto falta", async ({ page }) => {
+  await noAdmin(page); await abrir(page, "/admin/recargas"); await linhas(page, "Lista de recargas").first().getByRole("button").click(); const folha = page.getByRole("dialog"); await folha.getByRole("button", { name: "Não chegou" }).click(); const recusar = folha.getByRole("button", { name: "Recusar recarga" });
+  await expect(recusar).toBeDisabled(); await folha.getByRole("button", { name: "Não achamos o Pix no extrato" }).click(); await recusar.click(); await expect(folha).toBeHidden();
+  await abrir(page, "/admin/saldos"); await linhas(page, "Lista de saldos").filter({ hasText: "Padaria Exemplo" }).getByRole("button").click(); await folha.getByRole("button", { name: "Pôr saldo" }).click(); await folha.getByRole("button", { name: "Cortesia do Ponto União" }).click(); await folha.getByRole("button", { name: "Pôr R$ 100,00" }).click(); await expect(folha).toBeHidden();
+  await linhas(page, "Lista de saldos").filter({ hasText: "Padaria Exemplo" }).getByRole("button").click(); await folha.getByRole("button", { name: /^Recarga/ }).click(); await folha.getByRole("button", { name: "Entrou na loja errada" }).click(); await expect(folha).toContainText("Faltam R$"); const tirar = folha.getByRole("button", { name: /^Tirar/ }); await expect(tirar).toBeDisabled();
+  await folha.getByText("Corrigir mesmo assim").click(); await tirar.click(); await expect(folha).toBeHidden(); await expect(linhas(page, "Lista de saldos").first()).toContainText("Saldo negativo");
+});
+test("faturas, retidos e contestados: decidir tira da lista, e Decididos mostra", async ({ page }) => {
+  await noAdmin(page); await abrir(page, "/admin/faturas"); await linhas(page, "Lista de faturas").first().getByRole("button").click(); const folha = page.getByRole("dialog"); await folha.getByRole("button", { name: "Bloquear empresa agora" }).click(); await folha.getByRole("button", { name: "A loja não respondeu à equipe" }).click(); await folha.getByRole("button", { name: "Bloquear empresa" }).click(); await expect(folha).toBeHidden(); await expect(linhas(page, "Lista de faturas").first()).toContainText("Empresa bloqueada");
+  await abrir(page, "/admin/retidos"); await linhas(page, "Lista de valores retidos").first().getByRole("button").click(); await folha.getByRole("button", { name: "Pagar tudo" }).click(); await folha.getByRole("button", { name: /^Liberar/ }).click(); await expect(folha).toBeHidden(); await expect(linhas(page, "Lista de valores retidos")).toHaveCount(1);
+  await abrir(page, "/admin/contestacoes?tipo=fatura"); await linhas(page, "Lista de contestações").first().getByRole("button").click(); await folha.getByRole("button", { name: "Tem razão, devolver" }).click(); await folha.getByRole("button", { name: "O valor por hora estava errado" }).click(); await folha.getByRole("button", { name: /^Devolver R/ }).click(); await expect(folha).toBeHidden(); await page.getByRole("button", { name: "Decididos" }).click(); await expect(linhas(page, "Lista de contestações")).toHaveCount(5);
+});
+test("Ganho: tocar em um mês troca a soma, e as colunas aparecem no claro", async ({ page }) => {
+  await noAdmin(page); await largura(page, 1470); await abrir(page, "/admin/ganho"); const soma = page.getByRole("region", { name: "Resumo" }), grafico = page.getByRole("group", { name: "Ganho por mês" }); await expect(soma).toContainText("3.326,10");
+  const [barra, fundo] = await grafico.locator("[class*=bar]").first().evaluate((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b.closest("section")).backgroundColor]); expect(barra).not.toBe(fundo);
+  await grafico.getByRole("button", { name: /^Nov/ }).click(); await expect(soma).toContainText("Seu ganho em novembro"); await expect(soma).not.toContainText("3.326,10");
+});

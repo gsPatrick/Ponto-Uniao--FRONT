@@ -2,7 +2,7 @@
  * Acesso. Com NEXT_PUBLIC_API=sim, fala com a API; sem isso, responde com dados de exemplo.
  * As telas só conhecem estas funções.
  */
-import { api, LIVE } from "@/lib/api";
+import { api, areaOnApi, LIVE } from "@/lib/api";
 
 export const DEMO = !LIVE;
 export const DEMO_CODE = "123456";
@@ -14,11 +14,18 @@ const refuse = (code, status, message, extra) => Object.assign(new Error(message
 /** Na demonstração, estes e-mails mostram cada resposta da entrada. */
 export const DEMO_MAIL = { two: "duas@exemplo.com", steps: "etapas@exemplo.com", off: "suspensa@exemplo.com", left: "saiu@exemplo.com", taken: "ocupado@exemplo.com" };
 
+/** Conta de admin da demonstração. Não aparece em nenhuma tela: a entrada é a mesma de todos, e quem não tem a conta não deve saber que ela existe. */
+export const DEMO_ADMIN = "admin@exemplo.com";
+const isAdmin = (email) => email?.trim().toLowerCase() === DEMO_ADMIN;
+const named = (me) => (me?.tipo === "equipe" ? { ...me, tipo: "admin" } : me);
+
 /** Devolve quem entrou, { duasEtapas }, { confirmarEmail } ou { escolher: [áreas] }. Na demonstração, quase sempre nada. */
 export async function login({ email, password, app }) {
-  if (LIVE) return api("POST", "/acesso/entrar", { email, senha: password, ...(app && { tipo: app }) });
+  if (LIVE) return named(await api("POST", "/acesso/entrar", { email, senha: password, ...(app && { tipo: areaOnApi(app) }) }));
   await wait(1100);
   const mail = email?.trim().toLowerCase();
+  if (isAdmin(mail) && (!app || app === "admin")) return { duasEtapas: true }; // a conta de admin sempre pede o código
+  if (app === "admin") throw refuse("senha-incorreta", 401, "E-mail ou senha incorretos.");
   if (mail === DEMO_MAIL.two) return app ? { tipo: app, email: mail, destino: "area" } : { escolher: ["autonomo", "empresa"] };
   if (mail === DEMO_MAIL.steps) return { duasEtapas: true };
   if (mail === DEMO_MAIL.off) throw refuse("conta-suspensa", 403, "Sua conta foi inativada a seu pedido e está em análise. Fale com o suporte.");
@@ -77,19 +84,20 @@ export async function register({ kind, cpf, cnpj, name, email, password, accepte
 }
 const USE = { senha: "senha", duasEtapas: "duasEtapas" };
 export async function sendCode({ email, reason = "senha", app }) {
-  if (LIVE) return api("POST", "/acesso/codigo", { email, uso: USE[reason] || "cadastro", ...(app && { tipo: app }) });
+  if (LIVE) return api("POST", "/acesso/codigo", { email, uso: USE[reason] || "cadastro", ...(app && { tipo: areaOnApi(app) }) });
   await wait(900);
 }
 let permit = ""; // vale só para criar a senha nova, logo depois do código
 export async function verifyCode({ email, code, reason, app }) {
   if (LIVE) {
-    const r = await api("POST", "/acesso/codigo/conferir", { email, uso: USE[reason] || "cadastro", code, ...(app && { tipo: app }) });
+    const r = await api("POST", "/acesso/codigo/conferir", { email, uso: USE[reason] || "cadastro", code, ...(app && { tipo: areaOnApi(app) }) });
     permit = r.permissao || "";
-    return r;
+    return named(r);
   }
   await wait(800);
   if (code === DEMO_OLD) throw refuse("codigo-venceu", 410, "Este código não vale mais. Peça outro.");
   if (code !== DEMO_CODE) throw refuse("codigo-incorreto", 400, "Código incorreto. Confira os números e tente de novo.");
+  if (reason === "duasEtapas" && isAdmin(email)) return { tipo: "admin", email: DEMO_ADMIN, destino: "area" };
 }
 export async function resetPassword({ password }) {
   if (LIVE) { await api("POST", "/acesso/senha", { permissao: permit, senha: password }); permit = ""; return; }

@@ -6,11 +6,12 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Icon from "@/components/atoms/Icon/Icon";
 import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import Segmented from "@/components/molecules/Segmented/Segmented";
-import { TRAININGS, isRole } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { isRole, trainingsNow } from "@/components/worker/WorkerTraining/WorkerTraining";
 import { ROLES, count } from "@/lib/missions";
 import { sealName } from "@/lib/rules";
 import { available, missingSeal, needsTraining } from "@/lib/worker";
 import { doneInClass } from "@/services/classes";
+import { useConfig } from "@/services/config";
 import Classes from "./Classes";
 import { freeRoles } from "./sealData";
 import WorkCard from "./WorkCard";
@@ -26,6 +27,7 @@ function stateOf(r, data) {
 const WAYS = [{ id: "online", name: "Online", part: "cursos" }, { id: "presencial", name: "Presenciais", part: "turmas" }];
 export default function Courses({ data, settings, parts, onSheet }) {
   const { carteira } = settings;
+  useConfig(); // o curso muda na hora
   const { trainings } = data.worker;
   const ways = WAYS.filter((w) => parts[w.part]);
   const [picked, setWay] = useState("online");
@@ -34,7 +36,7 @@ export default function Courses({ data, settings, parts, onSheet }) {
   const inClass = (id) => trainings.includes(id) && doneInClass(settings, id);
   const [all, setAll] = useState(false); // no celular, a lista começa curta
   const open = available(data.missions);
-  const extra = TRAININGS.filter((t) => !isRole(t.id));
+  const extra = trainingsNow().filter((t) => !isRole(t.id));
   const free = freeRoles(data).length;
   const go = (course) => onSheet({ id: "curso", course });
   const asks = (id) => open.filter((m) => m.needs?.trainings?.includes(id)).length;

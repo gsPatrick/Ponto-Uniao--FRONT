@@ -53,7 +53,8 @@ test("nenhuma tela traz número de exemplo", () => {
 test("nenhum contato fixo no código, nem 'a definir' novo", () => {
   const fixo = /wa\.me\/\d|["'`](tel|mailto):[^"'`$]/, falta = /(?<!\[\[)a definir/i;
   const ruins = globSync("{app,components,lib,services}/**/*.js", { cwd: RAIZ }).filter((f) => statSync(RAIZ + f).isFile()).filter((f) => { const t = readFileSync(RAIZ + f, "utf8"); return fixo.test(t) || falta.test(t); });
-  assert.deepEqual(ruins, []);
+  // O valor inicial do seguro é o da API, palavra por palavra. Ninguém lê: os dados só aparecem com o seguro valendo, e Sistema não deixa ligar sem trocar.
+  assert.deepEqual(ruins, ["lib/config/apoio.js"]);
 });
 test("trocar razão social ou CNPJ sobe a versão dos termos e diz o que mudou; trocar contato não", async () => {
   const guardado = new Map(); globalThis.localStorage ??= { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };

@@ -1,0 +1,70 @@
+"use client";
+/** AdminShirts: cada camiseta pedida, do pedido à entrega. Dá para mudar várias de uma vez. */
+import { useMemo, useState } from "react";
+import { Alert, Blank, Decide, Facts, Filters, Foot, Head, List, Person, PickBar, Row, Soft } from "@/components/admin/Kit";
+import Button from "@/components/atoms/Button/Button";
+import Problem from "@/components/app/Problem/Problem";
+import Sheet from "@/components/molecules/Sheet/Sheet";
+import useAction from "@/hooks/useAction";
+import useAdmin from "@/hooks/useAdmin";
+import useFilters from "@/hooks/useFilters";
+import { waitOf } from "@/lib/admin/queues";
+import { SHIRT_TABS, nextStep, shirtText, stateText } from "@/lib/admin/requests";
+import { plural } from "@/lib/company";
+import { iso, shortDate } from "@/lib/missions";
+import { notify } from "@/lib/notify";
+import { has } from "@/lib/search";
+import { act } from "@/services/act";
+import { moveShirts, refuseShirt, shirtsNow } from "@/services/admin/atendimento";
+
+const NONE = { pedida: "Nenhum pedido novo de camiseta. Quando alguém pedir, aparece aqui.", separada: "Nenhuma camiseta separada para enviar.", pronta: "Nenhuma camiseta a caminho.", entregue: "As camisetas entregues ficam aqui.", recusada: "Nenhum pedido recusado." };
+const NO = [["tamanho", "Este tamanho acabou"], ["endereco", "O endereço está incompleto"], ["fim", "As camisetas acabaram"]];
+const dayOf = (at) => shortDate(iso(new Date(at)));
+/** O que acontece ao passar de etapa, dito antes. */
+const AFTER = { separada: "A pessoa é avisada de que a camiseta foi separada e não pode mais cancelar.", pronta: "A pessoa é avisada de que já pode esperar a entrega ou retirar.", entregue: "A pessoa é avisada, e o pedido termina." };
+function ShirtSheet({ shirt: c, onClose }) {
+  const [refusing, setRefusing] = useState(false), { run, status, problem } = useAction(), step = nextStep(c);
+  const move = async (close) => { if (await run(() => act("moveShirts", moveShirts, [c.id], step.para))) { notify("Camiseta atualizada."); close(); } };
+  const copy = async () => { try { await navigator.clipboard.writeText(`${c.nome}\n${c.endereco}`); notify("Endereço copiado."); } catch { notify("Não deu para copiar. Selecione o endereço e copie."); } };
+  return (
+    <Sheet title={refusing ? "Recusar o pedido" : "Pedido de camiseta"} onClose={onClose}>{(close) => (
+      <>
+        <Person name={c.nome} foto={c.foto} text={stateText(c)} />
+        {refusing ? <Decide reasons={NO} action="Recusar pedido" done="Pedido recusado." onBack={() => setRefusing(false)} onDone={close} onRun={({ text }) => act("refuseShirt", refuseShirt, c.id, text)} after={["A pessoa recebe um aviso e lê o motivo.", "Ela pode fazer outro pedido.", "Este pedido não volta."]} /> : (
+          <>
+            {c.motivo && <Alert title="Pedido recusado"><p>{c.motivo}.</p></Alert>}
+            <Facts rows={[["Tamanho", c.tamanho], ["Como recebe", c.modo === "entrega" ? "Em casa" : "Vai retirar"], ["Endereço", c.endereco], ["Pedido em", dayOf(c.desde)]]} />
+            <Problem problem={problem} onRetry={() => move(close)} />
+            {step && <Foot>
+              <Button full status={status} onClick={() => move(close)}>{step.action}</Button><p>{AFTER[step.para]} Não dá para voltar a etapa.</p>
+              {c.endereco && <Button full variant="secondary" onClick={copy}>Copiar nome e endereço</Button>}
+              <Button full variant="secondary" onClick={() => setRefusing(true)}>Não vai dar para enviar</Button>
+            </Foot>}
+          </>
+        )}
+      </>
+    )}</Sheet>
+  );
+}
+export default function AdminShirts() {
+  const all = useAdmin(shirtsNow), f = useFilters({ tabs: SHIRT_TABS.map(([id]) => id) }), { tab, query } = f, [picked, setPicked] = useState([]), [asking, setAsking] = useState(false);
+  const here = useMemo(() => all.filter((c) => c.estado === tab).sort((a, b) => a.desde.localeCompare(b.desde)), [all, tab]), list = query.trim() ? here.filter((c) => has(`${c.nome} ${shirtText(c)}`, query)) : here;
+  const chosen = list.filter((c) => picked.includes(c.id)), step = here[0] && nextStep({ ...here[0], modo: "entrega" }), one = f.open && all.find((c) => c.id === f.open), toggle = (id) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const tabs = SHIRT_TABS.map(([id, name]) => [id, name, all.filter((c) => c.estado === id).length]).filter(([id, , n], i) => i < 4 || n || id === tab), waits = tab === "pedida" || tab === "separada";
+  return (
+    <>
+      <Head title="Camisetas" text="Separe, envie e marque aqui. A pessoa acompanha cada etapa." />
+      <Filters tabs={tabs} tab={tab} onTab={(t) => { setPicked([]); f.go(t); }} />
+      {list.length || query ? <List label="Pedidos de camiseta" items={list} filters={f} pick={step ? { can: () => true, ids: picked, set: setPicked } : undefined} row={(c) => { const w = waits ? waitOf(c) : { text: `Pedido em ${dayOf(c.desde)}` }; return (
+        <Row key={c.id} name={c.nome} foto={c.foto} text={c.modo === "entrega" ? "Receber em casa" : "Vai retirar"} when={w.text} late={w.late} value={`Tam. ${c.tamanho}`} onOpen={() => f.show(c.id)} check={step ? { on: picked.includes(c.id), label: `Escolher a camiseta de ${c.nome}`, onChange: () => toggle(c.id) } : undefined} />
+      ); }} /> : <Blank done={waits}>{NONE[tab]}</Blank>}
+      {chosen.length > 0 && step && <PickBar text={plural(chosen.length, "camiseta escolhida", "camisetas escolhidas")} action={`Marcar como ${step.many}`} onClick={() => setAsking(true)} />}
+      {asking && step && <Sheet title={`Marcar como ${step.many}`} onClose={() => { setAsking(false); setPicked((l) => l.filter((id) => here.some((c) => c.id === id))); }}>{(close) => (
+        <Decide action="Sim, marcar" done="Camisetas atualizadas." onDone={close} onRun={() => act("moveShirts", moveShirts, chosen.map((c) => c.id), step.para)} after={[AFTER[step.para].replace("A pessoa é avisada", chosen.length > 1 ? "Cada pessoa é avisada" : "A pessoa é avisada"), "Não dá para voltar a etapa."]}>
+          {chosen.length > 0 && <Soft>{plural(chosen.length, "camiseta", "camisetas")}: {chosen.slice(0, 3).map((c) => c.nome).join(", ")}{chosen.length > 3 && ` e mais ${chosen.length - 3}`}.</Soft>}
+        </Decide>
+      )}</Sheet>}
+      {one && <ShirtSheet key={one.id} shirt={one} onClose={() => f.show(null)} />}
+    </>
+  );
+}

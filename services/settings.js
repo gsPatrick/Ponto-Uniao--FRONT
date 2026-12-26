@@ -79,6 +79,21 @@ const COMPANY = {
 };
 const COMPANY_DATA = [...SAFE, "nome", "razao", "cnpj", "telefone", "email", "segmento", "sobre", "foto", "fotoBase", "fotoCorte", "unidades", "gestores", "emailFatura", "pedido", "lidos", "chamados", "documentos", "trocados", "recusados", "pedidos", "modelos", "contestadas", "desde", "procuracao", "enviados", "quem", "modo", "conta", "contaMotivo", "contaOrigem", "bloqueadoEm", "bloqueioGuardado", "verificacao", "semProcuracao", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "encerramentoPedidoEm"];
 
+/** Admin de exemplo. As regras do negócio não ficam aqui: só a pessoa e como o aplicativo se comporta para ela. */
+const ADMIN = {
+  nome: "Davi Moraes", email: "admin@exemplo.com", foto: "", fotoBase: null, fotoCorte: null,
+  // Segurança. A conta de admin sempre entra com código: não há como desligar.
+  duasEtapas: true, novoAcesso: true, biometria: false, outroAparelho: true,
+  // Avisos do que chega para o admin
+  lidos: [], dinheiro: true, cadastros: true, atendimento: true, operacao: true,
+  canalApp: true, canalCelular: false, canalEmail: true, canalWhats: false, vibrar: true, numero: true, silencio: false, silencioDe: "22", silencioAte: "7",
+  // Privacidade
+  ocultar: false, economia: false, melhorar: false,
+  volume: "comum", // demonstração: "novo", "poucos", "comum" ou "muitos" (services/admin/home.js)
+  chamados: [], pedidos: [], conta: "ativa", contaMotivo: "", docPedido: null, aceite: VERSAO, aceites: [], termos: null, impedida: false, appMinimo: "",
+};
+const ADMIN_DATA = [...SAFE, "nome", "email", "foto", "fotoBase", "fotoCorte", "lidos", "volume", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo"];
+
 /** Um lugar de configurações neste aparelho. `mine` são os dados que "Restaurar" mantém. */
 function makeStore(key, defaults, mine) {
   let state = null;
@@ -116,6 +131,8 @@ function makeStore(key, defaults, mine) {
 }
 export const workerStore = makeStore(KEY, DEFAULTS, MINE);
 export const companyStore = makeStore("ajustes.empresa", COMPANY, COMPANY_DATA);
+export const adminStore = makeStore("ajustes.admin", ADMIN, ADMIN_DATA);
+export const storeOf = (area) => ({ empresa: companyStore, admin: adminStore })[area] || workerStore;
 
 // Atalhos das telas do autônomo.
 export const getSettings = workerStore.get;

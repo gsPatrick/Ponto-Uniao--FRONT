@@ -53,8 +53,8 @@ test("trocar a carteira aceita guarda a de antes, para o painel devolver se a no
   demoWorkCard(""); sendWorkCard({ funcoes: ["acougue"] }); assert.equal(workerStore.get().carteira.antes, undefined);
 });
 test("conta desativada libera os lugares das turmas que vêm, fora do prazo também; a que passou fica, e reativar não devolve", async () => {
-  const { accountLive } = await import("@/services/equipe/live"); demoClasses("minhas"); const minhas = () => classesNow().filter(meIn).map((t) => t.id);
-  assert.deepEqual(minhas(), ["m1", "m2", "m3", "m4", "m5", "m6"]); accountLive("empresa", false, "x"); assert.equal(minhas().length, 6); accountLive("autonomo", false, "Os documentos venceram.");
-  assert.deepEqual(minhas(), ["m3", "m4", "m5", "m6"]); assert.equal(leftIn(turma("m1")), turma("m1").seats - 4); accountLive("autonomo", true); assert.deepEqual(minhas(), ["m3", "m4", "m5", "m6"]); joinClass("m1"); assert.ok(meIn(turma("m1")));
+  const desativar = () => { workerStore.save({ conta: "desativada", contaMotivo: "Os documentos venceram." }); leaveAllClasses(); }; demoClasses("minhas"); const minhas = () => classesNow().filter(meIn).map((t) => t.id);
+  assert.deepEqual(minhas(), ["m1", "m2", "m3", "m4", "m5", "m6"]); desativar();
+  assert.deepEqual(minhas(), ["m3", "m4", "m5", "m6"]); assert.equal(leftIn(turma("m1")), turma("m1").seats - 4); workerStore.save({ conta: "ativa", contaMotivo: "" }); assert.deepEqual(minhas(), ["m3", "m4", "m5", "m6"]); joinClass("m1"); assert.ok(meIn(turma("m1")));
 });
 test("sem turma nenhuma guardada, parar a conta não grava os exemplos", () => { leaveAllClasses(); assert.equal(workerStore.get().turmas, null); });

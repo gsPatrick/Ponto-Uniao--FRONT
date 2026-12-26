@@ -42,12 +42,13 @@ test("aplicativo antigo: compara número por número, e vazio não pede nada", (
   for (const [min, agora, velho] of [["", "0.1.0", false], ["0.1.0", "0.1.0", false], ["0.1.1", "0.1.0", true], ["0.10.0", "0.9.9", true], ["0.9.9", "0.10.0", false], ["1.0.0", "0.99.99", true]]) assert.equal(isOld(min, agora), velho, `${min} e ${agora}`);
 });
 // 25/12/2026: os avisos do celular diziam "vaga" e "Caixa". O autônomo também nunca lê sobre a taxa que a empresa paga.
-test("os avisos do celular falam em missão, sem valor, sem taxa e sem sobra de código", () => {
-  const dados = { role: "Operador de caixa", when: "Hoje, 14h às 18h", place: "Mercado Modelo", unit: "Centro", name: "Caio", count: 2, km: "1,1", month: "dezembro" }; let lidos = 0;
+test("os avisos do celular falam em missão, sem valor, sem taxa e sem sobra de código", async () => {
+  const { say } = await import("@/lib/push/compose");
+  const dados = { role: "Operador de caixa", when: "Hoje, 14h às 18h", place: "Mercado Modelo", unit: "Centro", name: "Caio", left: "3 horas", until: "28/12, às 14h", month: "Dezembro" }; let lidos = 0;
   for (const [area, tipos] of Object.entries(MESSAGES)) for (const [tipo, m] of Object.entries(tipos)) {
-    if (!m.make) continue;
-    const { title, body, action = "" } = m.make(dados), tudo = `${title}. ${body} ${action}`; lidos++;
-    assert(!/\bvagas?\b|\bCaixa\b/.test(tudo), `${area} ${tipo}: ${tudo}`); assert(!/NaN|\[object|R\$|nbsp;/.test(tudo), `${area} ${tipo}: ${tudo}`);
+    if (!m.aviso) continue;
+    const { title, body, action = "" } = say(area, tipo, dados), tudo = `${title}. ${body} ${action}`; lidos++;
+    assert(!/\bvagas?\b|\bCaixa\b/.test(tudo), `${area} ${tipo}: ${tudo}`); assert(!/NaN|undefined|\[object|R\$|nbsp;|[{}]|(^|[\s.]), /.test(tudo), `${area} ${tipo}: ${tudo}`);
     if (area === "autonomo") assert(!/taxa|\b10\s?%/i.test(tudo), tipo);
   }
   assert(lidos >= 10, `só ${lidos} lidos`);

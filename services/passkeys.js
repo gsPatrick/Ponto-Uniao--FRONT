@@ -4,7 +4,7 @@
  * Em demonstração, o pedido do aparelho é real, mas nada é conferido por um servidor.
  */
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
-import { api, LIVE } from "@/lib/api";
+import { api, areaOnApi, LIVE } from "@/lib/api";
 
 const KNOWN = "ponto.rosto."; // a chave deste aparelho, por área
 const DEMO = "ponto.rosto.demo";
@@ -101,9 +101,9 @@ export async function enterWithKey({ area = "", auto = false } = {}) {
       return {};
     }
     try {
-      const me = await api("POST", "/acesso/biometria", { desafio, resposta: res, ...(area && { tipo: area }) });
-      know(me.tipo, res.id);
-      return me;
+      const me = await api("POST", "/acesso/biometria", { desafio, resposta: res, ...(area && { tipo: areaOnApi(area) }) }), mine = me?.tipo === "equipe" ? { ...me, tipo: "admin" } : me;
+      know(mine.tipo, res.id);
+      return mine;
     } catch (e) {
       if (e.code === "chave-removida") { drop(res.id); if (area) know(area, ""); }
       throw e;

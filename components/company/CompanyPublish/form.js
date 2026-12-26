@@ -7,7 +7,7 @@ import { SEALS, sealName } from "@/lib/rules";
 import { baseOf, rateNote, rateOf } from "@/lib/rate";
 import { rulesFor } from "@/services/rules";
 import { courseName } from "@/components/company/PersonSheet/PersonSheet";
-import { TRAININGS } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { trainingsNow } from "@/components/worker/WorkerTraining/WorkerTraining";
 
 export const MAX_TEXT = 300;
 export const MODELS_MAX = 100;
@@ -23,7 +23,7 @@ export function clean(f = {}) {
     roleId: role(f.roleId) ? f.roleId : "", unit: f.unit || "", days: (Array.isArray(f.days) ? f.days : []).filter((d) => DAY.test(d)),
     start: half(f.start, 0, LAST_START, 8), hours: half(f.hours, HOURS_MIN, HOURS_MAX, 4), seats: Math.min(SEATS_MAX, Math.max(1, Math.round(f.seats) || 1)),
     notes: String(f.notes || "").slice(0, MAX_TEXT), contact: f.contact || "",
-    rating: MIN_RATING.includes(f.rating) ? f.rating : 0, trainings: partOn("cursos") ? only(f.trainings, TRAININGS.map((t) => t.id)) : [], seal: SEALS.some((s) => s.id === f.seal) ? f.seal : "",
+    rating: MIN_RATING.includes(f.rating) ? f.rating : 0, trainings: partOn("cursos") ? only(f.trainings, trainingsNow().map((t) => t.id)) : [], seal: SEALS.some((s) => s.id === f.seal) ? f.seal : "",
     perks: only(f.perks, perksNow().map(([id]) => id)), bonus: BONUS.includes(f.bonus) ? f.bonus : 0, rate: Number.isFinite(f.rate) && f.rate > 0 ? f.rate : 0,
   };
 }

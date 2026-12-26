@@ -43,7 +43,8 @@ export async function sendAttachment(file, { onProgress, signal } = {}) {
   return item;
 }
 /** O arquivo, para mostrar. null quando já não está neste aparelho. */
-export async function openAttachment({ id }) {
+export async function openAttachment({ id, src, nome }) {
+  if (src) return new File([decodeURIComponent(src.slice(src.indexOf(",") + 1))], nome, { type: "image/svg+xml" }); // desenho de exemplo
   const row = memory.get(id) ?? await box("readonly", (s) => s.get(id)).catch(() => null);
   return row ? new File([row.blob], row.nome, { type: row.tipo }) : null;
 }

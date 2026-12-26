@@ -3,10 +3,10 @@
  * 25/12/2026: o menu recolhido aparecia largo e com o nome do exemplo, e "do nada" se ajeitava.
  */
 import { defeitos } from "../apoio/defeitos.js";
-import { abrirTela, expect, guardar, naEquipe, parada, test } from "../apoio/tela.js";
+import { abrirTela, expect, guardar, noAdmin, parada, test } from "../apoio/tela.js";
 
 const TELAS = {
-  autonomo: ["", "/missoes", "/ganhos", "/perfil", "/configuracoes"], empresa: ["", "/missoes", "/nova", "/faturas", "/conta", "/configuracoes"], equipe: ["", "/dinheiro", "/cadastros", "/regras"],
+  autonomo: ["", "/missoes", "/ganhos", "/perfil", "/configuracoes"], empresa: ["", "/missoes", "/nova", "/faturas", "/conta", "/configuracoes"], admin: ["", "/configuracoes"],
 };
 /** Nada disto é da pessoa que está usando: são os nomes dos dados de exemplo. */
 const EXEMPLO = /Marina|Alves|Mercado Modelo|Padaria Exemplo|Sônia|Prates|Rui Tavares|R\$ ?\d/;
@@ -27,12 +27,11 @@ const visivel = () => {
 const pecas = () => Object.fromEntries(["#menu", "main", "header"].map((s) => [s, document.querySelector(s)]).filter(([, e]) => e?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })).map(([s, e]) => { const r = e.getBoundingClientRect(); return [s, [Math.round(r.left), Math.round(r.width)]]; }));
 
 for (const [area, telas] of Object.entries(TELAS)) for (const [nome, [largura, prefs]] of Object.entries(ESCOLHAS)) {
-  if (area === "equipe" && (prefs.menu || prefs.tema)) continue; // o painel não tem essas escolhas
   for (const c of telas) test(`/${area}${c} nasce pronta: ${nome}`, async ({ page }) => {
     const tela = `/${area}${c}`;
     await page.setViewportSize({ width: largura, height: largura < 800 ? 844 : 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    if (area === "equipe") await naEquipe(page);
+    if (area === "admin") await noAdmin(page);
     await guardar(page, { local: { ...DADOS, ...prefs } });
     const barrar = (r) => r.abort();
     await page.route(/_next\/static\/chunks\//, barrar);

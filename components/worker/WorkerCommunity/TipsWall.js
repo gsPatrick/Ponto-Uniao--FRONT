@@ -17,8 +17,9 @@ import useAction from "@/hooks/useAction";
 import { shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
+import { useConfig } from "@/services/config";
 import { sendTip, withdrawTip } from "@/services/profile";
-import TIPS, { REACTIONS, SUBJECTS } from "./tips";
+import { REACTIONS, SUBJECTS } from "./tips";
 import styles from "./WorkerCommunity.module.css";
 
 const LEAST = 10;
@@ -32,6 +33,7 @@ export default function TipsWall() {
   const id = useId();
   const [{ mural }, save] = useSettings();
   const { values } = useRules();
+  const { apoio } = useConfig();
   const on = partOn("comunidade", values); // desligada: as dicas ficam para ler, e só
   const [about, setAbout] = useState("todas");
   const [text, setText] = useState("");
@@ -52,7 +54,7 @@ export default function TipsWall() {
     <div className={styles.screen}>
       <Chips label="Assunto" options={SUBJECTS} value={about} onChange={setAbout} />
       <ul key={about} className={styles.wall}>
-        {TIPS.filter((t) => about === "todas" || t.about === about).map((t, i) => (
+        {apoio.dicas.filter((t) => about === "todas" || t.about === about).map((t, i) => (
           <li key={t.id} style={{ "--i": Math.min(i, 6) }}>
             <p className={styles.from}><BrandMark key={reacoes[t.id] || "sem"} state={reacoes[t.id] ? "join" : "empty"} />{subject(t.about)}</p>
             <h2>{t.title}</h2>

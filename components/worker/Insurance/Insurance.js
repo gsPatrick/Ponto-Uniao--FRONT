@@ -25,6 +25,8 @@ import { dayShort, endOf, hourText, hoursUntil, role, shortDate, today } from "@
 import { notify } from "@/lib/notify";
 import { useLive, valores } from "@/lib/regras-agora";
 import { conta } from "@/lib/regras-texto/escrever";
+import { frases, preencher } from "@/lib/regras-texto/frases";
+import { APOIO, coverSrc, PASSO_DO_PEDIDO } from "@/lib/config/apoio";
 import { COVER } from "@/lib/rules";
 import { mineOf } from "@/lib/worker";
 import { mustSave } from "@/services/account";
@@ -37,8 +39,7 @@ export const KIND = "seguro";
 /** Antes e depois podem ser diferentes. Lido na hora: a equipe troca. */
 const coverOf = ({ COVER_BEFORE = COVER, COVER_AFTER = COVER }) => [COVER_BEFORE, COVER_AFTER];
 const hours = (n) => conta(n, "hora", "horas");
-const yes = (before, after) => ["Acidente dentro da loja, durante a missão.", "Acidente no caminho de ida ou de volta.", `De ${hours(before)} antes do início até ${hours(after)} depois do fim.`];
-const NO = ["Missão cancelada ou que você não reservou.", "Desvio do caminho para resolver outra coisa.", "Doença que não veio de um acidente.", "Celular, roupa e outros objetos."];
+const filled = (list, live) => preencher(list, frases({ ...valores(), ...live }));
 const PLACES = [{ id: "loja", name: "Na loja" }, { id: "caminho", name: "No caminho" }];
 const NONE = "nenhuma";
 const LEAST = 10;
@@ -98,7 +99,7 @@ function Claim({ mission, onDone }) {
 }
 
 export default function Insurance({ mission, ask = true, onClose }) {
-  const { situacoes } = useConfig().suporte;
+  const { suporte: { situacoes }, apoio: { seguro } } = useConfig();
   const [{ pedidos }, save] = useSettings();
   const [form, setForm] = useState(false);
   const [talk, setTalk] = useState("");
@@ -110,16 +111,12 @@ export default function Insurance({ mission, ask = true, onClose }) {
   const drop = async (p) => { if (await run(() => act("dropInsurance", () => mustSave(save("pedidos", pedidos.filter((x) => x.id !== p.id)))))) notify("Pedido retirado."); };
   const [before, after] = coverOf(live);
   const help = rescue();
-  const steps = [
-    `Cuide de você primeiro. Se for grave, ${help ? `ligue ${help.number}` : "chame socorro"}.`,
-    "Avise quem é responsável na loja, ou peça para alguém avisar.",
-    "Guarde fotos, nomes de quem viu e os papéis do atendimento.",
-    can ? "Registre o pedido aqui e conte o que aconteceu." : ask ? "Conte ao suporte o que aconteceu." : "A pessoa registra o pedido no aplicativo dela.",
-    "A seguradora analisa e responde. O prazo ainda será definido.",
-  ];
+  // O telefone do primeiro passo acompanha a lista de emergência, enquanto a equipe não escrever outro texto.
+  const steps = seguro.passos.map((t, i) => (i === 0 && t === APOIO.seguro.passos[0] ? `Cuide de você primeiro. Se for grave, ${help ? `ligue ${help.number}` : "chame socorro"}.`
+    : i !== PASSO_DO_PEDIDO || can ? t : ask ? "Conte ao suporte o que aconteceu." : seguro.passoEmpresa));
   return (
     <Sheet title="Seguro de acidentes" onClose={onClose}>
-      <p className={styles.warn}><strong>Ainda não está valendo.</strong> Esta tela é uma demonstração: nenhum seguro foi contratado.</p>
+      {seguro.aviso && <p className={styles.warn}>{seguro.aviso}</p>}
       <section className={styles.time}>
         <h3>Quando cobre</h3>
         <div className={styles.track} aria-hidden="true"><i /><b><i /></b><i /></div>
@@ -129,8 +126,8 @@ export default function Insurance({ mission, ask = true, onClose }) {
           <li><strong>{hours(after)} depois</strong>{mission ? `Até as ${hourText(endOf(mission) + after)}` : "No caminho de volta"}</li>
         </ul>
       </section>
-      <section className={styles.part}><h3>O que cobre</h3><ul className={styles.yes}>{yes(before, after).map((t) => <li key={t}>{t}</li>)}</ul></section>
-      <section className={styles.part}><h3>O que não cobre</h3><ul>{NO.map((t) => <li key={t}>{t}</li>)}</ul></section>
+      <section className={styles.part}><h3>O que cobre</h3><ul className={styles.yes}>{filled(seguro.cobre, live).map((t) => <li key={t}>{t}</li>)}</ul></section>
+      <section className={styles.part}><h3>O que não cobre</h3><ul>{seguro.naoCobre.map((t) => <li key={t}>{t}</li>)}</ul></section>
       <section className={styles.part}>
         <h3>Como acionar</h3>
         <ol>{steps.map((t) => <li key={t}>{t}</li>)}</ol>
@@ -148,8 +145,11 @@ export default function Insurance({ mission, ask = true, onClose }) {
           <Problem problem={problem} />
         </section>
       )}
-      <section className={styles.part}><h3>Dados do seguro</h3><p>Seguradora, valores e contato aparecem aqui quando o seguro for contratado.</p>
-        <p className={styles.soft}>As regras acima são um exemplo. Vale o que estiver no contrato do seguro, quando ele existir.</p></section>
+      <section className={styles.part}><h3>Dados do seguro</h3>
+        {seguro.valendo ? <dl>{seguro.dados.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl> : <p>Seguradora, valores e contato aparecem aqui quando o seguro for contratado.</p>}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {seguro.valendo && seguro.imagem && <img className={styles.image} src={coverSrc(seguro.imagem, ask ? "autonomo" : "empresa")} alt="Cartão ou folha do seguro" />}
+        {seguro.nota && <p className={styles.soft}>{seguro.nota}</p>}</section>
       {talk && <Talk ticket={talk} onClose={() => setTalk("")} />}
     </Sheet>
   );

@@ -1,17 +1,19 @@
 "use client";
 /**
- * AppShell: a moldura das duas áreas. No celular o menu fica embaixo; no
+ * AppShell: a moldura das três áreas. No celular o menu fica embaixo; no
  * computador, ao lado, do jeito escolhido em Configurações (html[data-menu]):
  *   aberto      sempre inteiro
  *   recolhido   só ícones, com o nome em uma etiqueta; a aba na borda expande
  *   escondido   some; a aba no canto da tela traz de volta
  * No celular vale html[data-barra]: fixo, icones ou some (ao rolar para baixo).
  *
+ * counts: { [endereço]: quantos esperam }, o número ao lado do item do menu. Quem abre a área do admin é components/admin/AdminFrame.
+ *
  * Chegada:  html[data-painel] cobre a tela e se recolhe na logo
  * Saída:    a foto da pessoa pousa no U (Farewell) e a tela de acesso continua dali
  * Camadas:  página (0) · menu (20) · aviso (40) · cobertura (100)
  */
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
@@ -47,6 +49,7 @@ import useSettings, { SettingsStore } from "@/hooks/useSettings";
 import useTrouble from "@/hooks/useTrouble";
 import useTheme from "@/hooks/useTheme";
 import { closeSession, route } from "@/lib/apps";
+import { adminItems, barOf } from "@/lib/admin/menu";
 import { ACCESS, actor, can, prepaid } from "@/lib/company";
 import { shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -54,7 +57,8 @@ import { useRules } from "@/services/rules";
 import { companyDraft, workerDraft } from "@/services/onboarding";
 import { ME } from "@/services/missions";
 import { setTrouble } from "@/services/trouble";
-import { PERSON, companyStore, workerStore } from "@/services/settings";
+import { PERSON, storeOf } from "@/services/settings";
+import More from "./More";
 import styles from "./AppShell.module.css";
 
 const HOLD = 160;
@@ -80,6 +84,8 @@ const AREAS = {
     { href: "/empresa/conta", name: "Conta", icon: "user" },
     { href: "/empresa/configuracoes", name: "Configurações", icon: "settings", extra: true },
   ],
+  // Em grupos: cada página do painel se liga em lib/admin/menu.js.
+  admin: [...adminItems(), { href: "/admin/configuracoes", name: "Configurações", icon: "settings", group: "Ajustes", extra: true }],
 };
 
 /** Telas que não estão no menu e o item a que pertencem. */
@@ -92,7 +98,7 @@ const inside = (path, href) => path === href || path.startsWith(`${href}/`);
 function placeOf(items, path) {
   const home = Object.keys(HOME).find((k) => inside(path, k));
   const at = home ? HOME[home] : path;
-  return items.findIndex((it, i) => (i ? inside(at, it.href) : at === it.href));
+  return items.findIndex((it, i) => (i ? inside(at, it.href) || it.also?.some((h) => inside(at, h)) : at === it.href));
 }
 /** O que cada tela da empresa pede de quem usa a conta. Faturas não entra: ela mesma explica, e na conta com saldo mostra o das unidades da pessoa. */
 const ROOMS = {
@@ -100,15 +106,16 @@ const ROOMS = {
   "/empresa/documentos": { need: "conta", name: "Documentos e dados", title: "Os documentos ficam com outra pessoa" },
 };
 /** Com a conta desativada, ainda dá para acertar o dinheiro e levar os dados. */
-const AFTER = { autonomo: ["/autonomo/ganhos", "/autonomo/documentos"], empresa: ["/empresa/faturas", "/empresa/documentos"] };
+const AFTER = { autonomo: ["/autonomo/ganhos", "/autonomo/documentos"], empresa: ["/empresa/faturas", "/empresa/documentos"], admin: [] };
 
-const KIND = { autonomo: "Autônomo", empresa: "Empresa" };
+const KIND = { autonomo: "Autônomo", empresa: "Empresa", admin: "Admin" };
+const most = (n) => (n > 99 ? "99+" : n);
 
-export default function AppShell({ area, children }) {
+export default function AppShell({ area, counts = {}, children }) {
   const path = usePathname();
-  const store = area === "empresa" ? companyStore : workerStore;
+  const store = storeOf(area);
   const [settings] = useSettings(store);
-  const company = area === "empresa";
+  const company = area === "empresa", admin = area === "admin";
   const off = settings.conta === "desativada";
   const me = company && actor(settings);
   const { version: rules, values: { BILLING } } = useRules(); // a equipe pode trocar com o aplicativo aberto
@@ -116,10 +123,15 @@ export default function AppShell({ area, children }) {
   useEffect(() => { if (online) sawRules(); }, [online, rules]); // sem internet, Regras diz de quando são
   const items = AREAS[area].map((it) => (it.bill && BILLING ? { ...it, name: it.bill } : it)).filter((it, i) => (!it.need || can(settings, it.need) || (it.need === "dinheiro" && prepaid(settings))) && (!off || !i || it.extra || AFTER[area].includes(it.href)));
   const index = placeOf(items, path);
+  const few = items.length < 3 && !off; // com uma tela só, Configurações entra na barra do celular
+  const main = items.filter((it) => !it.extra), bar = admin && !few ? barOf(main) : main, more = bar.length < main.length; // celular: o que não cabe na barra vai para "Mais"
+  const spot = few ? index : more && !bar.includes(items[index]) ? bar.length : bar.indexOf(items[index]), rest = main.filter((it) => !bar.includes(it)).reduce((n, it) => n + (counts[it.href] || 0), 0);
+  const titles = main.filter((it) => it.first).length, above = items.slice(0, index + 1).filter((it) => it.first).length;
+  const [menuOpen, setMenuOpen] = useState(false);
   const room = company && ROOMS[Object.keys(ROOMS).find((k) => inside(path, k))];
   const shut = room && !can(settings, room.need);
   const settled = off && AFTER[area].some((k) => inside(path, k));
-  const owes = owesTerms(settings, area);
+  const owes = !admin && owesTerms(settings, area);
   const stale = isOld(settings.appMinimo); // versão que o servidor não atende mais
   const signs = !company || can(settings, "conta");
   const ask = signs && !inReview(settings.docPedido) && settings.docPedido;
@@ -130,10 +142,10 @@ export default function AppShell({ area, children }) {
   const demo = data !== null;
   // O convite dos avisos só faz sentido para quem já tem missão marcada.
   const booked = demo && data.missions.some((m) => !m.canceled && (company ? m.company === "modelo" && m.date >= data.day : m.people.some((p) => p.id === ME && ["reservada", "confirmada"].includes(p.status))));
-  const invites = !off && booked && [`/${area}`, `/${area}/missoes`].includes(path);
+  const invites = !admin && !off && booked && [`/${area}`, `/${area}/missoes`].includes(path);
   // Cadastro ainda não aprovado: volta para ele em vez de abrir a área.
   const signup = area === "empresa" ? companyDraft : workerDraft;
-  const blocked = !!useDraft(signup) && signup.isPending();
+  const blocked = !!useDraft(signup) && !admin && signup.isPending();
   const ready = demo && !blocked;
   useEffect(() => { if (blocked) window.location.replace(route(area === "empresa" ? "/cadastro/empresa" : "/cadastro")); }, [blocked, area]);
   const [theme, setTheme, themeChoice] = useTheme();
@@ -147,7 +159,7 @@ export default function AppShell({ area, children }) {
   const [exit, setExit] = useState(null);
   const [account, setAccount] = useState(false);
   // Na empresa, quem aparece no menu é a loja, não a pessoa.
-  const person = (area === "empresa" ? settings.nome : settings.apelido) || PERSON;
+  const person = (company || admin ? settings.nome : settings.apelido) || PERSON;
   const photo = settings.foto;
   const [toast, setToast] = useState(null);
   const [ended, setEnded] = useState(false); // sessão vencida
@@ -199,7 +211,7 @@ export default function AppShell({ area, children }) {
   }, [prefs.barra, path]);
 
   // Menu escondido: abre com foco no item atual; Esc fecha e devolve o foco.
-  useEffect(() => { setDrawer(false); setAccount(false); setTip(null); }, [path]);
+  useEffect(() => { setDrawer(false); setAccount(false); setTip(null); setMenuOpen(false); }, [path]);
   useEffect(() => {
     if (!drawer) return;
     rail.current.querySelector("nav [aria-current]")?.focus({ preventScroll: true });
@@ -245,26 +257,34 @@ export default function AppShell({ area, children }) {
         <div ref={rail} id="menu" className={`${styles.rail} ${drawer ? styles.drawer : ""}`}>
           <header className={styles.top}>
             <Link href={items[0].href} className={styles.brand} aria-label="Ponto União, início"><BrandMark key={path} state="join" /><span className={styles.label}>ponto união</span></Link>
-            <Link href={items.at(-1).href} className={`${styles.gear} ${off ? styles.none : ""}`} aria-label="Configurações" aria-current={index === items.length - 1 ? "page" : undefined}><Icon name="settings" size={26} /></Link>
+            <Link href={items.at(-1).href} className={`${styles.gear} ${off || few ? styles.none : ""}`} aria-label="Configurações" aria-current={index === items.length - 1 ? "page" : undefined}><Icon name="settings" size={26} /></Link>
           </header>
-          <nav className={`${styles.nav} ${!items[index] || items[index].extra ? styles.outside : ""} ${away ? styles.gone : ""}`} aria-label="Menu" style={{ "--i": Math.max(0, index), "--n": items.length - 1 }}>
+          <nav className={`${styles.nav} ${!items[index] || (items[index].extra && !few) ? styles.outside : ""} ${away ? styles.gone : ""} ${admin ? styles.grouped : ""}`} aria-label="Menu" style={{ "--i": Math.max(0, index), "--g": above, "--p": Math.max(0, spot), "--n": few ? items.length : bar.length + more, ...(admin && { "--all": main.length, "--titles": titles }) }}>
             <span className={styles.runner} aria-hidden="true"><span key={index} className={styles.dot} /></span>
             {items.map((it, i) => (
-              <Link key={it.href} href={it.href} onMouseEnter={(e) => point(e, it.name)} onMouseLeave={unpoint} onBlur={unpoint} onClick={() => i === index && path === it.href && window.scrollTo({ top: 0, behavior: "smooth" })}
+              <Fragment key={it.href}>
+              {it.first && <span className={styles.group}><span className={styles.label}>{it.group}</span></span>}
+              <Link href={it.href} onMouseEnter={(e) => point(e, it.name)} onMouseLeave={unpoint} onBlur={unpoint} onClick={() => i === index && path === it.href && window.scrollTo({ top: 0, behavior: "smooth" })}
                 onFocus={(e) => e.currentTarget.matches(":focus-visible") && point(e, it.name)} aria-current={i === index ? "page" : undefined}
-                className={`${styles.item} ${i === index ? styles.active : ""} ${it.extra ? styles.extra : ""}`}>
+                className={`${styles.item} ${i === index ? styles.active : ""} ${it.extra ? styles.extra : ""} ${few ? styles.few : ""} ${more && !bar.includes(it) ? styles.tucked : ""}`}>
                 <Icon name={it.icon} size={22} /><span className={styles.label}>{it.name}</span>
+                {ready && counts[it.href] > 0 && <span className={styles.count}><span className="sr-only">, </span>{most(counts[it.href])}<span className="sr-only"> esperando você</span></span>}
               </Link>
+              </Fragment>
             ))}
+            {more && <button type="button" className={`${styles.item} ${styles.more} ${spot === bar.length ? styles.active : ""}`} aria-haspopup="dialog" onClick={() => setMenuOpen(true)}>
+              <Icon name="menu" size={22} /><span className={styles.label}>Mais</span>{ready && rest > 0 && <span className={styles.count}><span className="sr-only">, </span>{most(rest)}<span className="sr-only"> esperando você</span></span>}
+            </button>}
           </nav>
         </div>
         <div className={`${styles.account} ${drawer ? styles.shown : ""}`}>
           <AccountMenu name={person} src={photo} kind={KIND[area]} who={me && [me.nome, ACCESS[me.papel][0]]} papers={signs} off={off} base={items.at(-1).href} active={!!items[index]?.extra} open={account} known={demo} wide={wide}
             onOpen={setAccount} onLeave={leave} onPoint={point} onUnpoint={unpoint} />
         </div>
+        {menuOpen && <More items={items} active={items[index]} counts={ready ? counts : {}} most={most} onClose={() => setMenuOpen(false)} />}
         {tip && <div className={styles.tip} style={{ transform: `translateY(${tip.y}px)` }} aria-hidden="true"><span>{tip.name}</span></div>}
         <Offline />
-        {ready && <AutoPush area={area} />}
+        {ready && !admin && <AutoPush area={area} />}
         <PullRefresh />
         <main className={styles.main}>
           {ready && !stale && bars.length > 0 && trouble !== "carregar" && <div className={styles.bars}>{bars}</div>}

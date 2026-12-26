@@ -73,5 +73,5 @@ export function publishConfig(changes) {
   set(next);
   return next;
 }
-/** Demonstração: volta aos valores iniciais. */
-export function resetConfig() { try { localStorage.removeItem(KEY); localStorage.removeItem(OWNERS); localStorage.removeItem(SIGNED); } catch {} set(null); }
+/** Demonstração: volta aos valores iniciais, com o que o admin trocou em Sistema. */
+export function resetConfig() { try { localStorage.removeItem(KEY); localStorage.removeItem(OWNERS); localStorage.removeItem(SIGNED); localStorage.removeItem("ponto.conteudos"); localStorage.removeItem("ponto.gateway"); localStorage.removeItem("ponto.donos"); } catch {} set(null); }

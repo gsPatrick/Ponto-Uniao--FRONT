@@ -18,9 +18,10 @@ export default function AccountMenu({ name, src, kind, who, papers = true, off, 
   const root = useRef(null);
   const button = useRef(null);
   const list = useRef(null);
+  const admin = kind === "Admin";
   const all = [
-    kind === "Empresa" ? { icon: "user", name: "Dados da empresa", href: "/empresa/conta" } : { icon: "user", name: "Meus dados", href: "/autonomo/perfil#dados" },
-    { id: "papers", icon: "shield", name: "Documentos e dados", href: kind === "Empresa" ? "/empresa/documentos" : "/autonomo/documentos" },
+    ...(admin ? [] : [kind === "Empresa" ? { icon: "user", name: "Dados da empresa", href: "/empresa/conta" } : { icon: "user", name: "Meus dados", href: "/autonomo/perfil#dados" },
+    { id: "papers", icon: "shield", name: "Documentos e dados", href: kind === "Empresa" ? "/empresa/documentos" : "/autonomo/documentos" }]),
     { icon: "look", name: "Personalização", href: `${base}?topico=personalizacao` },
     { icon: "settings", name: "Configurações", href: base },
     { icon: "help", name: "Ajuda", href: `${base}?topico=ajuda` },

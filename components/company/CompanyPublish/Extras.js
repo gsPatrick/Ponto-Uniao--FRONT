@@ -8,7 +8,7 @@ import Search, { has } from "@/components/molecules/Search/Search";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
-import { TRAININGS, isRole } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { isRole, trainingsNow } from "@/components/worker/WorkerTraining/WorkerTraining";
 import { plural } from "@/lib/company";
 import { suggestBonus } from "@/lib/holidays";
 import { role } from "@/lib/missions";
@@ -92,8 +92,9 @@ export function Offer({ form, set, rules }) {
 /** fits: quantas das pessoas conhecidas podem reservar. */
 export function Needs({ form, set, known, fits, seats, any, rules: { MIN_RATING, ROW_MAX, ROW_REST, ROW_SCOPE } }) {
   const { roleId, rating, trainings, seal } = form;
+  useConfig(); // o curso muda na hora
   const r = role(roleId);
-  const courses = TRAININGS.filter((t) => !(r?.training && t.id === roleId));
+  const courses = trainingsNow().filter((t) => !(r?.training && t.id === roleId));
   const [all, setAll] = useState(false);
   // Na tela: o curso desta função, os que valem para todas e os já escolhidos. O resto fica na lista.
   const main = courses.filter((t) => t.id === roleId || !isRole(t.id) || trainings.includes(t.id));

@@ -1,0 +1,46 @@
+"use client";
+/** AdminPix: um Pix por pessoa, com quanto, até quando e o que olhar antes. O admin paga no banco e marca aqui. */
+import { useMemo, useState } from "react";
+import { Blank, Filters, Head, List, PickBar, Row, Sum } from "@/components/admin/Kit";
+import Problem from "@/components/app/Problem/Problem";
+import useAdmin from "@/hooks/useAdmin";
+import useExport from "@/hooks/useExport";
+import useFilters from "@/hooks/useFilters";
+import { KINDS, TABS, flagsOf, isLate, kindsOf, pixList, pixSheet, sumPix, tabOf, typeName, whenText } from "@/lib/admin/pix";
+import { plural } from "@/lib/company";
+import { today } from "@/lib/missions";
+import { brl } from "@/lib/themes";
+import { pixNow, toDo } from "@/services/admin/pix";
+import PaySheet from "./PaySheet";
+import PixSheet from "./PixSheet";
+
+const NONE = { fazer: "Nenhum Pix para fazer. Quando chegar o dia do repasse ou alguém pedir para antecipar, aparece aqui.", falharam: "Nenhum Pix falhou.", feitos: "Os Pix que você marcar como feitos ficam aqui." };
+const SAY = { fazer: "Total para enviar", falharam: "Total que voltou", feitos: "Total enviado" };
+
+export default function AdminPix() {
+  const pix = useAdmin(pixNow), f = useFilters({ tabs: TABS.map(([id]) => id), kinds: KINDS.map(([id]) => id) }), { tab, kind, query } = f;
+  const [picked, setPicked] = useState([]), [paying, setPaying] = useState(null), sheet = useExport();
+  const go = (t, k) => { setPicked([]); f.go(t, k); };
+  const all = useMemo(() => pix.filter((p) => tabOf(p) === tab), [pix, tab]);
+  const list = useMemo(() => pixList(pix, { tab, kind, query }), [pix, tab, kind, query]);
+  const chosen = list.filter((p) => toDo(p) && picked.includes(p.id)), toggle = (id) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const fees = list.reduce((t, p) => t + Math.round(p.fee * 100), 0) / 100, one = f.open && pix.find((p) => p.id === f.open);
+  return (
+    <>
+      <Head title="Pix das pessoas" text="Faça o Pix no seu banco e marque aqui. A pessoa recebe o aviso na hora." />
+      <Filters tabs={TABS} tab={tab} onTab={(t) => go(t)} kinds={all.length ? kindsOf(tab).map(([id, name, test]) => [id, name, all.filter(test).length]) : []} kind={kind} onKind={(k) => go(tab, k)} />
+      {list.length > 0 && <Sum label={SAY[tab]} value={sumPix(list)} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`pix-${tab}-${today()}.csv`, () => pixSheet(list)) }}><b>{plural(list.length, "Pix", "Pix")}</b> para {plural(new Set(list.map((p) => p.conta)).size, "pessoa", "pessoas")}{fees > 0 && <>, já sem {brl(fees)} de taxa de antecipação</>}</Sum>}
+      <Problem problem={sheet.problem} />
+      {list.length || query ? (
+        <List label="Lista de Pix" items={list} filters={f} pick={tab === "fazer" ? { can: toDo, ids: picked, set: setPicked } : undefined} row={(p) => (
+          <Row key={p.id} name={p.nome} foto={p.foto} text={`${typeName(p)}, ${plural(p.missoes, "missão", "missões")}`} flags={flagsOf(p)} mid={p.chave} when={whenText(p)} late={isLate(p)} value={p.total} onOpen={() => f.show(p.id)}
+            check={tab !== "fazer" ? undefined : toDo(p) ? { on: picked.includes(p.id), label: `Escolher o Pix de ${p.nome}, ${brl(p.total)}`, onChange: () => toggle(p.id) } : null} />
+        )} />
+      ) : all.length ? <Blank action={{ name: "Ver todos", onClick: () => go(tab) }}>Nenhum Pix deste tipo agora.</Blank> : <Blank done={tab === "fazer"}>{NONE[tab]}</Blank>}
+
+      {chosen.length > 0 && <PickBar text={plural(chosen.length, "Pix escolhido", "Pix escolhidos")} value={sumPix(chosen)} action="Marcar como feitos" onClick={() => setPaying(chosen.map((p) => p.id))} />}
+      {one && <PixSheet key={one.id} pix={one} history={pix.filter((p) => p.conta === one.conta && p.id !== one.id)} onPay={() => { f.show(null); setPaying([one.id]); }} onOpen={f.show} onClose={() => f.show(null)} />}
+      {paying && <PaySheet list={pix.filter((p) => paying.includes(p.id))} onDone={(left) => setPicked(left)} onClose={() => setPaying(null)} />}
+    </>
+  );
+}

@@ -1,0 +1,13 @@
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 10px; }
+.sides > div { display: grid; align-content: start; gap: 6px; padding: 18px 20px; border-radius: 24px; background: var(--surface-2); line-height: 1.45; overflow-wrap: anywhere; }
+.sides h3 { font-size: var(--text-caption); font-weight: 600; color: var(--ink-soft); }
+.sides strong { font-size: 1.25rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.sides small { font-size: var(--text-caption); font-weight: 600; }
+.ways { display: grid; gap: 10px; }
+.ways h3 { font-weight: 700; }
+.clock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; animation: in var(--tempo-entrada) var(--ease-saida); }
+.clock > div { display: grid; gap: 6px; }
+.clock > div > span { font-size: var(--text-caption); font-weight: 600; color: var(--ink-soft); }
+.wrong { padding-top: 8px; font-size: var(--text-caption); font-weight: 600; color: var(--bad); }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .clock { animation: none; } }

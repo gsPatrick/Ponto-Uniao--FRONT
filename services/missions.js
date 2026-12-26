@@ -487,7 +487,8 @@ export function payBill(id, method) {
   const s = getSnapshot();
   save({ ...s, company: { ...s.company, invoices: s.company.invoices.map((f) => (f.id === id ? { ...f, status: "Paga", paidOn: today(), method, cobranca: null } : f)) } });
 }
-export const cancelMission = (id) => { const m = byId(id); const back = m.people.filter((p) => p.status === "falta" || p.denied?.stage === "certa").length; refund(id, cents(costs(m) * (m.seats - back)), "Missão cancelada", boss()); editMission(id, () => ({ canceled: true, settled: true })); };
+/** motivo é opcional, até 200 letras. Só a equipe lê: quem reservou nunca vê. */
+export const cancelMission = (id, motivo = "") => { const m = byId(id); const back = m.people.filter((p) => p.status === "falta" || p.denied?.stage === "certa").length; refund(id, cents(costs(m) * (m.seats - back)), "Missão cancelada", boss()); editMission(id, () => ({ canceled: true, settled: true, ...(motivo && { cancelReason: motivo.slice(0, 200) }) })); };
 /** Confirma o que o check-in e o check-out registraram. */
 const confirmHoursNow = (id, who) => { const m = byId(id); settle(id, workedHours(m, m.people.find((p) => p.id === who)), who, boss()); };
 /** Guarda a situação anterior, para a loja poder desfazer. */

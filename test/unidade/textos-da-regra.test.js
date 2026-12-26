@@ -18,7 +18,7 @@ const [termos, conta, privacidade] = await Promise.all(["termos", "contaPropria"
 const legal = await import("@/lib/legal/meta"), { mudancasDe } = await import("@/lib/regras-texto/mudancas"), { rulesHistory } = await import("@/services/rules");
 
 beforeEach(() => { aparelho.localStorage.clear(); resetRules(); });
-const trocar = async (values) => { resetRules(); await semDemora(publishRules({ values, reason: "Teste" })); };
+const trocar = async (values) => { resetRules(); await semDemora(publishRules({ values, reason: "Teste", password: "certa1234" })); };
 const frasesEm = (v, chave = "") => (typeof v === "string" ? (["id", "href", "kind", "words", "name", "group", "conta"].includes(chave) ? [] : [v]) : Array.isArray(v) ? v.flatMap((x) => frasesEm(x)) : v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => frasesEm(x, k)) : []);
 const doTrabalhador = () => ({ regras: autonomo(rulesNow().values), duvidas: duvidas.trabalhar, conta, resumo: legal.LEGAL_CHANGES.autonomo, metas: metas(rulesNow().values, 15).map((m) => m.text) });
 const tudo = () => ({ ...doTrabalhador(), regrasEmpresa: empresa(rulesNow().values), duvidasEmpresa: duvidas.empresa, resumoEmpresa: legal.LEGAL_CHANGES.empresa, termos, privacidade, historico: ["autonomo", "empresa"].map((p) => mudancasDe(p, rulesHistory()).map((h) => h.itens)) });
@@ -116,7 +116,7 @@ test("os textos de quem trabalha ainda não sabem falar da taxa descontada: a op
 /** Os números com unidade escritos nas telas, fora do painel e do site. Cada um está aqui porque nenhuma regra manda nele. */
 const NAS_TELAS = Object.entries({
   // Exemplos de aviso e de adicional: não prometem nada.
-  "components/app/Settings/Extras.js": ["1,1 km", "3 horas", "5 pontos"], "lib/push/messages.js": ["3 horas"], "components/worker/WorkerEarnings/Extract.js": ["no domingo"], "lib/samples.js": ["R$ 0,00"],
+  "components/app/Settings/Extras.js": ["1,1 km", "3 horas", "5 pontos"], "lib/push/compose.js": ["3 horas"], "components/worker/WorkerEarnings/Extract.js": ["no domingo"], "lib/samples.js": ["R$ 0,00"],
   // Escolhas da própria pessoa ou da empresa, e filtros.
   "components/app/Settings/topics.js": ["1 hora", "12 horas", "3 horas"], "lib/push/auto.js": ["1 hora"], "components/company/CompanyAccount/fields.js": ["24 horas", "48 horas", "72 horas", "R$ 1.000", "R$ 10.000", "R$ 2.000", "R$ 20.000", "R$ 5.000"],
   "lib/filters.js": ["1 km", "10 km", "2 km", "5 km", "R$ 100", "R$ 150", "R$ 70"], "lib/calendar.js": ["3 horas"],
@@ -128,7 +128,7 @@ const NAS_TELAS = Object.entries({
 test("nenhuma tela do autônomo, da empresa ou comum ganha número de regra escrito à mão", () => {
   const RAIZ = new URL("../../", import.meta.url), UNIDADE = /(?<![\d.,:\-$\w])\d+(?:,\d+)?\s?(?:%|(?:horas?|dias?|minutos?|meses|km|lugares|missões|faltas|pontos)\b)|R\$\s?\d[\d.,]*|\b(?:tod[ao]|n[ao]|d[ao]) (?:segunda|terça|quarta|quinta|sexta|sábado|domingo)\b/g;
   const achados = ["components", "lib", "services"].flatMap((p) => readdirSync(new URL(p, RAIZ), { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => `${p}/${f}`))
-    .filter((f) => !/\/(equipe|site)\/|sections?\/|Section\/|lib\/(regras-texto|rules|ruleList|site)|[Dd]emo|many\.js|Samples|services\/(missions|classes)/.test(f))
+    .filter((f) => !/\/(admin|site)\/|sections?\/|Section\/|lib\/(regras-texto|rules|ruleList|site)|[Dd]emo|many\.js|Samples|services\/(missions|classes)/.test(f))
     .flatMap((f) => readFileSync(new URL(f, RAIZ), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1").split("\n").flatMap((l) => [...(l.match(UNIDADE) ?? [])].map((n) => `${f}: ${n.replace(/\s/g, " ")}`)));
   assert.deepEqual([...new Set(achados)].toSorted(), NAS_TELAS.toSorted(), "é regra? leia de useRules(). Não é? escreva em NAS_TELAS");
 });

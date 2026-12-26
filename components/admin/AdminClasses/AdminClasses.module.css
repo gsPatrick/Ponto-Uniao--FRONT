@@ -1,0 +1,12 @@
+.roll, .form { display: grid; gap: 16px; line-height: 1.45; }
+.form { gap: 26px; }
+.form section { display: grid; gap: 12px; min-width: 0; }
+.form h3 { font-size: 1.125rem; font-weight: 700; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; }
+.wrong { font-size: var(--text-caption); font-weight: 600; color: var(--bad); }
+.people { display: grid; }
+.people li { display: grid; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.people li:last-child { border-bottom: 0; }
+.people strong { font-weight: 650; overflow-wrap: anywhere; }
+.end { display: grid; gap: 10px; }
+.off { opacity: 0.45; }

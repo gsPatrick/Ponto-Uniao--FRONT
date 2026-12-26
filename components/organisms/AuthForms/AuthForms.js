@@ -24,7 +24,7 @@ import styles from "./AuthForms.module.css";
 const EMAIL_ERROR = "Falta algo no e-mail. Exemplo: nome@email.com";
 const PASSWORD_ERROR = "Use pelo menos 8 caracteres.";
 /** Onde continuar quando a resposta não diz a área: a da tela em que a pessoa estava, ou a última usada. */
-const homeKind = () => backArea() || lastKind();
+const homeKind = () => { const area = backArea(); return area && area !== "admin" ? area : lastKind(); }; // a área do admin só abre para quem o acesso disser
 const TAKEN = ["cpf-ocupado", "cnpj-ocupado", "email-ocupado"];
 /** Recusas da chave de acesso que a pessoa precisa ler. As outras são só a sugestão do teclado que não abriu. */
 const KEY_REFUSED = ["chave-removida", "chave-recusada", "conta-suspensa", "sem-empresa", "outra-area"];
@@ -150,21 +150,21 @@ function Taken({ children, go, email }) {
 /** Quem entrou, com senha, código ou rosto, vai para a área; ou para o cadastro que ficou pela metade. */
 function welcome(me, finish) {
   const company = me.tipo === "empresa";
-  if (me.tipo) keepKind(me.tipo);
+  if (me.tipo && me.tipo !== "admin") keepKind(me.tipo);
   if (me.destino === "cadastro") return finish("Falta terminar seu cadastro.", company ? "cadastro/empresa" : "cadastro");
   finish(me.email ? `Você entrou como ${me.email}.` : "Você entrou.", me.tipo || homeKind());
 }
 
 /** A porta: duas escolhas. Apontar para um botão já chama o ponto. */
-export function StartForm({ go, leave, onProgress }) {
+export function StartForm({ app, go, leave, onProgress }) {
   const call = { onPointerEnter: () => onProgress(1), onPointerLeave: () => onProgress(0), onFocus: () => onProgress(1), onBlur: () => onProgress(0) };
   return (
     <div className={styles.form}>
       {leave && <a className={styles.site} href="/" onClick={leave}><Icon name="back" />Voltar ao site</a>}
-      <Head title="Vamos começar?" text="Entre na sua conta ou crie uma agora." />
+      <Head title="Vamos começar?" text={app === "admin" ? "Entre na sua conta." : "Entre na sua conta ou crie uma agora."} />
       <div className={styles.choices}>
         <Button full className={styles.choice} onClick={() => go("entrar")} {...call}>Fazer login</Button>
-        <Button full variant="secondary" className={styles.choice} onClick={() => go("cadastro")} {...call}>Criar conta</Button>
+        {app !== "admin" && <Button full variant="secondary" className={styles.choice} onClick={() => go("cadastro")} {...call}>Criar conta</Button>}
       </div>
     </div>
   );
@@ -218,7 +218,7 @@ export function LoginForm({ app, email, go, finish, onProgress, onFail }) {
   );
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <Segmented label="Acesso" options={GATE} value="entrar" onChange={(id) => id !== "entrar" && go(id, mail.value)} />
+      {app !== "admin" && <Segmented label="Acesso" options={GATE} value="entrar" onChange={(id) => id !== "entrar" && go(id, mail.value)} />}
       <Head title="Bom te ver" />
       <TextField label="E-mail" type="email" name="email" id="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={known ? "username webauthn" : "username"} maxLength={EMAIL_MAX} error={EMAIL_ERROR} {...mail.props} />
       <PasswordField label="Senha" name="password" id="current-password" autoComplete="current-password" maxLength={PASSWORD_MAX} error="Digite sua senha." {...pass.props} />

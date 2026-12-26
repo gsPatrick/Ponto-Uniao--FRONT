@@ -25,16 +25,15 @@ import { dayName, dayShort, hourText, hoursUntil, isOver, monthKey, monthName, f
 import { opensOn } from "@/lib/booking";
 import { feeOf } from "@/lib/fee";
 import { brl } from "@/lib/themes";
-import { cancelMission, confirmHours, editDetails } from "@/services/missions";
+import { confirmHours, editDetails } from "@/services/missions";
 import { goes } from "./Panels";
+import CancelMission from "./CancelMission";
 import Person, { rank } from "./Person";
 import useTask from "./useTask";
 import { closed, codeWorks, costNow, ended, first, needsOf, perksOf, postedAt } from "./state";
 import styles from "./CompanyTeam.module.css";
 
 const [PAGE, MAX_TEXT] = [8, 600]; // o recado publicado já leva como chegar e quem procurar
-/** Fora do componente: assim só roda ao abrir, e não a cada volta do relógio. */
-const toView = (el) => el?.scrollIntoView({ block: "nearest" });
 const TICK = 20000; // o relógio muda o que a loja pode fazer: liberar entrada, informar saída
 
 /** Valor do alto da missão: antes, o custo com todos os lugares; depois, o que foi trabalhado. */
@@ -126,7 +125,6 @@ export default function TeamDetail({ mission: m, others = [], onPick }) {
   const address = m.address || settings.unidades.find((u) => u.id === m.unitId)?.endereco;
   const back = () => setMode("");
   const inside = m.people.some((p) => p.in != null); // o check-in abre antes do início
-  const cancel = useTask();
   const team = useTask();
   const all = () => team.go("todas", `Horas confirmadas. ${goes(m)}`, "confirmHours", confirmTeam, m.id, waiting.map((p) => p.id));
   const [order] = useState(() => new Map([...m.people].sort((a, b) => rank(m, a) - rank(m, b)).map((p, i) => [p.id, i]))); // fixa, para ninguém pular de lugar depois de um toque
@@ -164,16 +162,7 @@ export default function TeamDetail({ mission: m, others = [], onPick }) {
         <button type="button" onClick={() => setMode("problema")}><Icon name="help" />Problema</button>
         {change && <button type="button" aria-expanded={mode === "cancelar"} onClick={() => setMode(mode === "cancelar" ? "" : "cancelar")}><Icon name="close" />Cancelar</button>}
       </div>
-      {change && mode === "cancelar" && (
-        <div className={styles.open} ref={toView}>
-          {inside ? <p>Já tem gente na loja para esta missão. Agora não dá para cancelar.</p> : <p>Cancelar esta missão? {m.people.length ? `${plural(m.people.length, "pessoa já reservou", "pessoas já reservaram")} e ${m.people.length === 1 ? "vai" : "vão"} ver que foi cancelada.` : "Ela sai da lista de missões."}{m.prepaid ? " O valor volta para o saldo da unidade." : ""} Não dá para desfazer.</p>}
-          {cancel.trouble}
-          <div className={styles.pair}>
-            {!inside && <Button full variant="secondary" status={cancel.on("sim")} onClick={async () => { if (await cancel.go("sim", "Missão cancelada.", "cancelMission", cancelMission, m.id)) back(); }}>Sim, cancelar</Button>}
-            <Button full variant="quiet" onClick={back}>{inside ? "Entendi" : "Manter missão"}</Button>
-          </div>
-        </div>
-      )}
+      {change && mode === "cancelar" && <CancelMission m={m} inside={inside} onBack={back} />}
 
       {!m.canceled && m.people.length > 0 && (
         <div className={styles.about}><h3>{m.prepaid ? "Até o fim" : "Até a fatura"}</h3>

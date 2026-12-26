@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from "react";
 import { applyRules, FIRST_RULES } from "@/lib/rules";
 import { applyRoles, FIRST_ROLES } from "@/lib/missions";
-import { checkRules, diffRules, forRole, RULE, ruleWarnings } from "@/lib/ruleList";
+import { checkRules, diffRules, forRole, RULE, ruleWarnings, WITH_PASSWORD } from "@/lib/ruleList";
 
 const KEY = "ponto.regras";
 const WRONG = "errada123"; // a senha que mostra a recusa, a mesma da entrada do painel
@@ -75,7 +75,7 @@ const join = (now, values) => ({ ...now, ...values, ...(values.PAY_TO && { PAY_T
 /** O que mudaria, sem salvar: { version, mudou, erro, warnings, needsPassword, meanwhile }. meanwhile: o que outra pessoa trocou desde `base`. */
 export function previewRules({ base, values }) {
   const now = last(), next = join(now.values, values), mudou = diffRules(now.values, next);
-  return { version: now.version, mudou: mudou.map((m) => ({ ...hide(m), name: RULE[m.regra]?.name, when: RULE[m.regra]?.when })), erro: checkRules(next, now.values), warnings: ruleWarnings(now.values, next), needsPassword: mudou.some((m) => m.regra === "PAY_TO"), meanwhile: base && base !== now.version ? diffRules(rulesOf(base), now.values).map(hide) : [] };
+  return { version: now.version, mudou: mudou.map((m) => ({ ...hide(m), name: RULE[m.regra]?.name, when: RULE[m.regra]?.when })), erro: checkRules(next, now.values), warnings: ruleWarnings(now.values, next), needsPassword: mudou.some((m) => WITH_PASSWORD.includes(m.regra)), meanwhile: base && base !== now.version ? diffRules(rulesOf(base), now.values).map(hide) : [] };
 }
 /**
  * Salva uma versão, mesmo mudando várias regras. values: só o que muda. base: a versão que a pessoa abriu. by: quem.
@@ -94,7 +94,7 @@ export async function publishRules({ base, values, reason = "", password = "", b
     // Como na API: esperam o advogado e o contador. A primeira também espera o texto de quem trabalha.
     if (values.FEE_FROM === "desconto_trabalhador" && last().values.FEE_FROM !== values.FEE_FROM) throw fail("nao-liberado", 422, "Descontar a taxa de quem trabalha ainda não está liberado.", { campo: "FEE_FROM" });
     if (values.GATEWAY_FEE_BY === "empresa" && last().values.GATEWAY_FEE_BY !== values.GATEWAY_FEE_BY) throw fail("nao-liberado", 422, "Passar a tarifa para a empresa ainda não está liberado.", { campo: "GATEWAY_FEE_BY" });
-    if (needsPassword && !password) throw fail("pede-senha", 422, "Para trocar os dados para receber, digite a sua senha.", { campo: "senha" });
+    if (needsPassword && !password) throw fail("pede-senha", 422, "Para esta troca, digite a sua senha.", { campo: "senha" });
     if (needsPassword && password === WRONG) throw fail("senha-incorreta", 422, "Senha incorreta.", { campo: "senha" });
     const next = join(last().values, values);
     const made = { version: version + 1, values: next, mudou: diffRules(last().values, next), em: new Date().toISOString(), por: by, motivo: reason.trim() };

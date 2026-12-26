@@ -1,0 +1,9 @@
+.two { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.quote { padding: 18px 20px; border-radius: 24px 24px 24px 8px; background: var(--surface-2); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.quote img { display: block; width: 100%; margin-top: 14px; border-radius: 16px; }
+.pickOne { display: grid; gap: 10px; }
+.pickOne h3 { font-weight: 700; }
+.why { display: grid; gap: 10px; }
+.why li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; }
+.why b { font-variant-numeric: tabular-nums; }
+.why span { grid-column: 1 / -1; color: var(--ink-soft); overflow-wrap: anywhere; }

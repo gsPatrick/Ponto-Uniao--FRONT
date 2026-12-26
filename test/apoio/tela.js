@@ -52,11 +52,11 @@ export async function comTema(page, tema) {
 }
 /** Sem isto, um teste do escuro pode passar olhando a tela clara. */
 export const conferirTema = (page, tema) => expect(page.locator("html")).toHaveAttribute("data-theme", tema === "escuro" ? "tarde" : "encontro");
-/** Entra no painel da equipe, como quem já passou pelo login de demonstração. */
-export const naEquipe = (page) => guardar(page, { local: { "ponto.equipe.sessao": "equipe@exemplo.com" } });
+/** Abre a área do admin, como quem já passou pela entrada. */
+export const noAdmin = (page) => guardar(page, { local: { "ponto.sessao.admin": "1" } });
 /** Abre uma tela da lista e exige chegar nela: parar no login também tem título, e o teste passaria sem ver a tela. */
 export async function abrirTela(page, tela) {
-  if (tela.startsWith("/equipe") && tela !== "/equipe/entrar") await naEquipe(page);
+  if (tela.startsWith("/admin")) await noAdmin(page);
   if (RASCUNHOS[tela]) await guardar(page, { sessao: RASCUNHOS[tela] });
   await abrir(page, tela);
   await expect.poll(() => new URL(page.url()).pathname).toBe((LEVA_A[tela] ?? tela).split("?")[0]);

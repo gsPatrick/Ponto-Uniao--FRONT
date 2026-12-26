@@ -9,7 +9,7 @@ import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import { ReviewList, ReviewsSheet } from "@/components/organisms/Reviews/Reviews";
-import { TRAININGS } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { trainingsNow } from "@/components/worker/WorkerTraining/WorkerTraining";
 import useTask from "@/components/company/CompanyTeam/useTask";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
@@ -22,7 +22,7 @@ import styles from "./PersonSheet.module.css";
 
 const FEW = 3;
 /** Nome de um curso, seja de uma função ou geral. */
-export const courseName = (id) => TRAININGS.find((t) => t.id === id)?.name || role(id)?.name || id;
+export const courseName = (id) => trainingsNow().find((t) => t.id === id)?.name || role(id)?.name || id;
 
 function presenceOf(card, data) {
   if (card.id !== ME) return card.presence;

@@ -4,8 +4,8 @@
 .head > :not(h2) { flex-shrink: 0; }
 .head button, .head a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .soft { color: var(--ink-soft); }
-.calm { flex: 1; display: grid; align-content: center; justify-items: start; gap: 12px; font-size: 80px; --mark-cup: color-mix(in srgb, var(--ink) 30%, transparent); }
-.calm p { font-size: 1rem; }
+.calm { flex: 1; display: grid; align-content: center; justify-items: center; gap: 18px; padding-block: 20px; font-size: 96px; text-align: center; }
+.calm p { max-width: 30ch; font-size: 1rem; line-height: 1.5; text-wrap: balance; color: var(--ink-soft); }
 
 /* Equipe do dia */
 .people { flex: 1; display: grid; grid-auto-rows: minmax(68px, 1fr); }
@@ -46,6 +46,21 @@
 .who { display: flex; align-items: center; gap: 16px; font-size: 72px; }
 .who p { font-size: 1rem; line-height: 1.4; color: var(--ink-soft); }
 .who strong { display: block; font-size: 1.25rem; color: var(--ink); }
+/* Fim da fila: as últimas notas, com a mesma altura para todas */
+.given { flex: 1; display: grid; grid-auto-rows: minmax(92px, 1fr); margin-top: 12px; animation: chega 520ms var(--ease-saida); }
+.given li { container-type: inline-size; display: grid; border-top: 1px solid var(--line); }
+.given li:first-child { border-top: 0; }
+.given li:only-child { max-height: 120px; }
+.given button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; width: 100%; padding: 10px 0; text-align: left; line-height: 1.4; color: var(--ink-soft); }
+.given button > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.given strong, .given small { display: block; }
+.given strong { font-weight: 650; color: var(--ink); }
+.given small { font-size: var(--text-caption); }
+.given q { display: -webkit-box; margin-top: 4px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink); }
+@media (hover: hover) { .given button:hover .face { transform: scale(1.12); } }
+@media (max-width: 760px) { .given { grid-auto-rows: auto; } }
+/* Cartão estreito: as estrelas descem para baixo do nome. */
+@container (max-width: 380px) { .given button { grid-template-columns: auto minmax(0, 1fr); align-content: center; padding-block: 14px; } .given .face { grid-row: span 2; } .given button > :last-child { grid-column: 2; } }
 @keyframes chega { from { opacity: 0; transform: translateX(40px); } }
 @media (max-width: 760px) { .card, .months { padding: 22px; border-radius: 28px; } }
 @media (max-width: 360px) { .people em { padding: 4px 8px; } .people button { gap: 10px; } .face { font-size: 38px; } }

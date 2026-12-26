@@ -28,7 +28,7 @@ export function NoticeTiles({ list }) {
   const { area } = useShell(), { avisos } = useConfig();
   return (
     <>
-    {avisos[area].canais.includes("celular") && <PushCard />}
+    {avisos[area]?.canais.includes("celular") && <PushCard />}
     <ul className={`${styles.tiles} ${styles.four}`}>
       {list.filter((n) => existe(avisos, area, n.id)).map((n) => (
         <li key={n.id} className={styles.tile}>

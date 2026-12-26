@@ -4,7 +4,8 @@
  *       lista, nunca de quem chama. Nada é guardado.
  */
 import { NextResponse } from "next/server";
-import { compose, SAMPLES } from "@/lib/push/messages";
+import { compose } from "@/lib/push/compose";
+import { SAMPLES } from "@/lib/push/messages";
 import { keys, send, valid } from "@/lib/push/send";
 
 export const dynamic = "force-dynamic";

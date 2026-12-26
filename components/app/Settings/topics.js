@@ -8,7 +8,7 @@
  */
 import { VERSION } from "@/components/app/OldApp/version";
 import { inApp } from "@/lib/apps";
-import { existe, temCanal } from "@/lib/config/avisos";
+import { CANAIS, existe, temCanal } from "@/lib/config/avisos";
 import { contactsOf } from "@/lib/contact";
 
 const HOURS = Array.from({ length: 24 }, (_, h) => [String(h), `${h}h`]);
@@ -125,7 +125,7 @@ const CANAL = { canalApp: "sino", canalEmail: "email" };
 /** Em Avisos, só os canais e as escolhas que a equipe deixou ligados. O que sai da tela sai também da busca. */
 export const withNotices = (topics, avisos, area) => topics.map((t) => (t.id !== "avisos" ? t : { ...t,
   ...(t.extra && { extra: t.extra.filter(([id]) => existe(avisos, area, id)) }),
-  groups: t.groups.map((g) => ({ ...g, items: g.items.filter((i) => (CANAL[i.id] ? avisos[area].canais.includes(CANAL[i.id]) : i.id === "comprovante" ? temCanal(avisos, area, "pagamentos", "email") : i.id === "antes" ? existe(avisos, area, "lembrete") : true)) })).filter((g) => g.items.length) }));
+  groups: t.groups.map((g) => ({ ...g, items: g.items.filter((i) => (CANAL[i.id] ? (avisos[area]?.canais ?? CANAIS).includes(CANAL[i.id]) : i.id === "comprovante" ? temCanal(avisos, area, "pagamentos", "email") : i.id === "antes" ? existe(avisos, area, "lembrete") : true)) })).filter((g) => g.items.length) }));
 
 /** Opções que só fazem sentido onde o aparelho deixa. As outras nem aparecem. */
 const CAN = {

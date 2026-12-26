@@ -24,8 +24,8 @@ export function NoticesSheet({ area, list, fresh, onTurnOn, onMission, onClose }
       {list.length > 0 && (
         <Paged items={list} size={PAGE} label="Páginas de avisos">{(part, page) => <ul key={page} className={styles.list}>
           {part.map((n, i) => {
-            const body = <><BrandMark state={fresh.includes(n.id) ? "join" : "empty"} /><span><strong>{n.title}</strong>{n.text}</span>{n.mission && <Icon name="next" />}</>;
-            return <li key={n.id} style={{ "--i": i }}>{n.mission ? <button type="button" onClick={() => onMission(n.mission)}>{body}</button> : <div>{body}</div>}</li>;
+            const body = <><BrandMark state={fresh.includes(n.id) ? "join" : "empty"} /><span><strong>{n.title}</strong>{n.text}</span>{(n.mission || n.href) && <Icon name="next" />}</>;
+            return <li key={n.id} style={{ "--i": i }}>{n.mission ? <button type="button" onClick={() => onMission(n.mission)}>{body}</button> : n.href ? <Link href={n.href}>{body}</Link> : <div>{body}</div>}</li>;
           })}
         </ul>}</Paged>
       )}

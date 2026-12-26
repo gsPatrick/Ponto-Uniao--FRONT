@@ -38,3 +38,16 @@ test("avisos: as mesmas escolhas da API, com os mesmos obrigatórios", async () 
     for (const e of quais) assert.equal(INICIAL.avisos[area].escolhas[e].obrigatorio, dela.some((a) => tipos[a.tipo]?.escolha === e && a.fixo && a.canais.includes("sino")), `${area}.${e}`);
   }
 });
+/** 26/12/2026: o motivo vinha só com o nome. Com o "Outro" renomeado na API, a tela não sabia qual abre o campo de escrever. */
+test("Outro renomeado na API: a tela ainda sabe qual é, em toda lista que tem um", async () => {
+  const l = await import(new URL("listas.js", API)), { default: arrumar } = await import("@/lib/config/arrumar"), { isOther } = await import("@/lib/config/listas"), NOVO = "Nenhum desses";
+  const trocar = (grupo) => Object.fromEntries(Object.entries(l.LISTAS_INICIAIS[grupo]).map(([k, itens]) => [k, itens.map((i) => (i.id === "outro" ? { ...i, nome: NOVO } : i))]));
+  const config = arrumar(l.listasNaTela({ motivos: trocar("motivos"), opcoes: trocar("opcoes"), limites: l.LIMITES })); let vistas = 0;
+  for (const grupo of ["motivos", "opcoes"]) for (const [k, ids] of Object.entries(l.FIXOS[grupo])) if (ids.includes("outro")) { vistas += 1; assert.deepEqual(config[grupo][k].filter(([v]) => isOther(config[grupo][k], v)).map(([, nome]) => nome), [NOVO], `${grupo}.${k}`); }
+  assert.equal(vistas, 8); assert.equal(isOther([["Outro", "Outro"]], "Outro"), true, "aparelho com a lista antiga guardada"); assert.equal(isOther([["Outro", "Outro", "engano"]], "Outro"), false, "vale o id, e não o nome"); assert.equal(isOther(config.motivos.cancelamento, ""), false);
+});
+test("imagem do seguro: o código da API vira o endereço da área, e o que não é imagem some", async () => {
+  const { arrumarApoio, coverSrc } = await import("@/lib/config/apoio"), texto = (v) => (typeof v === "string" ? v.trim() : ""), le = (imagem) => arrumarApoio({ seguro: { imagem } }, texto).seguro.imagem, id = "3f0c2a34-1111-4222-8333-444455556666";
+  assert.equal(coverSrc(le(id), "autonomo"), `/api/v1/seguro/imagem/autonomo/${id}`); assert.equal(coverSrc(le(id), "empresa"), `/api/v1/seguro/imagem/empresa/${id}`); assert.equal(coverSrc(le(id), "admin"), `/api/v1/equipe/seguro/imagem/${id}`);
+  for (const ruim of ["https://exemplo.com/a.jpg", "javascript:alert(1)", "data:image/svg+xml;base64,AAAA", 3, null, undefined]) assert.equal(le(ruim), "", String(ruim));
+});

@@ -1,0 +1,8 @@
+.root { display: flex; flex-direction: column; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.head p { color: var(--ink-soft); }
+.day { margin-top: 12px; line-height: 1.4; }
+.day strong { display: block; font-weight: 650; }
+.day strong::first-letter { text-transform: uppercase; }
+/* O gráfico nasceu para o fundo do painel; aqui ele usa as cores do cartão claro. */
+.chart { --painel-u: var(--brand); --painel-ponto: var(--accent); flex: 1; min-height: 270px; margin-top: 14px; }

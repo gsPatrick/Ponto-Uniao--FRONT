@@ -1,5 +1,0 @@
-.top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
-.months { min-width: 0; padding: clamp(22px, 2vw, 32px); border-radius: 28px; background: var(--painel); color: var(--painel-u); animation: surge 560ms var(--ease-saida) 60ms backwards; }
-.months h2 { font-weight: 650; }
-@media (min-width: 1100px) { .top { grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); } .months { grid-column: span 2; } }
-@keyframes surge { from { opacity: 0; transform: translateY(22px); } }

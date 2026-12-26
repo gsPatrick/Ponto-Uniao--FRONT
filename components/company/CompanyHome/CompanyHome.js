@@ -25,7 +25,7 @@ import { NoticesSheet, SosSheet } from "@/components/worker/WorkerHome/Sheets";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { canPublish } from "@/lib/blocked";
-import { ALL, byUnit, can, companyNotices, costMonths, isLive, limitOf, monthCost, numbers, prepaid, roleOpen, seenBills, teamOf, toRate, unitsOf, walletOf } from "@/lib/company";
+import { ALL, byUnit, can, companyNotices, costMonths, isLive, limitOf, monthCost, numbers, prepaid, roleOpen, seenBills, teamOf, ratedOf, toRate, unitsOf, walletOf } from "@/lib/company";
 import { ROLES, addDays, monthKey, monthName } from "@/lib/missions";
 import { BILLING } from "@/lib/rules";
 import { brl } from "@/lib/themes";
@@ -155,7 +155,7 @@ export default function CompanyHome() {
 
         <div className={styles.places}><Units units={byUnit(every, unidades, day)} picked={unit} edit={account} onPick={(id) => setUnit(id === unit ? ALL : id)} /></div>
         {money && <div className={styles.months}><Months months={costMonths(seenBills(company.invoices, settings), day, whole.done)} /></div>}
-        {rate && <div className={styles.rate}><Rate queue={toRate(list)} /></div>}
+        {rate && <div className={styles.rate}><Rate queue={toRate(list)} given={ratedOf(list)} onMission={setOpen} /></div>}
         {account && <div className={styles.steps}><Checklist title="Complete a sua conta" full="Conta completa" steps={steps} /></div>}
 
         <section className={`${styles.numbers} ${styles.card}`}>

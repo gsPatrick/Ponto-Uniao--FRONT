@@ -6,6 +6,8 @@
  * cases:  situações que ligam e desligam: [{ id, name, text, on, set, href, off }]
  *         `off` explica por que não dá para ligar agora; sem `set`, `run` só acontece uma vez
  *
+ * problems: só estes problemas; sem ele, todos. hint: como ver cada um
+ *
  * Problemas: um de cada vez, até desligar ou fechar a aba.
  */
 import Link from "next/link";
@@ -18,12 +20,12 @@ import { notify } from "@/lib/notify";
 import { setTrouble, TROUBLES } from "@/services/trouble";
 import styles from "./Simulate.module.css";
 
-export default function Simulate({ starts, cases, onReset, onClose }) {
+export default function Simulate({ starts, cases = [], problems, hint = "Ligue um, feche e use a área: reserve, publique, pague.", onReset, onClose }) {
   const trouble = useTrouble();
   return (
     <Sheet title="Simular" onClose={onClose}>
       <p>Veja a área em outras situações. Vale só neste aparelho.</p>
-      <section className={styles.group}>
+      {cases.length > 0 && <section className={styles.group}>
         <h3>Situações</h3>
         <ul>
           {cases.map((c) => (
@@ -34,12 +36,12 @@ export default function Simulate({ starts, cases, onReset, onClose }) {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
       <section className={styles.group}>
         <h3>Problemas</h3>
-        <p className={styles.hint}>Ligue um, feche e use a área: reserve, publique, pague.</p>
+        <p className={styles.hint}>{hint}</p>
         <ul>
-          {TROUBLES.map((t) => <li key={t.id}><Switch checked={trouble === t.id} onChange={(on) => setTrouble(on ? t.id : "")} label={<span className={styles.text}><strong>{t.name}</strong>{t.text}</span>} /></li>)}
+          {TROUBLES.filter((t) => !problems || problems.includes(t.id)).map((t) => <li key={t.id}><Switch checked={trouble === t.id} onChange={(on) => setTrouble(on ? t.id : "")} label={<span className={styles.text}><strong>{t.name}</strong>{t.text}</span>} /></li>)}
         </ul>
       </section>
       <section className={styles.group}>

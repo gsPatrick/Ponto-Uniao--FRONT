@@ -6,6 +6,7 @@ import Avatar from "@/components/atoms/Avatar/Avatar";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Counter from "@/components/atoms/Counter/Counter";
 import Icon from "@/components/atoms/Icon/Icon";
+import Stars from "@/components/atoms/Stars/Stars";
 import Paged from "@/components/molecules/Paged/Paged";
 import RatePerson from "@/components/company/CompanyTeam/RatePerson";
 import { photoOf } from "@/lib/faces";
@@ -18,6 +19,7 @@ import styles from "./Cards.module.css";
 
 const ACCOUNT = "/empresa/conta?aba=";
 const FEW = 5;
+const LAST = 3; // notas dadas que continuam à vista
 const SAYS = { reservada: "Reservou", confirmada: "Vem hoje", presente: "Na loja", finalizada: "Terminou", falta: "Faltou", analise: "Em análise", barrada: "Não entrou" };
 const state = (m, p) => late(m, p) || (["reservada", "confirmada"].includes(p.status) && p.late ? `Atrasa ${p.late} min` : SAYS[p.status]);
 
@@ -76,18 +78,32 @@ export function Months({ months }) {
   );
 }
 
-/** Uma pessoa por vez; ao dar a nota, entra a próxima. */
-export function Rate({ queue }) {
+/** Uma pessoa por vez; ao dar a nota, entra a próxima. No fim da fila, ficam as últimas notas dadas. */
+export function Rate({ queue, given, onMission }) {
   const next = queue[0];
+  const title = next ? "Como foi o trabalho?" : given.length ? "Tudo avaliado" : "Avaliações";
   return (
     <section className={styles.card}>
-      <div className={styles.head}><h2>{next ? "Como foi o trabalho?" : "Tudo avaliado"}</h2>{queue.length > 1 && <span>Faltam {queue.length}</span>}</div>
+      <div className={styles.head}><h2>{title}</h2>{queue.length > 1 && <span>Faltam {queue.length}</span>}</div>
       {next ? (
         <div key={`${next.m.id}${next.p.id}`} className={styles.rate}>
           <div className={styles.who}><Avatar name={next.p.name} src={photoOf(next.p)} /><p><strong>{next.p.name}</strong>{role(next.m.role).name}, {next.m.unit}. {dayShort(next.m.date)}</p></div>
           <RatePerson m={next.m} p={next.p} />
         </div>
-      ) : <div className={styles.calm}><BrandMark state="join" /><p>Quem terminar uma missão aparece aqui para você dar a nota.</p></div>}
+      ) : given.length ? (
+        <>
+          <p className={styles.soft}>As últimas notas que você deu.</p>
+          <ul className={styles.given}>
+            {given.slice(0, LAST).map(({ p, m }) => (
+              <li key={`${m.id}${p.id}`}><button type="button" onClick={() => onMission(m.id)}>
+                <Avatar name={p.name} src={photoOf(p)} className={styles.face} />
+                <span><strong>{p.name}</strong><small>{role(m.role).name}. {dayShort(m.date)}</small>{p.ratingText && <q>{p.ratingText}</q>}</span>
+                <Stars n={p.rating} />
+              </button></li>
+            ))}
+          </ul>
+        </>
+      ) : <div className={styles.calm}><BrandMark state="rest" /><p>Quem terminar uma missão aparece aqui para você dar a nota.</p></div>}
     </section>
   );
 }

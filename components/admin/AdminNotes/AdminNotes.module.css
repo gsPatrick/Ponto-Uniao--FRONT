@@ -1,0 +1,2 @@
+/* As estrelas vazias precisam de um fundo mais claro que o do cartão. */
+.stars { display: table; margin: 8px 0; padding: 8px 14px; border-radius: 99px; background: var(--surface); }
