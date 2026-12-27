@@ -80,9 +80,9 @@ export default {
   saveManager: { send: ({ id, nome, email, papel, unidade, convite }) => ["PATCH", manager(id), { nome, ...(convite && { email }), papel, unidade }], back: ({ link, ...g }) => ({ ...g, ...(link && { novo: true }) }) },
   removeManager: { send: (id, wasInvite, senha) => ["DELETE", manager(id), senha ? { senha } : {}], back: nothing },
   /** A sessão acaba com a saída: ler de novo mostraria "Entre de novo" por cima da despedida. */
-  leaveCompany: { refresh: false, run: (call, senha) => call("DELETE", manager(baseNow(AREA).settings.quem), { senha }), back: nothing },
+  leaveCompany: { refresh: false, parts: () => true, run: (call, senha) => call("DELETE", manager(baseNow(AREA).settings.quem), { senha }), back: nothing },
   savePayMode: { send: (modo) => ["PATCH", "/empresa/cobranca", { modo }], back: nothing },
-  requestClose: { refresh: false, run: async (call, senha) => {
+  requestClose: { refresh: false, parts: (left) => left.situacao === "encerrada", run: async (call, senha) => {
     const left = paper(await call("POST", "/empresa/encerramento", { senha, confirmacao: "ENCERRAR" }));
     if (left.situacao !== "encerrada") await refresh(AREA); // encerrada, a sessão já acabou
     return left;

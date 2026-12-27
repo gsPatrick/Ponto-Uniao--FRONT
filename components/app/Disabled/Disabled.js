@@ -103,7 +103,7 @@ export default function Disabled({ area, onLeave }) {
   const { suporte } = useConfig();
   const [sheet, setSheet] = useState("");
   const company = area === "empresa";
-  const owes = company && (BILLING || shownBills(data.company.invoices, data.day).length > 0); // dívida antiga aparece mesmo com a fatura desligada
+  const owes = company && (BILLING || shownBills(data.company.invoices, data.day).some((f) => f.status !== "Paga")); // dívida antiga aparece mesmo com a fatura desligada
   const owner = !company || can(settings, "conta");
   const copying = useAction();
   const copy = async () => { if (await copying.run(() => act("copyData", saveCopy, area, store))) notify("Cópia baixada."); };

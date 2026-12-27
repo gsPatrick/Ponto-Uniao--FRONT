@@ -17,7 +17,7 @@ import { api, LIVE } from "@/lib/api";
 import { holdNotice, show } from "@/lib/notify";
 import { enqueue, flush, getQueue, setDeliver } from "@/lib/outbox";
 import { ACTIONS, MORE, READS, SCREENS } from "@/services/live/acoes";
-import { accountNow, areaNow, ended, hold, redraw, refresh, setMore, setQueued } from "@/services/live/base";
+import { accountNow, areaNow, ended, hold, parting, redraw, refresh, setMore, setQueued } from "@/services/live/base";
 import { outdated, setScreens } from "@/services/live/espiar";
 
 const fail = (code, message, status) => Object.assign(new Error(message), { code, ...(status && { status }) });
@@ -66,13 +66,16 @@ export function watch(promise, area) {
 const put = (area, name, args, id) => { enqueue(name, args, { id, area, conta: accountNow(area) }); redraw(area); };
 async function go(area, name, a, args) {
   const h = hold(area, a.now && ((s) => a.now(s, ...args)));
+  if (a.parts) parting(area, true); // antes do pedido: o aviso de saída pode chegar primeiro que a resposta
   try {
     if (getQueue().length) await flush(); // o que espera na fila vem antes: a saída não passa na frente da entrada
     const answer = await attempt(area, name, a, args);
+    if (a.parts && !a.parts(answer)) parting(area, false);
     outdated(area);
     await h.settle(a.refresh !== false);
     return a.back ? a.back(answer, ...args) : answer;
   } catch (e) {
+    if (a.parts) parting(area, false);
     // "Com internet" pode ser só o Wi-Fi sem sinal: o que vale sem internet vai para a fila, com a mesma chave.
     if (e.code === "sem-rede" && a.queued) { put(area, name, args, e.id); h.drop(); return undefined; }
     h.drop();

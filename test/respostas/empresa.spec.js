@@ -91,7 +91,7 @@ for (const papel of ["gerente", "financeiro"]) test(`papel ${papel}: todas as te
 const TEXTO = "Para publicar ou aumentar lugares, falta uma procuração aprovada. Fale com o suporte para saber o que fazer.";
 const PARADAS = {
   desativada: [{ conta: "desativada", contaMotivo: "Pedido da empresa." }, /A conta da\s+empresa\s+está desativada/], encerrando: [{ encerramentoPedidoEm: CHEIA.agora }, "A empresa está sendo encerrada"],
-  bloqueada: [{ conta: "bloqueada", contaMotivo: "Cadastro em conferência.", contaOrigem: "equipe" }, "Publicar está bloqueado"], verificacao: [{ verificacao: true }, "A conta da empresa está em verificação"],
+  bloqueada: [{ conta: "bloqueada", contaMotivo: "Cadastro em conferência.", contaOrigem: "equipe" }, "A nossa equipe bloqueou a conta"], verificacao: [{ verificacao: true }, "A conta da empresa está em verificação"],
   procuracao: [{ semProcuracao: { estado: "suporte", texto: TEXTO } }, TEXTO],
 };
 for (const [nome, [settings, diz]] of Object.entries(PARADAS)) test(`empresa que não pode publicar (${nome}): a tela diz por quê e não oferece publicar`, async ({ page }) => {

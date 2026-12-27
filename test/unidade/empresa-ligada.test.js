@@ -103,6 +103,10 @@ test("missão antiga e distante, e o extrato inteiro, completam o retrato só on
   assert.deepEqual(await ids("/empresa"), ["m1", "longe"]); assert.deepEqual(await ids("/empresa/missoes"), ["m1", "longe", "velha"]); assert.equal(m.getSnapshot().missions[0].seats, 2, "a da base é a mais nova"); assert.equal(m.getSnapshot().company.moves.length, 0);
   await ids("/empresa/faturas"); assert.deepEqual(m.getSnapshot().company.moves.map((v) => v.id), ["v1"]);
 });
+// 26/12/2026: o cadastro pedia as missões de uma loja que ainda não existe, e a API recusava a cada leitura.
+test("no cadastro, na entrada e em Baixar, nenhuma missão é pedida", async () => {
+  await abrir(); for (const onde of ["/empresa/cadastro", "/empresa/entrar", "/empresa/baixar"]) { feitos = []; forgetPeeks(); window.location.pathname = onde; base.redraw("empresa"); await voltas(); assert(!feitos.some((f) => f.pedido === "GET /empresa/missoes"), onde); }
+});
 test("gerente não pede o extrato, que a API recusaria", async () => {
   retrato.settings.gestores[0].papel = "gerente"; await abrir("/empresa/faturas"); await voltas(60); assert(!feitos.some((f) => f.pedido === "GET /empresa/saldo"));
 });

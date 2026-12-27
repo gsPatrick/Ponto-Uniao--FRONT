@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Problem from "@/components/app/Problem/Problem";
+import PayTo from "@/components/company/PayTo/PayTo";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import useAction from "@/hooks/useAction";
 import { chargeUntil, dayOf, isLive } from "@/lib/bills";
@@ -47,6 +48,8 @@ function Code({ way, make, after, who, onCode, onStale }) {
       <Button full variant="secondary" status={status} onClick={load}>Gerar outro código</Button>
     </div>
   );
+  // Sem banco no meio: a chave é a do Ponto União, e a nossa equipe confere.
+  if (charge?.daEquipe) return <div className={styles.way}><PayTo to={charge.pix} /><p className={styles.soft}>Depois de pagar, avise aqui. A nossa equipe confere e a fatura aparece como paga.</p></div>;
   const old = dayOf(charge.criadaEm) !== today();
   return (
     <div className={styles.way}>

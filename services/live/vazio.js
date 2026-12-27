@@ -46,6 +46,20 @@ const MINE = {
   notasContestadas: { motivo: "", texto: "", data: "", situacao: "", resposta: "" },
   chamados: { id: "", tipo: "", assunto: "", texto: "", onde: "", data: "", situacao: "", conversa: [] }, pedidos: { id: "", tipo: "", assunto: "", texto: "", onde: "", data: "", situacao: "", conversa: [] },
 };
+/* O que só a empresa tem em settings e em company. */
+const UNIT = { id: "", nome: "", cep: "", endereco: "", chegada: "" };
+const SHOP = {
+  gestores: { id: "", nome: "", email: "", papel: "", unidade: "" }, unidades: UNIT, unidadesAntigas: { id: "", nome: "" },
+  modelos: { id: "", seal: "", unit: "", roleId: "", start: 0, hours: 0, seats: 1, bonus: 0, notes: "", perks: [], trainings: [] },
+  contestadas: { id: "", bill: "", item: {}, motivo: "", texto: "", data: "", situacao: "", resposta: "" },
+};
+const BILL_ITEM = { id: "", date: "", role: "", unit: "", people: 0, hours: 0, pay: 0, mission: "", text: "" };
+const PURSE = {
+  units: UNIT, managers: SHOP.gestores, moves: { id: "", unit: "", kind: "", value: 0, by: "", at: "", text: "" },
+  recargas: { id: "", valor: 0, situacao: "", fase: "", unit: "", criadaEm: "", venceEm: "", por: "", motivo: "", codigo: "", qr: "" },
+  invoices: { id: "", key: "", name: "", missions: 0, hours: 0, total: 0, taxa: 0, items: [], status: "", state: "", vencimento: "", left: 0 },
+};
+const TEXTS = { quem: "", nome: "", razao: "", cnpj: "", telefone: "", email: "", segmento: "", sobre: "", desde: "", conta: "", contaMotivo: "", foto: "", emailFatura: "", pagamento: "", pedido: "", limite: "", modo: "", unidades: [], unidadesAntigas: [], gestores: [], modelos: [], contestadas: [], documentos: {}, enviados: [], trocados: {}, recusados: {} };
 const objects = (l) => l.filter((x) => kind(x) === "object");
 const items = (l, date) => objects(l).map((x) => { const i = dated(fit(ITEM, x)); return { ...i, role: i.role || "outra", id: i.id || i.key, key: i.key || i.id, date: DAY.test(i.date) ? i.date : date }; });
 const payout = (p) => { const x = dated(fit(PAYOUT, p)); return { ...x, items: items(x.items, x.date) }; };
@@ -56,6 +70,17 @@ function mine(settings) {
   if (Array.isArray(s.termos?.mudancas)) s.termos = { ...s.termos, mudancas: s.termos.mudancas.filter(Array.isArray) };
   return s;
 }
+const ROLES = ["dono", "gerente", "financeiro"];
+function shop(settings, name) {
+  if (!settings || !Object.keys(settings).length) return settings;
+  // Só o que veio: quem não cuida do dinheiro não recebe limite nem fatura, e a tela sabe disso pela falta.
+  const texts = Object.fromEntries(Object.entries(TEXTS).filter(([k]) => k in settings || ["nome", "unidades", "gestores"].includes(k)));
+  const s = fit(texts, settings), lists = each(s, SHOP);
+  if (lists.gestores) lists.gestores = lists.gestores.map((g) => (ROLES.includes(g.papel) ? g : { ...g, papel: "outro" }));
+  if (lists.contestadas) lists.contestadas = lists.contestadas.map((c) => { const i = fit(BILL_ITEM, c.item); return { ...c, item: { ...i, role: i.role || "outra", date: DAY.test(i.date) ? i.date : DAY.test(c.data) ? c.data : today() } }; });
+  return { ...s, ...lists, nome: s.nome || name || "Sua empresa" };
+}
+const purse = (c) => { const x = { ...c, ...each(c, PURSE) }; if ("recargas" in x && !Array.isArray(x.recargas)) x.recargas = []; if (x.invoices) x.invoices = x.invoices.map((f) => ({ ...f, items: objects(f.items).map((i) => fit(BILL_ITEM, i)) })); return x; };
 /** O dia do próximo Pix. Se não vier, é o do primeiro valor, ou o que a regra manda contar de hoje. */
 const payDate = (next) => (DAY.test(next.date) ? next.date : objects(next.items).map((i) => i.due).find((d) => DAY.test(d)) ?? payoutOf(today(), PAYOUT_DAY));
 /** O que só o autônomo tem: ganhos, pausa e pontuação. Suspensão sem missão continua valendo: a pessoa não pode achar que está liberada. */
@@ -71,6 +96,6 @@ export function shape(area, data) {
   // Parte nula é como parte que não veio. Só a pausa pode ser nula de verdade: a pessoa está liberada.
   for (const k of Object.keys(s)) if (s[k] === null && k !== "pause") delete s[k];
   if ("day" in s && !DAY.test(s.day)) delete s.day;
-  return { ...forms.empresa(), ...forms.autonomo(), day: today(), ...s, ...(s.missions && { missions: s.missions.filter(whole).map(mission) }), ...each(s, LISTS), ...(area === "autonomo" && work(s)), settings: mine(s.settings) };
+  return { ...forms.empresa(), ...forms.autonomo(), day: today(), ...s, ...(s.missions && { missions: s.missions.filter(whole).map(mission) }), ...each(s, LISTS), ...(area === "autonomo" && work(s)), ...(area === "empresa" && { company: purse(s.company) }), settings: mine(area === "empresa" ? shop(s.settings, s.company?.name) : s.settings) };
 }
 export const empty = (area) => shape(area, {});

@@ -256,8 +256,8 @@ export function RegisterForm({ app, email, go, onProgress, onFail }) {
   useEffect(() => {
     if (!company) return;
     // Só troca o nome que veio da consulta, nunca o que a pessoa escreveu.
-    const next = (company.fantasia || company.razao).slice(0, NAME_MAX).trim();
-    setName((v) => (!v || v === filled.current ? next : v));
+    const next = (company.fantasia || company.razao).slice(0, NAME_MAX).trim(), before = filled.current; // lido já: o React só troca o nome depois desta função
+    setName((v) => (!v || v === before ? next : v));
     filled.current = next;
   }, [company, setName]);
   const mail = useField(isEmail, email);

@@ -70,6 +70,8 @@ export default {
   refuseTopUp: { send: (id, motivo) => ["POST", path("recargas", id, "recusar"), { motivo }] },
   addBalance: { send: (unidade, valor, motivo) => ["POST", path("unidades", unidade, "saldo"), { valor, motivo }] },
   fixBalance: { send: (empresa, id, valor, motivo, mesmoAssim) => ["POST", path("movimentos", id, "corrigir"), { valor, motivo, ...(mesmoAssim && { mesmoAssim: true }) }] },
+  confirmBill: { send: (id) => ["POST", path("faturas", id, "confirmar"), {}] },
+  refuseBill: { send: (id, motivo) => ["POST", path("faturas", id, "recusar"), { motivo }] },
   setInvoice: { send: (id, numero) => ["PUT", path("faturas", id, "nota-fiscal"), { numero: numero.trim() }] },
   blockCompany: { send: (empresa, bloquear, motivo) => ["POST", path("empresas", empresa.id, "bloqueio"), { bloquear, motivo }] },
   releaseHeld: { send: (id) => ["POST", path("retidos", id, "liberar")] },

@@ -3,7 +3,7 @@
  * contestações e o encerramento. Os dados têm o formato da API; ligar a API muda só este arquivo.
  *
  * recarga: { ...cobrança, motivo, recebido, conferidaEm, comprovante, pix }. Só a nossa equipe põe o saldo: veja lib/topup.js
- * cobrança: { id, metodo, codigo, valor, venceEm, situacao, criadaEm, por, informadaEm, informadaPor, bill | unit }
+ * cobrança: { id, metodo, codigo, valor, venceEm, situacao, criadaEm, por, informadaEm, informadaPor, daEquipe, pix, bill | unit }. daEquipe: sem banco, a empresa paga na chave do Ponto União e a equipe confere
  */
 import { INFORMED_DAYS, billable, isLive, isWaiting } from "@/lib/bills";
 import { BILLING, PIX_HOURS, SLIP_DAYS } from "@/lib/rules";

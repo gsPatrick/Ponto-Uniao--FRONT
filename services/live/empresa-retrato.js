@@ -23,7 +23,7 @@ const money = () => { const s = settingsNow(AREA), me = s?.gestores?.find((g) =>
 const extra = (R, had) => { const have = new Set(had.map((x) => x.id)); return pagesOf(R, MOST).filter((x) => !have.has(x.id)); };
 export function complete(s) {
   const at = here();
-  if (at !== "/empresa" && !at.startsWith("/empresa/")) return s; // no cadastro a loja ainda não existe, e a API recusaria
+  if (!/^\/empresa(?!\/(entrar|cadastro|baixar)(\/|$))(\/|$)/.test(at)) return s; // no cadastro a loja ainda não existe, e a API recusaria
   const early = extra(NEXT, s.missions), missions = [...s.missions, ...early, ...(WHOLE.includes(at) ? extra(OLD, [...s.missions, ...early]) : [])];
   const me = s.settings.gestores?.find((g) => g?.id === s.settings.quem), moves = at === page("faturas") && ["dono", "financeiro"].includes(me?.papel) ? [...s.company.moves, ...extra(MOVES, s.company.moves)] : s.company.moves;
   return { ...s, missions, company: { ...s.company, moves } };

@@ -6,7 +6,7 @@ export default {
   endOthers: { send: () => ["DELETE", "/conta/sessoes"] },
   setTwoSteps: { send: (store, on, senha) => [on ? "POST" : "DELETE", "/conta/duas-etapas", { senha }], back: () => undefined },
   // A conta acabou junto com a sessão: ler de novo daria "sua sessão venceu".
-  deleteAccount: { refresh: false, send: (area, store, { senha, confirmacao }) => ["POST", "/conta/excluir", { senha, confirmacao }], back: (r) => (r?.situacao === "inativada" ? r : null) },
+  deleteAccount: { refresh: false, parts: (r) => r?.situacao === "inativada", send: (area, store, { senha, confirmacao }) => ["POST", "/conta/excluir", { senha, confirmacao }], back: (r) => (r?.situacao === "inativada" ? r : null) },
   copyData: { refresh: false, run: async (call) => { const all = await call("GET", "/lgpd/copia"); if (!all || typeof all !== "object") throw Object.assign(new Error("A cópia não veio. Tente de novo."), { code: "resposta-invalida" }); download("ponto-uniao-meus-dados.json", JSON.stringify(all, null, 2), "application/json"); } },
 };
 

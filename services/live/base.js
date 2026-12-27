@@ -84,8 +84,12 @@ export const meNow = () => of("admin").server?.eu ?? null;
 export const accountNow = (area) => of(area).server?.conta ?? "";
 
 function say(b, status) { if (b.status !== status) { b.status = status; b.subs.forEach((fn) => fn()); } }
+const left = new Set();
+/** A própria pessoa está saindo de vez (excluir a conta, deixar ou encerrar a empresa): a sessão acaba de propósito, e "Entre de novo" cobriria a despedida. */
+export const parting = (area, on) => { if (on) left.add(area); else left.delete(area); };
 /** A sessão terminou. Quem nunca entrou neste aparelho vai direto para a entrada, sem o aviso. */
 export function ended(area) {
+  if (left.has(area)) return;
   if (hasSession(area)) window.dispatchEvent(new Event("sessao"));
   else window.location.replace(route("/entrar"));
 }
@@ -176,4 +180,4 @@ export function onBase(fn, area = areaNow()) {
   return () => { b.subs.delete(fn); if (!b.subs.size) { quiet(b); clearInterval(b.timers.pulse); b.timers.pulse = null; clearTimeout(b.timers.again); clearTimeout(b.timers.soon); } };
 }
 /** Só para os testes. */
-export const forgetAll = () => { for (const b of Object.values(areas)) { quiet(b); Object.values(b.timers).forEach((t) => { clearTimeout(t); clearInterval(t); }); } for (const k of Object.keys(areas)) delete areas[k]; };
+export const forgetAll = () => { left.clear(); for (const b of Object.values(areas)) { quiet(b); Object.values(b.timers).forEach((t) => { clearTimeout(t); clearInterval(t); }); } for (const k of Object.keys(areas)) delete areas[k]; };

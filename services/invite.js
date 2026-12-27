@@ -15,12 +15,12 @@ const token = () => new URLSearchParams(window.location.search).get("g") || "";
 let last = { settings: { gestores: [] } };
 if (LIVE) addScreen(/^\/convite\/?$/, async () => {
   if (accepted) return last; // já aceito: a tela ainda comemora com os dados do convite
-  const id = token(), r = id ? await api("GET", `/convites/${encodeURIComponent(id)}`) : { situacao: "invalido" };
-  if (r.situacao === "aberto" && !ACCESS[r.papel]) throw Object.assign(new Error("Não deu certo. Tente de novo."), { code: "resposta-invalida" }); // papel que esta tela não conhece
+  const id = token(), r = id ? await api("GET", `/convites/${encodeURIComponent(id)}`).catch((e) => { if (e.status === 400) return { situacao: "invalido" }; throw e; }) : { situacao: "invalido" }; // 400: o endereço não tem a forma de um código
+  if (!r || (r.situacao === "aberto" && !ACCESS[r.papel])) throw Object.assign(new Error("Não deu certo. Tente de novo."), { code: "resposta-invalida" }); // papel que esta tela não conhece
   const place = r.unidade ? "unidade" : "";
-  live = r.temConta ? "temConta" : r.situacao;
+  live = r.temConta ? "temConta" : r.situacao || "invalido"; // sem situação, a página esperaria para sempre
   // No formato da Conta da empresa, que é de onde a tela lê.
-  return (last = { settings: r.situacao === "aberto" ? { nome: r.empresa, foto: r.foto ?? "", unidades: place ? [{ id: place, nome: r.unidade }] : [], gestores: [{ id, nome: r.nome, email: r.email, papel: r.papel, unidade: place, convite: true }] } : { gestores: [] } });
+  return (last = { settings: r.situacao === "aberto" ? { nome: r.empresa ?? "", foto: r.foto ?? "", unidades: place ? [{ id: place, nome: r.unidade }] : [], gestores: [{ id, nome: r.nome ?? "", email: r.email ?? "", papel: r.papel, unidade: place, convite: true }] } : { gestores: [] } });
 });
 const STATES = ["aberto", "usado", "vencido", "cancelado", "temConta"];
 

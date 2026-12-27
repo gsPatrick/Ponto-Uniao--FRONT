@@ -27,7 +27,7 @@ export const HOLD = 900; // o gesto termina antes de a folha mudar
 export function Waiting({ charge, children, onUndo }) {
   return (
     <div className={styles.code}>
-      <p><strong>Não pague de novo.</strong> {charge.informadaPor} informou em {shortDate(dayOf(charge.informadaEm))} que já pagou este boleto. O banco costuma levar até dois dias úteis para confirmar.</p>
+      <p><strong>Não pague de novo.</strong> {charge.informadaPor} informou em {shortDate(dayOf(charge.informadaEm))} que já pagou {charge.daEquipe ? "esta fatura. A nossa equipe está conferindo." : "este boleto. O banco costuma levar até dois dias úteis para confirmar."}</p>
       {children}
       <button type="button" className={styles.undo} onClick={onUndo}>Ainda não foi pago</button>
     </div>
@@ -56,7 +56,7 @@ export default function PaySheet({ bill: b, settings, onReceipt, onClose }) {
     store.save(FREE);
     notify("Conta liberada. Você já pode publicar.");
   });
-  const inform = async (made, on) => { if (await run(() => act("informPaid", informPaid, made, on))) notify(on ? "Anotado. Avisamos quando o banco confirmar." : "Certo. A fatura continua para pagar."); };
+  const inform = async (made, on) => { if (await run(() => act("informPaid", informPaid, made, on))) notify(on ? made.daEquipe ? "Anotado. Avisamos quando a nossa equipe confirmar." : "Anotado. Avisamos quando o banco confirmar." : "Certo. A fatura continua para pagar."); };
   if (paid && done) return (
     <Sheet title="Fatura paga" onClose={onClose}>{(close) => (
       <div className={styles.paid}>
@@ -76,7 +76,8 @@ export default function PaySheet({ bill: b, settings, onReceipt, onClose }) {
           : <PayWay way={way} onWay={setWay} make={make} who={actor(settings).nome} onCode={setCharge} onStale={close} after="Depois disso, a fatura aparece como paga." />}
         {(held || charge || paid) && <div className={styles.foot}>
           <Problem problem={problem} onRefresh={close} />
-          {!held && charge?.metodo === "boleto" && <Button full variant="quiet" status={status} onClick={() => inform(charge, true)}>Já paguei este boleto</Button>}
+          {!held && charge?.daEquipe && <Button full status={status} onClick={() => inform(charge, true)}>Já paguei</Button>}
+          {!held && !charge?.daEquipe && charge?.metodo === "boleto" && <Button full variant="quiet" status={status} onClick={() => inform(charge, true)}>Já paguei este boleto</Button>}
           {!LIVE && <SlideToReserve key={held ? "banco" : "pagar"} net label={held ? "Simular a confirmação" : "Simular pagamento"} doneLabel="Paga" onComplete={() => pay(held ? held.metodo : way)} />}
           {!LIVE && <p>Demonstração: arraste para ver a fatura paga. Nada é cobrado.</p>}
         </div>}

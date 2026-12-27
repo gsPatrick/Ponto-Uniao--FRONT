@@ -3,9 +3,9 @@ import "../apoio/atalho.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { phaseOf, topUpRule, topUps } = await import("@/lib/topup");
+const { phaseOf, proofOf, topUpRule, topUps } = await import("@/lib/topup");
 const { costRows, costSum } = await import("@/lib/costs");
-const { moveSheet, partsText, unitName } = await import("@/lib/bills");
+const { deadline, isWaiting, moveSheet, partsText, unitName } = await import("@/lib/bills");
 const DAY = 864e5, at = (days) => new Date(Date.now() + days * DAY).toISOString();
 const ask = (extra) => ({ id: "r", unit: "Centro", valor: 500, situacao: "aberta", criadaEm: at(-1), venceEm: at(2), informadaEm: null, ...extra });
 
@@ -68,4 +68,31 @@ test("unidade removida continua com o nome no extrato, em Gastos e nas missões 
   companyStore.save({ unidadesAntigas: [{ id: "u2", nome: "Vila" }] });
   assert.deepEqual(["u1", "u2"].map(unitName(units)), ["Centro", "Vila"]);
   assert.deepEqual(ownMissions([{ id: "m", company: "modelo", unit: "u2", date: "2026-12-01", start: 8, hours: 4, people: [] }], units).map((m) => [m.unit, m.unitId]), [["Vila", "u2"]]);
+});
+// 26/12/2026: com a fatura desligada, a loja recebia "Sua fatura fechou. Toque para ver e pagar." e a tela só mostrava a fatura depois de vencida.
+test("fatura desligada: a que a API já fechou aparece antes de vencer e depois de paga; a de exemplo em dia, não", async () => {
+  const { shownBills } = await import("@/lib/bills"), base = { month: -1, total: 88, items: [], status: "Em aberto", vencimento: "2026-12-28" };
+  const ver = (f) => shownBills([{ id: "f", ...base, ...f }], "2026-12-26").length;
+  assert.deepEqual([ver({ fechadaEm: "2026-12-01" }), ver({}), ver({ fechadaEm: "2026-12-01", status: "Paga", paidOn: "2026-12-02" }), ver({ vencimento: "2026-12-20" })], [1, 0, 1, 1]);
+});
+// 26/12/2026: com a API, o comprovante enviado aparecia como "undefined, NaN MB".
+test("o comprovante que a API confirma aparece como já enviado, sem nome inventado", () => {
+  assert.deepEqual(proofOf({ comprovante: true }), { sent: true }); assert.deepEqual(proofOf({ comprovante: false }), { sent: false }); assert.deepEqual(proofOf({}), { sent: false });
+  assert.deepEqual(proofOf({ comprovante: { name: "a.pdf", size: 10 } }), { value: { name: "a.pdf", size: 10 } });
+});
+// 26/12/2026: sem banco no meio, a fatura dizia "Esperando o banco confirmar" e deixava pagar de novo depois de alguns dias.
+test("fatura que a nossa equipe confere espera a resposta dela, e a frase diz quem confirma", () => {
+  const old = { informadaEm: at(-40) }; assert.equal(isWaiting({ ...old, daEquipe: true }), true); assert.equal(isWaiting(old), false);
+  assert.equal(deadline({ waiting: true, cobranca: { daEquipe: true } }), "Esperando a nossa equipe confirmar"); assert.equal(deadline({ waiting: true, cobranca: {} }), "Esperando o banco confirmar");
+});
+// 26/12/2026: a planilha da fatura de R$ 88,00 somava R$ 80,00, porque a taxa ficava de fora.
+test("a planilha da fatura soma o total, com a taxa em uma linha", async () => {
+  const { billSheet } = await import("@/lib/bills"), bill = { name: "Novembro", status: "Em aberto", taxa: 8, items: [{ date: "2026-11-02", unit: "u", role: "caixa", people: 1, hours: 4, pay: 80 }] };
+  const sum = (text) => text.trim().split("\r\n").slice(1).reduce((t, l) => t + Number(l.split(";").at(-1).replaceAll('"', "").replace(",", ".")), 0);
+  assert.equal(sum(billSheet([bill], [])), 88); assert.equal(sum(billSheet([{ ...bill, taxa: 0 }], [])), 80); assert.doesNotMatch(billSheet([bill], []), /undefined|=>|function/);
+});
+// 26/12/2026: com a cobrança por fatura desligada, a fatura paga sumia da página, e o comprovante ia junto.
+test("fatura paga da API continua no histórico, com o comprovante", async () => {
+  const { shownBills } = await import("@/lib/bills"), paid = { id: "f", month: -1, total: 88, items: [], status: "Paga", vencimento: "2026-12-28" };
+  assert.equal(shownBills([{ ...paid, fechadaEm: "2026-12-01" }], "2026-12-26").length, 1); assert.equal(shownBills([paid], "2026-12-26").length, 0);
 });

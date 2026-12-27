@@ -19,7 +19,7 @@ import path from "@/components/worker/MissionDetail/MissionDetail.module.css";
 import look from "@/components/worker/WorkerEarnings/Extract.module.css";
 import useAction from "@/hooks/useAction";
 import useExport from "@/hooks/useExport";
-import { billSheet, closesIn, currentBill, deadline, fit, hoursText, openBills, readBill, shortName, unitName, whoPays } from "@/lib/bills";
+import { billSheet, closesIn, currentBill, deadline, fit, hoursText, openBills, readBill, shortName, unitName, whoConfirms, whoPays } from "@/lib/bills";
 import { byDebt, canPublish } from "@/lib/blocked";
 import { actor, can, costMonths, monthCost, plural, prepaid, seenBills, unitsOf } from "@/lib/company";
 import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
@@ -128,7 +128,7 @@ export default function Invoices({ list: every, company, day, settings }) {
                 <h2>{open.length > 1 ? `${open.length} faturas em aberto` : `Fatura de ${shortName(first, unidades)}`}</h2>
                 <p className={`${styles.owed} ${styles.number}`} style={fit(owed)}><Counter value={owed} /></p>
                 <p className={first.state === "vencida" ? styles.late : ""}>{open.length > 1 && `${first.name.split(" ")[0]}${first.unidade ? `, ${place(first.unidade)}` : ""}: `}{deadline(first)}{!first.waiting && `, em ${shortDate(first.due)}`}</p>
-                {settings.conta === "bloqueada" && <p>{!byDebt(settings) ? "Pagar não libera a conta. Quem bloqueou foi a nossa equipe." : first.waiting ? "A conta volta quando o banco confirmar." : "Pague para voltar a publicar."}</p>}
+                {settings.conta === "bloqueada" && <p>{!byDebt(settings) ? "Pagar não libera a conta. Quem bloqueou foi a nossa equipe." : first.waiting ? `A conta volta quando ${whoConfirms(first)} confirmar.` : "Pague para voltar a publicar."}</p>}
               </div>
               <BrandMark state="empty" />
               <div className={styles.acts}>

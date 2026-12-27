@@ -3,11 +3,11 @@
  * Uma recarga pedida, em qualquer situação: para onde pagar, "Já paguei", o comprovante e a resposta da nossa equipe.
  * onAgain: pedir outra com o mesmo valor. O saldo nunca sobe por aqui.
  */
-import Link from "next/link";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Problem from "@/components/app/Problem/Problem";
 import bills from "@/components/company/CompanyBills/CompanyBills.module.css";
+import PayTo from "@/components/company/PayTo/PayTo";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import useAction from "@/hooks/useAction";
 import { LIVE } from "@/lib/api";
@@ -16,12 +16,11 @@ import { actor } from "@/lib/company";
 import { shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
-import { PHASES, isOpen, phaseOf } from "@/lib/topup";
+import { PHASES, isOpen, phaseOf, proofOf } from "@/lib/topup";
 import { act } from "@/services/act";
 import { answerTopUp, attachProof, cancelTopUp, informTopUp } from "@/services/billing";
 import styles from "./CompanyWallet.module.css";
 
-const HELP = "/empresa/configuracoes?topico=ajuda";
 const day = (at) => shortDate(dayOf(at));
 /** O que aconteceu e o que fazer, em cada situação. */
 function says(r, phase) {
@@ -35,25 +34,6 @@ function says(r, phase) {
     vencida: ["O prazo passou.", `Este pedido valia até ${day(r.venceEm)}. Se você já pagou, avise. Se não, peça outra recarga.`],
     cancelada: ["Esta recarga foi cancelada.", "Nada foi cobrado. Você pode pedir outra."],
   }[phase];
-}
-
-/** Os dados que valiam no pedido. Sem nenhum cadastrado, a empresa combina com a nossa equipe. */
-function PayTo({ to }) {
-  if (!to) return (
-    <div className={bills.code}>
-      <p><strong>Combine o pagamento com o Ponto União.</strong> Fale com a nossa equipe, pague do jeito combinado e avise aqui.</p>
-      <Button as={Link} href={HELP} variant="secondary" full>Falar com a nossa equipe</Button>
-    </div>
-  );
-  const copy = async () => { try { await navigator.clipboard.writeText(to.chave); notify("Chave copiada."); } catch { notify("Não deu para copiar."); } };
-  const rows = [["Chave Pix", to.chave], ["Titular", to.titular], ["Banco", to.banco]].filter(([, v]) => v);
-  return (
-    <div className={bills.code}>
-      {rows.length > 0 && <dl className={styles.payto}>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-      {to.instrucao && <p>{to.instrucao}</p>}
-      {to.chave && <Button variant="secondary" full onClick={copy}>Copiar chave</Button>}
-    </div>
-  );
 }
 
 export default function TopUpStatus({ item: r, place, settings, onAgain, onClose }) {
@@ -70,7 +50,7 @@ export default function TopUpStatus({ item: r, place, settings, onAgain, onClose
       <div className={bills.total}><p className={bills.sum} style={fit(done ? r.recebido || r.valor : r.valor)}>{brl(done ? r.recebido || r.valor : r.valor)}</p><p>{PHASES[phase]}. Para {place}.</p><BrandMark state={done ? "join" : phase === "conferencia" ? "loading" : "empty"} /></div>
       <div className={styles.told} role="status"><h3>{title}</h3><p>{text}</p>{r.por && r.por !== actor(settings).nome && <p className={styles.soft}>Pedida por {r.por}, em {day(r.criadaEm)}.</p>}</div>
       {phase === "aguardando" && <PayTo to={r.pix} />}
-      {isOpen(r) && <FilePick label="Comprovante do pagamento" hint="Se quiser, anexe em foto ou PDF." value={r.comprovante} onPick={attach} />}
+      {isOpen(r) && <FilePick label="Comprovante do pagamento" hint="Se quiser, anexe em foto ou PDF." {...proofOf(r)} onPick={attach} />}
       <div className={bills.foot}>
         <Problem problem={problem} onRefresh={onClose} />
         {isOpen(r) && phase !== "conferencia" && <Button full status={status} onClick={() => inform(true)}>{phase === "aguardando" ? "Já paguei" : "Já paguei, conferir"}</Button>}

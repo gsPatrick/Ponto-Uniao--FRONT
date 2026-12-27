@@ -99,7 +99,7 @@ function Accept({ guest, settings, onProgress, onFail, onStart, onAccept }) {
       {busy && !done && <p className={styles.other}>Há uma conta de empresa aberta neste aparelho. Ao aceitar, ele passa para a sua.</p>}
       <div className={form.actions}>
         <Button full type="submit" status={done ? "done" : status} doneLabel="Tudo certo">Aceitar e entrar</Button>
-        <p className={form.legal}>Você entra com o e-mail {hideMail(guest.email)}. Ao aceitar, concorda com os <a className={form.doc} href="/termos" target="_blank" rel="noopener">Termos de uso<span className="sr-only"> (abre em outra aba)</span></a> e a <a className={form.doc} href="/privacidade" target="_blank" rel="noopener">Política de privacidade<span className="sr-only"> (abre em outra aba)</span></a>.</p>
+        <p className={form.legal}>{guest.email && `Você entra com o e-mail ${hideMail(guest.email)}. `}Ao aceitar, concorda com os <a className={form.doc} href="/termos" target="_blank" rel="noopener">Termos de uso<span className="sr-only"> (abre em outra aba)</span></a> e a <a className={form.doc} href="/privacidade" target="_blank" rel="noopener">Política de privacidade<span className="sr-only"> (abre em outra aba)</span></a>.</p>
       </div>
       {!LIVE && <p className={form.demo}>Demonstração: a senha não é guardada, e o convite só vale neste navegador.</p>}
     </form>

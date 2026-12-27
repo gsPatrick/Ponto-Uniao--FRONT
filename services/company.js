@@ -26,20 +26,21 @@ async function saveUnitNow(u) {
   companyStore.save({ unidades: [...unidades, { ...u, id }] });
 }
 /** O que impede de remover a unidade; vazio, dá para remover. */
-export function unitStop(id, { missions, company }, { unidades }) {
+export function unitStop(id, { missions, company }, { unidades, gestores = [] }) {
   const open = ownMissions(missions, unidades).filter((m) => m.unitId === id && !isOver(m)).length;
   if (unidades.length === 1) return ["ultima-unidade", "A empresa precisa de pelo menos uma unidade."];
   if (open) return ["missao-aberta", `Para remover, espere terminar ou cancele ${open === 1 ? "a missão aberta" : `${open} missões abertas`} aqui.`];
   if ((company.recargas || []).some((r) => r.unit === id && ["aguardando", "conferencia"].includes(phaseOf(r)))) return ["recarga-aberta", "Há uma recarga em aberto nesta unidade. Cancele a recarga ou espere a nossa conferência."];
   if (company.wallet?.[id]) return ["com-saldo", "Esta unidade ainda tem saldo. Use o saldo ou fale com o suporte antes de remover."];
+  // Sem unidade, o gestor veria todas.
+  const care = gestores.filter((g) => g.unidade === id);
+  if (care.length) return ["com-gestor", `${care.length === 1 ? `${care[0].nome} cuida` : `${care.length} gestores cuidam`} só desta unidade. Em Gestores, escolha outra unidade ou tire o acesso antes de remover.`];
   return null;
 }
 async function removeUnitNow(id) {
   const stop = unitStop(id, getSnapshot(), get());
   if (stop) throw refuse(...stop, 422);
-  const { unidades, gestores } = get();
-  // Quem cuidava só desta unidade passa a cuidar de todas, em vez de ficar sem nenhuma.
-  companyStore.save({ unidades: unidades.filter((x) => x.id !== id), gestores: gestores.map((g) => (g.unidade === id ? { ...g, unidade: "" } : g)) });
+  companyStore.save({ unidades: get().unidades.filter((x) => x.id !== id) });
 }
 
 const free = (g) => { if (get().gestores.some((x) => x.id !== g.id && same(x.email, g.email))) throw refuse("email-repetido", "Este e-mail já tem acesso."); };

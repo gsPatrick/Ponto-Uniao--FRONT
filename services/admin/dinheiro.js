@@ -152,6 +152,9 @@ function setInvoiceDemo(id, numero) {
   const f = faturasNow().find((x) => x.id === id) || fail("nao-existe", "Esta fatura não está mais aqui.", 404), n = numero.trim(); if (!n) fail("dado-invalido", "Escreva o número da nota.", 400);
   record("faturas", "fatura.nota-fiscal", [{ id, nome: f.nome, patch: { notaFiscal: n } }]);
 }
+const owedBill = (id) => { const f = faturasNow().find((x) => x.id === id) || fail("nao-existe", "Esta fatura não está mais aqui.", 404); return f.state === "paga" ? fail("ja-paga", "Esta fatura já foi paga.") : f; };
+function confirmBillDemo(id) { const f = owedBill(id); record("faturas", "fatura.confirmar", [{ id, nome: f.nome, centavos: Math.round(f.left * 100), patch: { state: "paga", left: 0, pagaEm: new Date().toISOString(), informadaEm: null } }]); }
+function refuseBillDemo(id, motivo) { reasonOk(motivo); const f = owedBill(id); if (!f.informadaEm) fail("nao-informada", "A empresa não avisou que pagou esta fatura."); record("faturas", "fatura.recusar", [{ id, nome: f.nome, detalhe: { motivo }, patch: { informadaEm: null } }]); }
 /** comeco, entrou e empresas são da conta de 30 dias de GET /painel. repassado: o que saiu em Pix. */
 export const NUMBERS = {
   novo: { abertos: 0, contas: [0, 0, 0, 0], notas: [null, null], caixa: [0, 0, 0], futuro: 0, semChave: [], comeco: 0, entrou: { recargas: 0, faturas: 0, adicionado: 0, correcoes: 0 }, devolvido: 0, repassado: 0, empresas: 0, taxas: 0, antes: [0, 0], previsto: [0, 0] },
@@ -178,6 +181,8 @@ export const lowNow = linkRead("lowNow", lowNowDemo, () => NOTHING);
 export const movesOfCompany = linkRead("movesOfCompany", movesOfCompanyDemo, () => NOTHING);
 export const blocksNow = linkRead("blocksNow", blocksNowDemo, () => NOTHING);
 export const confirmTopUp = link("confirmTopUp", confirmTopUpDemo);
+export const confirmBill = link("confirmBill", confirmBillDemo);
+export const refuseBill = link("refuseBill", refuseBillDemo);
 export const refuseTopUp = link("refuseTopUp", refuseTopUpDemo);
 export const seeProof = link("seeProof", seeProofDemo);
 export const addBalance = link("addBalance", addBalanceDemo);

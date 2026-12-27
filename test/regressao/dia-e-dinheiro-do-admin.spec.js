@@ -30,3 +30,12 @@ test("camiseta com nome de tamanho comprido cabe no celular", async ({ page }) =
   await noAdmin(page); await abrir(page, "/admin/camisetas"); await por(page, "atendimento", "camisetas-0", { tamanho: "Baby look feminina extra grande com manga comprida e gola alta" }); await expect(page.getByText(/Baby look feminina/)).toBeVisible();
   for (const w of [320, 390, 1470]) { await largura(page, w); expect(await page.evaluate(defeitos), `largura ${w}`).toEqual([]); }
 });
+/** Sem banco no meio, ninguém conseguia marcar a fatura como paga. */
+test("fatura: a equipe vê quem avisou que pagou, responde que não chegou e depois confirma", async ({ page }) => {
+  await noAdmin(page); await abrir(page, "/admin/faturas"); await page.locator("main li button").first().click(); await expect(page).toHaveURL(/abrir=/); const id = new URL(page.url()).searchParams.get("abrir");
+  await expect(folha(page).getByRole("button", { name: "Não chegou" })).toHaveCount(0);
+  await por(page, "faturas", id, { informadaEm: "2026-12-26T12:00:00.000Z", informadaPor: "Sônia Prates" }); await expect(folha(page)).toContainText("Sônia Prates avisou");
+  await folha(page).getByRole("button", { name: "Não chegou" }).click(); await folha(page).getByRole("button", { name: "Não achamos o Pix no extrato" }).click(); await folha(page).getByRole("button", { name: "Avisar a empresa" }).click(); await expect(page.getByText("A empresa foi avisada.").first()).toBeVisible();
+  await abrir(page, `/admin/faturas?abrir=${id}`); await folha(page).getByRole("button", { name: "O dinheiro chegou" }).click();
+  await folha(page).getByRole("button", { name: "Marcar como paga" }).click(); await expect(page.getByText("Fatura paga. A empresa foi avisada.").first()).toBeVisible();
+});

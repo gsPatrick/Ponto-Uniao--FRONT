@@ -19,7 +19,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { LIVE } from "@/lib/api";
-import { deadline, fit, openBills, readBill, shortName, whoPays } from "@/lib/bills";
+import { deadline, fit, openBills, readBill, shortName, whoConfirms, whoPays } from "@/lib/bills";
 import { askText } from "@/components/company/NoAccess/NoAccess";
 import { FREE, blockedWhy, isBlocked, publishStop } from "@/lib/blocked";
 import { actor, can, seenBills } from "@/lib/company";
@@ -88,7 +88,7 @@ function ByDebt({ onPay }) {
     <div className={styles.body}>
       <div className={styles.hero}>
         <div>
-          <h2>{waiting ? "Esperando o banco confirmar" : "Falta pagar para voltar a publicar"}</h2>
+          <h2>{waiting ? `Esperando ${whoConfirms(due[0])} confirmar` : "Falta pagar para voltar a publicar"}</h2>
           {money && due.length > 0 && <p className={styles.sum} style={fit(sum)}>{brl(sum)}</p>}
           <p>{hidden ? "Há fatura vencida. A conta volta quando ela for paga." : waiting ? "O pagamento foi informado. A conta volta quando ele for confirmado." : due.length > 1 ? `${due.length} faturas vencidas. A conta volta quando todas forem pagas.` : `Fatura de ${due[0].name.toLowerCase()}. ${deadline(due[0])}.`}</p>
         </div>

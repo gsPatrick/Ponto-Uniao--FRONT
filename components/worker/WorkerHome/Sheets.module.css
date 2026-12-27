@@ -1,6 +1,7 @@
 .list { display: grid; gap: 10px; }
 .list li { animation: entra 480ms var(--ease-saida) calc(var(--i) * 55ms + 120ms) backwards; }
 .list li > * { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 14px 16px; border-radius: 22px; background: var(--surface); text-align: left; line-height: 1.4; }
+.list li > a { text-decoration: none; }
 .list svg:first-child { font-size: 38px; }
 .list :global(svg[class*="empty"]), .list li { --mark-cup: color-mix(in srgb, currentColor 40%, transparent); }
 .list strong, .sos b { display: block; font-weight: 700; }

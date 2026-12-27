@@ -13,7 +13,7 @@ import Segmented from "@/components/molecules/Segmented/Segmented";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import { Bars } from "@/components/worker/WorkerEarnings/parts";
 import useFeeName from "@/hooks/useFeeName";
-import { deadline, fit, group, hoursText, unitName } from "@/lib/bills";
+import { deadline, fit, group, hoursText, unitName, whoConfirms } from "@/lib/bills";
 import { count, dayShort, role, shortDate } from "@/lib/missions";
 import { brl } from "@/lib/themes";
 import styles from "./CompanyBills.module.css";
@@ -39,7 +39,7 @@ export default function BillSheet({ bill: b, settings, flags, problem, onDo, onE
       <ol className={styles.steps}>
         <li className={styles.did}><strong>Fechou</strong>{shortDate(b.closed)}</li>
         <li className={paid || b.state === "vencida" ? styles.did : ""}><strong>{b.state === "vencida" ? "Venceu" : "Vence"}</strong>{shortDate(b.due)}</li>
-        <li className={paid ? styles.did : ""}><strong>{paid ? "Paga" : "Pagar"}</strong>{paid ? `${shortDate(b.paidOn)}, ${b.method}` : b.waiting ? "Esperando o banco" : "Em aberto"}</li>
+        <li className={paid ? styles.did : ""}><strong>{paid ? "Paga" : "Pagar"}</strong>{paid ? `${shortDate(b.paidOn)}, ${b.method}` : b.waiting ? `Esperando ${whoConfirms(b)}` : "Em aberto"}</li>
       </ol>
       {flags.length > 0 && <p className={styles.flag}>{flags.length === 1 ? "Uma cobrança está" : `${flags.length} cobranças estão`} em análise, no valor de {brl(flags.reduce((t, c) => t + c.item.pay, 0))}.</p>}
       <div className={styles.links}>
