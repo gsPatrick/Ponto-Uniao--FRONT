@@ -11,7 +11,7 @@ import { Alert, Blank, Head, MathRows, Names, Soft, Sum } from "@/components/adm
 import { OnlyOwner } from "@/components/admin/AdminSystem/topics/Owners";
 import useAction from "@/hooks/useAction";
 import useAdmin from "@/hooks/useAdmin";
-import { balanceOf, problemLink, problemText, problemValue, shareState, shareWait, WAIT_LINK, waitText } from "@/lib/admin/efi";
+import { balanceOf, heldText, problemLink, problemText, problemValue, shareState, shareWait, shareWeek, WAIT_LINK, waitText } from "@/lib/admin/efi";
 import { ago } from "@/lib/admin/queues";
 import { plural } from "@/lib/company";
 import { dayShort } from "@/lib/missions";
@@ -47,6 +47,7 @@ function Account({ efi }) {
       <div className={styles.pair}>
         <section className={styles.box} aria-label="O dinheiro cobre tudo?"><h2>O dinheiro cobre tudo?</h2>
           {b ? <>{b.ok ? <p><strong>{b.title}.</strong> {b.say}</p> : <Alert title={b.title}><p>{b.say}</p></Alert>}<MathRows rows={b.rows} />
+            {heldText(x) && <p>{heldText(x)}</p>}
             {x.aMais > 0 && <Soft>{brl(x.aMais)} não têm dono no sistema. Pode ser um depósito seu ou uma devolução que falta registrar.</Soft>}</> : <Soft>{problem ? "Sem resposta da Efí, não dá para dizer." : "Fazendo a conta."}</Soft>}
           <div className={styles.line}><span><strong>Reserva: {brl(efi.reserva)}</strong>Fica sempre na conta, para tarifas e devoluções.</span><button type="button" className={styles.link} onClick={() => setOpen("reserva")}>Mudar</button></div>
         </section>
@@ -73,7 +74,7 @@ function Share({ x, onAsk }) {
     <section className={styles.box} aria-label="Sua comissão"><h2>Sua comissão</h2>
       <p className={styles.big}>{x ? brl(x.comissao) : "Conferindo"}</p><Soft>Sai sozinha uma vez por semana, depois dos Pix das pessoas.</Soft>
       {x?.comissao > 0 && (shareWait(x) ? <p>{shareWait(x)}</p> : <Button variant="secondary" onClick={onAsk}>Receber agora</Button>)}
-      {!pronta ? <Soft>Buscando as anteriores.</Soft> : itens.length > 0 && <><h3>As últimas</h3><Paged items={itens} size={4} label="Páginas das comissões">{(slice) => <Names items={slice.map((s) => ({ id: s.id, name: shareState(s), text: `${s.semana ? `Semana de ${dayShort(s.semana)}` : ""}${s.motivo ? `. ${s.motivo}` : ""}`, value: s.valor }))} />}</Paged></>}
+      {!pronta ? <Soft>Buscando as anteriores.</Soft> : itens.length > 0 && <><h3>As últimas</h3><Paged items={itens} size={4} label="Páginas das comissões">{(slice) => <Names items={slice.map((s) => ({ id: s.id, name: shareState(s), text: `${shareWeek(s.semana && dayShort(s.semana))}${s.motivo ? `. ${s.motivo}` : ""}`, value: s.valor }))} />}</Paged></>}
     </section>
   );
 }
