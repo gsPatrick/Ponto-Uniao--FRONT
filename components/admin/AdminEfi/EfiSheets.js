@@ -5,6 +5,7 @@ import Problem from "@/components/app/Problem/Problem";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import { Alert, Amount, Decide, MathRows, Setting, Soft, Total } from "@/components/admin/Kit";
 import useAction from "@/hooks/useAction";
+import { passRows } from "@/lib/admin/efi";
 import { plural } from "@/lib/company";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
@@ -19,7 +20,7 @@ export function PassSheet({ on, onClose, onDone }) {
   return <Sheet title="Passar o saldo antigo" onClose={onClose}>{(close) => (!x ? <><Problem problem={problem} onRetry={load} />{!problem && <p role="status">{status === "loading" ? "Lendo a conta na Efí." : "Um instante."}</p>}</>
     : !x.total ? <Soft>Não há saldo antigo para passar. Tudo o que as empresas têm já está na conta Efí.</Soft> : <>
       <Total label={`Saldo antigo de ${plural(x.empresas, "empresa", "empresas")}`} value={x.total} />
-      <MathRows rows={[["Saldo antigo", x.total], ["Livre na conta Efí", x.livreNaConta, "−"], ["Falta mandar", x.falta]]} />
+      <MathRows rows={passRows(x)} />
       {x.falta > 0 ? <Alert title={`Mande ${brl(x.falta)} para a conta Efí`}><p>Faça a transferência no seu banco. Quando o dinheiro cair, abra esta parte de novo.</p></Alert>
         : !on ? <Alert title="Ligue o pagamento automático antes"><p>O saldo só passa com ele ligado, em Sistema, Pagamento automático.</p></Alert>
         : <Decide password action="Passar o saldo" done="Saldo passado para a conta Efí." onBack={close} onDone={close} onRun={pass} after={["O saldo que cada empresa vê não muda.", "As próximas missões delas são pagas pela Efí.", "O que já começou no manual termina no manual."]} />}

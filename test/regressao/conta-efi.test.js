@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { balanceOf, problemLink, problemText, problemValue, shareWait, waitText } from "@/lib/admin/efi";
+import { balanceOf, passRows, problemLink, problemText, problemValue, shareWait, waitText } from "@/lib/admin/efi";
 
 const ler = (f) => readFileSync(f, "utf8"), x = { naConta: 1000, devido: 700, emVoo: 0, reserva: 50, falta: 0 };
 const soma = (rows) => Math.round(rows.slice(0, -1).reduce((n, [, v, s]) => n + (s === "−" ? -v : v), 0) * 100) / 100;
@@ -10,6 +10,9 @@ test("a conta mostrada fecha, sobrando, faltando ou com a reserva incompleta", (
   const sobra = balanceOf(x); assert.equal(sobra.ok, true); assert.deepEqual(sobra.rows.at(-1), ["Sobra", 250]); assert.equal(soma(sobra.rows), 250);
   const pouca = balanceOf({ ...x, naConta: 720 }); assert.equal(pouca.ok, true); assert.deepEqual(pouca.rows.at(-1), ["Falta para a reserva", 30]); assert.equal(soma(pouca.rows), -30);
   const falta = balanceOf({ ...x, naConta: 500, emVoo: 80, falta: 120 }); assert.equal(falta.ok, false); assert.match(falta.title, /120/); assert.equal(soma(falta.rows), 120);
+});
+test("a conta do saldo antigo fecha faltando ou sobrando", () => {
+  for (const c of [{ total: 3200, livreNaConta: 2204.1, falta: 995.9 }, { total: 3200, livreNaConta: 5204.1, falta: 0 }]) { const r = passRows(c); assert.equal(soma(r), r.at(-1)[1]); }
 });
 test("a comissão só é oferecida quando pode sair", () => {
   const c = { falta: 0, devolucoes: 0, sobra: 10 }; assert.equal(shareWait(c), "");
