@@ -22,13 +22,13 @@ export default function Texts() {
   return (
     <div className={kit.topic}>
       <Card title="O que as pessoas aceitam" text="Toque em um para mudar o texto, os tópicos e a ordem deles. Ao salvar, o texto sobe de versão, e todo mundo aceita de novo ao entrar. Mostre ao advogado antes de salvar.">
-        <OpenRows label="Textos legais" onOpen={setOpen} rows={LEGAL.map(([id, name]) => { const n = left(draft.value(`legal.${id}`)); return { id: `legal.${id}`, name, text: n ? `${n} ${n === 1 ? "parte falta" : "partes faltam"} definir` : "Completo", edited: draft.touched(`legal.${id}`) }; })} />
+        <OpenRows label="Textos legais" onOpen={setOpen} rows={LEGAL.map(([id, name]) => { const n = left(draft.value(`legal.${id}`)); return { id: `legal.${id}`, name: draft.value(`legal.${id}`).title || name, text: n ? `${n} ${n === 1 ? "parte falta" : "partes faltam"} definir` : "Completo", edited: draft.touched(`legal.${id}`) }; })} />
         <Setting name="Um advogado aprovou os textos" text={state.minuta ? "Enquanto estiver desligado, as páginas avisam que o texto é uma minuta." : "O aviso de minuta saiu das páginas."} note={state.minuta ? waits : ""}>{state.minuta && waits ? <strong>Ainda não</strong> : <Toggle label="Um advogado aprovou os textos" value={!state.minuta} onChange={(on) => draft.set("legal.situacao", { minuta: !on })} />}</Setting>
       </Card>
       <Card title="Dúvidas frequentes" text="Aparecem no site e na ajuda. Quando uma regra muda, a resposta muda junto."><OpenRows label="Dúvidas" onOpen={setOpen} rows={FAQ.map(([k, name]) => ({ id: `duvidas.${k}`, name, text: `${draft.value(`duvidas.${k}`).filter((x) => x.on).length} ligadas`, edited: draft.touched(`duvidas.${k}`) }))} /></Card>
       <RuleCards topic="textos" draft={rules} />
       <SaveBar {...joinDrafts(rules, draft)} />
-      {doc && <LegalSheet name={CONTENT[open].name} doc={doc} saved={draft.saved(open)} edited={draft.touched(open)} live={live} extra={draft.extra} onChange={(v) => draft.set(open, v)} onUndo={() => draft.undo(open)} onClose={() => setOpen(null)} />}
+      {doc && <LegalSheet name={doc.title || CONTENT[open].name} doc={doc} saved={draft.saved(open)} edited={draft.touched(open)} live={live} extra={draft.extra} onChange={(v) => draft.set(open, v)} onUndo={() => draft.undo(open)} onClose={() => setOpen(null)} />}
       {faq && <ItemsSheet title={CONTENT[open].name} about="Toque em uma para mudar a pergunta ou a resposta." phrase live={live} add="Pôr mais uma dúvida" blank={{ text: "" }} items={draft.value(open)} nameRules={{ max: 160, keys: FAQ_KEYS[faq], ...draft.extra }} fields={[["text", "Resposta", { max: 600, keys: FAQ_KEYS[faq], ...draft.extra }]]} onChange={(v) => draft.set(open, v)} onClose={() => setOpen(null)} />}
     </div>
   );

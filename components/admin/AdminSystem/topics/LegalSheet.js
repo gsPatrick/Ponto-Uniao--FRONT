@@ -1,6 +1,6 @@
 "use client";
 /**
- * Um texto legal aberto para mudar: abertura, resumo e tópicos. Dá para pôr, tirar, trocar o nome e mudar a ordem.
+ * Um texto legal aberto para mudar: o que falta preencher, nome, abertura, resumo e tópicos. Dá para pôr, tirar, trocar o nome e mudar a ordem.
  * Aqui só muda o conteúdo: a página desenha qualquer quantidade de tópicos do mesmo jeito.
  *   saved: o texto que está valendo, para devolver o dado do sistema apagado sem querer.
  */
@@ -11,7 +11,8 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
 import { Items, Phrase } from "@/components/admin/Kit";
 import kit from "@/components/admin/Kit/Adjust.module.css";
-import { LEGAL_MAX, bodyOf, linesOf, newId } from "@/lib/admin/content";
+import Paged from "@/components/molecules/Paged/Paged";
+import { LEGAL_MAX, bodyOf, fillGap, gapsOf, linesOf, newId, phraseAt, phrases, setPhrase } from "@/lib/admin/content";
 import { keysIn, textProblem, withExamples } from "@/lib/admin/textCheck";
 import styles from "./System.module.css";
 
@@ -60,21 +61,60 @@ function Topic({ first, was, fresh, summary, live, extra, onChange, onBack }) {
     </>
   );
 }
+const big = (t) => t[0].toUpperCase() + t.slice(1);
+/** Uma parte que falta: escrever o que entra ali ou, quando a frase já se fecha sozinha, dizer que está certa. */
+function Gap({ gap, text, n, rules, onPut }) {
+  const [value, setValue] = useState(""), next = fillGap(text, n, value), wrong = value.trim() ? textProblem(next, rules) : "";
+  return (
+    <form className={styles.gap} onSubmit={(e) => { e.preventDefault(); if (value.trim() && !wrong) onPut(next); }}>
+      <TextField label={big(gap.name)} value={value} maxLength={1500} state={wrong ? "error" : "idle"} error={wrong} hint="Entra no lugar da parte colorida." onChange={(e) => setValue(e.target.value)} />
+      <div className={styles.adds}>
+        <Button type="submit" disabled={!value.trim() || !!wrong} className={!value.trim() || wrong ? kit.stop : ""}>Pôr na frase</Button>
+        {gap.sure && <Button variant="secondary" onClick={() => onPut(fillGap(text, n))}><Icon name="check" />A frase já está certa</Button>}
+      </div>
+    </form>
+  );
+}
+/** Tudo o que falta neste texto, em um lugar só. O que foi preenchido fica na lista até sair, para dar para conferir e voltar atrás. */
+function Missing({ doc, live, extra, onChange, onBack }) {
+  const [first] = useState(() => phrases(doc).filter(([, , t]) => gapsOf(t).length).map(([path, where, text]) => ({ path, where, text, keys: keysIn(text) })));
+  const put = (path, text) => onChange(setPhrase(doc, path, text)), left = first.reduce((n, f) => n + gapsOf(phraseAt(doc, f.path)).length, 0);
+  return (
+    <>
+      <p className={styles.say} role="status">{left ? `${left === 1 ? "Falta 1 parte" : `Faltam ${left} partes`}. Escreva o que entra em cada uma, ou toque na frase para mudar ela inteira.` : "Tudo preenchido. Toque em Pronto e salve."}</p>
+      <Paged items={first} size={8} label="Páginas do que falta">{(slice) => <ol className={styles.lines}>{slice.map((f) => {
+        const text = phraseAt(doc, f.path), rules = { max: 3000, keys: f.keys, ...extra }, gaps = gapsOf(text);
+        return (
+          <li key={f.path} className={styles.lack}>
+            <Phrase label={f.where} caption={f.where} value={text} rules={rules} live={live} onChange={(t) => put(f.path, t)} />
+            {gaps.map((g, n) => <Gap key={`${gaps.length}-${n}-${g.name}`} gap={g} n={n} text={text} rules={rules} onPut={(t) => put(f.path, t)} />)}
+            {text !== f.text && <p className={styles.gone}>{gaps.length ? "Mudou." : "Preenchida."} <button type="button" onClick={() => put(f.path, f.text)}>Voltar ao que era</button></p>}
+          </li>
+        );
+      })}</ol>}</Paged>
+      <Button full onClick={onBack}>Pronto</Button>
+    </>
+  );
+}
 export default function LegalSheet({ name, doc, saved, edited, live, extra, onChange, onUndo, onClose }) {
   const [at, setAt] = useState(null), [gone, setGone] = useState(null), top = useRef(null), moved = useRef(false);
   const topic = doc.sections.find((s) => s.id === at), sections = (l) => { setGone(null); onChange({ ...doc, sections: l }); };
   useEffect(() => { if (moved.current) top.current?.scrollIntoView({ block: "start" }); moved.current = true; }, [at]);
   const back = () => setAt(null), common = { live, extra, onBack: back };
-  const title = at === "+novo" ? "Tópico novo" : at === "+resumo" ? "Resumo" : topic ? "Mudar o tópico" : name;
+  const lacks = phrases(doc).reduce((n, [, , t]) => n + gapsOf(t).length, 0);
+  const title = at === "+faltam" ? "Falta preencher" : at === "+novo" ? "Tópico novo" : at === "+resumo" ? "Resumo" : topic ? "Mudar o tópico" : name;
   return (
     <Sheet title={title} wide onClose={onClose}>{(close) => (
       <div ref={top} className={styles.law}>
-        {at === "+resumo" ? <Topic key={at} summary first={{ title: "", lines: plain(doc.summary) }} was={plain(saved.summary)} {...common} onChange={({ lines }) => onChange({ ...doc, summary: lines.map((l) => l.text) })} />
+        {at === "+faltam" ? <Missing doc={doc} live={live} extra={extra} onChange={onChange} onBack={back} />
+          : at === "+resumo" ? <Topic key={at} summary first={{ title: "", lines: plain(doc.summary) }} was={plain(saved.summary)} {...common} onChange={({ lines }) => onChange({ ...doc, summary: lines.map((l) => l.text) })} />
           : at === "+novo" ? <Topic key={at} fresh first={{ title: "", lines: [{ text: "", item: false }] }} was={[]} {...common} onChange={({ title: t, lines }) => sections([...doc.sections, { id: newId(doc.sections, t), title: t, body: bodyOf(lines) }])} />
           : topic ? <Topic key={at} first={{ title: topic.title, lines: linesOf(topic.body) }} was={linesOf(saved.sections.find((s) => s.id === at)?.body ?? [])} {...common} onChange={({ title: t, lines }) => sections(doc.sections.map((s) => (s.id === at ? { ...s, title: t, body: bodyOf(lines) } : s)))} />
           : (
             <>
-              <p className={styles.say}>Toque no que quer mudar. O desenho da página continua o mesmo. As partes coloridas o sistema preenche; onde está escrito “Falta preencher”, ainda falta a informação.</p>
+              <p className={styles.say}>Toque no que quer mudar. O desenho da página continua o mesmo. As partes coloridas o sistema preenche sozinho.</p>
+              {lacks > 0 && <button type="button" className={`${styles.door} ${styles.todo}`} onClick={() => setAt("+faltam")}><span>{lacks === 1 ? "Falta preencher 1 parte" : `Falta preencher ${lacks} partes`}<small>Veja todas em uma lista e preencha uma por uma.</small></span><Icon name="next" size={20} /></button>}
+              <div className={styles.legal}><h3>Nome da página</h3><Phrase label="Nome da página" value={doc.title} rules={{ max: 80, ...extra }} onChange={(t) => onChange({ ...doc, title: t })} /></div>
               <div className={styles.legal}><h3>Abertura</h3><Phrase label="Abertura" value={doc.lead} rules={{ max: 3000, keys: keysIn(saved.lead), ...extra }} live={live} onChange={(lead) => onChange({ ...doc, lead })} /></div>
               <div className={styles.legal}><h3>Resumo</h3><button type="button" className={styles.door} onClick={() => setAt("+resumo")}><span>{doc.summary.length === 1 ? "1 frase" : `${doc.summary.length} frases`}<small>{cut(withExamples(doc.summary[0], live))}</small></span><Icon name="next" size={20} /></button></div>
               <div className={styles.legal}><h3>Tópicos</h3>
