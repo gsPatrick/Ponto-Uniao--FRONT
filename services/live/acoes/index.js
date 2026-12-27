@@ -9,13 +9,14 @@
 import * as acesso from "./acesso";
 import * as adminDia from "./admin-dia";
 import * as adminDinheiro from "./admin-dinheiro";
+import * as adminEfi from "./admin-efi";
 import * as adminPessoas from "./admin-pessoas";
 import * as autonomo from "./autonomo";
 import * as comuns from "./comuns";
 import * as empresa from "./empresa";
 import * as pessoa from "./pessoa";
 
-const all = [comuns, pessoa, acesso, autonomo, empresa, adminDia, adminDinheiro, adminPessoas];
+const all = [comuns, pessoa, acesso, autonomo, empresa, adminDia, adminDinheiro, adminEfi, adminPessoas];
 export const ACTIONS = Object.assign({}, ...all.map((x) => x.default));
 export const MORE = Object.assign({}, ...all.map((x) => x.more));
 export const FIELDS = all.flatMap((x) => x.fields);

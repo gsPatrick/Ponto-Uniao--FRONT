@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const ler = (f) => readFileSync(f, "utf8"), servico = ler("services/admin/gateway.js"), acoes = ler("services/live/acoes/admin-pessoas.js"), tela = ler("components/admin/AdminSystem/topics/Auto.js");
 test("toda ação da Efí tem o seu pedido, e a tela lê da API", () => {
-  const nomes = [...servico.matchAll(/link\("(\w+)"/g)].map((m) => m[1]); assert.equal(nomes.length, 6);
+  const nomes = [...servico.matchAll(/link\("(\w+)"/g)].map((m) => m[1]); assert.equal(nomes.length, 8);
   for (const n of nomes) assert.match(acoes, new RegExp(`^  ${n}: \\{ (send|run):`, "m"), n);
   assert.match(servico, /linkRead\("gatewayNow"/); assert.match(acoes, /reads = \{[^}]*gatewayNow/);
 });

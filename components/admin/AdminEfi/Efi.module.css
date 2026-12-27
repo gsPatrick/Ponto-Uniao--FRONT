@@ -1,0 +1,23 @@
+.pair { display: grid; gap: 14px; margin-bottom: 14px; }
+.box { display: grid; align-content: start; justify-items: start; gap: 14px; min-width: 0; padding: clamp(20px, 2.2vw, 34px); border-radius: 32px; background: var(--surface); line-height: 1.45; }
+.box > * { max-width: 100%; }
+.box > dl, .box > ul, .box > div { width: 100%; }
+.box h2 { font-size: 1.25rem; font-weight: 700; }
+.box h3 { margin-top: 6px; font-weight: 700; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; overflow-wrap: anywhere; }
+.stop { margin-bottom: 14px; }
+.stop button { justify-self: start; }
+.line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.line span { min-width: 0; flex: 1 1 220px; color: var(--ink-soft); }
+.line strong { display: block; color: var(--ink); }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.odd { display: grid; }
+.odd li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+.odd li:first-child { border-top: 0; }
+.odd span { display: grid; min-width: 0; flex: 1 1 280px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.odd strong { color: var(--ink); }
+.odd li > div { display: flex; flex-wrap: wrap; gap: 0 20px; }
+@media (min-width: 1000px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* A última linha da lista já termina no fim do cartão ou na barra de páginas. */
+.box ul > li:last-child { border-bottom: 0; }
+.note { margin-bottom: 14px; }

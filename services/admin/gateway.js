@@ -35,10 +35,10 @@ const ONLY_API = ["avisos", "comissao", "fatura"];
 /** O que ainda falta para ligar, em frases. Vazio: pode ligar. */
 export const missing = (g) => [!g.dados && "Preencher os dados da Efí", !g.certificado && "Enviar o certificado", g.certificado && new Date(g.certificado.ate) < new Date() && "Trocar o certificado, que venceu", !testOk(g) && "Testar a conexão", LIVE && !g.conta?.vale && "Começar a usar estes dados", ...(g.falta ?? []).filter((f) => ONLY_API.includes(f.id)).map((f) => f.texto.replace(/\.$/, "")), ...OPINIONS.map(([id, n]) => g.pareceres[id]?.ok !== true && `Registrar o “sim”: ${n}`)].filter(Boolean);
 
-async function saveGatewayHere({ clientId, clientSecret, chavePix, reserva, senha }) {
+async function saveGatewayHere({ clientId, clientSecret, chavePix, chaveComissao, reserva, senha }) {
   await wait(); check(senha);
   if (![clientId, clientSecret, chavePix].every((v) => v?.trim().length >= 4)) fail("falta", "Preencha os três dados.");
-  save({ ...now(), dados: { clientId: tail(clientId), clientSecret: tail(clientSecret), chavePix: tail(chavePix), reserva }, teste: null });
+  save({ ...now(), dados: { clientId: tail(clientId), clientSecret: tail(clientSecret), chavePix: tail(chavePix), ...(chaveComissao?.trim() && { chaveComissao: tail(chaveComissao) }), reserva }, teste: null });
 }
 /** Só o nome e a validade: o arquivo não é lido nem guardado na demonstração. */
 async function saveCertificateHere({ nome, senha }) {
@@ -58,6 +58,15 @@ export const saveGateway = link("saveGateway", saveGatewayHere);
 export const saveCertificate = link("saveCertificate", saveCertificateHere);
 export const testGateway = link("testGateway", testGatewayHere);
 export const saveOpinion = link("saveOpinion", saveOpinionHere);
+/** Só a chave que recebe a comissão, sem digitar o resto de novo. */
+async function saveShareKeyHere({ chaveComissao, senha }) { await wait(); check(senha); const g = now(); save({ ...g, dados: { ...g.dados, chaveComissao: tail(chaveComissao) }, teste: null }); }
+/** Apaga os dados e o certificado. Com o automático ligado, a primeira vez é recusada, e a tela pede para confirmar. */
+async function turnOffGatewayHere({ senha, mesmoAssim }) {
+  await wait(); check(senha);
+  if (rulesNow().values.MONEY_MODE === "automatico" && !mesmoAssim) fail("em-uso", "O modo automático está ligado. Sem estes dados, recargas e Pix param até você pôr outros. Confirme para desligar mesmo assim.", 409);
+  save({ ...EMPTY, pareceres: now().pareceres });
+}
+export const saveShareKey = link("saveShareKey", saveShareKeyHere), turnOffGateway = link("turnOffGateway", turnOffGatewayHere);
 /** Só com a API: pôr os dados para valer e pedir de novo os avisos. Nenhum dos dois liga o automático. */
 const onlyLive = async () => fail("nao-ligado", "Esta parte só existe com o sistema ligado.", 501);
 export const useThisGateway = link("useThisGateway", onlyLive), askNotices = link("askNotices", onlyLive);

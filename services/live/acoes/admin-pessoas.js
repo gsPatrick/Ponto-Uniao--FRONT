@@ -39,7 +39,7 @@ const ownersNow = joined([{ now: () => (meNow()?.dono ? OWNERS.now() : null) }],
   return list(r.contas).map((c) => ({ id: mine(c.id) ? ME : words(c.id), email: words(c.email), dono: c.dono === true, situacao: words(c.situacao) || "ativa" }));
 });
 /* Efí: só dono lê, como a lista de donos. */
-const GATEWAY = resource(`${E}/gateway`, { empty: null }), NO_GATEWAY = { dados: null, certificado: null, teste: null, pareceres: {}, falta: [], conta: null, aoTestar: "" };
+export const GATEWAY = resource(`${E}/gateway`, { empty: null }), NO_GATEWAY = { dados: null, certificado: null, teste: null, pareceres: {}, falta: [], conta: null, aoTestar: "" };
 /** A que a tela mostra: o rascunho feito depois da que vale, porque é nele que a pessoa está mexendo; sem rascunho, a que vale. */
 function current(all) {
   const on = all.find((c) => c.situacao === "ativa"), draft = all.filter((c) => c.situacao === "rascunho").toSorted((a, b) => Date.parse(b.criadaEm) - Date.parse(a.criadaEm))[0];
@@ -100,6 +100,8 @@ export default {
   saveCertificate: { run: async (call, { arquivo, senha, senhaCertificado }) => call("POST", `${E}/gateway/credenciais`, { senha, ...from(), certificado: await fileText(arquivo), ...(senhaCertificado && { senhaCertificado }) }) },
   testGateway: { send: () => ["POST", mineEfi("testar"), { ciente: true }], back: (r) => r?.teste?.ok === true },
   useThisGateway: { send: ({ senha, outraConta }) => ["POST", mineEfi("ativar"), { senha, ...(outraConta && { outraConta: true }) }] },
+  saveShareKey: { send: ({ chaveComissao, senha }) => ["POST", `${E}/gateway/credenciais`, { senha, ...from(), chaveComissao: chaveComissao.trim() }] },
+  turnOffGateway: { send: ({ senha, motivo, mesmoAssim }) => ["POST", mineEfi("desligar"), { senha, motivo: motivo.trim(), ...(mesmoAssim && { mesmoAssim: true }) }] },
   askNotices: { send: ({ senha }) => ["POST", mineEfi("avisos"), { senha }] },
   saveOpinion: { send: ({ quem, ok, nota, senha }) => ["POST", `${E}/gateway/pareceres`, { senha, quem, ok, dia: localDay(), nota: nota.trim() }] },
   /** O texto de todos os ajustes é grande: só vem quando alguém salva em Sistema. */
