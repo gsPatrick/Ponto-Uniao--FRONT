@@ -5,7 +5,8 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import HeadTools from "@/components/app/HeadTools/HeadTools";
 import { PageHead } from "@/components/app/Page/Page";
 import { QuickList } from "@/components/worker/WorkerHome/Cards";
-import { NoticesSheet } from "@/components/worker/WorkerHome/Sheets";
+import Notices from "@/components/app/Notices/Notices";
+import { addSeen } from "@/lib/seen";
 import useAdminHome from "@/hooks/useAdminHome";
 import useSettings from "@/hooks/useSettings";
 import { agendaOf } from "@/lib/admin/agenda";
@@ -35,14 +36,12 @@ export default function AdminHome() {
   const [settings, save] = useSettings();
   const data = useAdminHome(), { limites } = useConfig();
   const [hidden, setHidden] = useState(settings.ocultar);
-  const [fresh, setFresh] = useState(null); // os avisos novos quando a folha abriu
+  const [bell, setBell] = useState(false); // a folha de avisos aberta
   const { filas, itens, numeros, contas } = data;
   const agenda = useMemo(() => agendaOf(itens, { prazoDosDados: limites.prazoDosDados }), [itens, limites.prazoDosDados]);
-  const newsWith = (s) => adminNotices(filas, s).map((n) => ({ ...n, href: hrefOf({ id: n.id.split(":")[0] }) })), news = newsWith(settings);
+  const news = adminNotices(filas, settings).map((n) => ({ ...n, href: hrefOf({ id: n.id.split(":")[0] }) }));
   const unread = news.filter((n) => !settings.lidos.includes(n.id)).map((n) => n.id);
   useEffect(() => badge(unread.length), [unread.length]);
-  const openNews = () => { setFresh(unread); const seen = news.map((n) => n.id); save("lidos", settings.canalApp ? seen : [...new Set([...settings.lidos, ...seen])]); };
-  const turnOn = () => { const ids = newsWith({ ...settings, canalApp: true }).map((n) => n.id); setFresh(ids.filter((id) => !settings.lidos.includes(id))); save("canalApp", true); save("lidos", ids); };
   const span = Math.round((parse(data.periodo.ate) - parse(data.periodo.de)) / 864e5) + 1;
   const pct = (n) => (n === null ? "Sem dados" : `${n}%`), note = (n) => (n === null ? "Sem dados" : n.toLocaleString("pt-BR", { minimumFractionDigits: 1 }));
   const numbers = [
@@ -54,7 +53,7 @@ export default function AdminHome() {
   return (
     <>
       <PageHead title={inLine(hello(), settings.nome.trim().split(" ")[0])}>
-        <HeadTools fresh={unread.length} onNews={openNews} href={`${ACCOUNT}?topico=conta`} label="Seus dados e foto" name={settings.nome || settings.email || "Admin"} photo={settings.foto} />
+        <HeadTools fresh={unread.length} onNews={() => setBell(true)} href={`${ACCOUNT}?topico=conta`} label="Seus dados e foto" name={settings.nome || settings.email || "Admin"} photo={settings.foto} />
       </PageHead>
       <div className={styles.home}>
         <Pay filas={filas} semChave={data.semana.semChave} hidden={hidden} onHide={() => setHidden(!hidden)} hrefOf={hrefOf} className={styles.pay} />
@@ -86,7 +85,7 @@ export default function AdminHome() {
         </section>
         <div className={styles.quick}><QuickList items={QUICK} /></div>
       </div>
-      {fresh && <NoticesSheet area="admin" list={news} fresh={fresh} onTurnOn={settings.canalApp ? undefined : turnOn} onClose={() => setFresh(null)} />}
+      {bell && <Notices area="admin" list={news} seen={settings.lidos} onSeen={(ids) => save("lidos", addSeen(settings.lidos, ids))} onTurnOn={settings.canalApp ? undefined : () => save("canalApp", true)} onClose={() => setBell(false)} />}
     </>
   );
 }

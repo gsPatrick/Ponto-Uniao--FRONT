@@ -11,7 +11,7 @@
 @keyframes lado { from { transform: translateX(100%); } }
 @keyframes escurece { from { opacity: 0; } }
 @media (max-width: 860px) {
-  .sheet, .wide { inset: auto 0 0 0; width: 100%; height: auto; max-height: 92dvh; border-radius: 28px 28px 0 0; animation-name: baixo; }
+  .sheet, .wide { inset: auto 0 0 0; width: 100%; height: auto; max-height: 92dvh; border-radius: 28px 28px 0 0; animation-name: baixo; scrollbar-width: none; }
   .closing { animation-name: baixo; }
   /* Sobe junto com o teclado do iPhone; no Android a própria tela encolhe. */
   :global(html[data-teclado]) .sheet { bottom: var(--teclado, 0px); max-height: calc(100dvh - var(--teclado, 0px) - 12px); }

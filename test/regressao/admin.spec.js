@@ -75,7 +75,7 @@ test("Simular troca o volume; o sino marca como lido; os atalhos abrem telas que
   await noAdmin(page); await abrir(page, "/admin/configuracoes?topico=armazenamento"); await page.locator('[data-item="simular"]').getByRole("button").first().click();
   await page.getByRole("dialog").getByRole("button", { name: /^Primeiro dia/ }).click(); await expect(page).toHaveURL(/\/admin$/); await expect(page.getByRole("heading", { name: "Tudo em dia" })).toBeVisible();
   await page.evaluate(() => localStorage.setItem("ajustes.admin", JSON.stringify({ volume: "comum" }))); await page.reload();
-  await page.getByRole("button", { name: /^Avisos, \d+ novos$/ }).click(); await expect(page.getByRole("dialog")).toContainText(/Pix|Antecipa/); await page.keyboard.press("Escape"); await expect(page.getByRole("button", { name: /^Avisos/ }).first()).not.toHaveAccessibleName(/novo/);
+  await page.getByRole("button", { name: /^Avisos, \d+ novos$/ }).click(); await expect(page.getByRole("dialog")).toContainText(/Pix|Antecipa/); await page.getByRole("dialog").getByRole("button", { name: "Marcar todos" }).click(); await expect(page.getByRole("dialog")).toContainText("Tudo visto"); await page.keyboard.press("Escape"); await expect(page.getByRole("button", { name: /^Avisos/ }).first()).not.toHaveAccessibleName(/novo/);
   const idas = await page.locator("main a[href^='/admin']").evaluateAll((l) => l.map((a) => a.getAttribute("href"))); expect(idas.length).toBeGreaterThan(3);
   for (const h of new Set(idas)) expect((await page.request.get(h)).status(), h).toBe(200);
 });

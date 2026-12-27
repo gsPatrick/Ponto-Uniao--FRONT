@@ -4,10 +4,10 @@ import { comVolume } from "../apoio/volumes.js";
 
 const visivel = (l) => l.filter({ visible: true }).first();
 // 25/12/2026: com o sino desligado, os avisos obrigatórios nunca ficavam lidos. Causa: a leitura só era guardada com o sino ligado.
-test("com o sino desligado, abrir os avisos guarda a leitura e não esquece a de antes", async ({ page }) => {
+test("com o sino desligado, marcar os avisos guarda a leitura e não esquece a de antes", async ({ page }) => {
   await guardar(page, { local: { ajustes: { canalApp: false, lidos: ["lido-antes"] } } }); await abrir(page, "/autonomo");
   const lidos = () => page.evaluate(() => JSON.parse(localStorage.getItem("ajustes")).lidos);
-  await visivel(page.getByRole("button", { name: /^Avisos/ })).click(); await expect(page.getByRole("dialog")).toBeVisible();
+  await visivel(page.getByRole("button", { name: /^Avisos/ })).click(); await page.getByRole("dialog").getByRole("button", { name: /^Marcar (todos|como visto)$/ }).first().click();
   await expect.poll(async () => (await lidos()).length).toBeGreaterThan(1); expect(await lidos()).toContain("lido-antes");
 });
 // Com o sino desligado, a folha dizia "Nenhum aviso", e a pessoa achava que estava tudo em dia.

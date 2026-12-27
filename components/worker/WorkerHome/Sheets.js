@@ -1,11 +1,9 @@
 "use client";
-/** Folhas do Início: avisos, meta da semana e emergência. */
+/** Folhas do Início: meta da semana e emergência. */
 import { useState } from "react";
 import Link from "next/link";
-import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
-import Paged from "@/components/molecules/Paged/Paged";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import Stepper from "@/components/molecules/Stepper/Stepper";
 import EMERGENCY from "@/lib/emergency";
@@ -15,26 +13,6 @@ import { saveSetting } from "@/services/settings";
 import styles from "./Sheets.module.css";
 
 const STEP = 50;
-const PAGE = 10;
-
-/** `fresh` são os que ainda não tinham sido vistos quando a folha abriu. `onTurnOn` só vem com o sino desligado nas configurações. */
-export function NoticesSheet({ area, list, fresh, onTurnOn, onMission, onClose }) {
-  return (
-    <Sheet title="Avisos" onClose={onClose}>
-      {list.length > 0 && (
-        <Paged items={list} size={PAGE} label="Páginas de avisos">{(part, page) => <ul key={page} className={styles.list}>
-          {part.map((n, i) => {
-            const body = <><BrandMark state={fresh.includes(n.id) ? "join" : "empty"} /><span><strong>{n.title}</strong>{n.text}</span>{(n.mission || n.href) && <Icon name="next" />}</>;
-            return <li key={n.id} style={{ "--i": i }}>{n.mission ? <button type="button" onClick={() => onMission(n.mission)}>{body}</button> : n.href ? <Link href={n.href}>{body}</Link> : <div>{body}</div>}</li>;
-          })}
-        </ul>}</Paged>
-      )}
-      {onTurnOn ? <><p><strong>O sino está desligado.</strong> Enquanto isso, só os avisos de segurança, dinheiro e dados pessoais aparecem aqui.</p><Button full onClick={onTurnOn}>Ligar o sino</Button></>
-        : !list.length && <p>Nenhum aviso por aqui.</p>}
-      <Link href={`/${area}/configuracoes?topico=avisos`} className={styles.link}>Escolher o que receber</Link>
-    </Sheet>
-  );
-}
 
 export function GoalSheet({ value, onClose }) {
   const [n, setN] = useState(Math.max(1, Math.round(value / STEP)));

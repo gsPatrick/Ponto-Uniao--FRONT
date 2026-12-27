@@ -21,7 +21,9 @@ import CompanyDay from "@/components/company/CompanyDay/CompanyDay";
 import CompanyTeam from "@/components/company/CompanyTeam/CompanyTeam";
 import { counted, todoOf, visible } from "@/components/company/CompanyTeam/state";
 import { Checklist, QuickList } from "@/components/worker/WorkerHome/Cards";
-import { NoticesSheet, SosSheet } from "@/components/worker/WorkerHome/Sheets";
+import Notices from "@/components/app/Notices/Notices";
+import { addSeen } from "@/lib/seen";
+import { SosSheet } from "@/components/worker/WorkerHome/Sheets";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { canPublish } from "@/lib/blocked";
@@ -51,7 +53,7 @@ export default function CompanyHome() {
   const [picked, setPicked] = useState(day);
   const [settings, save] = useSettings();
   const [open, setOpen] = useState(null);
-  const [sheet, setSheet] = useState(null); // { id, fresh }
+  const [sheet, setSheet] = useState(null); // { id }
 
   const may = (what) => can(settings, what);
   const [money, account, publish, hours, rate] = ["dinheiro", "conta", "publicar", "horas", "avaliar"].map(may);
@@ -71,12 +73,8 @@ export default function CompanyHome() {
   const mission = open && every.find((m) => m.id === open);
   const whole = monthCost(every, day);
   // O sino só leva o que a pessoa pode ver e resolver.
-  const newsWith = (s) => companyNotices(every, s, bill, day).filter((x) => !x.mission || every.some((m) => m.id === x.mission));
-  const news = newsWith(settings);
+  const news = companyNotices(every, settings, bill, day).filter((x) => !x.mission || every.some((m) => m.id === x.mission));
   const fresh = news.filter((x) => !settings.lidos.includes(x.id)).map((x) => x.id);
-  // Com o sino desligado, a lista traz só os obrigatórios: eles se somam aos já lidos, para os outros não voltarem como novos.
-  const openNews = () => { setSheet({ id: "avisos", fresh }); const seen = news.map((x) => x.id); save("lidos", settings.canalApp ? seen : [...new Set([...settings.lidos, ...seen])]); };
-  const turnOn = () => { const ids = newsWith({ ...settings, canalApp: true }).map((x) => x.id); setSheet({ id: "avisos", fresh: ids.filter((id) => !settings.lidos.includes(id)) }); save("canalApp", true); save("lidos", ids); };
   const close = () => setSheet(null);
   const quick = [
     offers ? { icon: "plus", name: "Publicar", text: "Uma missão nova", href: "/empresa/nova" } : { icon: "list", name: "Missões", text: "Equipe e valores", href: "/empresa/missoes" },
@@ -99,7 +97,7 @@ export default function CompanyHome() {
   return (
     <>
       <PageHead title={settings.nome}>
-        <HeadTools fresh={fresh.length} onNews={openNews} href={ACCOUNT} label="Dados e logo da empresa" name={settings.nome} photo={settings.foto} />
+        <HeadTools fresh={fresh.length} onNews={() => setSheet({ id: "avisos" })} href={ACCOUNT} label="Dados e logo da empresa" name={settings.nome} photo={settings.foto} />
         {unidades.length > 1 && (
           <div className={styles.units}>
             {unidades.length > TABS
@@ -175,7 +173,7 @@ export default function CompanyHome() {
         </aside>
       </div>
       {mission && <CompanyTeam key={mission.id} mission={mission} onClose={() => setOpen(null)} />}
-      {sheet?.id === "avisos" && <NoticesSheet area="empresa" list={news} fresh={sheet.fresh} onTurnOn={settings.canalApp ? undefined : turnOn} onMission={(id) => { close(); setOpen(id); }} onClose={close} />}
+      {sheet?.id === "avisos" && <Notices area="empresa" list={news} seen={settings.lidos} onSeen={(ids) => save("lidos", addSeen(settings.lidos, ids))} onTurnOn={settings.canalApp ? undefined : () => save("canalApp", true)} onMission={(id) => { close(); setOpen(id); }} onClose={close} />}
       {sheet?.id === "funcoes" && <RolesSheet onClose={close} />}
       {sheet?.id === "problema" && <SupportSheet kind="problema" onClose={close} />}
       {sheet?.id === "sos" && <SosSheet contact={false} onClose={close} />}

@@ -94,7 +94,7 @@ test("conta desativada: vê o motivo, pede a revisão, a equipe aceita e a conta
   await expect(ve(page.getByRole("heading", { name: /^Oi, Sílvio/ }))).toBeVisible({ timeout: 90_000 }); await eq.fecha(); // sem canal ao vivo, a tela pergunta de minuto em minuto
 });
 });
-test("sino: os avisos chegam, abrir marca como lidos, e continua lido em outro aparelho", async ({ page, browser }) => {
-  await entrar(page, "autonomo-comum@exemplo.com"); await abrir(page, ""); const sino = ve(page.getByRole("button", { name: /^Avisos/ })); await expect(sino).toHaveAccessibleName(/novo/); await foi(page, "POST", /avisos\/lidos$/, () => sino.click()); await expect(folha(page).getByRole("listitem").first()).toBeVisible();
+test("sino: os avisos chegam, marcar guarda como vistos, e continua lido em outro aparelho", async ({ page, browser }) => {
+  await entrar(page, "autonomo-comum@exemplo.com"); await abrir(page, ""); const sino = ve(page.getByRole("button", { name: /^Avisos/ })); await expect(sino).toHaveAccessibleName(/novo/); await sino.click(); await expect(folha(page).getByRole("listitem").first()).toBeVisible(); await foi(page, "POST", /avisos\/lidos$/, () => folha(page).getByRole("button", { name: /^Marcar (todos|como visto)$/ }).first().click());
   await page.reload(); await expect(sino).toHaveAccessibleName("Avisos", LONGE); const o = await outra(browser, "autonomo-comum@exemplo.com", "autonomo"); await abrir(o.page, ""); await expect(ve(o.page.getByRole("button", { name: /^Avisos/ }))).toHaveAccessibleName("Avisos", LONGE); await o.fecha();
 });

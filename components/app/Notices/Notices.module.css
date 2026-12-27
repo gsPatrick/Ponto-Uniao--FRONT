@@ -1,0 +1,23 @@
+.root { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; outline: none; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+.head p { font-weight: 650; font-variant-numeric: tabular-nums; }
+.head button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 18px 6px 14px; border-radius: 99px; background: var(--surface-2); font-weight: 650; transition: transform var(--tempo-mola) var(--mola); }
+.head button:disabled { opacity: 0.4; }
+.head button:active, .check:active { transform: scale(0.92); }
+.list { display: grid; gap: 10px; }
+.list li { min-width: 0; animation: entra 480ms var(--ease-saida) calc(var(--i) * 45ms + 80ms) backwards; }
+.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-radius: 22px; background: var(--surface); }
+.open { --mark-cup: color-mix(in srgb, currentColor 40%, transparent); display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 14px; min-width: 0; min-height: 76px; padding: 14px 6px 14px 16px; border-radius: inherit; text-align: left; text-decoration: none; line-height: 1.4; overflow-wrap: anywhere; }
+.open > svg { font-size: 34px; }
+.open strong { display: block; font-weight: 700; }
+.open strong svg { display: inline-block; margin-left: 4px; vertical-align: -3px; }
+.end { white-space: nowrap; }
+.open:not(:has(+ .check)) { grid-column: 1 / -1; padding-right: 16px; }
+.check { display: grid; place-items: center; width: 44px; height: 44px; margin-right: 12px; border-radius: 50%; background: var(--surface-2); transition: background-color var(--tempo-entrada), color var(--tempo-entrada), transform var(--tempo-mola) var(--mola); }
+@media (hover: hover) { .check:hover { background: var(--accent); color: var(--on-accent); } }
+.none { display: grid; justify-items: center; gap: 14px; padding: 28px 20px; border-radius: 22px; background: var(--surface); text-align: center; animation: entra 480ms var(--ease-saida); }
+.none svg { font-size: 56px; }
+.none strong { display: block; font-size: 1.125rem; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; }
+.foot > * { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+@keyframes entra { from { opacity: 0; transform: translateY(22px); } }

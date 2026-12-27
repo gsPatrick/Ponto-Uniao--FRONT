@@ -12,7 +12,7 @@ const outraAba = (page, chave, valor) => page.evaluate(([k, v]) => { localStorag
 test("com um aviso novo, o leitor de tela ouve no singular", async ({ page }) => {
   await abrir(page, "/autonomo");
   const sino = visivel(page.getByRole("button", { name: /^Avisos/ })); await expect(sino).toHaveAccessibleName(/^Avisos, \d+ novos$/);
-  await sino.click(); await expect(page.getByRole("dialog")).toBeVisible();
+  await sino.click(); await page.getByRole("dialog").getByRole("button", { name: "Marcar todos" }).click();
   const lidos = () => page.evaluate(() => JSON.parse(localStorage.getItem("ajustes") || "{}").lidos ?? []);
   await expect.poll(async () => (await lidos()).length).toBeGreaterThan(1);
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("ajustes")); s.lidos = s.lidos.slice(1); localStorage.setItem("ajustes", JSON.stringify(s)); });

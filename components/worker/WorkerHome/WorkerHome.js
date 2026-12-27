@@ -32,7 +32,9 @@ import { useRules } from "@/services/rules";
 import Balance from "./Balance";
 import { Care, Numbers, Pays, Shortcuts, Steps, Week } from "./Cards";
 import Community from "./Community";
-import { GoalSheet, NoticesSheet, SosSheet } from "./Sheets";
+import Notices from "@/components/app/Notices/Notices";
+import { addSeen } from "@/lib/seen";
+import { GoalSheet, SosSheet } from "./Sheets";
 import Soon from "./Soon";
 import styles from "./WorkerHome.module.css";
 
@@ -78,14 +80,6 @@ export default function WorkerHome() {
   const mission = sheet?.id === "missao" && missions.find((m) => m.id === sheet.mission);
 
   const openMission = (id) => setSheet({ id: "missao", mission: id });
-  // Com o sino desligado, a lista traz só os obrigatórios: eles se somam aos já lidos, para os outros não voltarem como novos.
-  const openNews = () => { setSheet({ id: "avisos", fresh }); const seen = news.map((n) => n.id); save("lidos", settings.canalApp ? seen : [...new Set([...settings.lidos, ...seen])]); };
-  const turnOn = () => {
-    const ids = notices(data, { ...settings, canalApp: true }, [...fits].sort(byKm)).map((n) => n.id);
-    setSheet({ id: "avisos", fresh: ids.filter((id) => !settings.lidos.includes(id)) });
-    save("canalApp", true);
-    save("lidos", ids);
-  };
   const train = (role, mission) => setSheet({ id: "treino", role, mission });
   // O cartão tem um aviso só: o que impede a reserva; sem isso, o que a loja oferece.
   const card = (m) => ({ ...asCard(m, worker.trainings, true), when: `${dayShort(m.date)}, ${fullTime(m)}`, note: (reachable(m, data, settings) && extrasText(m)) || noteOf(m, data, settings) });
@@ -99,7 +93,7 @@ export default function WorkerHome() {
     <>
       <div>
       <PageHead title={`Oi, ${(settings.apelido || worker.name).trim().split(/\s+/)[0]}.`}>
-        <HeadTools fresh={fresh.length} onNews={openNews} href="/autonomo/perfil" label="Seus dados e foto" name={settings.apelido || worker.name} photo={settings.foto} />
+        <HeadTools fresh={fresh.length} onNews={() => setSheet({ id: "avisos" })} href="/autonomo/perfil" label="Seus dados e foto" name={settings.apelido || worker.name} photo={settings.foto} />
       </PageHead>
       <PauseBar data={data} />
       </div>
@@ -135,7 +129,7 @@ export default function WorkerHome() {
       {mission && <WorkerMission key={mission.id} mission={mission} missions={missions} trainings={worker.trainings} onTrain={(id) => train(id, mission.id)} onClose={close} />}
       {sheet?.id === "missao" && !mission && <MissionGone onClose={close} />}
       {sheet?.id === "treino" && <WorkerTraining roleId={sheet.role} onClose={() => (sheet.mission ? openMission(sheet.mission) : close())} />}
-      {sheet?.id === "avisos" && <NoticesSheet area="autonomo" list={news} fresh={sheet.fresh} onTurnOn={settings.canalApp ? undefined : turnOn} onMission={openMission} onClose={close} />}
+      {sheet?.id === "avisos" && <Notices area="autonomo" list={news} seen={settings.lidos} onSeen={(ids) => save("lidos", addSeen(settings.lidos, ids))} onTurnOn={settings.canalApp ? undefined : () => save("canalApp", true)} onMission={openMission} onClose={close} />}
       {sheet?.id === "antecipar" && <Hidden.Provider value={hidden}><AdvanceSheet items={money.confirmed} pix={mask(settings.pix)} next={money.next.date} back="Voltar para o Início" onKey={() => setSheet({ id: "chave" })} onClose={close} /></Hidden.Provider>}
       {sheet?.id === "chave" && <KeySheet pix={settings.pix} next={money.next.date} onClose={close} />}
       {sheet?.id === "meta" && <GoalSheet value={settings.meta} onClose={close} />}
