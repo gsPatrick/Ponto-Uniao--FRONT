@@ -5,3 +5,11 @@
 .pages a[aria-current]::after { transform: none; }
 .pages b { font-size: var(--text-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .pages a:hover { color: var(--ink); } }
+/* No celular, as abas ficam em uma linha só; se não couberem, rolam de lado. */
+@media (max-width: 760px) {
+  .pages { column-gap: 18px; --a: 0px; --d: 0px; flex-wrap: nowrap; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--a), #000 calc(100% - var(--d)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--a), #000 calc(100% - var(--d)), transparent); }
+  .pages::-webkit-scrollbar { display: none; }
+  .pages[data-antes] { --a: 44px; } .pages[data-depois] { --d: 44px; }
+  .pages a { flex-shrink: 0; white-space: nowrap; }
+}

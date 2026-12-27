@@ -16,11 +16,11 @@ import styles from "./List.module.css";
 const num = (n) => n.toLocaleString("pt-BR");
 /** tabs: [[id, nome, quantos?]] (até três; com mais, viram etiquetas). kinds: [[id, nome, quantos]]: filtro vazio some, menos o primeiro e o escolhido. */
 export function Filters({ tabs, tab, onTab, kinds = [], kind, onKind }) {
-  const seen = kinds.filter(([id, , n], i) => !i || n || id === kind), names = tabs?.map(([id, name, n]) => ({ id, name: n ? `${name} ${num(n)}` : name }));
+  const seen = kinds.filter(([id, , n], i) => !i || n || id === kind), few = tabs?.length < 4;
   return (
     <div className={styles.tools}>
-      {names && (names.length < 4 ? <div className={styles.tabs}><Segmented label="Situação" options={names} value={tab} onChange={onTab} /></div> : <Chips label="Situação" options={names.map((o) => [o.id, o.name])} value={tab} onChange={onTab} />)}
-      {seen.length > 1 && <Chips label="Mostrar" options={seen.map(([id, name, n]) => [id, n === undefined ? name : `${name} ${num(n)}`])} value={kind} onChange={onKind} />}
+      {tabs && (few ? <div className={styles.tabs}><Segmented label="Situação" options={tabs.map(([id, name, n]) => ({ id, name: n ? `${name} ${num(n)}` : name }))} value={tab} onChange={onTab} /></div> : <Chips row label="Situação" options={tabs.map(([id, name, n]) => [id, name, n ? num(n) : undefined])} value={tab} onChange={onTab} />)}
+      {seen.length > 1 && <Chips row label="Mostrar" options={seen.map(([id, name, n]) => [id, name, n === undefined ? undefined : num(n)])} value={kind} onChange={onKind} />}
     </div>
   );
 }
