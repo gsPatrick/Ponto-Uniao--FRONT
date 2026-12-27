@@ -7,6 +7,9 @@ import { rulesNow } from "@/services/rules";
 const HOW = { novo: 0, poucos: 0, comum: 2, muitos: 40 }, DAY = 864e5;
 const NONE = [];
 export const excluidasNow = linkRead("excluidasNow", live((s) => Array.from({ length: HOW[s.volume] }, (_, i) => ({ id: `x${i}`, codigo: `c${String(4821 + i * 137).padStart(6, "0")}`, nome: "Conta excluída", excluidaEm: new Date(s.em - (9 + i * 6) * DAY).toISOString() }))), () => NONE);
+/** Só quantas são, para a etiqueta: a lista abre quando alguém toca nela, e aí fica no registro. */
+export const excluidasTotal = linkRead("excluidasTotal", () => excluidasNow().length, () => 0);
+export const semExcluidas = () => NONE;
 /** O IP e as horas. Cada consulta fica no registro da equipe, mesmo quando não há mais nada guardado. */
 export const seeAccess = link("seeAccess", (id, motivo) => {
   const c = excluidasNow().find((x) => x.id === id) || fail("nao-existe", "Esta conta não está mais aqui.", 404), text = (motivo || "").trim();

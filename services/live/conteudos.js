@@ -4,7 +4,7 @@
  */
 import { api } from "@/lib/api";
 import { CONTENT, legalPatch, phrases } from "@/lib/admin/content";
-import arrumar from "@/lib/config/arrumar";
+import arrumar, { doc } from "@/lib/config/arrumar";
 import INICIAL from "@/lib/config/inicial";
 import { setContents } from "@/services/live/acoes/admin-pessoas";
 import { sendTo } from "@/services/live/enviar";
@@ -41,7 +41,7 @@ const contacts = { read: (v) => ({ ...solid(v), redes: Object.fromEntries(list(v
 const community = { read: (v) => { const { assuntos, motivos, ...rest } = solid(v); return rest; }, write: (v, _, x) => ({ ...v, ...x }) };
 const LEGAL = { termos: "termos", privacidade: "privacidade", contaPropria: "conta-propria" };
 const legal = {
-  read: (v, [k]) => v?.textos?.[LEGAL[k]],
+  read: (v, [k]) => { const d = v?.textos?.[LEGAL[k]]; return doc(d) ? d : undefined; },
   /** Todos os textos legais de uma vez: a versão sobe uma só. */
   writeAll: (v, changed) => {
     const docs = Object.fromEntries(Object.entries(changed).map(([k, doc]) => { const was = Object.fromEntries(phrases(v.textos[LEGAL[k]]).map(([p, , t]) => [p, t])); return [k, { doc, where: [...new Set(phrases(doc).filter(([p, , t]) => was[p] !== t).map(([, w]) => w))] }]; }));

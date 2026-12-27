@@ -7,7 +7,11 @@
 .now i { background: var(--painel-ponto); opacity: 1; }
 .now span { font-weight: 700; color: var(--painel-ponto); }
 @keyframes sobe { from { transform: scaleY(0); } }
-@media (max-width: 760px) { .day li { grid-template-rows: 18px 76px auto; } .day li:nth-child(even) span { visibility: hidden; } .day b { font-size: 0.8125rem; } .day li.now span { visibility: visible; } }
+@media (max-width: 760px) { .day li { grid-template-rows: 18px 76px auto; } .day li:nth-child(even) span { visibility: hidden; } .day b { font-size: 0.8125rem; } .day li.now span { visibility: visible; } .day li.now:nth-child(even) + li span, .day li:has(+ .now:nth-child(even)) span { visibility: hidden; } }
 /* Sem espaço para todos os números, fica o do maior movimento. */
 .many li:not(.peak) b { visibility: hidden; }
-@media (max-width: 480px) { .day li:not(.peak) b { visibility: hidden; } }
+@media (max-width: 480px) {
+  .day li:not(.peak) b { visibility: hidden; }
+  /* Uma hora a cada três, e a de agora sempre: vizinha dela some para não encostar. */
+  .day li:not(:nth-child(3n + 1), .now) span, .day li.now + li span, .day li.now + li + li span, .day li:has(+ .now) span, .day li:has(+ li + .now) span { visibility: hidden; }
+}

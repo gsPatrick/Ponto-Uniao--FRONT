@@ -87,7 +87,7 @@ const TOPICS = [
       { t: "action", id: "excluir", name: "Excluir conta", text: "Apaga seus dados. Não dá para desfazer.", label: "Excluir", danger: true },
     ] },
   ] },
-  { id: "armazenamento", section: "Privacidade", name: "Dados e armazenamento", icon: "disk", text: "Economia, limpeza e demonstração", words: ["Simular conta nova", "Simular suspensão", "Simular check-in esquecido", "Simular valor retido", "Simular termos novos", "Simular documento pedido", "Simular conta desativada"], groups: [
+  { id: "armazenamento", section: "Privacidade", name: "Dados e armazenamento", icon: "disk", text: LIVE ? "Economia e limpeza" : "Economia, limpeza e demonstração", words: LIVE ? [] : ["Simular conta nova", "Simular suspensão", "Simular check-in esquecido", "Simular valor retido", "Simular termos novos", "Simular documento pedido", "Simular conta desativada"], groups: [
     { title: "Internet", items: [
       { t: "switch", id: "economia", name: "Economizar internet", text: "Carrega menos imagens fora do Wi‑Fi." },
     ] },

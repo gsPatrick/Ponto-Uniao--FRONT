@@ -87,7 +87,7 @@ const payDate = (next) => (DAY.test(next.date) ? next.date : objects(next.items)
 const work = (s) => ({
   ...(s.paid && { paid: objects(s.paid).map(payout).filter((p) => DAY.test(p.date)) }), ...(s.advances && { advances: objects(s.advances).map(payout).filter((p) => DAY.test(p.date)) }),
   ...(s.next && { next: { ...s.next, date: payDate(s.next), items: items(s.next.items, payDate(s.next)), ...("later" in s.next && { later: Array.isArray(s.next.later) ? objects(s.next.later) : [] }) } }),
-  ...("pause" in s && { pause: kind(s.pause) === "object" && DAY.test(s.pause.endsAt) ? { ...s.pause, mission: s.pause.mission ?? "", until: s.pause.until || s.pause.endsAt.slice(0, 10) } : null }),
+  ...("pause" in s && { pause: kind(s.pause) === "object" && DAY.test(s.pause.endsAt) ? { ...s.pause, hours: s.pause.hours > 0 ? Number(s.pause.hours) : undefined, mission: s.pause.mission ?? "", until: s.pause.until || s.pause.endsAt.slice(0, 10) } : null }),
   ...(s.numeros?.pontuacao && { numeros: { ...s.numeros, pontuacao: { ...s.numeros.pontuacao, parts: objects(s.numeros.pontuacao.parts).map((p) => fit({ id: "", name: "", text: "", got: 0, max: 0 }, p)) } } }),
 });
 /** As duas áreas leem o mesmo retrato: o que é da outra vem vazio. */

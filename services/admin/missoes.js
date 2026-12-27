@@ -109,6 +109,8 @@ const NONE = [], NO_CASES = { horas: [], negadas: [], suspensoes: [] };
 export const casosNow = linkRead("casosNow", casosNowDemo, () => NO_CASES);
 export const faltasNow = linkRead("faltasNow", faltasNowDemo, () => NONE);
 export const missoesNow = linkRead("missoesNow", missoesNowDemo, () => NONE);
+/** Só com a API: as passadas, página por página. Na demonstração, estão em missoesNow. */
+export const pastNow = linkRead("pastNow", () => null, () => null);
 export const peopleOf = linkRead("peopleOf", peopleOfDemo, () => NONE);
 export const historyOf = linkRead("historyOf", historyOfDemo, () => NONE);
 export const decideHours = link("decideHours", decideHoursDemo);

@@ -16,7 +16,7 @@ import useFilters from "@/hooks/useFilters";
 import { LIVE } from "@/lib/api";
 import { PHASE, TOPUP_KINDS, TOPUP_TABS, dayOf, hourOf, topUpSheet, topUpTab, topUpValue, topUps, total } from "@/lib/admin/money";
 import { reais } from "@/lib/admin/pix";
-import { until, waitOf } from "@/lib/admin/queues";
+import { unitText, until, waitOf } from "@/lib/admin/queues";
 import { plural } from "@/lib/company";
 import { today } from "@/lib/missions";
 import { brl } from "@/lib/themes";
@@ -68,7 +68,7 @@ function TopUp({ r, onClose }) {
       : step === "nao" ? <Decide ask="O que aconteceu?" reasons={REFUSE} action="Recusar recarga" done="Recarga recusada. A empresa foi avisada." after={["Nenhum valor entra no saldo.", "A empresa recebe um aviso com o motivo.", "Se o dinheiro aparecer depois, dá para confirmar aqui mesmo."]} onRun={({ text }) => act("refuseTopUp", refuseTopUp, r.id, text)} onBack={() => setStep("")} onDone={close} />
       : (
         <>
-          <Person name={r.nome} text={`Unidade ${r.unidade.nome}`} />
+          <Person name={r.nome} text={unitText(r.unidade.nome)} />
           <Total label={w.text} value={topUpValue(r)} late={w.late} />
           {r.fase === "diferente" && <About items={[["Chegou outro valor", `A empresa pediu ${brl(r.valor)}, e chegaram ${brl(r.recebido)}.`]]} />}
           {r.fase === "conferencia" && <Alert title="Antes de confirmar"><p>Procure este valor no extrato do seu banco. O comprovante sozinho não garante que o dinheiro chegou.</p></Alert>}
@@ -93,7 +93,7 @@ export default function AdminTopUps() {
       <Filters tabs={TOPUP_TABS} tab={tab} onTab={(t) => f.go(t)} kinds={tab === "conferidas" ? TOPUP_KINDS.map(([id, name, test]) => [id, name, here.filter(test).length]) : []} kind={kind} onKind={(k) => f.go(tab, k)} />
       {list.length > 0 && <Sum art={{ conferir: "recarga", esperando: "espera", conferidas: "feito" }[tab]} label={TEXT[tab]} value={sum} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`recargas-${tab}-${today()}.csv`, () => topUpSheet(list)) }}>{tab === "conferidas" ? <><b>{plural(list.filter((r) => r.recebido).length, "recarga paga", "recargas pagas")}</b>, de {list.length.toLocaleString("pt-BR")} na lista</> : <><b>{plural(list.length, "recarga", "recargas")}</b> de {plural(new Set(list.map((r) => r.empresa.id)).size, "empresa", "empresas")}</>}</Sum>}
       <Problem problem={sheet.problem} />
-      {list.length || query ? <List label="Lista de recargas" search="Buscar empresa" items={list} filters={f} row={(r) => { const w = whenOf(r); return <Row key={r.id} name={r.nome} text={`Unidade ${r.unidade.nome}`} flags={tab === "conferir" ? (r.comprovante ? [] : [["Sem comprovante", false]]) : tab === "conferidas" && r.fase !== "confirmada" ? [[PHASE[r.fase], r.fase === "recusada"]] : []} when={w.text} late={w.late} value={topUpValue(r)} onOpen={() => f.show(r.id)} />; }} />
+      {list.length || query ? <List label="Lista de recargas" search="Buscar empresa" items={list} filters={f} row={(r) => { const w = whenOf(r); return <Row key={r.id} name={r.nome} text={unitText(r.unidade.nome)} flags={tab === "conferir" ? (r.comprovante ? [] : [["Sem comprovante", false]]) : tab === "conferidas" && r.fase !== "confirmada" ? [[PHASE[r.fase], r.fase === "recusada"]] : []} when={w.text} late={w.late} value={topUpValue(r)} onOpen={() => f.show(r.id)} />; }} />
         : here.length ? <Blank action={{ name: "Ver todas", onClick: () => f.go(tab) }}>Nenhuma recarga deste tipo.</Blank> : <Blank done={tab === "conferir"}>{NONE[tab]}</Blank>}
       {one && <TopUp key={one.id} r={one} onClose={() => f.show(null)} />}
     </>

@@ -1,6 +1,7 @@
 "use client";
 /** Pagamento automático, passo a passo. Nada liga antes de todos os passos, e só o dono salva, com a senha. */
 import { useState } from "react";
+import { LIVE } from "@/lib/api";
 import BrandIcon from "@/components/atoms/BrandIcon/BrandIcon";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
@@ -12,40 +13,56 @@ import kit from "@/components/admin/Kit/Adjust.module.css";
 import useAction from "@/hooks/useAction";
 import useRuleDraft from "@/hooks/useRuleDraft";
 import { act } from "@/services/act";
-import { FAILS, missing, OPINIONS, REFUSED, saveCertificate, saveGateway, saveOpinion, testGateway, testOk, useGateway } from "@/services/admin/gateway";
+import { askNotices, FAILS, missing, OPINIONS, REFUSED, saveCertificate, saveGateway, saveOpinion, testGateway, testOk, useGateway, useThisGateway } from "@/services/admin/gateway";
 import { iOwn, useOwners } from "@/services/admin/owners";
-import { record } from "@/services/admin/store";
+import { jot } from "@/services/admin/store";
 import { Locked } from "./Fees";
 import { OnlyOwner } from "./Owners";
 import RuleCards from "./RuleCards";
 import styles from "./System.module.css";
 
-const day = (d) => new Date(d).toLocaleDateString("pt-BR"), DEMO = "Demonstração: não use dados de verdade. Nada é enviado para a Efí.";
-const FIELDS = [["clientId", "Client ID", "No site da Efí, em API, na sua aplicação."], ["clientSecret", "Client Secret", "Fica ao lado do Client ID. Depois de salvar, não aparece mais."], ["chavePix", "Chave Pix da conta Efí", "A que vai receber das empresas."]];
-const log = (acao, nome) => record("gateway", `gateway.${acao}`, [{ id: acao, nome }]);
+const day = (d) => new Date(d).toLocaleDateString("pt-BR"), DEMO = LIVE ? "" : "Demonstração: não use dados de verdade. Nada é enviado para a Efí.";
+const FIELDS = [["clientId", "Client ID", "No site da Efí, em API, na sua aplicação."], ["clientSecret", "Client Secret", "Fica ao lado do Client ID. Depois de salvar, não aparece mais."], ["chavePix", "Chave Pix da conta Efí", "A que vai receber das empresas."]], SHARE = ["chaveComissao", "Chave Pix da sua comissão", "Para onde vai a parte do Ponto União. Dá para pôr depois, mas sem ela o automático não liga."];
+const log = (acao, nome) => jot("gateway", `gateway.${acao}`, [{ id: acao, nome }]);
 
-function Data({ onClose }) {
-  const [v, set] = useState({ clientId: "", clientSecret: "", chavePix: "", reserva: 50 }), ready = FIELDS.every(([k]) => v[k].trim().length >= 4);
+function Data({ onClose, now }) {
+  const [v, set] = useState({ clientId: "", clientSecret: "", chavePix: "", chaveComissao: "", reserva: now?.reserva ?? 50 }), ready = FIELDS.every(([k]) => v[k].trim().length >= 4);
   return <Sheet title="Dados da Efí" onClose={onClose}>{(close) => (
     <Decide password ready={ready} action="Salvar" done="Dados salvos." onBack={close} onDone={close} after={["Os dados ficam protegidos, e a tela mostra só o final.", "Depois é preciso testar a conexão.", "Nada liga sozinho."]} onRun={async ({ senha }) => { await act("saveGateway", saveGateway, { ...v, senha }); log("credenciais", "Efí"); }}>
-      <p className={styles.say}>{DEMO} Para ver um teste que falha, termine o Client ID com “{FAILS}”.</p>
-      {FIELDS.map(([k, name, hint]) => <TextField key={k} label={name} hint={hint} value={v[k]} type={k === "clientSecret" ? "password" : "text"} autoComplete="off" spellCheck={false} maxLength={200} onChange={(e) => set({ ...v, [k]: e.target.value })} />)}
+      {DEMO && <p className={styles.say}>{DEMO} Para ver um teste que falha, termine o Client ID com “{FAILS}”.</p>}
+      {[...FIELDS, ...(LIVE ? [SHARE] : [])].map(([k, name, hint]) => <TextField key={k} label={name} hint={hint} value={v[k]} type={k === "clientSecret" ? "password" : "text"} autoComplete="off" spellCheck={false} maxLength={200} onChange={(e) => set({ ...v, [k]: e.target.value })} />)}
       <Setting name="Reserva na conta" text="Quanto deixar sempre na Efí, para tarifas e devoluções."><Amount label="Reserva na conta" value={v.reserva} unit="R$" min={0} max={100000} step={10} onChange={(reserva) => set({ ...v, reserva })} /></Setting>
     </Decide>
   )}</Sheet>;
 }
 function Certificate({ onClose }) {
-  const [nome, setNome] = useState("");
+  const [nome, setNome] = useState(""), [arquivo, setFile] = useState(null);
   return <Sheet title="Certificado" onClose={onClose}>{(close) => (
-    <Decide password ready={!!nome} action="Enviar" done="Certificado salvo." onBack={close} onDone={close} after={["Você recebe um aviso antes de ele vencer.", "Depois é preciso testar a conexão."]} onRun={async ({ senha }) => { await act("saveCertificate", saveCertificate, { nome, senha }); log("certificado", "Efí"); }}>
+    <Decide password ready={!!nome} action="Enviar" done="Certificado salvo." onBack={close} onDone={close} after={["Você recebe um aviso antes de ele vencer.", "Depois é preciso testar a conexão."]} onRun={async ({ senha }) => { await act("saveCertificate", saveCertificate, { nome, arquivo, senha }); log("certificado", "Efí"); }}>
       <p className={styles.say}>É um arquivo que a Efí cria para você. Ele termina em .p12. {DEMO}</p>
-      <label className={styles.link}><Icon name="doc" size={20} />{nome || "Escolher o arquivo"}<input type="file" accept=".p12" className="sr-only" onChange={(e) => setNome(e.target.files[0]?.name ?? "")} /></label>
+      <label className={styles.link}><Icon name="doc" size={20} />{nome || "Escolher o arquivo"}<input type="file" accept=".p12" className="sr-only" onChange={(e) => { setNome(e.target.files[0]?.name ?? ""); setFile(e.target.files[0] ?? null); }} /></label>
     </Decide>
   )}</Sheet>;
 }
 function Opinion({ item: [id, name, ask], onClose }) {
+  const [nota, setNota] = useState(""), short = nota.trim().length < 10;
   return <Sheet title={`Resposta: ${name}`} onClose={onClose}>{(close) => (
-    <Decide password other={false} ask={ask} reasons={[["sim", "Sim"], ["nao", "Ainda não"]]} action="Salvar" done="Resposta salva." onBack={close} onDone={close} after={["Fica no histórico, com o dia e o seu nome.", "Sem os três “sim”, o automático não liga."]} onRun={async ({ id: r, senha }) => { await act("saveOpinion", saveOpinion, { quem: id, ok: r === "sim", senha }); log("parecer", `${name}: ${r === "sim" ? "sim" : "ainda não"}`); }} />
+    <Decide password other={false} ready={!LIVE || !short} ask={ask} reasons={[["sim", "Sim"], ["nao", "Ainda não"]]} action="Salvar" done="Resposta salva." onBack={close} onDone={close} after={["Fica no histórico, com o dia e o seu nome.", "Sem os três “sim”, o automático não liga."]} onRun={async ({ id: r, senha }) => { await act("saveOpinion", saveOpinion, { quem: id, ok: r === "sim", nota, senha }); log("parecer", `${name}: ${r === "sim" ? "sim" : "ainda não"}`); }}>
+      {LIVE && <TextField label="O que foi respondido" value={nota} maxLength={1000} onChange={(e) => setNota(e.target.value)} hint={short ? "Pelo menos 10 letras. Escreva como a pessoa respondeu." : "Fica no registro."} />}
+    </Decide>
+  )}</Sheet>;
+}
+/** Só com a API. Trocar por outra conta pede um segundo toque: a API recusa o primeiro e diz por quê. */
+function Use({ onClose }) {
+  const [other, setOther] = useState(false);
+  const save = async ({ senha }) => { try { await act("useThisGateway", useThisGateway, { senha, outraConta: other }); } catch (e) { if (e.code === "outra-conta") setOther(true); throw e; } };
+  return <Sheet title="Começar a usar estes dados" onClose={onClose}>{(close) => (
+    <Decide password action={other ? "É outra conta, continuar" : "Começar a usar"} done="Dados em uso." onBack={close} onDone={close} after={["A Efí passa a conversar com o sistema por estes dados.", "O pagamento automático continua desligado.", "Todos os donos recebem um e-mail."]} onRun={save} />
+  )}</Sheet>;
+}
+function Notices({ onClose }) {
+  return <Sheet title="Pedir os avisos da Efí" onClose={onClose}>{(close) => (
+    <Decide password action="Pedir de novo" done="Pedido enviado à Efí." onBack={close} onDone={close} after={["A Efí passa a avisar o sistema quando um Pix entra ou sai."]} onRun={({ senha }) => act("askNotices", askNotices, { senha })} />
   )}</Sheet>;
 }
 export default function Auto() {
@@ -61,7 +78,7 @@ function Steps() {
       <ol className={styles.steps}>
         {step(1, !!g.dados, "Dados da conta", <><p>{g.dados ? `Client ID ${g.dados.clientId}, chave Pix ${g.dados.chavePix}.` : "Você copia três dados do site da Efí."}</p><Button variant="secondary" onClick={() => setOpen("dados")}>{g.dados ? "Trocar os dados" : "Preencher"}</Button></>)}
         {step(2, !!g.certificado, "Certificado", <><p>{g.certificado ? `${g.certificado.nome}, vale até ${day(g.certificado.ate)}.` : "O arquivo que prova que a conta é sua."}</p><Button variant="secondary" onClick={() => setOpen("certificado")}>{g.certificado ? "Trocar o arquivo" : "Enviar arquivo"}</Button></>)}
-        {step(3, tested, "Testar a conexão", <><p>{tested ? `Funcionou em ${day(g.teste.em)}.` : g.teste?.ok === false ? REFUSED : g.teste ? "O teste venceu. Faça de novo." : "Confere se a Efí aceita os dados. Nenhum dinheiro sai."}</p><Button variant="secondary" status={status} disabled={!g.dados || !g.certificado} className={g.dados && g.certificado ? "" : kit.stop} onClick={test}>Testar agora</Button><Problem problem={problem} onRetry={test} /></>)}
+        {step(3, tested, "Testar a conexão", <><p>{tested ? `Funcionou em ${day(g.teste.em)}.` : g.teste?.ok === false ? g.teste.texto || REFUSED : g.teste ? "O teste venceu. Faça de novo." : "Confere se a Efí aceita os dados. Nenhum dinheiro sai."}</p>{g.aoTestar && !tested && <p>{g.aoTestar}</p>}<Button variant="secondary" status={status} disabled={!g.dados || !g.certificado} className={g.dados && g.certificado ? "" : kit.stop} onClick={test}>Testar agora</Button><Problem problem={problem} onRetry={test} />{LIVE && tested && !g.conta?.vale && <button type="button" className={styles.link} onClick={() => setOpen("usar")}>Começar a usar estes dados</button>}{LIVE && g.conta?.vale && g.falta.some((f) => f.id === "avisos") && <button type="button" className={styles.link} onClick={() => setOpen("avisos")}>Pedir os avisos da Efí de novo</button>}</>)}
         {step(4, OPINIONS.every(([id]) => g.pareceres[id]?.ok), "Ter os três “sim”", <><p>Antes de mexer com dinheiro de verdade.</p>{OPINIONS.map(([id, name]) => <div key={id} className={styles.reply}><span><strong>{name}</strong>{g.pareceres[id] ? `: ${g.pareceres[id].ok ? "sim" : "ainda não"}, em ${day(g.pareceres[id].em)}` : ": sem resposta"}</span><button type="button" className={styles.link} aria-label={`Registrar a resposta: ${name}`} onClick={() => setOpen(id)}>Registrar</button></div>)}</>)}
         {step(5, live, "Ligar", left.length && !live ? <><p>Ainda falta:</p><ul className={styles.left}>{left.map((t) => <li key={t}>{t}</li>)}</ul></> : <div className={styles.reply}><p>{on ? "O que já começou no manual termina no manual." : "O que já começou na Efí termina na Efí."}</p><Toggle label="Pagamento automático" value={on} onChange={(v) => draft.set("MONEY_MODE", v ? "automatico" : "manual")} /></div>)}
       </ol>
@@ -71,7 +88,7 @@ function Steps() {
     <div className={kit.topic}>
       <RuleCards topic="automatico" draft={draft} own={{ MONEY_MODE: mode, GATEWAY_FEE_BY: <Locked name="Quem paga a tarifa da Efí" value="O Ponto União" text="Passar para a empresa só pode ser ligado depois da resposta do advogado. Quem trabalha nunca paga." /> }} />
       <SaveBar {...draft.bar} problem={draft.bar.problem || (on && !live && left.length ? "Termine os passos antes de ligar." : "")} />
-      {open === "dados" && <Data onClose={() => setOpen(null)} />}{open === "certificado" && <Certificate onClose={() => setOpen(null)} />}{item && <Opinion item={item} onClose={() => setOpen(null)} />}
+      {open === "dados" && <Data now={g.dados} onClose={() => setOpen(null)} />}{open === "certificado" && <Certificate onClose={() => setOpen(null)} />}{open === "usar" && <Use onClose={() => setOpen(null)} />}{open === "avisos" && <Notices onClose={() => setOpen(null)} />}{item && <Opinion item={item} onClose={() => setOpen(null)} />}
     </div>
   );
 }

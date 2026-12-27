@@ -4,7 +4,7 @@ import styles from "./Day.module.css";
 
 export default function Day({ list }) {
   const hours = peoplePerHour(list), top = Math.max(...hours.map((h) => h.n)), now = hourOfDay();
-  if (!top) return null;
+  if (!(top > 0)) return null;
   const peak = hours.find((h) => h.n === top);
   return (
     <div className={styles.day}>

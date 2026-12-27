@@ -6,6 +6,7 @@ import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import Button from "@/components/atoms/Button/Button";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import { hrefOf } from "@/lib/admin/menu";
+import { unitText } from "@/lib/admin/queues";
 import { counts, missionDay, openIn, personText, roleOf } from "@/lib/admin/missions";
 import { plural } from "@/lib/company";
 import { feeOf } from "@/lib/fee";
@@ -24,7 +25,7 @@ export default function MissionSheet({ m, team, onClose }) {
   const notes = hrefOf({ id: "avaliacoes" }), note = notes && notesNow().find((n) => !n.feito && n.loja === m.empresa.nome && n.name === m.name && n.date === m.date);
   return (
     <Sheet title="Missão" onClose={onClose}>
-      <Person name={m.empresa.nome} text={`Unidade ${m.unidade.nome}`} />
+      <Person name={m.empresa.nome} text={unitText(m.unidade.nome)} />
       <Total label={`${STATE[m.state]}. ${missionDay(m)}`} value={m.name} art={<RoleArt role={roleOf(m)} />} late={m.semCheckin.length > 0} />
       <Flags items={[spanText(m.hours), `${brl(m.rate)} por hora`, plural(m.seats, "lugar", "lugares")]} />
       {m.cancelamento && <About items={[["Por que a loja cancelou", m.cancelamento.motivo || "A loja não disse o motivo."]]} />}

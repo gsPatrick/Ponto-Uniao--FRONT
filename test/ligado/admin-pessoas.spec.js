@@ -19,7 +19,7 @@ test("cada tópico de Sistema abre com os valores da API", async ({ page }) => {
   for (const id of ids) { await abrir(page, `/admin/sistema?topico=${id}`); await inteira(page, id, `sistema-${id}`); }
 });
 test("pessoa: ficha, dados completos, desativar e reativar", async ({ page }) => {
-  test.setTimeout(180_000); await entrar(page, "admin@exemplo.com"); await abrir(page, "/admin/pessoas"); await linha(page, "Tadeu Moreira").getByRole("button").click();
+  test.setTimeout(180_000); await entrar(page, "admin@exemplo.com"); await abrir(page, "/admin/pessoas"); await page.getByRole("searchbox").fill("Tadeu Moreira"); await linha(page, "Tadeu Moreira").getByRole("button").click();
   await botao(page, "Ver dados").click(); await expect(folha(page)).toContainText("529.982.247-25"); await inteira(page, "ficha", "ficha-pessoa");
   await botao(page, "Desativar conta").click(); await botao(page, "A pessoa pediu").click(); await botao(page, "Desativar conta").click(); await expect(botao(page, "Reativar conta")).toBeVisible({ timeout: 20_000 });
   await page.reload(); await expect(botao(page, "Trocar chave Pix")).toBeVisible({ timeout: 60_000 }); await botao(page, "Reativar conta").click(); await folha(page).getByRole("group").getByRole("button").first().click(); await botao(page, "Reativar conta").click(); await expect(botao(page, "Desativar conta")).toBeVisible({ timeout: 20_000 });
@@ -35,7 +35,7 @@ test("cursos, Comunidade e dicas: marcar quem veio, tirar do ar e publicar", asy
   await expect.poll(async () => (await pedir(page, "GET", "/equipe/turmas?situacao=todas&pessoas=sim", undefined, "admin")).corpo.itens.find((t) => t.name.startsWith("Padaria")).people.map((p) => p.stage).join(), { timeout: 20_000 }).toBe("concluiu,concluiu");
   await abrir(page, "/admin/comunidade?tipo=denuncia"); await linha(page, "Vendo celular").getByRole("button").click(); await botao(page, "Tirar do ar").click(); await folha(page).getByRole("group").getByRole("button").first().click(); await botao(page, "Tirar do ar").click();
   await expect.poll(async () => (await pedir(page, "GET", "/equipe/comunidade/fila?filtro=fora", undefined, "admin")).corpo.itens.some((x) => x.texto?.startsWith("Vendo celular")), { timeout: 20_000 }).toBe(true);
-  await abrir(page, "/admin/dicas"); await linha(page, "Leve água").getByRole("button").click(); await botao(page, "Publicar no mural").click(); await botao(page, "Publicar").click();
+  await abrir(page, "/admin/dicas"); await linha(page, "Leve água").getByRole("button").click(); await botao(page, "Publicar no mural").click(); await folha(page).getByRole("group").getByRole("button").first().click(); await botao(page, "Publicar").click();
   await expect.poll(async () => (await pedir(page, "GET", "/equipe/dicas?situacao=publicada", undefined, "admin")).corpo.itens.some((x) => x.texto.startsWith("Leve água")), { timeout: 20_000 }).toBe(true);
 });
 test("Configurações: o nome e um aviso vão para a API e continuam depois de recarregar", async ({ page }) => {

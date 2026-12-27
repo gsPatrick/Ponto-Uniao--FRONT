@@ -5,7 +5,7 @@ import { stampOf } from "@/lib/admin/requests";
 import { addDays, clock, count, known, parse, role, today } from "@/lib/missions";
 import { configNow } from "@/services/config";
 import { GAIN, reads as cash } from "@/services/live/acoes/admin-dinheiro";
-import { cnpjText, inParts, joined, jobText, listOf, money, since, words } from "@/services/live/painel";
+import { cnpjText, inParts, joined, jobText, listOf, longOf, money, since, words, dayIn, whole } from "@/services/live/painel";
 
 const lowNow = () => cash.lowNow();
 const jobName = (id) => (known(id) ? role(id).name : id);
@@ -25,7 +25,7 @@ function paper(d) {
 }
 const card = (c) => ({ ...c, tipo: "carteira", doc: "carteira", name: "Carteira de trabalho", area: "autonomo", empresa: false, nome: words(c.nome), foto: words(c.foto), motivo: words(c.motivo), funcoes: ids(c.funcoes), aceitas: ids(c.aceitas), desde: since(c.enviadaEm), anterior: c.anterior ? { ...c.anterior, em: since(c.anterior.aceitaEm ? `${c.anterior.aceitaEm}T12:00:00` : c.anterior.arquivo?.em), funcoes: ids(c.anterior.aceitas) } : null, ...end({ aceita: "aprovado", recusada: "recusado" }[c.situacao], c.decididaEm) });
 const alert = (a) => ({ ...a, empresa: managed(a.area === "empresa", a.conta) ? a.empresa : null, nome: words(a.nome), foto: words(a.foto), docNome: words(a.docNome) || (a.origem === "carteira" ? "Carteira de trabalho" : "Documento"), nota: words(a.nota), decisaoNota: words(a.decisaoNota), funcoes: ids(a.funcoes), desde: since(a.abertoEm), abertoEm: since(a.abertoEm), anterior: a.anterior ? { ...a.anterior, em: since(a.anterior.em) } : null, ...(a.situacao !== "aberto" && end(a.situacao, a.decididoEm)) });
-const tie = (v) => ({ ...v, gestor: v.id, nome: words(v.nome) || words(v.email), email: words(v.email), empresa: { id: v.empresa?.id ?? "", nome: words(v.empresa?.nome) }, desde: since(v.desde) });
+const tie = (v) => ({ ...v, gestor: v.id, nome: words(v.nome) || words(v.email), email: words(v.email), papel: words(v.papel) || "Gestor", empresa: { id: v.empresa?.id ?? "", nome: words(v.empresa?.nome) }, desde: since(v.desde) });
 const rows = (r, make) => r.itens.map(make), both = ([a, b], make) => [...rows(a, make), ...rows(b, make)];
 const cadastrosNow = joined([...SIGNUPS, ...PAPERS, ...CARDS, ...ALERTS, LINKS], (a, b, c, revisoes, d1, d2, c1, c2, a1, a2, v) => ({ cadastros: [a, b, c].flatMap((r) => rows(r, signup)), revisoes: rows(revisoes, signup), documentos: both([d1, d2], paper), carteiras: both([c1, c2], card), alertas: both([a1, a2], alert), vinculos: rows(v, tie) }));
 
@@ -40,12 +40,18 @@ const TO_ALL = listOf(`${E}/documentos/para-todos`);
 const askedAll = () => TO_ALL.now().itens.filter((p) => !p.terminadoEm).map((p) => ({ ...p, quem: null, documento: words(p.nome) || words(p.documento), motivo: words(p.motivo) }));
 const BOOKED = resource((id) => `${E}/pessoas/${who(id)}/reservas`, { empty: { agora: [], futuras: [] } });
 const booking = (r) => ({ ...r, role: jobText(r), place: words(r.place), unit: words(r.unit), start: money(r.start), hours: money(r.hours), phone: words(r.contact?.phone), confirmou: r.status === "confirmada" });
-/** Só pessoa tem reserva: quem cuida de empresa não é perguntado. */
-const bookingsOf = (id) => { const { agora, futuras } = id && !managers.has(id) ? BOOKED.now(id) : {}; return { agora: list(agora).map(booking), futuras: list(futuras).map(booking) }; };
+/** Só pessoa tem reserva: quem cuida de empresa não é perguntado. vem: ainda não chegou; falhou: não deu para ler. Nos dois, a tela não pode dizer que não há nenhuma. */
+const bookingsOf = (id) => { const { agora, futuras } = id && !managers.has(id) ? BOOKED.now(id) : {}; const s = id && !managers.has(id) ? BOOKED.state(id) : {}; return { agora: list(agora).map(booking), futuras: list(futuras).map(booking), ...(s.loading && { vem: true }), ...(s.error && { falhou: true }) }; };
 
 /* Missões e casos */
-const MISSIONS = ["hoje", "depois", "passadas"].map((q) => listOf(`${E}/missoes?quando=${q}`)), OPEN_CASES = ["horas", "negadas", "suspensoes"].map((q) => listOf(`${E}/missoes/${q}`)), DECIDED = listOf(`${E}/missoes/decididos`), MISSED = listOf(`${E}/missoes/faltas`);
-const mission = (m) => ({ ...m, name: jobText(m), empresa: { ...m.empresa, nome: words(m.empresa?.nome) }, unidade: { ...m.unidade, nome: words(m.unidade?.nome) }, semCheckin: list(m.semCheckin), equipe: list(m.equipe), ...Object.fromEntries(["start", "hours", "rate", "seats", "reservadas", "feitas", "faltas", "chegaram", "taxa"].map((k) => [k, money(m[k])])), cancelamento: m.cancelamento ?? null });
+const MISSIONS = ["hoje", "depois"].map((q) => listOf(`${E}/missoes?quando=${q}`)), OPEN_CASES = ["horas", "negadas", "suspensoes"].map((q) => listOf(`${E}/missoes/${q}`)), DECIDED = listOf(`${E}/missoes/decididos`), MISSED = listOf(`${E}/missoes/faltas`);
+const mission = (m) => ({ ...m, date: dayIn(m.date), name: jobText(m), empresa: { ...m.empresa, nome: words(m.empresa?.nome) }, unidade: { ...m.unidade, nome: words(m.unidade?.nome) }, semCheckin: list(m.semCheckin), equipe: list(m.equipe), ...Object.fromEntries(["start", "hours", "rate", "seats", "reservadas", "feitas", "faltas", "chegaram", "taxa"].map((k) => [k, money(m[k])])), cancelamento: m.cancelamento ?? null });
+/** As passadas são a história inteira de todas as lojas: vêm página por página, com o filtro, a busca e as contas feitas pela API. */
+const PAST = longOf((q) => `${E}/missoes?resumo=true&${q}`, (m) => mission(m)), PAST_KIND = { todas: "quando=passadas", faltas: "quando=passadas&comFalta=true", canceladas: "quando=canceladas" };
+const pastNow = (kind, query = "") => {
+  const all = PAST.now(PAST_KIND.todas), r = PAST.now(`${PAST_KIND[kind] ?? PAST_KIND.todas}${query.trim() ? `&busca=${encodeURIComponent(query.trim())}` : ""}`);
+  return all && r && { itens: r.itens, resumo: r.resumo ?? {}, todas: { ...all.resumo, todas: money(all.total) }, known: PAST.known };
+};
 const missoesNow = joined(MISSIONS, (...all) => [...new Map(all.flatMap((r) => r.itens).filter((m) => m.date).map((m) => [m.id, mission(m)])).values()]);
 const TYPE = { horas: "horas", negadas: "entrada", suspensoes: "falta", faltas: "falta" }, side = (s, m) => ({ ...s, from: words(s?.from) || clock(m.start), to: words(s?.to) || clock(m.start + (money(s?.hours) || m.hours)), hours: money(s?.hours), text: words(s?.text) });
 /** Um caso, aberto ou decidido, com os dois lados. */
@@ -59,7 +65,7 @@ const casosNow = joined([...OPEN_CASES, DECIDED], (h, n, s, done) => Object.from
 const ONE_MISS = resource((id) => `${E}/missoes/faltas/${who(id)}`, { empty: null });
 /** O saldo e a outra suspensão vêm só quando a folha abre. Em fatura não há saldo: o lugar entra na conta da loja. */
 const faltasNow = joined([MISSED], (r) => r.itens.map((f) => ({ ...caseOf("faltas", f), caso: undefined, marcadaEm: since(f.marcadaEm), justificativa: f.justificativa ?? null,
-  get cobra() { return money(ONE_MISS.now(f.id)?.valorDoLugar); }, get saldo() { return money(ONE_MISS.now(f.id)?.saldo); }, get outraSuspensao() { return ONE_MISS.now(f.id)?.outraSuspensao ?? null; } })));
+  get cobra() { return money(ONE_MISS.now(f.id)?.valorDoLugar); }, /* null: a missão é por fatura, e a loja não tem saldo para mostrar. */ get saldo() { const d = ONE_MISS.now(f.id); return d ? d.saldo ?? null : 0; }, get outraSuspensao() { return ONE_MISS.now(f.id)?.outraSuspensao ?? null; } })));
 const PLACE = { presente: "trabalhando" }, KNOWN = ["reservada", "confirmada", "trabalhando", "finalizada", "cancelada", "falta", "analise", "barrada"];
 /** A equipe de uma missão: primeiro quem não chegou e quem tem caso. */
 function peopleOf(m) {
@@ -91,33 +97,34 @@ const requestsNow = joined([ASKED], (r) => r.itens.map((p) => {
     de: { ...p.de, celular: words(p.de?.celular), email: words(p.de?.email) }, ...(tipoDaCaixa === "dados" && { prazo: p.prazo || addDays(chegou.slice(0, 10), configNow().limites.prazoDosDados) }), ...(tipoDaCaixa === "conta" && ["inativada", "desativada"].includes(state) && { situacaoDaConta: state }) };
 }));
 const RATED = [listOf(`${E}/avaliacoes`), listOf(`${E}/avaliacoes?situacao=decididas`)], RULED = { aceita: "retirada", negada: "mantida" };
-const notesNow = joined(RATED, (a, b) => [...a.itens, ...b.itens].map((n) => ({ ...n, quem: n.quem === "loja" ? "loja" : "pessoa", pessoa: words(n.pessoa) || "Sem nome", loja: words(n.loja) || "Sem nome", foto: words(n.foto), motivo: words(n.motivo), texto: words(n.texto), resposta: words(n.resposta), name: jobText(n), date: n.date || today(), desde: since(n.em), nota: { stars: money(n.nota?.stars), text: words(n.nota?.text) }, ...(RULED[n.situacao] && { feito: RULED[n.situacao] }) })));
+const notesNow = joined(RATED, (a, b) => [...a.itens, ...b.itens].map((n) => ({ ...n, quem: n.quem === "loja" ? "loja" : "pessoa", pessoa: words(n.pessoa) || "Sem nome", loja: words(n.loja) || "Sem nome", foto: words(n.foto), motivo: words(n.motivo), texto: words(n.texto), resposta: words(n.resposta), name: jobText(n), date: dayIn(n.date) || today(), desde: since(n.em), nota: { stars: money(n.nota?.stars), text: words(n.nota?.text) }, ...(RULED[n.situacao] && { feito: RULED[n.situacao] }) })));
 /** A conta é da API: ela sabe todas as notas de quem contestou. */
 const averages = ({ media }) => ({ antes: media?.quantas ? media.nota : null, quantas: money(media?.quantas), depois: media?.semEsta?.quantas ? media.semEsta.nota : null });
 const STEPS = ["pedida", "separada", "pronta", "entregue", "recusada"], SHIRTS = STEPS.map((s) => listOf(`${E}/camisetas?estado=${s}`));
 const shirtsNow = joined(SHIRTS, (...all) => all.flatMap((r) => r.itens).map((c) => ({ ...c, nome: words(c.de?.nome) || "Sem nome", conta: c.de?.id, foto: words(c.foto), tamanho: words(c.tamanho) || "não informado", motivo: words(c.motivo), endereco: words(c.endereco), desde: since(c.pedidaEm) })));
 
 /* O Início, e as filas que o menu mostra em todas as páginas */
-const QUEUES = resource(`${E}/filas`, { empty: { filas: {} } }), LINES = resource(`${E}/agenda`, { empty: { itens: [] } }), PANEL = resource(`${E}/painel`, { empty: {} }), CASH = resource(`${E}/dinheiro/caixa`, { empty: {} }), WEEK = resource(`${E}/dinheiro/repasses/semana`, { empty: {} }), DEEDS = resource(`${E}/auditoria?limite=7`, { empty: { itens: [] } });
+const QUEUES = resource(`${E}/filas`, { empty: { filas: {} }, map: whole("filas") }), LINES = resource(`${E}/agenda`, { empty: { itens: [] } }), PANEL = resource(`${E}/painel`, { empty: {} }), CASH = resource(`${E}/dinheiro/caixa`, { empty: {} }), WEEK = resource(`${E}/dinheiro/repasses/semana`, { empty: {} }), DEEDS = resource(`${E}/auditoria?limite=7`, { empty: { itens: [] } });
+const isDay = (d) => /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d));
 const NONE = {}, zeros = (o, keys) => ({ ...o, ...Object.fromEntries(keys.map((k) => [k, money(o?.[k])])) }), score = (n) => (Number.isFinite(n) ? n : null);
-const cleanQueues = (r) => Object.fromEntries(Object.entries(r.filas ?? NONE).filter(([, q]) => q && typeof q === "object").map(([id, q]) => [id, { ...q, quantos: money(q.quantos), ...("total" in q && { total: money(q.total) }) }]));
+const cleanQueues = (r) => Object.fromEntries(Object.entries(r.filas ?? NONE).filter(([, q]) => q && typeof q === "object").map(([id, q]) => [id, { ...q, quantos: money(q.quantos), ...("desde" in q && { desde: q.desde && since(q.desde) }), ...("total" in q && { total: money(q.total) }) }]));
 /** Cada parte é lida só quando a tela a usa: o menu usa só as filas. */
 const homeNow = joined([QUEUES], (queues) => ({
   filas: cleanQueues(queues),
-  get itens() { return list(LINES.now().itens); },
-  get periodo() { return PANEL.now().periodo ?? { de: addDays(today(), -29), ate: today() }; },
+  get itens() { return list(LINES.now().itens).map((l) => { const nomes = list(l.nomes).map(words).filter(Boolean); return { ...l, nomes: nomes.length ? nomes : ["Sem nome"] }; }); },
+  get periodo() { const p = PANEL.now().periodo; return isDay(p?.de) && isDay(p.ate) && p.de <= p.ate ? p : { de: addDays(today(), -29), ate: today() }; },
   get missoes() { return MISSIONS[0].now().itens.filter((m) => m.date).map(mission); },
   get hoje() { const h = PANEL.now().hoje; return { ...zeros(h, ["missoes", "acontecendo", "vagasAbertas"]), semCheckin: zeros(h?.semCheckin, ["missoes", "pessoas"]) }; },
   get numeros() { const m = PANEL.now().missoes; return { ...m, preenchimento: score(m?.preenchimento), presenca: score(m?.presenca), notaPessoas: score(m?.notaPessoas), notaLojas: score(m?.notaLojas) }; },
   get contas() { return zeros(PANEL.now().contas, ["autonomos", "autonomosNovos", "empresas", "empresasNovas"]); },
-  get porDia() { return list(PANEL.now().porDia).map((d) => zeros(d, ["missoes", "feitas"])); },
+  get porDia() { return list(PANEL.now().porDia).filter((d) => isDay(d.dia)).map((d) => zeros(d, ["missoes", "feitas"])); },
   get tarefasComFalha() { return list(PANEL.now().tarefasComFalha).map((t) => ({ ...t, nome: words(t.titulo) || words(t.nome) })); },
   get semana() { const w = WEEK.now(); return { ...w, proximo: w.proximo ?? null, semChave: list(w.semChave).map((p) => zeros(p, ["total"])) }; },
   get caixa() { const c = CASH.now(); return { empresas: zeros(c.empresas, ["saldo", "quantas", "devendo", "reservado"]), pessoas: zeros(c.pessoas, ["total", "confirmado", "naFila", "retido"]), naoESeu: money(c.naoESeu) }; },
   get conta() { const c = PANEL.now().conta; return { comeco: money(c?.comeco), entrou: zeros(c?.entrou, ["total", "recargas", "faturas", "adicionado", "correcoes"]), saiu: zeros(c?.saiu, ["total", "pix", "empresas"]), fim: money(c?.fim) }; },
   get baixos() { return lowNow(); },
   get ganho() { const g = GAIN.now(); return { ...g, total: money(g.total), missoes: zeros(g.missoes, ["taxa", "quantas"]), antecipacoes: zeros(g.antecipacoes, ["taxa", "quantas"]), previsto: zeros(g.previsto, ["taxa", "missoes"]), empresas: { total: money(g.empresas?.total), itens: list(g.empresas?.itens).slice(0, 5).map((e) => ({ ...zeros(e, ["taxa", "missoes"]), nome: words(e.nome) })) } }; },
-  get acoes() { return list(DEEDS.now().itens).slice(0, 7).map((a) => ({ ...a, nome: words(a.nome), em: since(a.em), detalhe: { ...a.detalhe, centavos: Number.isFinite(a.valor) ? Math.round(a.valor * 100) : undefined } })); },
+  get acoes() { return list(DEEDS.now().itens).slice(0, 7).map((a) => ({ ...a, acao: words(a.acao), nome: words(a.nome), quem: { ...a.quem, id: words(a.quem?.id), email: words(a.quem?.email) }, em: since(a.em), detalhe: { ...a.detalhe, centavos: Number.isFinite(a.valor) ? Math.round(a.valor * 100) : undefined } })); },
 }));
 
 /* O que a equipe faz nestas páginas */
@@ -193,6 +200,6 @@ export default {
   refuseShirt: { send: (id, motivo) => ["PATCH", at("camisetas", id), { estado: "recusada", motivo: trim(motivo) }] },
 };
 export const fields = [];
-export const reads = { cadastrosNow, papersFor, askedFor, askedAll, alertsOf, checkingIds: HOLDING, bookingsOf, othersOf: (a) => money(a.outros), privateOf: () => [], missoesNow, casosNow, faltasNow, peopleOf, historyOf, requestsNow, notesNow, shirtsNow, averages, homeOf: homeNow };
+export const reads = { pastNow, cadastrosNow, papersFor, askedFor, askedAll, alertsOf, checkingIds: HOLDING, bookingsOf, othersOf: (a) => money(a.outros), privateOf: () => [], missoesNow, casosNow, faltasNow, peopleOf, historyOf, requestsNow, notesNow, shirtsNow, averages, homeOf: homeNow };
 export const screens = { "/admin/cadastros": SIGNUPS, "/admin/documentos": [...PAPERS, ...CARDS, TO_ALL], "/admin/verificacao": [...ALERTS, LINKS],
-  "/admin": [QUEUES, LINES, PANEL, MISSIONS[0], CASH, WEEK, GAIN, DEEDS], "/admin/missoes": MISSIONS, "/admin/missoes/decidir": [...OPEN_CASES, DECIDED, MISSED], "/admin/suporte": [ASKED, QUEUES], "/admin/notas": RATED, "/admin/camisetas": SHIRTS };
+  "/admin": [QUEUES, LINES, PANEL, MISSIONS[0], CASH, WEEK, GAIN, DEEDS], "/admin/missoes": [...MISSIONS, { state: () => PAST.state(PAST_KIND.todas) }], "/admin/missoes/decidir": [...OPEN_CASES, DECIDED, MISSED], "/admin/suporte": [ASKED, QUEUES], "/admin/notas": RATED, "/admin/camisetas": SHIRTS };

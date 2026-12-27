@@ -26,7 +26,7 @@ export const addScreen = (test, read, fail) => { screens.push({ test, read, fail
 /** Quem lê a base inteira de uma área. A do admin não tem uma só: junta a conta e as preferências. */
 const READ = {
   autonomo: (b) => parts(b), empresa: (b) => parts(b),
-  admin: async () => { const [eu, prefs] = await Promise.all([api("GET", "/equipe/eu", null, { area: "admin" }), api("GET", "/conta/preferencias", null, { area: "admin" })]); if (!eu.id) throw Object.assign(new Error("Não deu certo. Tente de novo."), { code: "resposta-invalida" }); return { conta: `admin:${eu.id}`, eu: { id: eu.id, dono: !!eu.dono }, settings: { ...prefs, email: eu.email, ...(eu.nome && { nome: eu.nome }), foto: eu.foto ?? "", fotoBase: eu.fotoBase ?? null, fotoCorte: eu.fotoCorte ?? null } }; },
+  admin: async () => { const [eu, prefs] = await Promise.all([api("GET", "/equipe/eu", null, { area: "admin" }), api("GET", "/conta/preferencias", null, { area: "admin" })]); if (!eu.id) throw Object.assign(new Error("Não deu certo. Tente de novo."), { code: "resposta-invalida" }); return { conta: `admin:${eu.id}`, eu: { id: eu.id, dono: !!eu.dono }, settings: { ...prefs, email: eu.email, ...(eu.nome && { nome: eu.nome }), lidos: Array.isArray(eu.lidos) ? eu.lidos : [], foto: eu.foto ?? "", fotoBase: eu.fotoBase ?? null, fotoCorte: eu.fotoCorte ?? null } }; },
 };
 /** Só vem o que mudou, pelas marcas da última resposta. Parte que a API parou de mandar some daqui também. */
 async function parts(b) {

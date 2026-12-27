@@ -27,12 +27,13 @@ const gravar = (page) => {
 test("a primeira linha de cada página abre a folha", async ({ page }) => {
   const guardar = gravar(page); test.setTimeout(400_000); await entrar(page, "admin@exemplo.com"); await page.setViewportSize({ width: 390, height: 844 });
   for (const [tela, texto, nome] of PAGINAS.filter(([, t]) => t)) { await abrir(page, tela); await linha(page, texto).getByRole("button").first().click(); await expect.soft(folha(page), tela).toBeVisible(); await quieta(page); await inteira(page, `folha de ${tela}`, `folha-${nome ?? tela.split("/").at(-1)}`); }
-  await abrir(page, "/admin"); await quieta(page); await abrir(page, "/admin/ganho"); await quieta(page); guardar();
+  await abrir(page, "/admin"); await quieta(page); await abrir(page, "/admin/ganho"); await quieta(page); if (process.env.GRAVAR) { await abrir(page, "/admin/cadastros"); await linha(page, "Nina Prado").getByRole("button").first().click(); await botao(page, "Abrir documentos").click(); await quieta(page); } // o cadastro por extenso, para o teste de arquivo
+  guardar();
 });
 test("os números do Início, do menu e das filas são os da API", async ({ page }) => {
   test.setTimeout(200_000); await entrar(page, "admin@exemplo.com"); await abrir(page, "/admin"); const { filas } = (await pedir(page, "GET", "/equipe/filas", undefined, "admin")).corpo;
   const lista = async (tela) => { await abrir(page, tela); await quieta(page); return page.locator("main").getByRole("listitem").count(); };
-  for (const [tela, n] of [["/admin/cadastros", filas.cadastros.quantos], ["/admin/recargas", filas.recargas.quantos], ["/admin/camisetas", filas.camisetas.quantos], ["/admin/notas", filas.notas.quantos], ["/admin/retidos", filas.retidos.quantos]]) expect.soft(await lista(tela), tela).toBe(n);
+  for (const [tela, n] of [["/admin/cadastros", filas.cadastros.quantos + filas.revisoes.quantos], ["/admin/recargas", filas.recargas.quantos], ["/admin/camisetas", filas.camisetas.quantos], ["/admin/notas", filas.avaliacoes.quantos], ["/admin/retidos", filas.retidos.quantos]]) expect.soft(await lista(tela), tela).toBe(n);
 });
 test("arquivo de verdade: foto em pé, deitada, enorme, PDF, par e o que sumiu", async ({ page }) => {
   test.setTimeout(300_000); await entrar(page, "admin@exemplo.com"); await page.setViewportSize({ width: 390, height: 844 });

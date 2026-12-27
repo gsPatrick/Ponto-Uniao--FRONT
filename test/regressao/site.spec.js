@@ -7,7 +7,7 @@ import { abrir, expect, guardar, parada, publicarRegras, reagiu, test } from "..
 import { ROLES } from "../../lib/missions.js";
 
 const LARGURAS = [320, 390, 768, 1024, 1470, 2560];
-const IDS = ["aplicativo", "qualquer-lugar", "trabalhar", "empresas", "escala", "quando-usar", "como-funciona", "funcoes", "conta-propria", "duvidas", "comecar"];
+const IDS = ["aplicativo", "como-instalar", "qualquer-lugar", "trabalhar", "empresas", "escala", "quando-usar", "como-funciona", "funcoes", "conta-propria", "duvidas", "comecar"];
 const com = async (page, config, caminho = "/") => { await guardar(page, { local: { "ponto.config": config } }); await abrir(page, caminho); };
 const naPagina = (page) => page.locator("main > section").evaluateAll((l) => l.map((e) => e.id).filter(Boolean));
 /** Tudo que o painel preenche no site, no tamanho máximo. */
@@ -31,7 +31,7 @@ async function sobrando(page) {
   return ruins;
 }
 
-test("o HTML do servidor já traz as onze partes, o texto certo, a descrição e nenhuma taxa", async ({ page }) => {
+test("o HTML do servidor já traz as doze partes, o texto certo, a descrição e nenhuma taxa", async ({ page }) => {
   await abrir(page, "/"); const html = await (await page.request.get("/")).text();
   for (const t of ["Leve o Ponto União no bolso.", "Da missão ao Pix.", "Ficou alguma dúvida?", "Cadastro conferido", "Paga antes, com saldo, e vê o total antes de publicar."]) expect(html).toContain(t);
   expect(html).toContain("Lojas publicam missões com função, horário e valor."); expect(html.replace(/\\?"reserva\\?":\[\[.*?\]\]/g, "")).not.toMatch(/\b10\s*%/); // "reserva" é quanto a pessoa guarda do ganho dela
@@ -77,4 +77,15 @@ test("seguro sem SAMU na lista abre com o telefone que houver", async ({ page })
   await guardar(page, { local: { "ponto.config": { suporte: { emergencia: [{ id: "bombeiros", name: "Bombeiros", text: "Fogo ou resgate", number: "193" }] } } } }); await abrir(page, "/autonomo/perfil");
   await page.getByRole("button", { name: /seguro/i }).filter({ visible: true }).first().click(); const folha = page.getByRole("dialog"); await expect(folha).toContainText("ligue 193");
   await expect(folha.getByRole("link", { name: "Ligar para Bombeiros, 193" })).toHaveAttribute("href", "tel:193"); await expect(folha).not.toContainText("a definir");
+});
+
+test("como instalar: abre no filme do aparelho de quem visita, anda até o fim e cada passo leva o filme até ele", async ({ browser }) => {
+  const UA = { iPhone: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", Android: "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36", Computador: undefined };
+  await Promise.all(Object.entries(UA).map(async ([nome, userAgent]) => {
+    const c = await browser.newContext({ ...(userAgent && { userAgent }), reducedMotion: "no-preference" }), p = await c.newPage(); await p.goto("/"); const s = p.locator("#como-instalar");
+    await expect(s.getByRole("button", { name: nome, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await s.locator("[data-screen]").scrollIntoViewIfNeeded(); await expect(s.getByRole("button", { name: "Ver de novo" })).toBeVisible({ timeout: 30000 });
+    await s.getByRole("listitem").first().getByRole("button").click(); await expect(s.locator("[aria-current=step]")).toHaveCount(1); await expect(s.getByRole("button", { name: "Assistir" })).toBeVisible();
+    await c.close();
+  }));
 });

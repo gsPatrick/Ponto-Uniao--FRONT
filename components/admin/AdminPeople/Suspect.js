@@ -1,16 +1,18 @@
 "use client";
 /** Desconfiar de um documento: o que a equipe viu, o que para, o que cada um lê e quais missões cancelar. A palavra "fraude" fica só do lado da equipe. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Decide } from "@/components/admin/Kit";
 import { DOUBT, NEUTRAL } from "@/lib/admin/reasons";
 import { CHECKING_SAYS } from "@/lib/blocked";
 import { act } from "@/services/act";
 import { bookingsOf, locksNow, suspectPaper } from "@/services/admin/cadastros";
+import { subscribeAdmin } from "@/services/admin/store";
 import Bookings, { cancelSays } from "./Bookings";
 import { Reads } from "./Files";
 
 export default function Suspect({ paper, onBack, onDone }) {
-  const [list] = useState(() => bookingsOf(paper.conta)), [picked, setPicked] = useState([]), shop = paper.area === "empresa", locks = locksNow(paper.area);
+  const [, turn] = useState(0), list = bookingsOf(paper.conta), [picked, setPicked] = useState([]), shop = paper.area === "empresa", locks = locksNow(paper.area);
+  useEffect(() => subscribeAdmin(() => turn((n) => n + 1)), []); // com a API, as missões chegam depois de a folha abrir
   const says = locks ? (shop ? CHECKING_SAYS : "Sua conta está em verificação. Por enquanto não dá para reservar. Se precisar, fale com o suporte.") : NEUTRAL;
   return (
     <Decide ask="O que você viu de estranho?" reasons={DOUBT.map(([id, name]) => [id, name])} action="Abrir verificação" done="Verificação aberta." onBack={onBack} onDone={onDone}

@@ -4,6 +4,7 @@
  */
 import { api } from "@/lib/api";
 import { RULE } from "@/lib/ruleList";
+import { FIRST_RULES } from "@/lib/rules";
 
 const BY_API = Object.fromEntries(Object.values(RULE).map((r) => [r.api, r]));
 const divide = (v, per) => (Array.isArray(v) ? v.map((x) => x / per) : v / per);
@@ -25,6 +26,14 @@ export const changesIn = (list) => (list ?? []).filter((m) => BY_API[m.regra] &&
 });
 const versionIn = (v) => ({ versao: v.versao, em: v.em, por: v.por?.nome ?? "", motivo: v.motivo ?? "", mudou: changesIn(v.mudancas) });
 
+/** Regra pela metade não vale: completar com o valor de exemplo mostraria à equipe uma taxa que não é a de agora. */
+const lame = () => Object.assign(new Error("Não deu certo. Tente de novo."), { code: "resposta-invalida" });
+function sound(r) {
+  const rules = Array.isArray(r?.regras) && r.regras.length > 0 && r.regras.every((x) => typeof x?.regra === "string" && x.valor !== undefined && (x.valor !== null || !BY_API[x.regra] || FIRST_RULES[BY_API[x.regra].id] === null));
+  if (!rules || !Array.isArray(r.funcoes) || !r.funcoes.every((f) => f?.id && typeof f.nome === "string" && Number.isFinite(f.centavos))) throw lame();
+  return r;
+}
+
 /** O que cada área lê ao abrir: { version, values, em, por, motivo, history }. */
 export async function readRules(area) {
   if (area !== "admin") {
@@ -32,6 +41,7 @@ export async function readRules(area) {
     return { version: r.versao, values: r.valores, em: r.atualizadaEm ?? "", por: "", motivo: "", history: (r.mudancas ?? []).map(versionIn) };
   }
   const [r, h] = await Promise.all([api("GET", "/equipe/regras", null, { area }), history(area)]);
+  sound(r);
   return { version: r.versao, values: valuesIn({ ...Object.fromEntries(r.regras.map((x) => [x.regra, x.valor])), FUNCOES: r.funcoes, RECEBER: r.receber }), em: r.em, por: r.por?.nome ?? "", motivo: r.motivo, history: h };
 }
 async function history(area) {

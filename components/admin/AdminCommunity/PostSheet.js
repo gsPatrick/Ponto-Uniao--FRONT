@@ -1,5 +1,6 @@
 "use client";
 /** PostSheet: o que a pessoa publicou, por que está aqui e as saídas. A pessoa nunca sabe que houve denúncia nem de quem. */
+import { dot } from "@/lib/admin/queues";
 import { useState } from "react";
 import { About, Alert, Decide, Foot, Person } from "@/components/admin/Kit";
 import Button from "@/components/atoms/Button/Button";
@@ -33,7 +34,7 @@ export default function PostSheet({ post: x, onClose }) {
           <>
             {reported && <Alert title={whyHere(x)}><ul className={styles.why}>{reportsOf(x, motivos).map(([motive, n, texts]) => <li key={motive}><strong>{motive}</strong><b>{n}</b>{texts[0] && <span>“{texts[0]}”</span>}</li>)}</ul></Alert>}
             {x.contestacao && <Alert title={`${first} pediu para rever`}><p>“{x.contestacao.texto}”</p></Alert>}
-            {out && x.motivo && <About items={[["Motivo que a pessoa leu", `${x.motivo}.`]]} />}
+            {out && x.motivo && <About items={[["Motivo que a pessoa leu", dot(x.motivo)]]} />}
             <Foot>{ways.map((id, i) => go(id, i ? "secondary" : undefined))}</Foot>
           </>
         )}

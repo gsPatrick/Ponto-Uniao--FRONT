@@ -37,7 +37,7 @@ test("missão: quem não chegou vem primeiro, e a história só conta o que a AP
 test("casos: os dois lados com horário inteiro, e a falta prevista é a da API", async () => {
   const r = await lido(m.casosNow); assert.deepEqual([r.horas[0].caso.offer.from, r.horas[0].caso.offer.to, r.horas[0].caso.offer.text], ["09:00", "12:00", ""]);
   assert.deepEqual([r.negadas[0].vez, r.negadas[0].pausa, r.negadas[0].caso.text], [3, 7, ""]);
-  const f = (await lido(m.faltasNow))[0]; void f.cobra; await voltas(); assert.deepEqual([m.faltasNow()[0].cobra, m.faltasNow()[0].saldo], [88, 0]);
+  const f = (await lido(m.faltasNow))[0]; void f.cobra; await voltas(); assert.deepEqual([m.faltasNow()[0].cobra, m.faltasNow()[0].saldo], [88, null]);
 });
 test("atendimento: caixa certa, e a média é a conta da API", async () => {
   const [p] = await lido(a.requestsNow); assert.deepEqual([p.tipoDaCaixa, p.nome, p.conversa, p.data], ["acidente", "Ana Paiva", [], "2026-12-25T10:30"]);

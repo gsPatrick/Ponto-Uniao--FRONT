@@ -57,3 +57,5 @@ export function record(assunto, acao, list, outros = {}) {
   const rows = list.map((x, i) => ({ id: `${acao}-${x.id}-${em}-${i}`, acao, quem: ME, alvo: x.alvo ?? null, nome: x.nome, detalhe: { ...(x.centavos !== undefined && { centavos: x.centavos }), ...x.detalhe }, em }));
   save({ ...s, mudou, acoes: [...rows, ...s.acoes].slice(0, KEEP) });
 }
+/** Só o registro, depois de uma ação que já deu certo. Com a API, quem anota é ela, no mesmo passo em que grava. */
+export const jot = (...args) => { if (!LIVE) record(...args); };

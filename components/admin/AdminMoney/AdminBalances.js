@@ -13,6 +13,7 @@ import useAdmin from "@/hooks/useAdmin";
 import useExport from "@/hooks/useExport";
 import useFilters from "@/hooks/useFilters";
 import { MOVES, MOVE_NAME, balanceSheet, balances, dayOf, moveList, total } from "@/lib/admin/money";
+import { unitText } from "@/lib/admin/queues";
 import { plural } from "@/lib/company";
 import { today } from "@/lib/missions";
 import { brl } from "@/lib/themes";
@@ -49,7 +50,7 @@ function Unit({ unit, recarga, onClose }) {
   return (
     <Sheet title={step === "por" ? "Pôr saldo" : step ? "Corrigir saldo" : "Saldo da unidade"} onClose={onClose}>{(close) => step === "por" ? <Add unit={unit} onBack={back} close={close} /> : step ? <Fix unit={unit} move={step} onBack={back} close={close} /> : (
       <>
-        <Person name={unit.empresa.nome} text={`Unidade ${unit.nome}`} />
+        <Person name={unit.empresa.nome} text={unitText(unit.nome)} />
         <Total label={unit.saldo < 0 ? "A empresa deve" : "Saldo livre"} value={Math.abs(unit.saldo)} late={unit.saldo < 0} />
         <About items={[unit.reservado > 0 && [`${brl(unit.reservado)} reservados`, "Já separados para as missões publicadas. Não entram no saldo livre."], recarga && [`Recarga de ${brl(recarga.valor)}`, recarga.fase === "conferencia" ? "A empresa avisou que pagou, e falta você conferir." : "Pedida, ainda sem pagamento."]].filter(Boolean)} />
         <Foot>
@@ -76,7 +77,7 @@ export default function AdminBalances() {
       <Filters tabs={TABS} tab={tab} onTab={(t) => f.go(t)} />
       {list.length > 0 && <Sum label="Saldo livre das empresas" value={free} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`saldos-${tab}-${today()}.csv`, () => balanceSheet(list)) }}><b>{plural(list.length, "unidade", "unidades")}</b>, com {brl(held)} reservados em missões{owes > 0 && <> e {brl(owes)} de saldo negativo</>}</Sum>}
       <Problem problem={sheet.problem} />
-      {list.length || query ? <List label="Lista de saldos" search="Buscar empresa" items={list} filters={f} row={(u) => <Row key={u.id} name={u.empresa.nome} text={`Unidade ${u.nome}`} flags={note(u)} mid={u.saldo >= 0 && <Level at={u.saldo} of={low.minimo} alert={top.has(u.id)} text={!u.saldo ? "Vazio" : top.has(u.id) ? "Acabando" : "Com folga"} />} when={u.saldo < 0 ? "Saldo negativo" : u.reservado > 0 ? `${brl(u.reservado)} reservados` : "Nada reservado"} late={u.saldo < 0} value={u.saldo < 0 ? `−\u00a0${brl(-u.saldo)}` : u.saldo} onOpen={() => f.show(u.id)} />} />
+      {list.length || query ? <List label="Lista de saldos" search="Buscar empresa" items={list} filters={f} row={(u) => <Row key={u.id} name={u.empresa.nome} text={unitText(u.nome)} flags={note(u)} mid={u.saldo >= 0 && <Level at={u.saldo} of={low.minimo} alert={top.has(u.id)} text={!u.saldo ? "Vazio" : top.has(u.id) ? "Acabando" : "Com folga"} />} when={u.saldo < 0 ? "Saldo negativo" : u.reservado > 0 ? `${brl(u.reservado)} reservados` : "Nada reservado"} late={u.saldo < 0} value={u.saldo < 0 ? `−\u00a0${brl(-u.saldo)}` : u.saldo} onOpen={() => f.show(u.id)} />} />
         : units.length ? <Blank done action={{ name: "Ver todas", onClick: () => f.go("todas") }}>Nenhuma unidade com saldo acabando.</Blank> : <Blank>Quando uma empresa fizer a primeira recarga, o saldo dela aparece aqui.</Blank>}
       {one && <Unit key={one.id} unit={one} recarga={top.get(one.id)} onClose={() => f.show(null)} />}
     </>

@@ -7,7 +7,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import { About, Decide, Facts, Flags, Foot, Part, Person } from "@/components/admin/Kit";
 import { SENT, quote } from "@/lib/admin/reasons";
 import { reasonsNow } from "@/services/admin/conteudos";
-import { waitOf } from "@/lib/admin/queues";
+import { inLine, waitOf } from "@/lib/admin/queues";
 import { act } from "@/services/act";
 import { approveSignup, dayOf, denySignup, fixSignup, seeSignup } from "@/services/admin/cadastros";
 import { jobName } from "@/services/admin/demoContas";
@@ -40,9 +40,9 @@ export default function SignupSheet({ item, onClose }) {
   return (
     <Sheet title={title} wide={!!rows} onClose={onClose}>{(close) => (
       <>
-        <Person name={item.nome} foto={item.foto} text={`${shop ? "Empresa" : "Autônomo"}, ${item.cidade}`} />
+        <Person name={item.nome} foto={item.foto} text={inLine(shop ? "Empresa" : "Autônomo", item.cidade)} />
         <Flags items={[item.feito ? `${DONE[item.feito]}${item.decididoEm ? `, ${dayOf(item.decididoEm).toLowerCase()}` : ""}` : waitOf(item).text, item.revisao && "Pediu revisão", item.procurador && "Quem abriu é procurador"].filter(Boolean)} />
-        {item.revisao && !item.feito && <About items={[["Pediu para conferir de novo", `Da outra vez, o motivo foi: ${item.motivo.toLowerCase()}.`]]} />}
+        {item.revisao && !item.feito && <About items={[["Pediu para conferir de novo", item.motivo.trim() ? `Da outra vez, o motivo foi: ${item.motivo.toLowerCase()}.` : "Da outra vez, ninguém anotou o motivo."]]} />}
         {item.feito && item.motivo && item.feito !== "aprovado" && <Reads items={[[who, item.motivo]]} />}
         {!rows ? <>
           <Part title="O que enviou"><Facts rows={[["Cidade", item.cidade], ["Documentos", item.docs.map(([, n]) => n).join(", ")], [!shop && "Funções", item.funcoes.map(jobName).join(", ")]].filter(([k]) => k)} /></Part>

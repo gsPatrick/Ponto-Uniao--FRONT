@@ -11,7 +11,7 @@ import useSettings from "@/hooks/useSettings";
 import { agendaOf } from "@/lib/admin/agenda";
 import { didText, logText } from "@/lib/admin/log";
 import { hrefOf } from "@/lib/admin/menu";
-import { adminNotices, ago, waiting } from "@/lib/admin/queues";
+import { adminNotices, ago, inLine, waiting } from "@/lib/admin/queues";
 import { parse } from "@/lib/missions";
 import { badge } from "@/lib/touch";
 import { useConfig } from "@/services/config";
@@ -53,8 +53,8 @@ export default function AdminHome() {
   const card = (name) => `${styles.card} ${styles[name]}`;
   return (
     <>
-      <PageHead title={`${hello()}, ${settings.nome.split(" ")[0]}`}>
-        <HeadTools fresh={unread.length} onNews={openNews} href={`${ACCOUNT}?topico=conta`} label="Seus dados e foto" name={settings.nome} photo={settings.foto} />
+      <PageHead title={inLine(hello(), settings.nome.trim().split(" ")[0])}>
+        <HeadTools fresh={unread.length} onNews={openNews} href={`${ACCOUNT}?topico=conta`} label="Seus dados e foto" name={settings.nome || settings.email || "Admin"} photo={settings.foto} />
       </PageHead>
       <div className={styles.home}>
         <Pay filas={filas} semChave={data.semana.semChave} hidden={hidden} onHide={() => setHidden(!hidden)} hrefOf={hrefOf} className={styles.pay} />

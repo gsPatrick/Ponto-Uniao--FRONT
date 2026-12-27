@@ -1,5 +1,6 @@
 "use client";
 /** Os assuntos da ficha de quem trabalha. Cada um mostra o que as outras páginas sabem desta pessoa. */
+import { dot } from "@/lib/admin/queues";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Paged from "@/components/molecules/Paged/Paged";
@@ -27,7 +28,7 @@ function Missions({ f }) {
       {f.missoes.agora.length > 0 && <Part title="Trabalhando agora"><Names items={f.missoes.agora.map(line)} /></Part>}
       <Part title="Marcadas"><Some items={f.missoes.futuras.map(line)} none="Nenhuma missão marcada." label="Páginas das missões" /></Part>
       <Part title="Faltas"><Some items={f.listaDeFaltas.map((x) => ({ id: x.id, name: `${x.mission.name}, ${x.place}`, text: `${dayShort(x.mission.date)}. ${x.vez}ª falta${x.suspensao ? `, suspensa até ${low(x.suspensao.ate)}` : ""}` }))} none="Nenhuma falta." label="Páginas das faltas" /></Part>
-      {f.notas.length > 0 && <Part title="Notas que contestou"><Some items={f.notas.map((n) => ({ id: n.id, name: `${count(n.nota.stars, "estrela", "estrelas")}, ${n.loja}`, text: `${n.motivo}. ${n.feito ? (n.feito === "retirada" ? "Retirada" : "Mantida") : "Esperando resposta"}` }))} label="Páginas das notas" /></Part>}
+      {f.notas.length > 0 && <Part title="Notas que contestou"><Some items={f.notas.map((n) => ({ id: n.id, name: `${count(n.nota.stars, "estrela", "estrelas")}, ${n.loja}`, text: `${dot(n.motivo)} ${n.feito ? (n.feito === "retirada" ? "Retirada" : "Mantida") : "Esperando resposta"}` }))} label="Páginas das notas" /></Part>}
     </>
   );
 }

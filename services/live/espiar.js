@@ -13,13 +13,23 @@ import { addGate, addLack, areaNow, ended, redraw, setChanged } from "@/services
 let screens = {}; // posto por ligar.js: importar acoes/ daqui daria a volta, porque elas importam este arquivo
 export const setScreens = (all) => { screens = all; };
 
-const REST = 10000, PAGES = 50; // depois de falhar, espera; e nunca segue uma lista sem fim
+const REST = 10000, PAGES = 1000, AT_ONCE = 5; // depois de falhar, espera; PAGES: trava contra uma lista que se repete
 const kept = new Map(); // "área path" → { value, has, stale, error, until, running }
 
-async function fetchAll(area, path) {
+const after = (path, cursor) => `${path}${path.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(cursor)}`;
+/** A lista inteira. Quando a API diz o total e a posição, as outras partes vêm juntas, poucas de cada vez; senão, uma depois da outra. */
+export async function fetchAll(area, path) {
   const first = await api("GET", path, null, { area });
   let { proximo } = first, itens = first.itens;
-  for (let n = 1; proximo && n < PAGES; n++) { const r = await api("GET", `${path}${path.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(proximo)}`, null, { area }); itens = [...itens, ...(r.itens ?? [])]; proximo = r.proximo; }
+  const step = Number(proximo);
+  if (Array.isArray(itens) && step > 0 && step === itens.length && Number.isInteger(first.total) && first.total > step) {
+    const from = Array.from({ length: Math.min(PAGES, Math.ceil(first.total / step)) - 1 }, (_, i) => (i + 1) * step), parts = [];
+    let last = null;
+    const work = async () => { while (from.length) { const at = from.shift(), r = await api("GET", after(path, at), null, { area }); parts[at / step] = r.itens ?? []; if (at + step >= first.total) last = r.proximo; } };
+    await Promise.all(Array.from({ length: AT_ONCE }, work));
+    itens = [itens, ...parts.slice(1)].flat(); proximo = last; // a lista cresceu enquanto vinha: segue daí
+  }
+  for (let n = 1; proximo && n < PAGES; n++) { const r = await api("GET", after(path, proximo), null, { area }); itens = [...itens, ...(r.itens ?? [])]; proximo = r.proximo; }
   return { ...first, itens, proximo: null };
 }
 /**

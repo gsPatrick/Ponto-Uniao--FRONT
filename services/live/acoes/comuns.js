@@ -21,6 +21,7 @@ export const fields = [
   prefs("autonomo", [...BOTH, ...LOOK, ...WORKER]), prefs("empresa", [...BOTH, ...LOOK, ...COMPANY]), prefs("admin", [...BOTH.slice(0, 11), ...LOOK]),
   // Só os novos vão: a lista inteira passaria do limite de 1.000.
   ...["autonomo", "empresa"].map((area) => ({ area, of: ["lidos"], later: true, send: ({ lidos }, before) => { const old = new Set(before.lidos), ids = lidos.filter((id) => !old.has(id)); return ids.length ? ["POST", "/avisos/lidos", { ids: ids.slice(0, 1000) }] : null; } })),
+  { area: "admin", of: ["lidos"], later: true, send: ({ lidos }, before) => { const old = new Set(before.lidos), ids = lidos.filter((id) => !old.has(id)); return ids.length ? ["POST", "/equipe/avisos/lidos", { ids: ids.slice(0, 1000) }] : null; } },
   { of: ["aceite", "aceites"], send: ({ aceite }) => ["POST", "/termos/aceite", { versao: aceite }] },
   { of: ["nota", "notaTexto"], send: (patch, before) => ["PUT", "/app/nota", { nota: patch.nota ?? before.nota, notaTexto: patch.notaTexto ?? before.notaTexto ?? "" }] },
 ];

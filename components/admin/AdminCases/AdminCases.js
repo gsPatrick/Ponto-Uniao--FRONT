@@ -26,7 +26,7 @@ export default function AdminCases() {
       {list.length > 0 && <Sum art={{ fazer: "balanca", feitos: "feito", faltas: "falhou" }[tab]} label={{ fazer: "Casos abertos", feitos: "Casos decididos", faltas: "Faltas registradas" }[tab]} value={list.length.toLocaleString("pt-BR")}>{tab === "fazer" && oldest(list)}</Sum>}
       {list.length || query ? (
         <List label={absent ? "Lista de faltas" : "Lista de casos"} search="Buscar pessoa ou loja" items={list} filters={f} row={(x) => (
-          <Row key={x.id} name={x.nome} foto={x.foto} badge={absent ? "calendar" : { horas: "clock", entrada: "block", falta: "calendar" }[x.tipo]} text={absent ? casePlace(x) : `${CASE[x.tipo]}. ${casePlace(x)}`} flags={!absent && x.feito ? [[resultText(x), true]] : absent && x.suspensao ? [["Sem poder reservar", true]] : []} mid={`${x.mission.name}, ${dayShort(x.mission.date)}`} when={when(x).text} late={when(x).late} onOpen={() => f.show(x.id)} />
+          <Row key={x.id} name={x.nome} foto={x.foto} badge={absent ? "calendar" : { horas: "clock", entrada: "block", falta: "calendar" }[x.tipo]} text={absent ? casePlace(x) : `${CASE[x.tipo]}. ${casePlace(x)}`} flags={!absent && x.feito ? [[resultText(x), true]] : absent && x.suspensao ? [["Sem poder reservar", true]] : []} mid={[x.mission.name, x.mission.date && dayShort(x.mission.date)].filter(Boolean).join(", ")} when={when(x).text} late={when(x).late} onOpen={() => f.show(x.id)} />
         )} />
       ) : base.length ? <Blank action={{ name: "Ver todos", onClick: () => f.go(tab) }}>Nenhum caso deste tipo agora.</Blank> : <Blank done={tab === "fazer"}>{NONE[tab]}</Blank>}
       {one && <CaseSheet key={one.id} x={one} onClose={close} />}

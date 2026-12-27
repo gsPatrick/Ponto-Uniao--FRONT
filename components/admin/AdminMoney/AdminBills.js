@@ -1,5 +1,6 @@
 "use client";
 /** Faturas: quem deve, há quantos dias, a nota fiscal e o bloqueio de quem não paga. */
+import { dot } from "@/lib/admin/queues";
 import { useMemo, useState } from "react";
 import { About, Alert, Blank, Decide, Facts, Filters, Foot, Head, List, Names, Part, Person, Row, Soft, Sum, Total } from "@/components/admin/Kit";
 import Button from "@/components/atoms/Button/Button";
@@ -46,7 +47,7 @@ function Bill({ f, others, block, onOpen, onClose }) {
       <>
         <Person name={f.nome} text={f.name} />
         <Total label={whenOf(f)} value={f.state === "paga" ? f.total : f.left} late={f.state === "vencida"} />
-        {block.bloqueada ? <About items={[["Empresa bloqueada", block.origem === "divida" ? `A fatura passou de ${plural(BLOCK_DAYS, "dia", "dias")} de atraso. Pagando, ela volta sozinha.` : `${block.motivo}. Só a equipe tira este bloqueio.`]]} /> : f.state === "vencida" && <About items={[["Ainda pode publicar", `Com mais de ${plural(BLOCK_DAYS, "dia", "dias")} de atraso, a empresa é bloqueada sozinha.`]]} />}
+        {block.bloqueada ? <About items={[["Empresa bloqueada", block.origem === "divida" ? `A fatura passou de ${plural(BLOCK_DAYS, "dia", "dias")} de atraso. Pagando, ela volta sozinha.` : `${dot(block.motivo)} Só a equipe tira este bloqueio.`]]} /> : f.state === "vencida" && <About items={[["Ainda pode publicar", `Com mais de ${plural(BLOCK_DAYS, "dia", "dias")} de atraso, a empresa é bloqueada sozinha.`]]} />}
         {f.state !== "paga" && f.informadaEm && <Alert title="A empresa avisou que pagou"><p>{f.informadaPor} avisou {dayOf(f.informadaEm).toLowerCase()}. Procure {brl(f.left)} no extrato do seu banco antes de confirmar.</p></Alert>}
         <Foot>
           {f.state !== "paga" && <Button full variant={f.informadaEm ? "primary" : "secondary"} onClick={() => setStep("chegou")}>O dinheiro chegou</Button>}

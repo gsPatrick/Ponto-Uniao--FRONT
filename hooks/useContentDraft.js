@@ -8,7 +8,7 @@ import { CONTENT, contentProblem } from "@/lib/admin/content";
 import { feesOf } from "@/lib/admin/textCheck";
 import { act } from "@/services/act";
 import { publishContent, useContent } from "@/services/admin/conteudos";
-import { record } from "@/services/admin/store";
+import { jot } from "@/services/admin/store";
 import { useRules } from "@/services/rules";
 import { KEPT } from "@/hooks/useRuleDraft";
 import useSettings from "@/hooks/useSettings";
@@ -24,7 +24,7 @@ export default function useContentDraft(topic) {
   const after = [NOW, NEXT, ...(owner || ids.some((id) => CONTENT[id].accept) ? [ACCEPT] : []), KEPT], password = ids.some((id) => CONTENT[id].password), problem = ids.map((id) => contentProblem(id, draft[id], extra)).find(Boolean) || "";
   const save = async ({ text, senha }) => {
     await act("publishContent", publishContent, { base: version, values: Object.fromEntries(ids.map((id) => [id, draft[id]])), reason: text, password: senha, by: nome });
-    record("conteudos", "conteudos.publicar", changes.map((c) => ({ id: c.id, nome: c.name, detalhe: { de: c.from, para: c.to, motivo: text } }))); put({});
+    jot("conteudos", "conteudos.publicar", changes.map((c) => ({ id: c.id, nome: c.name, detalhe: { de: c.from, para: c.to, motivo: text } }))); put({});
   };
   return { value: (id) => draft[id] ?? value(id), saved: value, touched: (id) => ids.includes(id), set: (id, v) => (same(v, value(id)) ? undo(id) : put({ ...draft, [id]: v })), undo, extra, changes, after, password, problem, save, bar: { changes, after, password, problem, onSave: save, onUndo: undo } };
 }

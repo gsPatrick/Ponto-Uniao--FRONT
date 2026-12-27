@@ -12,7 +12,7 @@ import { PLACED } from "@/lib/admin/ruleTopics";
 import { sayRule } from "@/lib/admin/units";
 import { checkRules, RULE, ruleWarnings, WITH_PASSWORD } from "@/lib/ruleList";
 import { act } from "@/services/act";
-import { record } from "@/services/admin/store";
+import { jot } from "@/services/admin/store";
 import { publishRules, useRules } from "@/services/rules";
 import useSettings from "@/hooks/useSettings";
 
@@ -35,7 +35,7 @@ export default function useRuleDraft(topic) {
   const after = [...new Set(ids.map((id) => RULE[id].when)), ...(ids.length ? ruleWarnings(values, all) : []), KEPT], password = ids.some((id) => WITH_PASSWORD.includes(id));
   const save = async ({ text, senha }) => {
     await act("publishRules", publishRules, { base: version, values: Object.fromEntries(ids.map((id) => [id, draft[id]])), reason: text, password: senha, by: nome });
-    record("regras", "regras.publicar", changes.map((c) => ({ id: c.id, nome: c.name, detalhe: { de: c.from, para: c.to, motivo: text } }))); put({});
+    jot("regras", "regras.publicar", changes.map((c) => ({ id: c.id, nome: c.name, detalhe: { de: c.from, para: c.to, motivo: text } }))); put({});
   };
   return {
     values: all, value: (id) => all[id], was: (id) => (ids.includes(id) ? (changes.find((c) => c.id === id)?.from ?? "como estava") : undefined), changes,

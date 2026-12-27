@@ -10,6 +10,7 @@ export const missions = (n) => plural(n, "missão", "missões");
 const what = (m) => `${m.role}. ${m.place}, ${m.unit}`, when = (m) => `${dayShort(m.date)}, ${time(m)}`;
 export default function Bookings({ list, picked, onPick }) {
   const { agora, futuras } = list, whole = futuras.length > 0 && futuras.every((m) => picked.includes(m.id));
+  if (list.vem || (list.falhou && !agora.length && !futuras.length)) return <Soft>{list.vem ? "Procurando as missões marcadas." : "Não deu para ver as missões marcadas. Volte e abra de novo antes de decidir."}</Soft>;
   if (!agora.length && !futuras.length) return <Soft>A pessoa não tem missão marcada.</Soft>;
   return (
     <>

@@ -9,7 +9,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import { SUBJECTS } from "@/components/worker/WorkerCommunity/tips";
 import useAdmin from "@/hooks/useAdmin";
 import useFilters from "@/hooks/useFilters";
-import { oldest, waitOf } from "@/lib/admin/queues";
+import { oldest, waitOf, dot } from "@/lib/admin/queues";
 import { has } from "@/lib/search";
 import { act } from "@/services/act";
 import { decideTip, tipsNow } from "@/services/admin/comunidade";
@@ -26,7 +26,7 @@ function TipSheet({ tip: d, onClose }) {
         <blockquote className={styles.quote}>{d.texto}</blockquote>
         {step === "sim" ? <Decide ready={!!about} action="Publicar" done="Dica publicada." onBack={back} onDone={close} onRun={() => act("decideTip", decideTip, d.id, "publicar", { assunto: about })} after={["A dica aparece no mural para os trabalhadores, sem o nome de quem escreveu.", `${first} recebe o aviso de que foi publicada.`, "Você pode tirar do mural depois."]}><div className={styles.pickOne}><h3>Em qual assunto?</h3><Chips label="Assunto" options={THEMES} value={about} onChange={setAbout} /></div></Decide>
           : step ? <Decide reasons={NO} action={live ? "Tirar do mural" : "Recusar"} done={live ? "Dica fora do mural." : "Dica recusada."} onBack={back} onDone={close} onRun={({ text }) => act("decideTip", decideTip, d.id, "recusar", { motivo: text })} after={[live ? "A dica some do mural na hora." : "A dica não aparece no mural.", `${first} recebe um aviso e lê o motivo.`, "Você pode publicar depois, se mudar de ideia."]} />
-            : <>{d.motivo && <Alert title="Por que foi recusada"><p>{d.motivo}.</p></Alert>}{live && <About items={[["Está no mural", "Os trabalhadores leem sem saber quem escreveu."]]} />}
+            : <>{d.motivo && <Alert title="Por que foi recusada"><p>{dot(d.motivo)}</p></Alert>}{live && <About items={[["Está no mural", "Os trabalhadores leem sem saber quem escreveu."]]} />}
               <Foot>{!live && <Button full onClick={() => setStep("sim")}>Publicar no mural</Button>}{d.situacao !== "recusada" && <Button full variant="secondary" onClick={() => setStep("nao")}>{live ? "Tirar do mural" : "Recusar"}</Button>}</Foot></>}
       </>
     )}</Sheet>

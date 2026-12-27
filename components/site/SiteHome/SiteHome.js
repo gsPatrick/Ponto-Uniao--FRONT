@@ -8,6 +8,7 @@ import SiteFaq from "@/components/site/SiteFaq/SiteFaq";
 import SiteFooter from "@/components/site/SiteFooter/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader/SiteHeader";
 import SiteHero from "@/components/site/SiteHero/SiteHero";
+import SiteInstall from "@/components/site/SiteInstall/SiteInstall";
 import SiteLeave from "@/components/site/SiteLeave/SiteLeave";
 import SiteRoles from "@/components/site/SiteRoles/SiteRoles";
 import SiteShift from "@/components/site/SiteShift/SiteShift";
@@ -24,6 +25,7 @@ export default function SiteHome() {
       <main>
         <SiteHero />
         <SiteApp />
+        <SiteInstall />
         <SiteDevices />
         <SiteWorker />
         <SiteCompany />

@@ -23,12 +23,12 @@ export default function AdminGain() {
   const [picked, setPicked] = useState(null), at = picked === null || picked >= months.length ? months.length - 1 : picked, year = f.tab === "ano", now = months[at];
   const shown = useMemo(() => (now ? joinMonths(year ? months.filter((m) => m.mes.slice(0, 4) === monthKey(today()).slice(0, 4)) : [now]) : null), [months, now, year]);
   if (!shown) return null;
-  const list = f.query.trim() ? shown.empresas.filter((e) => has(e.nome, f.query)) : shown.empresas, name = year ? monthKey(today()).slice(0, 4) : monthName(now.mes).toLowerCase(), versus = !year && at > 0 && now.mes !== monthKey(today()) ? againstText(now.total, months[at - 1].total) : "";
+  const shops = shown.empresas, list = shops && f.query.trim() ? shops.filter((e) => has(e.nome, f.query)) : shops, name = year ? monthKey(today()).slice(0, 4) : monthName(now.mes).toLowerCase(), versus = !year && at > 0 && now.mes !== monthKey(today()) ? againstText(now.total, months[at - 1].total) : "";
   return (
     <>
       <Head title="Ganho" text="Só o que é do Ponto União: a taxa das missões e a das antecipações." />
       <div className={styles.period}><Segmented label="Período" options={[{ id: "mes", name: "Por mês" }, { id: "ano", name: "Este ano" }]} value={f.tab} onChange={(t) => f.go(t)} /></div>
-      <Sum label={`Seu ganho em ${name}`} value={shown.total} action={shown.empresas.length ? { name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`ganho-${year ? name : now.mes}.csv`, () => gainSheet(shown.empresas)) } : undefined}>{shown.total > 0 ? <><b>{plural(shown.quantas, "missão confirmada", "missões confirmadas")}</b> em {plural(shown.empresas.length, "empresa", "empresas")}{versus && <>. {versus}</>}</> : "Nenhuma missão confirmada neste período"}</Sum>
+      <Sum label={`Seu ganho em ${name}`} value={shown.total} action={shops?.length ? { name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`ganho-${year ? name : now.mes}.csv`, () => gainSheet(shops)) } : undefined}>{shown.total > 0 ? <><b>{plural(shown.quantas, "missão confirmada", "missões confirmadas")}</b>{shops && ` em ${plural(shops.length, "empresa", "empresas")}`}{versus && <>. {versus}</>}</> : "Nenhuma missão confirmada neste período"}</Sum>
       <Problem problem={sheet.problem} />
       {shown.total > 0 ? <>
         <div className={styles.pair}>
@@ -38,7 +38,7 @@ export default function AdminGain() {
             {!year && now.previsto?.missoes > 0 && <p className={styles.soft}>Ainda podem entrar {brl(now.previsto.taxa)}, de {plural(now.previsto.missoes, "missão reservada", "missões reservadas")}. Não estão na soma.</p>}
           </section>
         </div>
-        <List label="Ganho por empresa" search="Buscar empresa" items={list} filters={{ ...f, key: `${f.key}|${at}` }} row={(e) => <Row key={e.id} name={e.nome} text={plural(e.missoes, "missão", "missões")} when={`${brl(e.base)} em missões`} value={e.taxa} />} />
+        {list && <List label="Ganho por empresa" search="Buscar empresa" items={list} filters={{ ...f, key: `${f.key}|${at}` }} row={(e) => <Row key={e.id} name={e.nome} text={plural(e.missoes, "missão", "missões")} when={`${brl(e.base)} em missões`} value={e.taxa} />} />}
       </> : <Blank>Quando uma loja confirmar as horas da primeira missão, a sua taxa aparece aqui.</Blank>}
     </>
   );

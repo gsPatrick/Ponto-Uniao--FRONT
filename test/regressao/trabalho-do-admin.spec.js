@@ -31,3 +31,8 @@ test("chamada: todas concluíram, diz o que libera e sai da lista de marcar", as
   await noAdmin(page); await abrir(page, "/admin/cursos?aba=marcar"); const folha = folhaDe(page); await linhas(page, "Lista de turmas").first().getByRole("button").click(); await folha.getByRole("button", { name: "Marcar quem veio" }).click();
   await folha.getByRole("button", { name: "Todas concluíram" }).click(); await expect(folha).toContainText("curso concluído"); await cabe(page); await folha.getByRole("button", { name: /^Salvar \d+ marcas?/ }).click(); await expect(page.getByRole("button", { name: "Marcar", exact: true })).toBeVisible();
 });
+test("missões: as horas do gráfico não encostam no celular, em qualquer hora do dia", async ({ page }) => {
+  await noAdmin(page); await muitos(page); await page.setViewportSize({ width: 390, height: 844 }); await abrir(page, "/admin/missoes"); const horas = page.locator("main ol li"); await expect(horas.first()).toBeAttached();
+  const juntas = await horas.evaluateAll((l) => { const c = l.flatMap((x) => [...x.classList]).find((k) => /now/.test(k)); if (!c || l.length < 13) return ["gráfico sem a hora de agora"]; return l.flatMap((_, h) => { l.forEach((x, i) => x.classList.toggle(c, i === h)); const s = l.map((x) => x.querySelector("span")).filter((x) => getComputedStyle(x).visibility === "visible").map((x) => x.getBoundingClientRect()); return s.some((r, i) => i && r.left < s[i - 1].right + 2) ? [h] : []; }); });
+  expect(juntas).toEqual([]);
+});

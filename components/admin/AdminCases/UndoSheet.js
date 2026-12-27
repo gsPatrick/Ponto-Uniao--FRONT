@@ -20,7 +20,7 @@ export default function UndoSheet({ f, onClose }) {
         {ask ? (
           <Decide reasons={WHY} action="Desfazer a falta" done="Falta desfeita." onRun={({ text }) => act("undoAbsence", undoAbsence, f.id, text)} onBack={() => setAsk(false)} onDone={close}
             after={["A falta deixa de contar na pontuação.", f.suspensao ? "A suspensão desta falta termina agora." : "A suspensão desta falta já tinha terminado.", other && `Outra falta ainda deixa a pessoa sem reservar ${until(other.ate)}.`, "A loja volta a pagar o lugar e ainda confirma as horas.", "A pessoa e a loja recebem um aviso com o motivo.", "A reserva que caiu por causa da falta não volta sozinha."]}>
-            <Part title="Saldo da loja"><MathRows rows={[["Saldo agora", f.saldo], ["Volta a pagar o lugar", f.cobra, "−"], [left < 0 ? "A loja fica devendo" : "Saldo depois", Math.abs(left)]]} /></Part>
+            {f.saldo === null ? <Part title="Conta da loja"><MathRows rows={[["O lugar volta para a conta", f.cobra]]} /></Part> : <Part title="Saldo da loja"><MathRows rows={[["Saldo agora", f.saldo], ["Volta a pagar o lugar", f.cobra, "−"], [left < 0 ? "A loja fica devendo" : "Saldo depois", Math.abs(left)]]} /></Part>}
           </Decide>
         ) : (
           <>

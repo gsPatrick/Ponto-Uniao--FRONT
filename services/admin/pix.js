@@ -116,6 +116,8 @@ function showKeyDemo(id) {
 const NONE = [];
 /* Sem a API, a demonstração acima. Com ela, o que está em services/live/acoes/. */
 export const pixNow = linkRead("pixNow", pixNowDemo, () => NONE);
+/** Só com a API: os feitos, página por página, os de uma pessoa e um pelo id. Na demonstração, estão em pixNow. */
+export const paidNow = linkRead("paidNow", () => null, () => null), pixOf = linkRead("pixOf", () => null, () => null), onePix = linkRead("onePix", () => null, () => null), paidSheet = linkRead("paidSheet", () => null, () => null);
 export const payPix = link("payPix", payPixDemo);
 export const returnedPix = link("returnedPix", returnedPixDemo);
 export const resendPix = link("resendPix", resendPixDemo);

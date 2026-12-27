@@ -11,7 +11,7 @@ import useSettings from "@/hooks/useSettings";
 import { timeline } from "@/lib/admin/changes";
 import { act } from "@/services/act";
 import { contentHistory, publishContent, useContent } from "@/services/admin/conteudos";
-import { record } from "@/services/admin/store";
+import { jot } from "@/services/admin/store";
 import { publishRules, rulesHistory, useRules } from "@/services/rules";
 import styles from "./System.module.css";
 
@@ -23,7 +23,7 @@ export default function History() {
   const undo = async ({ text, senha }) => {
     const reason = `Voltou ao que era antes. ${text}`;
     if (open.rules) await act("publishRules", publishRules, { base: version, values: open.rules, reason, password: senha, by: nome }); else await act("publishContent", publishContent, { base: content.version, values: open.content, reason, password: senha, by: nome });
-    record(open.rules ? "regras" : "conteudos", open.rules ? "regras.publicar" : "conteudos.publicar", open.items.map((c) => ({ id: c.id, nome: c.name, detalhe: { de: c.to, para: c.from, motivo: reason } })));
+    jot(open.rules ? "regras" : "conteudos", open.rules ? "regras.publicar" : "conteudos.publicar", open.items.map((c) => ({ id: c.id, nome: c.name, detalhe: { de: c.to, para: c.from, motivo: reason } })));
   };
   if (!all.length) return <Blank done>Nada mudou até agora. Cada mudança em Sistema aparece aqui, com quem fez, quando e por quê.</Blank>;
   return (
