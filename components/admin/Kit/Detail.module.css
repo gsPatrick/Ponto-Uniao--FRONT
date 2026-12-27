@@ -3,7 +3,7 @@
 .person > div { min-width: 0; font-size: 1rem; line-height: 1.35; }
 .person strong { display: block; font-weight: 650; overflow-wrap: anywhere; }
 .person > div span { color: var(--ink-soft); }
-.total { padding: 18px 20px; border-radius: 24px; background: var(--painel); color: var(--painel-u); }
+.total { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 20px; border-radius: 24px; background: var(--painel); color: var(--painel-u); }
 .total span { display: block; }
 .total strong { display: block; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.625rem, 8vw, 2.25rem); letter-spacing: -0.035em; line-height: 1.15; overflow-wrap: anywhere; }
 .total .late { font-weight: 700; color: var(--painel-ponto); }
@@ -52,3 +52,11 @@
 .after svg { margin-top: 3px; }
 .reasons { display: grid; gap: 10px; }
 .reasons h3 { font-weight: 700; }
+.total > svg { font-size: 64px; color: var(--painel-ponto); }
+.time li { animation: desce 420ms var(--ease-saida) backwards; }
+.time li:nth-child(2) { animation-delay: 60ms; } .time li:nth-child(3) { animation-delay: 120ms; } .time li:nth-child(n + 4) { animation-delay: 180ms; }
+@keyframes desce { from { opacity: 0; transform: translateY(-12px); } }
+@media (max-width: 359px) { .total > svg { font-size: 48px; } }
+.names [class*="Avatar"] { flex: none; font-size: 42px; }
+.names [class*="Avatar"] span[data-initials] { flex: none; font-size: 0.36em; color: var(--on-brand); }
+.names li > span:not([class*="Avatar"]), .names button > span:not([class*="Avatar"]) { flex: 1; }

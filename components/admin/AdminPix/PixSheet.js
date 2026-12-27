@@ -18,6 +18,7 @@ import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { assumePix, isStuck, releasePix, resendPix, returnedPix, showKey } from "@/services/admin/pix";
+import { Total } from "@/components/admin/Kit";
 import styles from "@/components/admin/Kit/Detail.module.css";
 
 const LAST = 6;
@@ -69,7 +70,7 @@ export default function PixSheet({ pix, history, onPay, onOpen, onClose }) {
     <Sheet title={ask === "devolvido" ? "Pix devolvido" : ask ? "Pagar à mão" : "Detalhes do Pix"} onClose={onClose}>{(close) => (ask ? <Ask kind={ask} pix={pix} onBack={() => setAsk("")} close={close} /> : (
       <>
         <div className={styles.person}><Avatar name={pix.nome} src={pix.foto} /><div><strong>{pix.nome}</strong><span>{typeName(pix)}</span></div></div>
-        <div className={styles.total}><span className={isLate(pix) ? styles.late : ""}>{whenText(pix)}</span><strong>{brl(pix.total)}</strong></div>
+        <Total label={whenText(pix)} value={pix.total} late={isLate(pix)} />
         {flags.length > 0 && <ul className={styles.flags}>{flags.map(([text]) => <li key={text}>{text}</li>)}</ul>}
         {pix.alerta && pix.situacao === "enviando" && (
           <div className={styles.alert}><h3>{pix.alerta.texto}</h3><p>{pix.alerta.quem === "equipe" ? "A equipe trocou" : "A pessoa trocou"} {ago(pix.alerta.trocadaEm)}. A anterior era {pix.alerta.anterior}. Fale com a pessoa pelo contato do cadastro antes de pagar.</p>

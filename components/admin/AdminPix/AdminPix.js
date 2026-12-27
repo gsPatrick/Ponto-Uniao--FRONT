@@ -6,7 +6,7 @@ import Problem from "@/components/app/Problem/Problem";
 import useAdmin from "@/hooks/useAdmin";
 import useExport from "@/hooks/useExport";
 import useFilters from "@/hooks/useFilters";
-import { KINDS, TABS, flagsOf, isLate, kindsOf, pixList, pixSheet, sumPix, tabOf, typeName, whenText } from "@/lib/admin/pix";
+import { KINDS, TABS, flagsOf, isLate, kindsOf, pixList, pixSheet, sumPix, tabOf, typeIcon, typeName, whenText } from "@/lib/admin/pix";
 import { plural } from "@/lib/company";
 import { today } from "@/lib/missions";
 import { brl } from "@/lib/themes";
@@ -29,11 +29,11 @@ export default function AdminPix() {
     <>
       <Head title="Pix das pessoas" text="Faça o Pix no seu banco e marque aqui. A pessoa recebe o aviso na hora." />
       <Filters tabs={TABS} tab={tab} onTab={(t) => go(t)} kinds={all.length ? kindsOf(tab).map(([id, name, test]) => [id, name, all.filter(test).length]) : []} kind={kind} onKind={(k) => go(tab, k)} />
-      {list.length > 0 && <Sum label={SAY[tab]} value={sumPix(list)} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`pix-${tab}-${today()}.csv`, () => pixSheet(list)) }}><b>{plural(list.length, "Pix", "Pix")}</b> para {plural(new Set(list.map((p) => p.conta)).size, "pessoa", "pessoas")}{fees > 0 && <>, já sem {brl(fees)} de taxa de antecipação</>}</Sum>}
+      {list.length > 0 && <Sum art={{ fazer: "pix", falharam: "falhou", feitos: "feito" }[tab]} label={SAY[tab]} value={sumPix(list)} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`pix-${tab}-${today()}.csv`, () => pixSheet(list)) }}><b>{plural(list.length, "Pix", "Pix")}</b> para {plural(new Set(list.map((p) => p.conta)).size, "pessoa", "pessoas")}{fees > 0 && <>, já sem {brl(fees)} de taxa de antecipação</>}</Sum>}
       <Problem problem={sheet.problem} />
       {list.length || query ? (
         <List label="Lista de Pix" items={list} filters={f} pick={tab === "fazer" ? { can: toDo, ids: picked, set: setPicked } : undefined} row={(p) => (
-          <Row key={p.id} name={p.nome} foto={p.foto} text={`${typeName(p)}, ${plural(p.missoes, "missão", "missões")}`} flags={flagsOf(p)} mid={p.chave} when={whenText(p)} late={isLate(p)} value={p.total} onOpen={() => f.show(p.id)}
+          <Row key={p.id} name={p.nome} foto={p.foto} badge={typeIcon(p)} text={`${typeName(p)}, ${plural(p.missoes, "missão", "missões")}`} flags={flagsOf(p)} mid={p.chave} when={whenText(p)} late={isLate(p)} value={p.total} onOpen={() => f.show(p.id)}
             check={tab !== "fazer" ? undefined : toDo(p) ? { on: picked.includes(p.id), label: `Escolher o Pix de ${p.nome}, ${brl(p.total)}`, onChange: () => toggle(p.id) } : null} />
         )} />
       ) : all.length ? <Blank action={{ name: "Ver todos", onClick: () => go(tab) }}>Nenhum Pix deste tipo agora.</Blank> : <Blank done={tab === "fazer"}>{NONE[tab]}</Blank>}

@@ -42,7 +42,7 @@ function Summary({ f }) {
 function Team({ f, go }) {
   return (
     <>
-      <Part title="Quem cuida da empresa"><Names items={f.gestores.map((g) => ({ id: g.id, name: g.nome, text: `${g.papel}. ${g.vinculo ? linkName(g.vinculo) : "Falta dizer a ligação"}`, ...(f.situacao !== "encerrada" && { onOpen: () => go("ligar", g) }) }))} />{f.situacao !== "encerrada" && <p className={styles.hint}>Toque em alguém para dizer se é sócio, procurador ou convidado.</p>}</Part>
+      <Part title="Quem cuida da empresa"><Names items={f.gestores.map((g) => ({ id: g.id, name: g.nome, face: true, text: `${g.papel}. ${g.vinculo ? linkName(g.vinculo) : "Falta dizer a ligação"}`, ...(f.situacao !== "encerrada" && { onOpen: () => go("ligar", g) }) }))} />{f.situacao !== "encerrada" && <p className={styles.hint}>Toque em alguém para dizer se é sócio, procurador ou convidado.</p>}</Part>
       <Part title="Unidades"><Some items={f.unidades.map((u) => ({ id: u.id, name: u.name, text: u.endereco }))} label="Páginas das unidades" /></Part>
     </>
   );

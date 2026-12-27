@@ -43,7 +43,7 @@ export default function AdminDisputes() {
     <>
       <Head title="Valores contestados" text="Quem recebeu ou pagou acha que o valor está errado. Veja a missão e responda." />
       <Filters tabs={OPEN_TABS} tab={tab} onTab={(t) => f.go(t)} kinds={here.length ? DISPUTE_KINDS.map(([id, name, test]) => [id, name, here.filter(test).length]) : []} kind={kind} onKind={(k) => f.go(tab, k)} />
-      {list.length > 0 && <Sum label={tab === "abertos" ? "Total das missões contestadas" : "Total devolvido ou pago a mais"} value={total(list, (c) => (tab === "abertos" ? c.valor : c.credito || 0))}><b>{plural(list.length, "contestação", "contestações")}</b></Sum>}
+      {list.length > 0 && <Sum art={tab === "abertos" ? "pergunta" : "feito"} label={tab === "abertos" ? "Total das missões contestadas" : "Total devolvido ou pago a mais"} value={total(list, (c) => (tab === "abertos" ? c.valor : c.credito || 0))}><b>{plural(list.length, "contestação", "contestações")}</b></Sum>}
       {list.length || query ? <List label="Lista de contestações" search="Buscar pelo nome" items={list} filters={f} row={(c) => { const w = whenOf(c); return <Row key={c.id} name={c.de} text={`${sentence(c.motivo)} ${c.loja}`} flags={c.feito ? [[DISPUTE_STATE[c.situacao], false]] : []} when={w.text} late={w.late} value={c.valor} onOpen={() => f.show(c.id)} />; }} />
         : here.length ? <Blank action={{ name: "Ver todas", onClick: () => f.go(tab) }}>Nenhuma contestação deste tipo.</Blank> : <Blank done={tab === "abertos"}>{tab === "abertos" ? "Nenhum valor contestado. Quando alguém discordar de um valor, aparece aqui." : "As contestações respondidas ficam aqui."}</Blank>}
       {one && <Dispute key={one.id} c={one} onClose={() => f.show(null)} />}

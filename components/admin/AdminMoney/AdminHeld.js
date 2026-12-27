@@ -41,7 +41,7 @@ export default function AdminHeld() {
     <>
       <Head title="Valores retidos" text="Ganhos parados porque algo não bateu. Decida se a pessoa recebe tudo ou uma parte." />
       <Filters tabs={OPEN_TABS} tab={tab} onTab={(t) => f.go(t)} />
-      {list.length > 0 && <Sum label={tab === "abertos" ? "Total parado" : "Total que foi para as pessoas"} value={total(list, (r) => (tab === "abertos" ? r.valor : paid(r)))}><b>{plural(list.length, "valor", "valores")}</b> de {plural(new Set(list.map((r) => r.conta)).size, "pessoa", "pessoas")}</Sum>}
+      {list.length > 0 && <Sum art={tab === "abertos" ? "cadeado" : "feito"} label={tab === "abertos" ? "Total parado" : "Total que foi para as pessoas"} value={total(list, (r) => (tab === "abertos" ? r.valor : paid(r)))}><b>{plural(list.length, "valor", "valores")}</b> de {plural(new Set(list.map((r) => r.conta)).size, "pessoa", "pessoas")}</Sum>}
       {list.length || query ? <List label="Lista de valores retidos" search="Buscar pelo nome" items={list} filters={f} row={(r) => { const w = whenOf(r); return <Row key={r.id} name={r.nome} text={r.item.place} flags={r.situacao === "contestado" ? [["A pessoa contestou", true]] : r.situacao === "descontado" ? [[`Desconto de ${brl(r.desconto)}`, false]] : []} when={w.text} late={w.late} value={r.feito ? paid(r) : r.valor} onOpen={() => f.show(r.id)} />; }} />
         : <Blank done={tab === "abertos"}>{tab === "abertos" ? "Nenhum valor retido. Quando um ganho ficar parado, aparece aqui." : "Os valores que você decidir ficam aqui."}</Blank>}
       {one && <Held key={one.id} r={one} onClose={() => f.show(null)} />}

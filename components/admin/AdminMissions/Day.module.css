@@ -1,0 +1,13 @@
+.day { grid-column: 1 / -1; min-width: 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+.day ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(3px, 0.7vw, 10px); margin-top: 12px; }
+.day li { display: grid; grid-template-columns: minmax(0, 1fr); white-space: nowrap; grid-template-rows: 20px 108px auto; justify-items: center; gap: 4px; min-width: 0; font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.day b { font-weight: 700; line-height: 20px; }
+.day i { align-self: end; width: 100%; max-width: 46px; height: max(4px, calc(var(--h) * 100%)); border-radius: 6px 6px 99px 99px; background: currentColor; opacity: 0.85; transform-origin: 50% 100%; animation: sobe 640ms var(--ease-saida) calc(var(--i) * 32ms) backwards; }
+.past i { opacity: 0.38; }
+.now i { background: var(--painel-ponto); opacity: 1; }
+.now span { font-weight: 700; color: var(--painel-ponto); }
+@keyframes sobe { from { transform: scaleY(0); } }
+@media (max-width: 760px) { .day li { grid-template-rows: 18px 76px auto; } .day li:nth-child(even) span { visibility: hidden; } .day b { font-size: 0.8125rem; } .day li.now span { visibility: visible; } }
+/* Sem espaço para todos os números, fica o do maior movimento. */
+.many li:not(.peak) b { visibility: hidden; }
+@media (max-width: 480px) { .day li:not(.peak) b { visibility: hidden; } }

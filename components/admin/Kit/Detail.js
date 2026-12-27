@@ -3,11 +3,13 @@
 import Avatar from "@/components/atoms/Avatar/Avatar";
 import Icon from "@/components/atoms/Icon/Icon";
 import { brl } from "@/lib/themes";
+import Art from "./Art";
 import styles from "./Detail.module.css";
 
 const cash = (v) => (typeof v === "number" ? brl(v) : v);
 export const Person = ({ name, foto, text }) => <div className={styles.person}><Avatar name={name} src={foto} /><div><strong>{name}</strong>{text && <span>{text}</span>}</div></div>;
-export const Total = ({ label, value, late }) => <div className={styles.total}><span className={late ? styles.late : ""}>{label}</span><strong>{cash(value)}</strong></div>;
+/** art: o desenho ao lado do valor; sem ele, o da página. */
+export const Total = ({ label, value, late, art }) => <div className={styles.total}><div><span className={late ? styles.late : ""}>{label}</span><strong>{cash(value)}</strong></div>{typeof art === "object" ? art : <Art id={art} />}</div>;
 export const Flags = ({ items }) => items.length > 0 && <ul className={styles.flags}>{items.map((t) => <li key={t}>{t}</li>)}</ul>;
 /** Antes de decidir, olhe isto. */
 export const Alert = ({ title, children }) => <div className={styles.alert}><h3>{title}</h3>{children}</div>;
@@ -15,8 +17,8 @@ export const Alert = ({ title, children }) => <div className={styles.alert}><h3>
 export const About = ({ items }) => items.length > 0 && <div className={styles.about}>{items.map(([t, text]) => <p key={t}><strong>{t}</strong>{text}</p>)}</div>;
 export const Part = ({ title, children }) => <section className={styles.part}><h3>{title}</h3>{children}</section>;
 export const Soft = ({ children }) => <p className={styles.soft}>{children}</p>;
-/** Nome de um lado, valor do outro. items: [{ id, name, text, value, onOpen }] */
-export const Names = ({ items }) => <ul className={styles.names}>{items.map((x) => { const body = <><span><strong>{x.name}</strong>{x.text}</span>{x.value !== undefined && <b>{cash(x.value)}</b>}</>; return <li key={x.id}>{x.onOpen ? <button type="button" onClick={x.onOpen}>{body}</button> : body}</li>; })}</ul>;
+/** Nome de um lado, valor do outro. items: [{ id, name, text, value, onOpen, face, foto }]. face: true quando é gente. */
+export const Names = ({ items }) => <ul className={styles.names}>{items.map((x) => { const body = <>{x.face && <Avatar name={x.name} src={x.foto} />}<span><strong>{x.name}</strong>{x.text}</span>{x.value !== undefined && <b>{cash(x.value)}</b>}</>; return <li key={x.id}>{x.onOpen ? <button type="button" onClick={x.onOpen}>{body}</button> : body}</li>; })}</ul>;
 /** A conta, linha a linha; a última é o resultado. rows: [[nome, valor, "−" ou "+"]] */
 export const MathRows = ({ rows }) => <dl className={styles.math}>{rows.filter(Boolean).map(([name, value, sign]) => <div key={name}><dt>{name}</dt><dd>{sign && `${sign}\u00a0`}{cash(value)}</dd></div>)}</dl>;
 /** Os dados do item. rows: [[nome, valor]]; vazio some. */

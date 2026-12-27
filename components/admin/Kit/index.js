@@ -7,3 +7,5 @@ export { Amount, Choice, Hour, Items, REASONS, SaveBar, Setting, Toggle, Values,
 export { default as Rule } from "./Rule";
 export { default as Phrase } from "./Phrase";
 export { default as Card } from "./Card";
+export { default as Art } from "./Art";
+export { default as Tile, Level, Seats, Steps } from "./Tile";

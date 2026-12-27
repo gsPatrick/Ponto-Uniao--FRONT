@@ -1,7 +1,8 @@
 "use client";
 /** AdminClasses: as turmas presenciais. Criar, ver quem se inscreveu e dizer quem veio, para o certificado sair. */
 import { useMemo, useState } from "react";
-import { Blank, Filters, Head, List, Row } from "@/components/admin/Kit";
+import RoleArt from "@/components/atoms/RoleArt/RoleArt";
+import { Art, Blank, Filters, Head, List, Seats, Sum, Tile } from "@/components/admin/Kit";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import useAdmin from "@/hooks/useAdmin";
@@ -17,8 +18,9 @@ import ClassSheet from "./ClassSheet";
 const NONE = { proximas: "Nenhuma turma marcada. Crie a primeira, e ela aparece em Cursos para quem trabalha.", marcar: "Nenhuma turma esperando. Quando uma terminar, diga aqui quem veio.", passadas: "As turmas que terminarem ficam aqui." };
 const KINDS = [["todas", "Todas", () => true], ["feitas", "Feitas", (t) => !t.canceled], ["canceladas", "Canceladas", (t) => t.canceled]];
 const soon = (a, b) => a.date.localeCompare(b.date) || a.start - b.start;
-/** O que precisa de olho em cada turma. */
-const flagsOf = (t) => (t.canceled ? [["Cancelada", true]] : begun(t) ? (unmarked(t) ? [[plural(unmarked(t), "pessoa sem marca", "pessoas sem marca"), true]] : []) : leftOf(t) ? [] : [["Lotada", true]]);
+/** A etiqueta de cada turma. */
+const tagOf = (t) => (t.canceled ? ["Cancelada", "alerta"] : begun(t) ? (unmarked(t) ? [plural(unmarked(t), "pessoa sem marca", "pessoas sem marca"), "alerta"] : ["Feita"]) : leftOf(t) ? [plural(leftOf(t), "lugar livre", "lugares livres")] : ["Lotada", "agora"]);
+const SUM = { proximas: ["Próximas turmas", "livro"], marcar: ["Turmas para marcar", "espera"], passadas: ["Turmas passadas", "feito"] };
 
 export default function AdminClasses() {
   const all = useAdmin(cursosNow), f = useFilters({ tabs: ["proximas", "marcar", "passadas"], kinds: KINDS.map(([id]) => id) }), { tab, query } = f, [form, setForm] = useState(null); // null, "nova" ou o id
@@ -29,9 +31,10 @@ export default function AdminClasses() {
     <>
       <Head title="Turmas presenciais" text="Crie turmas, veja quem se inscreveu e diga quem veio.">{make}</Head>
       <Filters tabs={[["proximas", "Próximas"], ["marcar", "Marcar", waits], ["passadas", "Passadas"]]} tab={tab} onTab={(t) => f.go(t)} kinds={tab === "passadas" && mine.length ? KINDS.map(([id, name, test]) => [id, name, mine.filter(test).length]) : []} kind={kind[0]} onKind={(k) => f.go(tab, k)} />
+      {list.length > 0 && <Sum art={SUM[tab][1]} label={SUM[tab][0]} value={list.length.toLocaleString("pt-BR")}>{plural(list.reduce((n, t) => n + t.people.length, 0), "pessoa inscrita", "pessoas inscritas")}{tab === "proximas" && <>, com {plural(list.reduce((n, t) => n + leftOf(t), 0), "lugar livre", "lugares livres")}</>}</Sum>}
       {list.length || query ? (
-        <List label="Lista de turmas" search="Buscar por nome ou endereço" items={list} filters={f} row={(t) => { const w = tab === "marcar" && waitOf(t); return (
-          <Row key={t.id} icon={t.canceled ? "block" : "book"} name={t.name} text={freesText(t)} flags={flagsOf(t)} mid={begun(t) || t.canceled ? plural(t.people.length, "pessoa inscrita", "pessoas inscritas") : `${t.people.length} de ${plural(t.seats, "lugar", "lugares")}`} when={w ? w.text : classWhen(t)} late={w && w.late} onOpen={() => f.show(t.id)} />
+        <List label="Lista de turmas" search="Buscar por nome ou endereço" items={list} filters={f} tiles row={(t) => { const w = tab === "marcar" && waitOf(t); return (
+          <Tile key={t.id} art={t.curso ? <RoleArt role={t.curso} /> : <Art />} quiet={t.canceled || tab === "passadas"} name={t.name} text={freesText(t)} lines={[["calendar", classWhen(t)], ["pin", t.place], w && ["clock", w.text, w.late]].filter(Boolean)} state={tagOf(t)} onOpen={() => f.show(t.id)}><Seats of={t.seats} filled={t.people.length} text={begun(t) || t.canceled ? plural(t.people.length, "pessoa inscrita", "pessoas inscritas") : `${t.people.length} de ${plural(t.seats, "lugar", "lugares")}`} /></Tile>
         ); }} />
       ) : <Blank done={tab === "marcar"}>{NONE[tab]}</Blank>}
       {one && !form && <ClassSheet key={one.id} t={one} onEdit={() => setForm(one.id)} onClose={() => f.show(null)} />}

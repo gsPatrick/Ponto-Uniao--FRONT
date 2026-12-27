@@ -1,7 +1,7 @@
 "use client";
 /** AdminAccounts: todas as contas de uma área. A linha diz como a conta está; tocar abre a ficha inteira. */
 import { useMemo } from "react";
-import { Blank, Filters, Head, List, Row, Soft } from "@/components/admin/Kit";
+import { Blank, Filters, Head, List, Row, Sum } from "@/components/admin/Kit";
 import useAdmin from "@/hooks/useAdmin";
 import useFilters from "@/hooks/useFilters";
 import { LIVE } from "@/lib/api";
@@ -32,7 +32,7 @@ export default function AdminAccounts({ area }) {
     <>
       <Head title={title} text={text} />
       <Filters kinds={all.length ? [...kinds.map(([id, name, test]) => [id, name, id === "todos" ? total : all.filter(test).length]), ...(!shop && out.length ? [["excluidas", "Excluídos", out.length]] : [])] : []} kind={kind} onKind={(k) => f.go(f.tab, k)} />
-      {all.length > 0 && <div className={styles.part}><Soft>{gone ? "Quem já excluiu a conta. Não entra na conta de Todos." : `A mesma ${shop ? "empresa" : "pessoa"} pode estar em mais de um grupo.`}{!gone && total > all.length && <> {LIVE ? "A lista" : "A demonstração"} abre {all.length.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}. Os outros números são só destas.</>}</Soft></div>}
+      {list.length > 0 && <Sum label={kind === "todos" && !query.trim() ? title : [...kinds, ["excluidas", "Excluídos"]].find(([id]) => id === kind)?.[1]} value={(kind === "todos" && !query.trim() ? total : list.length).toLocaleString("pt-BR")}>{gone ? "Quem já excluiu a conta. Não entra na conta de Todos." : `A mesma ${shop ? "empresa" : "pessoa"} pode estar em mais de um grupo.`}{!gone && total > all.length && <> {LIVE ? "A lista" : "A demonstração"} abre {all.length.toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}. Os outros números são só destas.</>}</Sum>}
       {list.length || query ? <List label={title} search={gone ? "Buscar pelo código" : search} items={list} filters={f} row={gone ? goneRow : row} />
         : all.length ? <Blank action={{ name: shop ? "Ver todas" : "Ver todos", onClick: () => f.go(f.tab) }}>{shop ? "Nenhuma empresa assim agora." : "Ninguém assim agora."}</Blank> : <Blank>{none}</Blank>}
       {!shop && (/^x\d+$/.test(f.open || "") || inList(out, f.open)) && <GoneSheet key={f.open} id={f.open} onClose={() => f.show(null)} />}

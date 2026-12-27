@@ -36,7 +36,7 @@ const ROLES = [
 ];
 
 /** Vira uma lista de 25 posições. Quando sobra ponto, ele divide o lugar com outro. */
-const points = (art) => {
+export const points = (art) => {
   const list = art.flatMap((row, y) => [...row].flatMap((c, x) => (c === "X" ? [[x, y]] : [])));
   return Array.from({ length: DOTS }, (_, i) => list[Math.floor((i * list.length) / DOTS)]);
 };

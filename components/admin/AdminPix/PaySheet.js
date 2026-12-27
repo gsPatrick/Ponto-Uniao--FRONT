@@ -14,6 +14,7 @@ import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { payPix } from "@/services/admin/pix";
+import { Total } from "@/components/admin/Kit";
 import styles from "@/components/admin/Kit/Detail.module.css";
 
 export default function PaySheet({ list: now, onDone, onClose }) {
@@ -33,7 +34,7 @@ export default function PaySheet({ list: now, onDone, onClose }) {
     ) : (
       <>
         <p className={styles.soft}>Marcar não envia o dinheiro: confirme só o que já saiu do seu banco. {one ? "A pessoa recebe" : "Cada pessoa recebe"} o aviso na hora.</p>
-        <div className={styles.total}><span>{plural(list.length, "Pix", "Pix")}</span><strong>{brl(sumPix(list))}</strong></div>
+        <Total label={plural(list.length, "Pix", "Pix")} value={sumPix(list)} />
         <Paged items={list} size={8} label="Páginas dos escolhidos">{(slice) => <ul className={styles.names}>{slice.map((p) => <li key={p.id}><span><strong>{p.nome}</strong>{p.chave}</span><b>{brl(p.total)}</b></li>)}</ul>}</Paged>
         {alerts.length > 0 && (
           <div className={styles.alert}>

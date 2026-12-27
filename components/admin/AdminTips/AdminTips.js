@@ -1,14 +1,15 @@
 "use client";
 /** AdminTips: dicas que as pessoas mandaram para o mural. Ler, escolher o assunto e publicar. */
 import { useMemo, useState } from "react";
-import { About, Alert, Blank, Decide, Filters, Foot, Head, List, Person, Row } from "@/components/admin/Kit";
+import Avatar from "@/components/atoms/Avatar/Avatar";
+import { About, Alert, Blank, Decide, Filters, Foot, Head, List, Person, Sum, Tile } from "@/components/admin/Kit";
 import Button from "@/components/atoms/Button/Button";
 import Chips from "@/components/molecules/Chips/Chips";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import { SUBJECTS } from "@/components/worker/WorkerCommunity/tips";
 import useAdmin from "@/hooks/useAdmin";
 import useFilters from "@/hooks/useFilters";
-import { waitOf } from "@/lib/admin/queues";
+import { oldest, waitOf } from "@/lib/admin/queues";
 import { has } from "@/lib/search";
 import { act } from "@/services/act";
 import { decideTip, tipsNow } from "@/services/admin/comunidade";
@@ -38,7 +39,8 @@ export default function AdminTips() {
     <>
       <Head title="Dicas" text="Leia o que as pessoas mandaram e escolha o que vai para o mural." />
       <Filters tabs={TABS} tab={tab} onTab={(t) => f.go(t)} />
-      {list.length || query ? <List label="Dicas" search="Buscar por nome ou texto" items={list} filters={f} row={(d) => { const w = waitOf(d); return <Row key={d.id} name={d.nome} foto={d.rosto} text={<span className={styles.two}>{d.texto}</span>} when={tab === "analise" ? w.text : tab === "publicada" ? nameOf(d.assunto) : d.motivo} late={tab === "analise" && w.late} onOpen={() => f.show(d.id)} />; }} /> : <Blank done={tab === "analise"}>{NONE[tab]}</Blank>}
+      {list.length > 0 && <Sum art={{ analise: "ideia", publicada: "feito", recusada: "falhou" }[tab]} label={{ analise: "Dicas para ler", publicada: "Dicas no mural", recusada: "Dicas recusadas" }[tab]} value={list.length.toLocaleString("pt-BR")}>{tab === "analise" && oldest(list)}</Sum>}
+      {list.length || query ? <List label="Dicas" search="Buscar por nome ou texto" items={list} filters={f} tiles row={(d) => { const w = waitOf(d); return <Tile key={d.id} face={<Avatar name={d.nome} src={d.rosto} />} name={d.nome} quote={d.texto} lines={tab === "analise" ? [["clock", w.text, w.late]] : []} state={[tab === "publicada" ? nameOf(d.assunto) : tab === "recusada" ? d.motivo : ""]} onOpen={() => f.show(d.id)} />; }} /> : <Blank done={tab === "analise"}>{NONE[tab]}</Blank>}
       {one && <TipSheet key={one.id} tip={one} onClose={() => f.show(null)} />}
     </>
   );

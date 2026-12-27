@@ -2,6 +2,7 @@
 /** Uma turma por dentro: quando, onde, quem se inscreveu, a chamada depois que começa, mudar e cancelar. */
 import { useState } from "react";
 import { About, Decide, Facts, Flags, Foot, Names, Part, Soft, Total } from "@/components/admin/Kit";
+import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import Button from "@/components/atoms/Button/Button";
 import Paged from "@/components/molecules/Paged/Paged";
 import Sheet from "@/components/molecules/Sheet/Sheet";
@@ -24,7 +25,7 @@ export default function ClassSheet({ t, onEdit, onClose }) {
       </Decide>
     ) : (
       <>
-        <Total label={`${state}. ${classWhen(t)}`} value={t.name} late={!t.canceled && over(t) && unmarked(t) > 0} />
+        <Total label={`${state}. ${classWhen(t)}`} value={t.name} art={t.curso ? <RoleArt role={t.curso} /> : undefined} late={!t.canceled && over(t) && unmarked(t) > 0} />
         {on && !t.canceled && <Flags items={["concluiu", "presente", "faltou", "inscrita"].filter((s) => counts[s]).map((s) => `${markName(s)}: ${counts[s]}`)} />}
         {t.canceled && <About items={[["Motivo do cancelamento", sentence(t.reason)]]} />}
         {(canEdit(t) || (on && n > 0 && !t.canceled)) && <Foot>
@@ -34,7 +35,7 @@ export default function ClassSheet({ t, onEdit, onClose }) {
         <Facts rows={[["Duração", spanText(t.hours)], ["Endereço", t.place], ["O que levar", t.how], ["Ao concluir", t.curso ? freesText(t) : "Só o certificado de presença"]]} />
         {t.text && <Soft>{t.text}</Soft>}
         <Part title={n ? `Inscritos, ${n.toLocaleString("pt-BR")}` : "Inscritos"}>
-          {n ? <Paged items={t.people} size={10} label="Páginas dos inscritos">{(slice) => <Names items={slice.map((p) => ({ id: p.conta, name: p.name, text: on ? markName(p.stage) : "" }))} />}</Paged> : <Soft>Ninguém se inscreveu{on ? "" : " ainda"}.</Soft>}
+          {n ? <Paged items={t.people} size={10} label="Páginas dos inscritos">{(slice) => <Names items={slice.map((p) => ({ id: p.conta, name: p.name, face: true, foto: p.foto, text: on ? markName(p.stage) : "" }))} />}</Paged> : <Soft>Ninguém se inscreveu{on ? "" : " ainda"}.</Soft>}
         </Part>
         {canEdit(t) && !counts.concluiu && <Foot><Button full variant="secondary" onClick={() => setStep("cancelar")}>Cancelar a turma</Button></Foot>}
       </>

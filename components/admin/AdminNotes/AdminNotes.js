@@ -1,13 +1,13 @@
 "use client";
 /** AdminNotes: notas que alguém achou injustas. Ler os dois lados, ver o que muda na média e decidir. */
 import { useMemo, useState } from "react";
-import { About, Alert, Blank, Decide, Facts, Filters, Foot, Head, List, MathRows, Part, Person, Row } from "@/components/admin/Kit";
+import { About, Alert, Blank, Decide, Facts, Filters, Foot, Head, List, MathRows, Part, Person, Row, Sum } from "@/components/admin/Kit";
 import Button from "@/components/atoms/Button/Button";
 import Stars from "@/components/atoms/Stars/Stars";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useAdmin from "@/hooks/useAdmin";
 import useFilters from "@/hooks/useFilters";
-import { waitOf } from "@/lib/admin/queues";
+import { oldest, waitOf } from "@/lib/admin/queues";
 import { plural } from "@/lib/company";
 import { dayShort, sentence } from "@/lib/missions";
 import { has } from "@/lib/search";
@@ -49,6 +49,7 @@ export default function AdminNotes() {
     <>
       <Head title="Notas contestadas" text="Leia os dois lados e decida se a nota fica." />
       <Filters tabs={TABS} tab={tab} onTab={(t) => f.go(t)} />
+      {list.length > 0 && <Sum art={tab === "fazer" ? "estrela" : "feito"} label={tab === "fazer" ? "Notas para decidir" : "Notas decididas"} value={list.length.toLocaleString("pt-BR")}>{tab === "fazer" && oldest(list)}</Sum>}
       {list.length || query ? <List label="Notas contestadas" search="Buscar por pessoa ou loja" items={list} filters={f} row={(n) => { const w = waitOf(n); return <Row key={n.id} name={from(n)} foto={n.quem === "loja" ? "" : n.foto} text={n.motivo} flags={[[`Nota de ${to(n)}`]]} mid={<Stars n={n.nota.stars} />} when={n.feito ? (n.feito === "retirada" ? "Nota retirada" : "Nota mantida") : w.text} late={!n.feito && w.late} onOpen={() => f.show(n.id)} />; }} /> : <Blank done={tab === "fazer"}>{NONE[tab]}</Blank>}
       {one && <NoteSheet key={one.id} note={one} onClose={() => f.show(null)} />}
     </>

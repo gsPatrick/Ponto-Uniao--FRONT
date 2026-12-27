@@ -69,7 +69,7 @@ export default function AdminBills() {
     <>
       <Head title="Faturas" text="Para as empresas que pagam depois, uma vez por mês. Confira no banco e confirme o pagamento." />
       <Filters tabs={BILL_TABS} tab={tab} onTab={(t) => f.go(t)} />
-      {list.length > 0 && <Sum label={SAY[tab]} value={total(list, (x) => (tab === "pagas" ? x.total : x.left))} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`faturas-${tab}-${today()}.csv`, () => billSheet(list)) }}><b>{plural(list.length, "fatura", "faturas")}</b> de {plural(new Set(list.map((x) => x.empresa.id)).size, "empresa", "empresas")}</Sum>}
+      {list.length > 0 && <Sum art={tab === "pagas" ? "feito" : "fatura"} label={SAY[tab]} value={total(list, (x) => (tab === "pagas" ? x.total : x.left))} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`faturas-${tab}-${today()}.csv`, () => billSheet(list)) }}><b>{plural(list.length, "fatura", "faturas")}</b> de {plural(new Set(list.map((x) => x.empresa.id)).size, "empresa", "empresas")}</Sum>}
       <Problem problem={sheet.problem} />
       {list.length || query ? <List label="Lista de faturas" search="Buscar empresa" items={list} filters={f} row={(x) => { const b = blockOf(x, blocks); return <Row key={x.id} name={x.nome} text={x.name} flags={[x.state !== "paga" && x.informadaEm && ["Avisou que pagou"], b.bloqueada && ["Empresa bloqueada", true], x.state === "paga" && !x.notaFiscal && ["Sem nota fiscal", false]].filter(Boolean)} when={whenOf(x)} late={x.state === "vencida"} value={tab === "pagas" ? x.total : x.left} onOpen={() => f.show(x.id)} />; }} />
         : <Blank done={tab === "vencidas"}>{NONE[tab]}</Blank>}

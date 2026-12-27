@@ -2,10 +2,11 @@
 /** Uma missão por dentro: a equipe, quanto custa e o que já aconteceu. A taxa aparece só aqui: quem trabalha nunca vê. */
 import { useRouter } from "next/navigation";
 import { About, Flags, Foot, MathRows, Names, Part, Person, Soft, Timeline, Total } from "@/components/admin/Kit";
+import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import Button from "@/components/atoms/Button/Button";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import { hrefOf } from "@/lib/admin/menu";
-import { counts, missionDay, openIn, personText } from "@/lib/admin/missions";
+import { counts, missionDay, openIn, personText, roleOf } from "@/lib/admin/missions";
 import { plural } from "@/lib/company";
 import { feeOf } from "@/lib/fee";
 import { spanText } from "@/lib/missions";
@@ -24,11 +25,11 @@ export default function MissionSheet({ m, team, onClose }) {
   return (
     <Sheet title="Missão" onClose={onClose}>
       <Person name={m.empresa.nome} text={`Unidade ${m.unidade.nome}`} />
-      <Total label={`${STATE[m.state]}. ${missionDay(m)}`} value={m.name} late={m.semCheckin.length > 0} />
+      <Total label={`${STATE[m.state]}. ${missionDay(m)}`} value={m.name} art={<RoleArt role={roleOf(m)} />} late={m.semCheckin.length > 0} />
       <Flags items={[spanText(m.hours), `${brl(m.rate)} por hora`, plural(m.seats, "lugar", "lugares")]} />
       {m.cancelamento && <About items={[["Por que a loja cancelou", m.cancelamento.motivo || "A loja não disse o motivo."]]} />}
       <Part title="Equipe">
-        {team.length > 0 ? <Names items={team.map((p, i) => { const id = caseOf(p); return { id: `${p.conta}-${i}`, name: p.nome, text: personText(p), ...(id && { value: "Ver caso", onOpen: () => go(p, id) }) }; })} /> : <Soft>Ninguém reservou{m.state === "proxima" ? " ainda" : ""}.</Soft>}
+        {team.length > 0 ? <Names items={team.map((p, i) => { const id = caseOf(p); return { id: `${p.conta}-${i}`, name: p.nome, face: true, foto: p.foto, text: personText(p), ...(id && { value: "Ver caso", onOpen: () => go(p, id) }) }; })} /> : <Soft>Ninguém reservou{m.state === "proxima" ? " ainda" : ""}.</Soft>}
         {free > 0 && <Soft>{free === 1 ? "Falta 1 pessoa. O lugar continua aberto no aplicativo." : `Faltam ${free} pessoas. Os lugares continuam abertos no aplicativo.`}</Soft>}
       </Part>
       {note && <Foot><Button full variant="secondary" onClick={() => router.push(`${notes}?abrir=${note.id}`)}>Ver nota contestada</Button></Foot>}

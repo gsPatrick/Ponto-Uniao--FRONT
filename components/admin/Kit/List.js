@@ -10,6 +10,7 @@ import Paged from "@/components/molecules/Paged/Paged";
 import SearchField from "@/components/molecules/Search/Search";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import { brl } from "@/lib/themes";
+import Art from "./Art";
 import styles from "./List.module.css";
 
 const num = (n) => n.toLocaleString("pt-BR");
@@ -23,43 +24,46 @@ export function Filters({ tabs, tab, onTab, kinds = [], kind, onKind }) {
     </div>
   );
 }
-/** A soma do que está na lista. children: a frase ao lado. action: { icon, name, status, onClick }, um botão só. */
-export function Sum({ label, value, children, action }) {
+/** O alto da lista: o desenho da página, a soma e a frase ao lado. art: outro desenho de lib/admin/arts.js, para a aba. action: { icon, name, status, onClick }, um botão só. more: o que ocupa a largura toda, embaixo. */
+export function Sum({ label, value, art, children, action, more }) {
   const text = typeof value === "number" ? brl(value) : value;
   return (
     <section className={styles.sum} aria-label="Resumo">
-      <div><p>{label}</p><strong style={{ "--n": text.length }}>{text}</strong></div>
-      <p className={styles.count}>{children}</p>
+      <Art id={art} className={styles.art} />
+      <div><p>{label}</p><strong key={text} style={{ "--n": text.length }}>{text}</strong></div>
+      {children && <p className={styles.count}>{children}</p>}
       {action && <Button className={styles.save} status={action.status} onClick={action.onClick}><Icon name={action.icon || "download"} size={22} /><span>{action.name}</span></Button>}
+      {more}
     </section>
   );
 }
 /**
  * A lista, com busca e páginas. row(item) devolve <Row />. filters: o retorno de useFilters.
- * pick: { can(item), ids, set(ids) } liga as caixas de escolher.
+ * pick: { can(item), ids, set(ids) } liga as caixas de escolher. tiles: row devolve <Tile />, e a lista vira cartões.
  */
-export function List({ label, search = "Buscar pelo nome", items, filters: f, size = 12, pick, row }) {
+export function List({ label, search = "Buscar pelo nome", items, filters: f, size = 12, pick, tiles, row }) {
   const can = pick ? items.filter(pick.can) : [], whole = can.length > 0 && can.every((x) => pick.ids.includes(x.id));
   return (
     <section className={styles.box} aria-label={label}>
       <SearchField inside label={search} value={f.query} onChange={(q) => { f.search(q); pick?.set([]); }} />
       {can.length > 1 && <div className={styles.all}><Checkbox checked={whole} onChange={() => pick.set(whole ? [] : can.map((x) => x.id))}>{whole ? "Tirar a escolha" : `Escolher os ${num(can.length)}`}</Checkbox></div>}
-      <Paged items={items} size={size} label="Páginas da lista" reset={f.key}>{(slice, page) => <ul key={page} className={`${styles.list} ${pick ? styles.pick : ""}`}>{slice.map(row)}</ul>}</Paged>
+      <Paged items={items} size={size} label="Páginas da lista" reset={f.key}>{(slice, page) => <ul key={page} className={`${tiles ? styles.tiles : styles.list} ${pick ? styles.pick : ""}`}>{slice.map(row)}</ul>}</Paged>
       {!items.length && <div className={styles.none}><p>Nada com “{f.query.trim()}” aqui.</p><Button variant="secondary" onClick={() => f.search("")}>Limpar busca</Button></div>}
     </section>
   );
 }
 /**
  * Uma linha. Só name é obrigatório: foto (ou icon, para o que não é pessoa), text, flags [[texto, importante]], mid, when, late, value (número em reais ou texto).
+ * badge: o ícone no canto da foto, que diz o tipo. value: também aceita um elemento, com wide.
  * check: { on, label, onChange } mostra a caixa; check: null, um lugar que não dá para escolher. Para o prazo da fila, use waitOf(item), de lib/admin/queues.js.
  */
-export function Row({ name, foto, icon, text, flags = [], mid, when, late, value, check, onOpen }) {
+export function Row({ name, foto, icon, text, flags = [], badge, mid, when, late, value, check, onOpen }) {
   const body = (
     <>
-      <span className={styles.face}>{icon ? <span className={styles.icon}><Icon name={icon} size={22} /></span> : <Avatar name={name} src={foto} />}</span>
+      <span className={styles.face}>{icon ? <span className={styles.icon}><Icon name={icon} size={22} /></span> : <Avatar name={name} src={foto} />}{badge && <span className={styles.badge}><Icon name={badge} size={14} /></span>}</span>
       <span className={styles.who}><strong>{name}</strong>{text && <span>{text}</span>}{flags.map(([t, hot]) => <span key={t} className={hot ? styles.hot : styles.flag}>{t}</span>)}</span>
       {mid && <span className={styles.key}>{mid}</span>}
-      {when && <span className={`${styles.when} ${late ? styles.late : ""}`}>{when}</span>}
+      {when && <span className={`${styles.when} ${late ? styles.late : ""}`}>{late && <Icon name="bell" size={16} />}{when}</span>}
       {value !== undefined && <b className={String(value).length > 20 ? styles.long : undefined}>{typeof value === "number" ? brl(value) : value}</b>}{onOpen && <Icon name="next" size={20} />}
     </>
   );
@@ -72,6 +76,6 @@ export function Row({ name, foto, icon, text, flags = [], mid, when, late, value
   );
 }
 /** Nada para mostrar. done: a pessoa está em dia (a marca completa); sem done, ainda não há nada. Diga o que vai aparecer aqui. */
-export const Blank = ({ done, children, action }) => <div className={styles.empty}><BrandMark state={done ? "join" : "empty"} /><p>{children}</p>{action && <Button variant="secondary" onClick={action.onClick}>{action.name}</Button>}</div>;
+export const Blank = ({ done, children, action }) => <div className={styles.empty}><Art className={styles.ghost} /><BrandMark state={done ? "join" : "empty"} /><p>{children}</p>{action && <Button variant="secondary" onClick={action.onClick}>{action.name}</Button>}</div>;
 /** Mostre só com escolhidos. Fica à vista enquanto a lista rola. */
 export const PickBar = ({ text, value, action, onClick }) => <div className={styles.bar} role="region" aria-label="Escolhidos"><p><span>{text}</span>{value !== undefined && <strong>{brl(value)}</strong>}</p><Button onClick={onClick}>{action}</Button></div>;

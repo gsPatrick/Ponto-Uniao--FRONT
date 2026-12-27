@@ -1,11 +1,11 @@
 "use client";
 /** AdminCases: o que a loja e a pessoa não resolveram sozinhas. Horas, entradas negadas, justificativas e faltas marcadas por engano. */
 import { useMemo } from "react";
-import { Blank, Filters, Head, List, Row } from "@/components/admin/Kit";
+import { Blank, Filters, Head, List, Row, Sum } from "@/components/admin/Kit";
 import useAdmin from "@/hooks/useAdmin";
 import useFilters from "@/hooks/useFilters";
 import { CASE, CASE_KINDS, caseList, caseMatches, casePlace, resultText } from "@/lib/admin/missions";
-import { ago, waitOf } from "@/lib/admin/queues";
+import { ago, oldest, waitOf } from "@/lib/admin/queues";
 import { dayShort } from "@/lib/missions";
 import { casosNow, faltasNow } from "@/services/admin/missoes";
 import CaseSheet from "./CaseSheet";
@@ -23,9 +23,10 @@ export default function AdminCases() {
     <>
       <Head title="Para decidir" text={absent ? "A loja marcou falta por engano? Desfaça aqui, mesmo depois do prazo dela." : "Ouça os dois lados e decida. Cada um recebe a resposta com o motivo."} />
       <Filters tabs={[["fazer", "Abertos", open.length], ["feitos", "Decididos"], ["faltas", "Faltas"]]} tab={tab} onTab={(t) => f.go(t)} kinds={absent || !base.length ? [] : CASE_KINDS.map(([id, name]) => [id, name, base.filter((x) => id === "todos" || x.tipo === id).length])} kind={kind} onKind={(k) => f.go(tab, k)} />
+      {list.length > 0 && <Sum art={{ fazer: "balanca", feitos: "feito", faltas: "falhou" }[tab]} label={{ fazer: "Casos abertos", feitos: "Casos decididos", faltas: "Faltas registradas" }[tab]} value={list.length.toLocaleString("pt-BR")}>{tab === "fazer" && oldest(list)}</Sum>}
       {list.length || query ? (
         <List label={absent ? "Lista de faltas" : "Lista de casos"} search="Buscar pessoa ou loja" items={list} filters={f} row={(x) => (
-          <Row key={x.id} name={x.nome} foto={x.foto} text={absent ? casePlace(x) : `${CASE[x.tipo]}. ${casePlace(x)}`} flags={!absent && x.feito ? [[resultText(x), true]] : absent && x.suspensao ? [["Sem poder reservar", true]] : []} mid={`${x.mission.name}, ${dayShort(x.mission.date)}`} when={when(x).text} late={when(x).late} onOpen={() => f.show(x.id)} />
+          <Row key={x.id} name={x.nome} foto={x.foto} badge={absent ? "calendar" : { horas: "clock", entrada: "block", falta: "calendar" }[x.tipo]} text={absent ? casePlace(x) : `${CASE[x.tipo]}. ${casePlace(x)}`} flags={!absent && x.feito ? [[resultText(x), true]] : absent && x.suspensao ? [["Sem poder reservar", true]] : []} mid={`${x.mission.name}, ${dayShort(x.mission.date)}`} when={when(x).text} late={when(x).late} onOpen={() => f.show(x.id)} />
         )} />
       ) : base.length ? <Blank action={{ name: "Ver todos", onClick: () => f.go(tab) }}>Nenhum caso deste tipo agora.</Blank> : <Blank done={tab === "fazer"}>{NONE[tab]}</Blank>}
       {one && <CaseSheet key={one.id} x={one} onClose={close} />}
