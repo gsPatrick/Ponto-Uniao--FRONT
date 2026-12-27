@@ -13,3 +13,4 @@
 @media (min-width: 1000px) { .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 /* O gráfico nasceu para o painel escuro: aqui as colunas usam a cor do texto. */
 .box { --painel-u: var(--ink); --painel-ponto: var(--accent); }
+.top { display: flex; margin-top: 14px; }

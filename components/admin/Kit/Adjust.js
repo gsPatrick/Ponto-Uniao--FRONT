@@ -63,8 +63,8 @@ export function Choice({ label, options, value, onChange }) {
 }
 export const Weekday = ({ label, value, onChange }) => <div className={styles.week} role="group" aria-label={label}>{WEEK.map(([short, full], i) => <button key={full} type="button" aria-label={full} aria-pressed={i === value} onClick={() => onChange(i)}>{short}</button>)}</div>;
 export const Hour = ({ label, value, min = 0, max = 23, onChange }) => <div className={styles.hour}><Select label={label} value={String(value)} onChange={(v) => onChange(Number(v))} options={Array.from({ length: max - min + 1 }, (_, i) => [String(min + i), `${min + i}h`])} /></div>;
-/** Lista que a pessoa liga, põe em ordem e aumenta. items: [{ id, name, text, on, fixed }]. Desligar nunca apaga o que já foi usado. onOpen abre um item para editar. */
-export function Items({ label, items, add = "Adicionar", onChange, onAdd, onOpen }) {
+/** Lista que a pessoa liga, põe em ordem e aumenta. items: [{ id, name, text, on, fixed }]. Desligar nunca apaga o que já foi usado. onOpen abre um item para editar. onRemove(id): no lugar de ligar e desligar, o item sai. */
+export function Items({ label, items, add = "Adicionar", onChange, onAdd, onOpen, onRemove }) {
   const root = useRef(null), [said, setSaid] = useState("");
   const move = (i, by) => {
     const next = [...items], [it] = next.splice(i, 1); next.splice(i + by, 0, it); onChange(next); setSaid(`${it.name} agora é o ${i + by + 1}º`);
@@ -74,10 +74,10 @@ export function Items({ label, items, add = "Adicionar", onChange, onAdd, onOpen
   return (
     <div className={styles.items} role="group" aria-label={label}>
       <ul ref={root}>{items.map((it, i) => (
-        <li key={it.id} className={it.on || it.fixed ? "" : styles.idle}>
+        <li key={it.id} className={it.on || it.fixed || onRemove ? "" : styles.idle}>
           <span className={styles.order}><button type="button" data-up="" aria-label={`Subir ${it.name}`} disabled={!i} onClick={() => move(i, -1)}><Icon name="up" /></button><button type="button" data-down="" aria-label={`Descer ${it.name}`} disabled={i === items.length - 1} onClick={() => move(i, 1)}><Icon name="down" /></button></span>
           {onOpen ? <button type="button" className={styles.open} onClick={() => onOpen(it.id)}><strong>{it.name}</strong>{it.text && <span>{it.text}</span>}</button> : <span className={styles.open}><strong>{it.name}</strong>{it.text && <span>{it.text}</span>}</span>}
-          {it.fixed ? <small>Sempre ligado</small> : <Toggle label={it.name} value={it.on} onChange={(on) => onChange(items.map((x) => (x.id === it.id ? { ...x, on } : x)))} />}
+          {it.fixed ? <small>Sempre ligado</small> : onRemove ? <button type="button" className={styles.out} aria-label={`Tirar ${it.name}`} disabled={items.length < 2} onClick={() => onRemove(it.id)}><Icon name="close" size={20} /></button> : <Toggle label={it.name} value={it.on} onChange={(on) => onChange(items.map((x) => (x.id === it.id ? { ...x, on } : x)))} />}
         </li>
       ))}</ul>
       <p className="sr-only" role="status">{said}</p>

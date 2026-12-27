@@ -43,10 +43,10 @@ export default function SiteLegal({ path }) {
   const list = useRef(null);
 
   useEffect(() => {
-    const items = [...body.current.querySelectorAll("section")];
     let frame = 0;
     const read = () => {
       frame = 0;
+      const items = [...body.current.querySelectorAll("section")]; // de novo a cada vez: a equipe pode pôr ou tirar um tópico
       const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       const passed = items.filter((el) => el.getBoundingClientRect().top < 180).length;
       setActive(end ? items.length - 1 : Math.max(passed - 1, 0));
@@ -55,12 +55,12 @@ export default function SiteLegal({ path }) {
     read();
     window.addEventListener("scroll", ask, { passive: true });
     return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", ask); };
-  }, []);
+  }, [doc.sections.length]);
 
   useEffect(() => {
     const item = list.current.querySelectorAll("a")[active];
-    setY(item.offsetTop + item.offsetHeight / 2);
-  }, [active]);
+    if (item) setY(item.offsetTop + item.offsetHeight / 2);
+  }, [active, doc.sections.length]);
 
   return (
     <SiteLeave data-theme="encontro" className={styles.page}>
@@ -81,7 +81,7 @@ export default function SiteLegal({ path }) {
 
         <div className={styles.summary}>
           <h2>Em resumo</h2>
-          <ul>{doc.summary.map((s) => <li key={s}>{s}</li>)}</ul>
+          <ul>{doc.summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
         </div>
 
         <details className={styles.fold}>
@@ -101,7 +101,7 @@ export default function SiteLegal({ path }) {
               <section key={s.id} id={s.id}>
                 <h2>{s.title}</h2>
                 {s.body.map((b, i) => Array.isArray(b)
-                  ? <ul key={i}>{b.map((t) => <li key={t}>{rich(t)}</li>)}</ul>
+                  ? <ul key={i}>{b.map((t, k) => <li key={k}>{rich(t)}</li>)}</ul>
                   : <p key={i}>{rich(b)}</p>)}
               </section>
             ))}

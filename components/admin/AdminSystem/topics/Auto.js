@@ -6,6 +6,7 @@ import BrandIcon from "@/components/atoms/BrandIcon/BrandIcon";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import Problem from "@/components/app/Problem/Problem";
+import PasswordField from "@/components/molecules/PasswordField/PasswordField";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
 import { Amount, Card, Decide, SaveBar, Setting, Toggle } from "@/components/admin/Kit";
@@ -36,11 +37,12 @@ function Data({ onClose, now }) {
   )}</Sheet>;
 }
 function Certificate({ onClose }) {
-  const [nome, setNome] = useState(""), [arquivo, setFile] = useState(null);
+  const [nome, setNome] = useState(""), [arquivo, setFile] = useState(null), [doArquivo, setDoArquivo] = useState("");
   return <Sheet title="Certificado" onClose={onClose}>{(close) => (
-    <Decide password ready={!!nome} action="Enviar" done="Certificado salvo." onBack={close} onDone={close} after={["Você recebe um aviso antes de ele vencer.", "Depois é preciso testar a conexão."]} onRun={async ({ senha }) => { await act("saveCertificate", saveCertificate, { nome, arquivo, senha }); log("certificado", "Efí"); }}>
+    <Decide password ready={!!nome} action="Enviar" done="Certificado salvo." onBack={close} onDone={close} after={["Você recebe um aviso antes de ele vencer.", "Depois é preciso testar a conexão."]} onRun={async ({ senha }) => { await act("saveCertificate", saveCertificate, { nome, arquivo, senha, senhaCertificado: doArquivo }); log("certificado", "Efí"); }}>
       <p className={styles.say}>É um arquivo que a Efí cria para você. Ele termina em .p12. {DEMO}</p>
       <label className={styles.link}><Icon name="doc" size={20} />{nome || "Escolher o arquivo"}<input type="file" accept=".p12" className="sr-only" onChange={(e) => { setNome(e.target.files[0]?.name ?? ""); setFile(e.target.files[0] ?? null); }} /></label>
+      <PasswordField label="Senha do arquivo, se tiver" autoComplete="off" value={doArquivo} onChange={(e) => setDoArquivo(e.target.value)} />
     </Decide>
   )}</Sheet>;
 }

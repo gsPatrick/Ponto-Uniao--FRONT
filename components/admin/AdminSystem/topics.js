@@ -40,7 +40,7 @@ const ALL = [
   row("contatos", "Textos e listas", "Contatos e empresa", "phone", "WhatsApp, e-mail e dados da empresa", ["WhatsApp", "Telefone", "CNPJ", "Rodapé", "Zap", "Instagram", "Facebook", "Razão social", "Encarregado dos dados"], Contacts),
   row("prazos", "Equipe", "Prazos da equipe", "clock", "Até quando responder cada fila", ["Prazo do suporte", "Prazo de cadastro", "Prazo de documento", "Atrasado"], Deadlines),
   row("partes", "Equipe", "Partes ligadas e desligadas", "settings", "Cursos, seguro, Comunidade e mais", ["Desligar cursos", "Desligar antecipação", "Desligar Comunidade", "Camiseta", "Seguro"], ruleTopic("partes")),
-  row("donos", "Equipe", "Donos do painel", "user", "Quem mexe no pagamento automático", ["Dono", "Quem pode ligar a Efí", "Equipe", "Permissão"], Owners),
+  row("donos", "Equipe", "Quem entra no painel", "user", "Dar acesso, desativar e escolher donos", ["Dono", "Donos do painel", "Novo acesso", "Convidar", "Desativar acesso", "Outro admin", "Quem pode ligar a Efí", "Equipe", "Permissão"], Owners),
   row("historico", "Equipe", "Histórico de mudanças", "back", "Quem mudou, quando e por quê", ["Versões", "Voltar uma regra", "Desfazer mudança", "Quem mudou"], History),
 ];
 export const TOPICS = ALL.filter((t) => t.Panel);

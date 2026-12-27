@@ -1,5 +1,6 @@
 "use client";
 /** Valores retidos: um ganho parado até a equipe decidir se paga inteiro ou com desconto. */
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { About, Amount, Blank, Decide, Facts, Filters, Foot, Head, List, Person, Row, Sum, Total } from "@/components/admin/Kit";
 import Button from "@/components/atoms/Button/Button";
@@ -13,6 +14,7 @@ import { sentence } from "@/lib/missions";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { cutHeld, releaseHeld, retidosNow } from "@/services/admin/dinheiro";
+import styles from "./Money.module.css";
 
 const CUT = [["horas", "As horas trabalhadas foram menos"], ["repetido", "O valor foi contado duas vezes"], ["acordo", "Combinado com a pessoa"]];
 const paid = (r) => Math.round((r.valor - (r.desconto || 0)) * 100) / 100, whenOf = (r) => (r.feito ? { text: `Decidido ${dayOf(r.fim)}` } : waitOf(r));
@@ -36,14 +38,14 @@ function Held({ r, onClose }) {
   );
 }
 export default function AdminHeld() {
-  const all = useAdmin(retidosNow), f = useFilters({ tabs: OPEN_TABS.map(([id]) => id) }), { tab, query } = f, list = useMemo(() => openList(all, { tab, query }, (r) => `${r.nome} ${r.item.place}`), [all, tab, query]), one = f.open && all.find((r) => r.id === f.open);
+  const router = useRouter(), all = useAdmin(retidosNow), f = useFilters({ tabs: OPEN_TABS.map(([id]) => id) }), { tab, query } = f, list = useMemo(() => openList(all, { tab, query }, (r) => `${r.nome} ${r.item.place}`), [all, tab, query]), one = f.open && all.find((r) => r.id === f.open);
   return (
     <>
-      <Head title="Valores retidos" text="Ganhos parados porque algo não bateu. Decida se a pessoa recebe tudo ou uma parte." />
+      <Head title="Valores retidos" text="Ganhos parados porque algo não bateu. Decida se a pessoa recebe tudo ou uma parte."><div className={styles.top}><Button variant="secondary" onClick={() => router.push("/admin/pessoas")}>Segurar um ganho</Button></div></Head>
       <Filters tabs={OPEN_TABS} tab={tab} onTab={(t) => f.go(t)} />
       {list.length > 0 && <Sum art={tab === "abertos" ? "cadeado" : "feito"} label={tab === "abertos" ? "Total parado" : "Total que foi para as pessoas"} value={total(list, (r) => (tab === "abertos" ? r.valor : paid(r)))}><b>{plural(list.length, "valor", "valores")}</b> de {plural(new Set(list.map((r) => r.conta)).size, "pessoa", "pessoas")}</Sum>}
       {list.length || query ? <List label="Lista de valores retidos" search="Buscar pelo nome" items={list} filters={f} row={(r) => { const w = whenOf(r); return <Row key={r.id} name={r.nome} text={r.item.place} flags={r.situacao === "contestado" ? [["A pessoa contestou", true]] : r.situacao === "descontado" ? [[`Desconto de ${brl(r.desconto)}`, false]] : []} when={w.text} late={w.late} value={r.feito ? paid(r) : r.valor} onOpen={() => f.show(r.id)} />; }} />
-        : <Blank done={tab === "abertos"}>{tab === "abertos" ? "Nenhum valor retido. Quando um ganho ficar parado, aparece aqui." : "Os valores que você decidir ficam aqui."}</Blank>}
+        : <Blank done={tab === "abertos"}>{tab === "abertos" ? "Nenhum valor retido. Para segurar um, abra a ficha da pessoa e toque em Segurar um ganho." : "Os valores que você decidir ficam aqui."}</Blank>}
       {one && <Held key={one.id} r={one} onClose={() => f.show(null)} />}
     </>
   );

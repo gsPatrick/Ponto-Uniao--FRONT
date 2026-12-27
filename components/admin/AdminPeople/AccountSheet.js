@@ -56,6 +56,7 @@ export default function AccountSheet({ id, onClose }) {
                   {shop && !(f.situacao === "bloqueada" && f.origem === "equipe") && <Button full variant="secondary" onClick={() => go("bloquear")}>Bloquear empresa</Button>}
                   <Button full variant="secondary" onClick={() => go("parar")}>Desativar conta</Button>
                 </>}
+                {!shop && <Button full variant="secondary" onClick={() => go("segurar")}>Segurar um ganho</Button>}
                 {f.podeTrocarChave && <Button full variant="secondary" onClick={() => go("chave")}>Trocar chave Pix</Button>}
               </section>}
               {rows ? <section className={styles.do}><h3>Dados completos</h3><Facts rows={rows} /></section> : <Locked title="Dados completos" text={shop ? "CNPJ, razão social e contatos." : "CPF, contatos e chave Pix."} action="Ver dados" onSee={() => seeAccount(id)} onData={setRows} />}

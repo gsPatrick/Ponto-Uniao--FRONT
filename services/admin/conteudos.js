@@ -3,7 +3,7 @@
  * Na demonstração, fica neste aparelho, em versões, e o que as pessoas veem vai junto para services/config.js: as duas áreas e o site mudam na hora.
  */
 import { useSyncExternalStore } from "react";
-import { CONTENT, contentProblem, legalPatch, phrases } from "@/lib/admin/content";
+import { CONTENT, contentProblem, legalPatch, legalWhere } from "@/lib/admin/content";
 import { feesOf } from "@/lib/admin/textCheck";
 import arrumar from "@/lib/config/arrumar";
 import INICIAL from "@/lib/config/inicial";
@@ -13,6 +13,9 @@ import { LIVE } from "@/lib/api";
 import { onBase } from "@/services/live/base";
 import { pastNow, viewNow } from "@/services/live/conteudos";
 import { link } from "@/services/live/ligar";
+
+/** Manda para o próprio admin o e-mail como está na tela, mesmo sem salvar. Devolve { enviado, para }. */
+export const testEmail = link("testEmail", async () => { await new Promise((r) => setTimeout(r, 500)); return { enviado: true, para: "admin@exemplo.com" }; });
 
 /** Nenhuma fila: aqui ninguém espera a equipe. */
 export const queues = () => ({});
@@ -55,7 +58,7 @@ async function publishHere({ base, values, reason = "", password = "", by = "Equ
     for (const id of ids) { const erro = contentProblem(id, values[id], extra); if (erro) throw fail("dado-invalido", 400, erro, { campo: id }); }
     if (ids.some((id) => CONTENT[id].password)) { if (!password) throw fail("pede-senha", 422, "Digite a sua senha.", { campo: "senha" }); if (password === WRONG) throw fail("senha-incorreta", 422, "Senha incorreta.", { campo: "senha" }); }
     const valores = { ...s.valores, ...Object.fromEntries(ids.map((id) => [id, values[id]])) }, next = seeIn(valores), em = new Date().toISOString();
-    const legal = Object.fromEntries(ids.filter((id) => CONTENT[id].accept).map((id) => { const was = Object.fromEntries(phrases(see(id)).map(([p, , t]) => [p, t])); return [id.slice(6), { doc: values[id], where: [...new Set(phrases(values[id]).filter(([p, , t]) => was[p] !== t).map(([, w]) => w))] }]; }));
+    const legal = Object.fromEntries(ids.filter((id) => CONTENT[id].doc).map((id) => [id.slice(6), { doc: values[id], where: legalWhere(see(id), values[id]) }]));
     const mudou = ids.map((conteudo) => ({ conteudo, itens: CONTENT[conteudo].say(see(conteudo), values[conteudo]), antes: see(conteudo) }));
     const saved = { valores, versoes: [...s.versoes, { versao: version + 1, em, por: by, motivo: reason.trim(), mudou }].slice(-KEEP) }, old = localStorage.getItem(KEY);
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { throw fail("sem-espaco", 507, "Este aparelho está sem espaço livre. Nada mudou."); }
@@ -64,7 +67,8 @@ async function publishHere({ base, values, reason = "", password = "", by = "Equ
     let config = configNow(), patch = {};
     const add = (p) => { patch = join(patch, p); config = join(config, p); };
     for (const id of ids) { const p = CONTENT[id].patch?.(values[id], next); if (p) add(p(config)); }
-    if (Object.keys(legal).length) add({ textos: legalPatch(legal, config, em) });
+    const state = ids.includes("legal.situacao");
+    if (Object.keys(legal).length || state) add({ textos: legalPatch(legal, config, em, state && !values["legal.situacao"].minuta) });
     if (Object.keys(patch).length) try { publishConfig(patch); } catch (e) { if (old === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, old); throw e; }
     set(saved);
     return { version: version + 1 };

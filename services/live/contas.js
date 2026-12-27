@@ -1,5 +1,6 @@
 /** Pessoas e empresas do painel: a lista, a ficha e o que falta para encerrar, no formato que services/admin/contas.js já entrega às telas. */
 import { reads as day } from "@/services/live/acoes/admin-dia";
+import { reads as cash } from "@/services/live/acoes/admin-dinheiro";
 import { resource } from "@/services/live/espiar";
 import { jobText, joined, listOf, money, shop, since, words } from "@/services/live/painel";
 
@@ -37,7 +38,7 @@ export function fichaOf(id, deed) {
       tipo: words(f?.segmento?.nome), responsavel: words(f?.responsavel), gestores: list(f?.gestores).map((g) => ({ ...g, nome: words(g.nome) || words(g.email), email: words(g.email), papel: PAPEL[g.papel] ?? words(g.papel), vinculo: words(g.vinculo), procuracao: g.procuracao ?? "falta" })) };
   }
   const paid = PIX.now(id).itens.map(pix), key = f?.pix;
-  return { ...c, alertas, log, missoes: day.bookingsOf?.(id) ?? { agora: [], futuras: [] }, pix: paid, naFila: money(f?.naFila), voltou: sum(paid.filter((p) => p.situacao === "falhou"), (p) => p.total), retido: money(f?.retido), recebido: money(f?.recebido), missoesFeitas: money(f?.missoesFeitas ?? c.missoesFeitas), faltas: money(f?.faltas), suspensao: f ? until(f.suspensao?.ate) : c.suspensao ?? null,
+  return { ...c, alertas, log, missoes: day.bookingsOf?.(id) ?? { agora: [], futuras: [] }, pix: paid, naFila: money(f?.naFila), semPix: sum(cash.earningsNow(id).itens.filter((x) => !x.preso), (x) => x.valor), voltou: sum(paid.filter((p) => p.situacao === "falhou"), (p) => p.total), retido: money(f?.retido), recebido: money(f?.recebido), missoesFeitas: money(f?.missoesFeitas ?? c.missoesFeitas), faltas: money(f?.faltas), suspensao: f ? until(f.suspensao?.ate) : c.suspensao ?? null,
     funcoes: list(f?.funcoes).map((x) => words(x.nome) || words(x.id)), nota: f?.nota?.quantas ? money(f.nota.media) : null, chave: key?.pix ? { tipo: words(key.tipo), texto: words(key.pix) } : NO_KEY, podeTrocarChave: f?.podeTrocarChave === true,
     listaDeFaltas: MISSES.now(id).itens.map((x) => ({ ...x, place: words(x.place), vez: money(x.vez) || 1, mission: { ...x.mission, name: jobText(x.mission), date: x.mission?.date ?? since(x.marcadaEm).slice(0, 10) } })), notas: list(f?.notasContestadas).map((n) => ({ id: n.id, loja: words(n.loja), motivo: words(n.motivo), nota: { stars: money(n.estrelas) }, ...(NOTE[n.situacao] && { feito: NOTE[n.situacao] }) })) };
 }

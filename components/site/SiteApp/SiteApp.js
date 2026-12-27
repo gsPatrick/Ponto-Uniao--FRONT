@@ -46,7 +46,7 @@ export default function SiteApp({ side = "autonomo", page = false }) {
 
   useEffect(() => { setQr(qrLink(window.location.origin + app.path)); setCopied(false); }, [app.path]);
 
-  const copy = async () => setCopied(await copyText(window.location.origin + app.path));
+  const copy = async () => setCopied(await copyText(window.location.origin + app.path) ? "sim" : "nao");
   // O iPhone instala a partir da página do aplicativo, não do site.
   const start = () => (ready ? install() : device === "ios" && !page ? window.location.assign(`${app.path}?passos`) : setGuide(true));
   useEffect(() => { if (page && new URLSearchParams(window.location.search).has("passos")) setGuide(true); }, [page]);

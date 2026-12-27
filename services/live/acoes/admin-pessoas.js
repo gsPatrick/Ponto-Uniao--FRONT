@@ -73,6 +73,11 @@ const excluidasNow = joined([seldom(GONE_ACCOUNTS)], (r) => list(r.itens).filter
 /** O número da etiqueta. Contar não abre a lista, e não vira linha na auditoria. */
 const GONE_COUNT = resource(`${E}/registros-de-acesso?contar=sim`, { empty: { total: 0 } });
 const excluidasTotal = joined([GONE_COUNT], (r) => money(r?.total));
+/* Uso do aplicativo */
+const USAGE = resource((dias, area) => `${E}/uso?dias=${dias}${area ? `&area=${area}` : ""}`, { empty: null });
+/** Um número vazio vira zero e some da lista. lost: a API não respondeu, e a tela oferece tentar de novo. */
+const uses = (l, key) => list(l).map((x) => ({ ...x, [key]: words(x[key]), vezes: Math.max(0, money(x.vezes)) })).filter((x) => x[key] && x.vezes);
+const usageNow = (dias, area = "") => { const { value: r, error } = USAGE.state(dias, area); return r ? { total: Math.max(0, money(r.total)), telas: uses(r.telas, "tela"), aparelhos: uses(r.aparelhos, "aparelho"), instalado: Math.max(0, money(r.instalado)) } : error ? { lost: true } : null; };
 const registroNow = joined([LOG], (r) => r.itens.map(deed));
 
 const { pessoasNow, empresasNow, totalOf, closingsNow, contaOf, pendingOf } = contas, fichaOf = (id) => contas.fichaOf(id, deed);
@@ -89,14 +94,17 @@ export default {
   } },
   seeAccess: { send: (conta, motivo) => ["POST", `${E}/registros-de-acesso`, { conta, motivo: motivo.trim() }], back: (r) => ({ ...r, itens: list(r?.itens) }), refresh: false },
   setOwner: { send: ({ id, dono, senha }) => ["PUT", at("donos", id === ME ? meNow()?.id : id), { dono, senha }] },
+  addAccess: { send: ({ email, senha }) => ["POST", `${E}/acessos`, { email: email.trim(), senha }] },
+  setAccess: { send: ({ id, ativo, senha }) => ["PUT", at("acessos", id), { ativo, senha }] },
   saveGateway: { send: ({ clientId, clientSecret, chavePix, chaveComissao, reserva, senha }) => ["POST", `${E}/gateway/credenciais`, { senha, ...from(), clientId: clientId.trim(), clientSecret: clientSecret.trim(), chavePix: chavePix.trim(), ...(chaveComissao?.trim() && { chaveComissao: chaveComissao.trim() }), reserva }] },
-  saveCertificate: { run: async (call, { arquivo, senha }) => call("POST", `${E}/gateway/credenciais`, { senha, ...from(), certificado: await fileText(arquivo) }) },
+  saveCertificate: { run: async (call, { arquivo, senha, senhaCertificado }) => call("POST", `${E}/gateway/credenciais`, { senha, ...from(), certificado: await fileText(arquivo), ...(senhaCertificado && { senhaCertificado }) }) },
   testGateway: { send: () => ["POST", mineEfi("testar"), { ciente: true }], back: (r) => r?.teste?.ok === true },
   useThisGateway: { send: ({ senha, outraConta }) => ["POST", mineEfi("ativar"), { senha, ...(outraConta && { outraConta: true }) }] },
   askNotices: { send: ({ senha }) => ["POST", mineEfi("avisos"), { senha }] },
   saveOpinion: { send: ({ quem, ok, nota, senha }) => ["POST", `${E}/gateway/pareceres`, { senha, quem, ok, dia: localDay(), nota: nota.trim() }] },
   /** O texto de todos os ajustes é grande: só vem quando alguém salva em Sistema. */
   publishContent: { run: async (call, dados) => (await import("@/services/live/conteudos")).sendContent(call, dados) },
+  testEmail: { send: (modelo, textos) => ["POST", `${E}/emails/${encodeURIComponent(modelo)}/teste`, { textos }], refresh: false },
   decideTip: { send: (id, decisao, { assunto = "", motivo = "" } = {}) => ["POST", at("dicas", id, "decisao"), decisao === "publicar" ? { decisao, assunto } : { decisao: "recusar", ...(motivo.trim() && { motivo: motivo.trim() }) }] },
 };
 /** Foto nova vai inteira, com o corte no endereço. Só o corte mudou: a guardada é cortada de novo. */
@@ -107,11 +115,11 @@ async function photo(call, patch) {
   return patch.fotoCorte ? call("PATCH", `${E}/eu/foto`, patch.fotoCorte) : null;
 }
 export const fields = [{ area: "admin", of: ["foto", "fotoBase", "fotoCorte"], run: photo }, { area: "admin", of: ["nome", "ocultar", "dinheiro", "cadastros", "atendimento", "operacao", "vibrar", "numero"], send: (patch) => ["PATCH", "/conta/preferencias", patch] }];
-export const reads = { cursosNow, postsNow, tipsNow, registroNow, ownersNow, gatewayNow, excluidasNow, excluidasTotal, pessoasNow, empresasNow, totalOf, closingsNow, contaOf, fichaOf, pendingOf };
+export const reads = { cursosNow, postsNow, tipsNow, registroNow, ownersNow, gatewayNow, excluidasNow, excluidasTotal, pessoasNow, empresasNow, totalOf, closingsNow, contaOf, fichaOf, pendingOf, usageNow };
 /** Os textos do Sistema: quem os lê (services/live/conteudos.js) se apresenta aqui, para não pesar nas outras áreas. */
 let contents = null;
 export const setContents = (r) => { contents = r; };
 const READY = { state: () => ({ loading: false, lost: false }) };
 export const screens = {
   "/admin/sistema": [() => contents ?? READY],
-  ...contas.screens, "/admin/cursos": [CLASSES], "/admin/comunidade": [POSTS, GONE], "/admin/dicas": TIPS, "/admin/registro": [LOG] };
+  ...contas.screens, "/admin/cursos": [CLASSES], "/admin/comunidade": [POSTS, GONE], "/admin/dicas": TIPS, "/admin/registro": [LOG], "/admin/uso": [{ state: () => USAGE.state(30, "") }] };

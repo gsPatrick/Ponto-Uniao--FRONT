@@ -56,7 +56,7 @@ export function Legal() {
     {links.map((l) => (
       <li key={l.href} className={styles.tile}>
         <span><strong>{l.name}</strong></span>
-        <ul className={styles.points}>{DOCS[l.href].summary.map((s) => <li key={s}>{s}</li>)}</ul>
+        <ul className={styles.points}>{DOCS[l.href].summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
         <a href={l.href} target="_blank" rel="noopener">Ler tudo<span className="sr-only">, {l.name} (abre em outra aba)</span></a>
       </li>
     ))}

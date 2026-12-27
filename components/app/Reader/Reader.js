@@ -24,11 +24,11 @@ export default function Reader({ id, app, onClose }) {
           {doc ? (
             <>
               <p className={styles.soft}>{legal.minuta && `${SITE.legais.minuta} `}Versão {LEGAL_VERSION}, de {LEGAL_DATE}.</p>
-              <ul className={styles.sum}>{doc.summary.map((s) => <li key={s}>{s}</li>)}</ul>
+              <ul className={styles.sum}>{doc.summary.map((s, i) => <li key={i}>{s}</li>)}</ul>
               {doc.sections.map((s) => (
                 <section key={s.id}>
                   <h3>{s.title}</h3>
-                  {s.body.map((b, i) => (Array.isArray(b) ? <ul key={i}>{b.map((t) => <li key={t}>{rich(t)}</li>)}</ul> : <p key={i}>{rich(b)}</p>))}
+                  {s.body.map((b, i) => (Array.isArray(b) ? <ul key={i}>{b.map((t, k) => <li key={k}>{rich(t)}</li>)}</ul> : <p key={i}>{rich(b)}</p>))}
                 </section>
               ))}
             </>

@@ -30,7 +30,7 @@ export default function InstallGuide({ device, ready, copied, onInstall, onCopy,
           </ol>
           {/* O navegador pode liberar o toque único com a folha já aberta. */}
           {ready ? <Button full onClick={() => { close(); onInstall(); }}>Instalar agora</Button>
-            : device === "dentro" ? <Button full onClick={onCopy}>{copied ? "Endereço copiado" : "Copiar endereço"}</Button>
+            : device === "dentro" ? <><Button full onClick={onCopy}>{copied === "sim" ? "Endereço copiado" : "Copiar endereço"}</Button>{copied === "nao" && <p className={styles.note} role="status">Não deu para copiar. O endereço é {window.location.host}.</p>}</>
             : <Button full variant="secondary" onClick={close}>Entendi</Button>}
           {device !== "dentro" && <p className={styles.note}>{t.nota}</p>}
         </>

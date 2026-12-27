@@ -10,6 +10,6 @@ test("toda ação da Efí tem o seu pedido, e a tela lê da API", () => {
   assert.match(servico, /linkRead\("gatewayNow"/); assert.match(acoes, /reads = \{[^}]*gatewayNow/);
 });
 test("o arquivo vai junto, e a resposta do advogado leva o que foi dito", () => {
-  assert.match(tela, /saveCertificate, \{ nome, arquivo, senha \}/); assert.match(tela, /ok: r === "sim", nota, senha/);
+  assert.match(tela, /saveCertificate, \{ nome, arquivo, senha, senhaCertificado: doArquivo \}/); assert.match(tela, /ok: r === "sim", nota, senha/);
   assert.match(tela, /g\.aoTestar && !tested/, "o texto do código de R$ 0,01 aparece antes do botão");
 });

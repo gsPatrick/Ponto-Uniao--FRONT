@@ -63,3 +63,25 @@
 .version li { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .weights { grid-template-columns: minmax(0, 1fr); } .phone, .mail { padding: 16px; } .steps > li { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .stack i { transition: none; } }
+.law { display: grid; gap: 22px; scroll-margin-top: 90px; }
+.law > * { min-width: 0; }
+.door { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; text-align: left; line-height: 1.4; }
+.door > span { min-width: 0; display: grid; font-weight: 650; overflow-wrap: anywhere; }
+.door small { color: var(--ink-soft); font-size: 1rem; font-weight: 400; }
+.door > svg { flex: none; color: var(--ink-soft); }
+.lines { display: grid; }
+.lines > li { position: relative; display: grid; gap: 2px; min-width: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+.lines > li:first-child { border-top: 0; }
+.lines > .bullet { padding-left: 24px; }
+.bullet::before { content: ""; position: absolute; top: 30px; left: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.tools { display: flex; align-items: center; gap: 4px; margin-left: -10px; color: var(--ink-soft); }
+.tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 99px; }
+.tools button:disabled { opacity: 0.3; }
+.tools .kind[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); font-weight: 650; }
+.tools .away { margin-left: auto; }
+.adds { display: flex; flex-wrap: wrap; gap: 10px; }
+.gone { line-height: 1.5; }
+.gone button { min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) { .door:hover > span { text-decoration: underline; text-underline-offset: 4px; } .tools button:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); } }
+.acts { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 0 18px; }
+@media (max-width: 700px) { .follow:has(> .acts) { flex-direction: column; align-items: stretch; gap: 0; } .acts { justify-content: flex-start; } }

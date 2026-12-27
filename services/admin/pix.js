@@ -41,7 +41,7 @@ const baseOf = (s) => { const key = `${s.volume}${s.dia}${s.em}`; if (born !== k
 const pixNowDemo = live((s) => {
   const now = Date.now(), mine = s.mudou.pix || {}, checking = checkingIds(), held = Object.fromEntries(retidosNow().filter((x) => !x.feito).map((x) => [x.conta, x.valor]));
   // voltou e taxaVoltou: a parte que o banco devolveu e a taxa dela. foi: o Pix antes de qualquer mudança.
-  return baseOf(s).map(({ chaveInteira, ...p }) => { const x = { ...p, voltou: 0, taxaVoltou: 0, foi: { total: p.total, fee: p.fee }, emVerificacao: checking.has(p.conta), retido: held[p.conta] || 0, era: p.situacao, chave: maskKey(chaveInteira), ...mine[p.id] }; return { ...x, atrasado: !!x.ate && x.situacao === "enviando" && Date.parse(x.ate) < now }; });
+  return baseOf(s).map(({ chaveInteira, ...p }) => { const x = { ...p, voltou: 0, taxaVoltou: 0, foi: { total: p.total, fee: p.fee }, emVerificacao: checking.has(p.conta), retido: held[p.conta] || 0, era: p.situacao, chave: maskKey(chaveInteira), ...mine[p.id] }; return { ...x, atrasado: !!x.ate && x.situacao === "enviando" && Date.parse(x.ate) < now }; }).filter((x) => !x.vazio);
 });
 /** O que a equipe paga: o Pix parado é do pagamento automático, e tem fila própria. */
 export const isStuck = (p) => ["limite", "recusa", "chave"].includes(p.espera?.motivo) && p.situacao === "enviando";
@@ -113,11 +113,24 @@ function showKeyDemo(id) {
   const s = adminNow(); return s.mudou.chaves?.[p.conta]?.inteira || baseOf(s).find((x) => x.id === id).chaveInteira; // trocada pela equipe, vale a nova
 }
 
+/** O que uma pessoa tem para receber e ainda não saiu. itens: [{ id, name, place, date, hours, valor, preso }]. preso: já está retido. */
+const earningsNowDemo = (conta) => ({ loading: false, lost: false, itens: pixNow().filter((p) => p.conta === conta && toDo(p)).flatMap((p) => p.items.map((x) => ({ id: x.id, name: x.role, place: x.place, date: x.date, hours: x.hours, valor: x.pay, preso: false }))) });
+/** O valor sai do próximo Pix e fica em Retidos até a equipe decidir. */
+function holdEarningDemo(conta, id, motivo) {
+  const p = pixNow().find((x) => x.conta === conta && toDo(x) && x.items.some((i) => i.id === id)); if (!p) fail("ja-paga", "Este valor já saiu em um Pix.", 409);
+  if (motivo.trim().length < 10) fail("dado-invalido", "Explique em pelo menos 10 letras. A pessoa vai ler.", 400);
+  const x = p.items.find((i) => i.id === id), items = p.items.filter((i) => i !== x), { place, role, date, start, hours } = x, em = new Date().toISOString();
+  record("retidos", "retido.reter", [{ id: `retido-${id}`, nome: p.nome, alvo: conta, centavos: Math.round(x.pay * 100), detalhe: { motivo }, patch: { novo: true, conta, nome: p.nome, foto: p.foto, valor: x.pay, desconto: 0, item: { place, role, date, start, hours }, motivo, situacao: "analise", texto: "", desde: em, fim: null } }],
+    { pix: { [p.id]: { items, missoes: items.length, total: cents(p.total - x.pay), vazio: !items.length } } });
+}
+
 const NONE = [];
 /* Sem a API, a demonstração acima. Com ela, o que está em services/live/acoes/. */
 export const pixNow = linkRead("pixNow", pixNowDemo, () => NONE);
 /** Só com a API: os feitos, página por página, os de uma pessoa e um pelo id. Na demonstração, estão em pixNow. */
 export const paidNow = linkRead("paidNow", () => null, () => null), pixOf = linkRead("pixOf", () => null, () => null), onePix = linkRead("onePix", () => null, () => null), paidSheet = linkRead("paidSheet", () => null, () => null);
+export const earningsNow = linkRead("earningsNow", earningsNowDemo, () => ({ loading: true, lost: false, itens: NONE }));
+export const holdEarning = link("holdEarning", holdEarningDemo);
 export const payPix = link("payPix", payPixDemo);
 export const returnedPix = link("returnedPix", returnedPixDemo);
 export const resendPix = link("resendPix", resendPixDemo);

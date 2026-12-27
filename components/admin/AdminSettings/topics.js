@@ -13,7 +13,7 @@ const TOPICS = [
   { id: "conta", section: "Conta", name: "Seus dados", icon: "user", text: "Foto, nome e e-mail", groups: [
     { title: "Quem é você", items: [
       { t: "field", id: "nome", name: "Nome", text: "Aparece no menu e no registro do que você faz.", max: 60, need: true },
-      { t: "setting", id: "email", name: "E-mail de acesso", text: "Para trocar, crie outro acesso de admin." },
+      { t: "setting", id: "email", name: "E-mail de acesso", text: "Para trocar, um dono dá acesso ao e-mail novo em Sistema, Quem entra no painel." },
     ] },
   ] },
   shared("seguranca", { text: "Senha, código e aparelhos", words: ["Verificação em duas etapas", "Código de acesso"],

@@ -1,5 +1,6 @@
 /**
- * Quem é dono no painel. Rotas: GET /donos e PUT /donos/:id { dono, senha }. Só dono vê e muda, e nunca fica sem nenhum.
+ * Quem entra no painel e quem é dono. Rotas: GET /donos, PUT /donos/:id { dono, senha }, POST /acessos { email, senha } e PUT /acessos/:id { ativo, senha }.
+ * Só dono vê e muda, e nunca fica sem nenhum.
  * DEMONSTRAÇÃO: as contas são de exemplo, e as trocas ficam neste aparelho.
  */
 import { useSyncExternalStore } from "react";
@@ -27,6 +28,20 @@ export const isMe = (c) => c.id === ME.id;
 export const iOwn = (list) => list.some((c) => isMe(c) && c.dono);
 export const lastOwner = (list, id) => list.filter((c) => c.dono && c.situacao === "ativa").every((c) => c.id === id);
 
+const can = async (senha) => { await new Promise((r) => setTimeout(r, 500)); const list = read(); if (!iOwn(list)) fail("so-o-dono", "Só um dono muda isto.", 403); if (!senha) fail("pede-senha", "Digite a sua senha."); if (senha === WRONG) fail("senha-incorreta", "Senha incorreta."); return list; };
+const keep = (next, acao, c) => { try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { fail("sem-espaco", "Este aparelho está sem espaço livre. Nada mudou.", 507); } put(next); record("donos", acao, [{ id: c.id, nome: c.email }]); return next; };
+/** A pessoa cria a própria senha pelo e-mail. */
+async function addHere({ email, senha }) {
+  const list = await can(senha), to = email.trim().toLowerCase(), old = list.find((c) => c.email === to);
+  if (old) fail("ja-tem-acesso", old.situacao === "ativa" ? "Este e-mail já tem acesso ao painel." : "Este e-mail já teve acesso e está desativado. Toque em Reativar na lista.");
+  const c = { id: `a-${Date.now()}`, email: to, dono: false, situacao: "ativa" };
+  return keep(sorted([...list, c]), "equipe.acesso.criar", c);
+}
+async function accessHere({ id, ativo, senha }) {
+  const list = await can(senha), c = list.find((x) => x.id === id) || fail("nao-existe", "Esta conta não existe mais.", 404);
+  if (isMe(c)) fail("voce-mesmo", "Você não pode desativar o próprio acesso."); if (!ativo && c.dono) fail("e-dono", "Esta pessoa é dona do painel. Tire de dono antes de desativar.");
+  return keep(list.map((x) => (x.id === id ? { ...x, situacao: ativo ? "ativa" : "desativada" } : x)), ativo ? "equipe.acesso.voltar" : "equipe.acesso.tirar", c);
+}
 async function setHere({ id, dono, senha }) {
   await new Promise((r) => setTimeout(r, 500));
   const list = read(), c = list.find((x) => x.id === id);
@@ -43,3 +58,5 @@ async function setHere({ id, dono, senha }) {
   return next;
 }
 export const setOwner = link("setOwner", setHere);
+export const addAccess = link("addAccess", addHere);
+export const setAccess = link("setAccess", accessHere);

@@ -3,7 +3,7 @@ export const TELAS = {
   site: ["/", "/entrar", "/cadastro", "/cadastro/empresa", "/autonomo/entrar", "/autonomo/cadastro", "/autonomo/baixar", "/empresa/entrar", "/empresa/cadastro", "/empresa/baixar", "/app", "/app/empresa", "/convite", "/termos", "/privacidade", "/conta-propria"],
   autonomo: ["", "/missoes", "/ganhos", "/perfil", "/pausa", "/camiseta", "/comunidade", "/configuracoes", "/documentos", "/regras"].map((c) => `/autonomo${c}`),
   empresa: ["", "/missoes", "/nova", "/faturas", "/conta", "/configuracoes", "/documentos", "/regras"].map((c) => `/empresa${c}`),
-  admin: ["", "/pix", "/retidos", "/contestacoes", "/recargas", "/saldos", "/faturas", "/ganho", "/sistema", "/configuracoes", "/missoes", "/missoes/decidir", "/cadastros", "/documentos", "/verificacao", "/pessoas", "/empresas", "/cursos", "/suporte", "/notas", "/camisetas", "/comunidade", "/dicas", "/registro"].map((c) => `/admin${c}`),
+  admin: ["", "/pix", "/retidos", "/contestacoes", "/recargas", "/saldos", "/faturas", "/ganho", "/sistema", "/configuracoes", "/missoes", "/missoes/decidir", "/cadastros", "/documentos", "/verificacao", "/pessoas", "/empresas", "/cursos", "/suporte", "/notas", "/camisetas", "/comunidade", "/dicas", "/registro", "/uso"].map((c) => `/admin${c}`),
 };
 /** Partes de uma tela que abrem pelo endereço: também passam por larguras, tema escuro e acessibilidade. */
 export const PARTES = [

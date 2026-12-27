@@ -8,6 +8,7 @@ import { useShell } from "@/components/app/AppShell/AppShell";
 import useInstall from "@/hooks/useInstall";
 import useOnline from "@/hooks/useOnline";
 import { APPS } from "@/lib/apps";
+import copyText from "@/lib/copy";
 import { notify } from "@/lib/notify";
 import styles from "./AppCard.module.css";
 
@@ -41,7 +42,7 @@ export default function AppCard() {
       {icon}
       <p><strong>{app.short}</strong>{inside ? "Instalado neste aparelho. Abre sempre na versão mais nova." : ready || device !== "computador" ? "Você está no navegador. O aplicativo abre direto da tela inicial." : "Para instalar, abra no Chrome ou no Edge e toque no ícone de instalar, na barra de endereço."}</p>
       {!inside && (ready ? <Button status={status} onClick={install}>Instalar</Button> : device !== "computador" && <Button onClick={() => setSteps(true)}>Ver como instalar</Button>)}
-      {steps && <InstallGuide device={device} ready={ready} onInstall={install} onCopy={() => navigator.clipboard?.writeText(window.location.origin + app.home).then(() => notify("Endereço copiado."), () => {})} onClose={() => setSteps(false)} />}
+      {steps && <InstallGuide device={device} ready={ready} onInstall={install} onCopy={async () => notify(await copyText(window.location.origin + app.home) ? "Endereço copiado." : `Não deu para copiar. O endereço é ${window.location.host}.`)} onClose={() => setSteps(false)} />}
     </section>
   );
   return (

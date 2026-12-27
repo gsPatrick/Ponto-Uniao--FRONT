@@ -3,14 +3,20 @@
 import { useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
+import Icon from "@/components/atoms/Icon/Icon";
+import Problem from "@/components/app/Problem/Problem";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import Paged from "@/components/molecules/Paged/Paged";
 import SearchField, { has } from "@/components/molecules/Search/Search";
 import { Card, Filters, Phrase, SaveBar, Setting, Toggle } from "@/components/admin/Kit";
 import kit from "@/components/admin/Kit/Adjust.module.css";
+import useAction from "@/hooks/useAction";
 import useContentDraft from "@/hooks/useContentDraft";
 import useRuleDraft, { joinDrafts } from "@/hooks/useRuleDraft";
 import { AVISOS, CHANNELS, CONTENT, EMAILS, PAPERS } from "@/lib/admin/content";
+import { notify } from "@/lib/notify";
+import { act } from "@/services/act";
+import { testEmail } from "@/services/admin/conteudos";
 import { withExamples } from "@/lib/admin/textCheck";
 import { OpenRows } from "./ItemsSheet";
 import RuleCards from "./RuleCards";
@@ -32,10 +38,16 @@ function Notice({ id, draft }) {
     </>
   );
 }
+/** O e-mail chega como está na tela, mesmo antes de salvar. */
+function Try({ id, texts }) {
+  const { run, status, problem } = useAction();
+  const send = () => run(async () => { const r = await act("testEmail", testEmail, id, texts); notify(r?.enviado ? `Enviado para ${r.para}.` : "O envio de e-mails ainda não está ligado neste servidor."); });
+  return <><Button full variant="secondary" status={status} onClick={send}><Icon name="mail" />Mandar um teste para mim</Button><Problem problem={problem} onRetry={send} /></>;
+}
 function Mail({ id, draft }) {
   const c = CONTENT[id], now = draft.value(id), put = (k) => (v) => draft.set(id, { ...now, [k]: v });
   const line = ([k, name, rules]) => <Phrase key={k} label={name} caption={["titulo", "abertura"].includes(k) ? undefined : name} look={look(k)} value={now[k]} rules={{ ...rules, ...draft.extra }} onChange={put(k)} />, box = c.parts.filter(([k]) => ["assunto", "previa"].includes(k)), rest = c.parts.filter((x) => !box.includes(x));
-  return <>{box.length > 0 && <div className={styles.phone}><span className={styles.from}>Na caixa de entrada</span>{box.map(line)}</div>}<div className={styles.mail}><span className={styles.from}><BrandMark />Ponto União</span>{rest.map(line)}</div></>;
+  return <>{box.length > 0 && <div className={styles.phone}><span className={styles.from}>Na caixa de entrada</span>{box.map(line)}</div>}<div className={styles.mail}><span className={styles.from}><BrandMark />Ponto União</span>{rest.map(line)}</div>{box.length > 0 && <Try id={id.slice(6)} texts={now} />}</>;
 }
 export default function Notices() {
   const rules = useRuleDraft("avisos"), draft = useContentDraft("avisos"), [tab, setTab] = useState("avisos"), [kind, setKind] = useState("todas"), [query, setQuery] = useState(""), [open, setOpen] = useState(null);
