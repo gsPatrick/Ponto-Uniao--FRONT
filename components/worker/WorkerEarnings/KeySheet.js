@@ -8,7 +8,6 @@ import PasswordField from "@/components/molecules/PasswordField/PasswordField";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
 import useAction from "@/hooks/useAction";
-import { LIVE } from "@/lib/api";
 import { shortDate } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { isCpf, isEmail, isMobile, isRandomKey, maskCpf, maskPhone } from "@/lib/validate";
@@ -55,7 +54,6 @@ export default function KeySheet({ pix, next, onClose }) {
           <p className={styles.note}>A conta precisa estar no seu nome. A chave nova vale para todo Pix que ainda não foi enviado. O próximo sai em {shortDate(next)}. Avisamos no aplicativo e por e-mail.</p>
           {!badKey && !badPass && <Problem problem={problem} onRetry={() => send(close)} />}
           <Button full type="submit" status={status}>Salvar</Button>
-          {!LIVE && <p className={styles.note}>Demonstração: qualquer senha serve.</p>}
         </form>
       )}
     </Sheet>

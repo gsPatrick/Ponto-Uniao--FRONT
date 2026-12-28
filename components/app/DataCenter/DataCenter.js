@@ -140,7 +140,6 @@ function Papers({ groups, name, onOpen }) {
           ))}
         </div>
       ) : <Empty>Nenhum documento com “{query.trim()}”.</Empty>}
-      {!LIVE && <p className={styles.note}>Demonstração: os documentos são exemplos e não têm valor legal.</p>}
     </>
   );
 }

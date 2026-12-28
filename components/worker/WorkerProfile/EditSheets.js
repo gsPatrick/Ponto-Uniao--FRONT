@@ -1,6 +1,6 @@
 "use client";
 /** Folhas de Seus dados. Contato pede senha e código; endereço tem a folha dele; o resto salva direto. */
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Problem from "@/components/app/Problem/Problem";
 import CodeInput from "@/components/molecules/CodeInput/CodeInput";
@@ -8,7 +8,6 @@ import PasswordField from "@/components/molecules/PasswordField/PasswordField";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
 import useAction from "@/hooks/useAction";
-import { LIVE } from "@/lib/api";
 import { notify } from "@/lib/notify";
 import { maskPhone } from "@/lib/validate";
 import { act } from "@/services/act";
@@ -93,7 +92,6 @@ function Contact({ item, settings, onClose }) {
           <Button full type="submit" status={check.status}>Confirmar</Button>
           <Button full variant="quiet" status={ask.status} onClick={async () => { if (await ask.run(() => act("sendContactCode", sendContactCode, item.id, text, senha))) { check.clear(); setCode(""); notify("Código enviado de novo."); } }}>Enviar outro código</Button>
           <Button full variant="quiet" onClick={() => { ask.clear(); setSent(false); }}>{mail ? "Corrigir o e-mail" : "Corrigir o celular"}</Button>
-          {!LIVE && <p className={styles.note}>Demonstração: use 123456.</p>}
         </form>
       ) : (
         <form className={styles.form} noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
@@ -103,7 +101,6 @@ function Contact({ item, settings, onClose }) {
           <PasswordField label="Sua senha" name="password" autoComplete="current-password" value={senha} onChange={(e) => { setSenha(e.target.value); ask.clear(); }} hint="A mesma que você usa para entrar." state={badPass || (tried && !senha) ? "error" : "idle"} error={badPass || "Digite a sua senha."} />
           {!badField && !badPass && <Problem problem={ask.problem} onRetry={send} />}
           <Button full type="submit" status={ask.status}>Continuar</Button>
-          {!LIVE && <p className={styles.note}>Demonstração: qualquer senha serve.</p>}
         </form>
       ))}
     </Sheet>

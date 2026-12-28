@@ -60,7 +60,6 @@ export function AdvanceSheet({ items, pix, next, back = "Voltar para Ganhos", on
           <BrandMark state="join" />
           <p className={`${styles.value} ${sum(sent.items) >= BIG ? styles.long : ""}`}>{brl(sum(sent.items) - sent.fee)}</p>
           <p>Cai até {untilText(sent.until)}, na chave {pix}. Avisamos quando sair. O Pix de {shortDate(next)} fica sem este valor.</p>
-          {!LIVE && <p className={styles.note}>Demonstração: nenhum Pix foi enviado.</p>}
           <Button full onClick={close}>{back}</Button>
         </div>
       )}
@@ -86,7 +85,6 @@ export function AdvanceSheet({ items, pix, next, back = "Voltar para Ganhos", on
       <div className={styles.foot}>
         <Problem problem={problem} />
         {lack ? <p className={styles.note}>{lack}</p> : <SlideToReserve net label="Arraste para antecipar" doneLabel="Pedido feito" onComplete={send} />}
-        {!LIVE && <p className={styles.note}>Demonstração: nenhum Pix será enviado.</p>}
       </div>
     </Sheet>
   );
@@ -159,7 +157,6 @@ export function ContestSheet({ pixes, asked, onClose }) {
           <div className={styles.foot}>
             <Problem problem={problem} onRetry={() => send(close)} />
             <Button full status={status} aria-disabled={!ready} onClick={() => send(close)}>Enviar</Button>
-            {!LIVE && <p className={styles.note}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>}
           </div>
         </>
       )}

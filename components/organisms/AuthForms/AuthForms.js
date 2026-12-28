@@ -10,7 +10,7 @@ import PasswordField from "@/components/molecules/PasswordField/PasswordField";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import TextField from "@/components/molecules/TextField/TextField";
 import { act } from "@/services/act";
-import { checkCnpj, checkCpf, CNPJ_TAKEN, CPF_TAKEN, DEMO, DEMO_CODE, DEMO_CPF, DEMO_MAIL, DEMO_OFF, DEMO_OLD, DEMO_TAKEN, DEMO_TAKEN_CNPJ, login, register, resetPassword, sendCode, verifyCode, keepKind, lastKind } from "@/services/auth";
+import { checkCnpj, checkCpf, CNPJ_TAKEN, CPF_TAKEN, login, register, resetPassword, sendCode, verifyCode, keepKind, lastKind } from "@/services/auth";
 import useCheck from "@/hooks/useCheck";
 import { backArea } from "@/lib/back";
 import { contactsOf } from "@/lib/contact";
@@ -229,7 +229,6 @@ export function LoginForm({ app, email, go, finish, onProgress, onFail }) {
         <button type="button" className={styles.link} onClick={() => go("esqueci", mail.value)}>Esqueci a senha</button>
         <p className={styles.legal}>Ao entrar, você concorda com os <Doc href="/termos">Termos de uso</Doc> e a <Doc href="/privacidade">Política de privacidade</Doc>.</p>
       </div>
-      {DEMO && <p className={styles.demo}>Demonstração: qualquer e-mail e senha entram. Para ver outros casos, use {DEMO_MAIL.two}, {DEMO_MAIL.steps}, {DEMO_MAIL.off} ou {DEMO_MAIL.left}.</p>}
     </form>
   );
 }
@@ -323,9 +322,6 @@ export function RegisterForm({ app, email, go, onProgress, onFail }) {
         <Fail error={send.error} quiet={!!mailTaken} go={go} email={mail.value} />
         <Button full type="submit" status={send.status} doneLabel="Conta criada">Criar conta</Button>
       </div>
-      {DEMO && (worker
-        ? <p className={styles.demo}>Demonstração: use o CPF {DEMO_CPF}. O {DEMO_TAKEN} mostra um que já tem conta; o {DEMO_OFF}, um suspenso; e {DEMO_MAIL.taken}, um e-mail em uso.</p>
-        : <p className={styles.demo}>Demonstração: a consulta é real, use o CNPJ de uma empresa. O {DEMO_TAKEN_CNPJ} mostra um que já tem conta.</p>)}
     </form>
   );
 }
@@ -404,7 +400,6 @@ export function CodeForm({ app, email, reason, go, finish, onProgress, onFail })
         {again === "sent" && <p className={styles.wait} role="status">Enviamos outro código. Só o mais novo vale.</p>}
       </div>
       {TAKEN.includes(check.error?.code) && <Taken go={go} email={email}>É seu? Entre ou recupere a senha.</Taken>}
-      {DEMO && <p className={styles.demo}>Demonstração: nenhum e-mail é enviado. Use {DEMO_CODE}. O {DEMO_OLD} mostra um código vencido; outro número, o erro.</p>}
     </form>
   );
 }

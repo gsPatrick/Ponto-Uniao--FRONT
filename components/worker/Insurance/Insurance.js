@@ -20,7 +20,6 @@ import { useConfig } from "@/services/config";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { LIVE } from "@/lib/api";
 import EMERGENCY from "@/lib/emergency";
 import { dayShort, endOf, hourText, hoursUntil, role, shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -95,7 +94,6 @@ function Claim({ mission, onDone }) {
       {/* a missão saiu do alcance: o relato fica, só a escolha dela volta ao começo */}
       <Problem problem={problem} onRetry={() => send()} onRefresh={() => { setPick(NONE); clear(); }} />
       <Button full type="submit" status={status}>Registrar pedido</Button>
-      {!LIVE && <p className={styles.soft}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>}
     </form>
   );
 }

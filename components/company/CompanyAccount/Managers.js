@@ -16,7 +16,6 @@ import Problem from "@/components/app/Problem/Problem";
 import PasswordField from "@/components/molecules/PasswordField/PasswordField";
 import useAction from "@/hooks/useAction";
 import { askText } from "@/components/company/NoAccess/NoAccess";
-import { LIVE } from "@/lib/api";
 import { ACCESS as ROLES, GIVE, actor, can } from "@/lib/company";
 import { notify } from "@/lib/notify";
 import { isEmail } from "@/lib/validate";
@@ -60,7 +59,6 @@ function ManagerSheet({ who, last, self, units, taken, onLeave, onClose }) {
     <Sheet key="convite" title="Convite pronto" onClose={onClose}>
       <p>{made.nome} vai entrar como {ROLES[made.papel][0]}.{who.id && " O endereço anterior não vale mais."}</p>
       <InviteLink id={made.id} until={made.conviteVenceEm} />
-      {!LIVE && <p className={styles.note}>Demonstração: nenhum e-mail é enviado. O convite só abre neste navegador.</p>}
     </Sheet>
   );
   return (
@@ -139,7 +137,7 @@ export default function Managers({ settings }) {
           <tbody>{WHAT.map(([name, what]) => <tr key={what}><th scope="row">{name}</th>{PAPERS.map((papel) => [papel, allows(papel, what)]).map(([papel, ok]) => <td key={papel} className={ok ? "" : styles.no}><BrandMark state={ok ? "join" : "empty"} /><span className="sr-only">{ROLES[papel][0]} {ok ? "pode" : "não pode"}</span></td>)}</tr>)}</tbody>
         </table>
       </section>
-      <p className={styles.note}>{!mine && `Você vê os gestores, mas não edita. Quer mudar algo? ${askText(settings, "pessoas")} `}{!mine && <><button type="button" className={styles.link} onClick={() => setLeaving(true)}>Deixar a empresa</button><br /></>}{!LIVE && "Demonstração: os papéis já mudam o que cada pessoa vê. A proteção de verdade, com login de cada um, vem com o sistema. Nenhum convite é enviado por e-mail."}</p>
+      <p className={styles.note}>{!mine && `Você vê os gestores, mas não edita. Quer mudar algo? ${askText(settings, "pessoas")} `}{!mine && <><button type="button" className={styles.link} onClick={() => setLeaving(true)}>Deixar a empresa</button><br /></>}</p>
       {leaving && <LeaveSheet settings={settings} onClose={() => setLeaving(false)} />}
       {edit && <ManagerSheet key={edit.id || "novo"} who={edit} last={only(edit)} self={actor(settings).id === edit.id} units={unidades} taken={gestores.filter((g) => g.id !== edit.id).map((g) => g.email.toLowerCase())} onLeave={() => { setEdit(null); setLeaving(true); }} onClose={() => setEdit(null)} />}
     </>

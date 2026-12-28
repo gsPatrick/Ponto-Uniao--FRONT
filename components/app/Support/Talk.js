@@ -75,7 +75,6 @@ export default function Talk({ ticket: at, onClose }) {
               <Problem problem={problem} onRetry={send} onRefresh={clear}>{problem?.code === "encerrado" && <button type="button" onClick={reopen}>Reabrir pedido</button>}</Problem>
               <Button full type="submit" status={status} disabled={!can} className={can ? "" : styles.off}>Enviar</Button>
               <button type="button" className={styles.link} onClick={() => move("closeTicket", "encerrado", "Pedido encerrado.")}>Já resolvi, encerrar pedido</button>
-              {!LIVE && <p className={styles.soft}>Demonstração: a conversa fica neste aparelho e ninguém da equipe recebe ainda.</p>}
             </form>
           )}
         </>

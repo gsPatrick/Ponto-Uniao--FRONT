@@ -18,7 +18,6 @@ import PaySheet from "@/components/company/CompanyBills/PaySheet";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { LIVE } from "@/lib/api";
 import { deadline, fit, openBills, readBill, shortName, whoConfirms, whoPays } from "@/lib/bills";
 import { askText } from "@/components/company/NoAccess/NoAccess";
 import { FREE, blockedWhy, isBlocked, publishStop } from "@/lib/blocked";
@@ -59,7 +58,6 @@ function ByTeam({ why, onFree, onPay }) {
           <Button variant="secondary" onClick={() => onPay((late.find((b) => !b.waiting) || late[0]).id)}>{late.every((b) => b.waiting) ? "Ver o pagamento" : "Ver e pagar"}</Button>
         </section>
       )}
-      {!LIVE && <p className={styles.note}>Demonstração. <button type="button" onClick={free}>Liberar a conta</button></p>}
     </div>
   );
 }

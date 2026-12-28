@@ -13,7 +13,6 @@ import badges from "@/components/worker/WorkerProfile/badges";
 import { Card } from "@/components/worker/WorkerEarnings/parts";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
-import { LIVE } from "@/lib/api";
 import { pointsText } from "@/lib/community";
 import { role } from "@/lib/missions";
 import { mineOf } from "@/lib/worker";
@@ -106,7 +105,6 @@ export default function Talk() {
           </Card>
         )}
         {c.combinado.length > 0 && <Card title="Combinados"><ul className={styles.deal}>{c.combinado.map((t) => <li key={t}>{t}</li>)}</ul></Card>}
-        {!LIVE && <p className={styles.note}>Demonstração: as pessoas são de exemplo, e o que você publica fica só neste aparelho.</p>}
       </aside>
 
       {sheet?.id === "entrar" && <JoinSheet settings={s} me={me} name={s.apelido || data.worker.name.split(" ")[0]} config={c} onClose={close} />}

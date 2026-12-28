@@ -11,7 +11,6 @@ import Problem from "@/components/app/Problem/Problem";
 import Talk from "@/components/app/Support/Talk";
 import { dropTicket, findTicket, stageOf } from "@/components/app/Support/tickets";
 import useAction from "@/hooks/useAction";
-import { LIVE } from "@/lib/api";
 import { shortDate, today } from "@/lib/missions";
 import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
@@ -98,7 +97,7 @@ export default function Law({ shares, extra, settingsHref, onCopy, onAsk, onTab 
         <Share title={shares.no[0]} list={shares.no[1]} />
       </div>
       {open && <Talk ticket={talk} onClose={() => setTalk("")} />}
-      <Items groups={ALLOW} note={`Pode mudar quando quiser.${LIVE ? "" : " Demonstração: as autorizações só terão efeito com o sistema real."}`} />
+      <Items groups={ALLOW} note={`Pode mudar quando quiser.`} />
       {extra && <section className={styles.care}><h2>{extra.title}</h2><ul>{extra.list.map((t) => <li key={t}>{t}</li>)}</ul></section>}
       <section className={`${styles.card} ${styles.who}`}>
         <div><h2>Encarregado pelos dados</h2>{encarregado && <p><strong>{encarregado}</strong></p>}<p>{encarregado || email ? "É quem responde sobre privacidade." : "O encarregado ainda não foi informado. Faça o pedido por aqui."}</p></div>

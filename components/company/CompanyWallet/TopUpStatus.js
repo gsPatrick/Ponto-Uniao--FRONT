@@ -64,7 +64,6 @@ export default function TopUpStatus({ item: r, place, settings, onAgain, onClose
         {phase === "conferencia" && <button type="button" className={styles.link} onClick={() => inform(false)}>Ainda não paguei</button>}
         {done && <Button full onClick={onClose}>Pronto</Button>}
         {!LIVE && phase === "conferencia" && <div className={styles.play}><p>Demonstração: responda no lugar da nossa equipe.</p><div>{[["confirmada", "Confirmar"], ["diferente", "Veio menos"], ["recusada", "Não chegou"]].map(([id, name]) => <button key={id} type="button" onClick={() => answerTopUp(id, r.id)}>{name}</button>)}</div></div>}
-        {!LIVE && phase === "aguardando" && <p>Demonstração: nada é cobrado.</p>}
       </div>
     </>
   );

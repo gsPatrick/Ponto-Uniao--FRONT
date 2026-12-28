@@ -21,7 +21,7 @@ export default function Conversation({ messages, me = "voce", names = { voce: "V
           {visible ? <strong className={styles.who}>{names[m.de]}</strong> : <span className="sr-only">{names[m.de]}: </span>}
           {m.texto && <p>{m.texto}</p>}
           <Attachments items={m.anexos} details={[["Enviado por", names[m.de]], ["Quando", when(m.em)]].filter(([, v]) => v)} />
-          <small>{[m.auto && "Resposta automática, demonstração", when(m.em)].filter(Boolean).join(". ")}</small>
+          <small>{[m.auto && "Resposta automática", when(m.em)].filter(Boolean).join(". ")}</small>
         </li>
       ))}
       <li ref={end} className={styles.end} aria-hidden="true" />

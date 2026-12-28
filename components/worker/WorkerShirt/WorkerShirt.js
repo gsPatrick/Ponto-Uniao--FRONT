@@ -53,7 +53,6 @@ function Order({ order, on, onSave }) {
       {at === 0 && <Button full variant="quiet" status={status} onClick={() => drop("Pedido cancelado.")}>Cancelar pedido</Button>}
       {done && on && <Button full variant="quiet" status={status} onClick={() => drop()}>Fazer outro pedido</Button>}
       {!LIVE && !done && <Button full variant="secondary" onClick={() => onSave({ ...order, estado: list[at + 1][0] })}>Simular próxima etapa</Button>}
-      {!LIVE && <p className={styles.note}>Demonstração: nenhuma camiseta será enviada.</p>}
     </Card>
   );
 }
@@ -77,7 +76,6 @@ function Ask({ address }) {
         <p className={styles.where}>{way === "retirada" ? local || "O suporte diz onde retirar." : address || "Você ainda não informou o endereço."} {way === "entrega" && <Link href="/autonomo/perfil#dados">{address ? "Mudar endereço" : "Informar endereço"}</Link>}</p></div>
       <Problem problem={problem} onRetry={send} />
       <Button full status={status} onClick={send} aria-disabled={!size || noHome}>Pedir camiseta</Button>
-      {!LIVE && <p className={styles.note}>Demonstração: nenhuma camiseta será enviada.</p>}
     </Card>
   );
 }

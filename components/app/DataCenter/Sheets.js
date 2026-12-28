@@ -53,7 +53,6 @@ export function RequestSheet({ kind, onClose }) {
           <div className={styles.field}><label htmlFor={id}>Quer explicar melhor?</label><textarea id={id} rows={4} maxLength={max} value={text} onChange={(e) => setText(e.target.value)} /></div>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full type="submit" status={status} aria-disabled={!type}>Registrar pedido</Button>
-          {!LIVE && <p className={styles.soft}>Demonstração: o pedido fica salvo neste aparelho e ninguém recebe ainda.</p>}
         </form>
       )}
     </Sheet>

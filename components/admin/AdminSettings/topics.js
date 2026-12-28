@@ -20,7 +20,7 @@ const TOPICS = [
     groups: swap(shared("seguranca").groups, "duasEtapas", { t: "info", sure: false, text: "Todo acesso de admin pede o código do e-mail. Não dá para desligar.", value: "Sempre ligada" }) }),
   shared("avisos", { groups: swap(without("avisos", "antes", "comprovante", "silencio", "silencioDe", "silencioAte"), "canalApp", { text: "Pagamento com o prazo vencido aparece sempre." }), words: ["Notificações", "Sino"],
     extra: [["dinheiro", "Dinheiro", "aviso pix recarga antecipação fatura"], ["cadastros", "Cadastros e documentos", "aviso"], ["atendimento", "Atendimento", "aviso suporte contestação lgpd"], ["operacao", "Missões e cursos", "aviso horas falta turma"]],
-    note: `O sino do Início já segue estas escolhas.${LIVE ? "" : " Demonstração: o e-mail entra com o sistema."}` }),
+    note: `O sino do Início já segue estas escolhas.` }),
   shared("aplicativo", { text: "Instalação, internet e permissões", words: ["Instalar", "Baixar o aplicativo"], groups: swap(without("aplicativo", "geolocation", "notifications", "fila", "telas", "guardar"), "camera", { text: "Para a sua foto de perfil." }), note: "Esta área não guarda telas nem dados de pessoas no aparelho: sem internet, ela não abre." }),
   shared("personalizacao"),
   shared("acessibilidade"),

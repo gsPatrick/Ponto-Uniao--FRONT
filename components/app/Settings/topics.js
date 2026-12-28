@@ -13,13 +13,12 @@ import { LIVE } from "@/lib/api";
 import { contactsOf } from "@/lib/contact";
 
 /** Aviso que só é verdade sem a API. */
-const demoOnly = (text) => (LIVE ? undefined : text);
 const HOURS = Array.from({ length: 24 }, (_, h) => [String(h), `${h}h`]);
 
 /** O que a pessoa não consegue tirar do sino. */
 const MUST = "Os de segurança, dinheiro e dados pessoais aparecem sempre.";
 const TOPICS = [
-  { id: "seguranca", note: demoOnly("Demonstração: as escolhas ficam salvas neste aparelho, mas só terão efeito com o sistema real."), section: "Conta", name: "Segurança", icon: "lock", text: "Rosto, digital, senha e aparelhos", words: ["Face ID", "Touch ID", "Biometria", "Entrar com rosto ou digital"], groups: [
+  { id: "seguranca", section: "Conta", name: "Segurança", icon: "lock", text: "Rosto, digital, senha e aparelhos", words: ["Face ID", "Touch ID", "Biometria", "Entrar com rosto ou digital"], groups: [
     { title: "Acesso", items: [
       { t: "link", id: "senha", name: "Senha", text: "Receba um código e crie outra.", href: "/entrar?etapa=esqueci", label: "Trocar" },
       { t: "switch", sure: true, id: "duasEtapas", name: "Verificação em duas etapas", text: "Pede um código ao entrar em aparelho novo." },
@@ -42,7 +41,7 @@ const TOPICS = [
       { t: "choice", id: "silencioDe", name: "Começa às", options: HOURS, show: "silencio" },
       { t: "choice", id: "silencioAte", name: "Termina às", options: HOURS, show: "silencio" },
     ] },
-  ], words: ["Notificações", "Push", "Avisos neste aparelho"], note: `Os avisos no aparelho já saem sozinhos, com os dados deste aparelho.${demoOnly(" Demonstração: o e-mail entra com o sistema.") ?? ""}` },
+  ], words: ["Notificações", "Push", "Avisos neste aparelho"], note: `Os avisos no aparelho já saem sozinhos, com os dados deste aparelho.` },
   { id: "aplicativo", section: "Preferências", name: "Aplicativo", icon: "download", text: "Instalação, internet e permissões", words: ["Instalar", "Baixar o aplicativo", "Atualização", "Versão nova"], groups: [
     { title: "Sem internet", items: [
       { t: "live", id: "conexao", name: "Conexão" },
@@ -82,7 +81,7 @@ const TOPICS = [
     ] },
   ] },
 
-  { id: "privacidade", note: demoOnly("Demonstração: as escolhas de compartilhamento só terão efeito com o sistema real. A cópia dos dados já é de verdade."), section: "Privacidade", name: "Privacidade", icon: "shield", text: "O que aparece e seus dados", groups: [
+  { id: "privacidade", section: "Privacidade", name: "Privacidade", icon: "shield", text: "O que aparece e seus dados", groups: [
     { title: "O que aparece", items: [
       { t: "switch", id: "ocultar", name: "Ocultar valores ao abrir", text: "O Início abre com o saldo escondido." },
       { t: "choice", id: "localizacao", name: "Localização", text: "Para mostrar missões perto de você.", options: [["uso", "Durante o uso"], ["nunca", "Nunca"]] },

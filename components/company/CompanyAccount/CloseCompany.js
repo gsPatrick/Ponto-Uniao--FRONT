@@ -70,7 +70,7 @@ function AskSheet({ stops, onDone, onClose }) {
         <TextField label={`Para confirmar, escreva ${CLOSE_WORD}`} value={word} autoComplete="off" maxLength={20} state={tried && !okWord ? "error" : "idle"} error={`Escreva ${CLOSE_WORD}.`} onChange={(e) => setWord(e.target.value)} />
         <Problem problem={wrong ? null : problem} onRefresh={close} />
         <Button full type="submit" status={status} className={look.danger}>Pedir encerramento</Button>
-        <p className={look.note}>Dá para desistir enquanto faltar algo. Missões, {BILLING && "faturas, "}razão social e CNPJ ficam guardados por lei.{!LIVE && " Demonstração: qualquer senha serve."}</p>
+        <p className={look.note}>Dá para desistir enquanto faltar algo. Missões, {BILLING && "faturas, "}razão social e CNPJ ficam guardados por lei.</p>
       </form>
     )}</Sheet>
   );
@@ -110,7 +110,6 @@ export default function CloseCompany({ data, settings }) {
               <Button variant="secondary" status={status} onClick={drop}>{sure ? "Confirmar desistência" : "Desistir de encerrar"}</Button>
               {!LIVE && <button type="button" className={styles.demo} onClick={finish}>Simular a conclusão</button>}
             </div>
-            {!LIVE && <p className={look.note}>Demonstração: a conclusão devolve o saldo e encerra se não faltar mais nada.</p>}
           </div>
         </section>
       )}
@@ -120,7 +119,6 @@ export default function CloseCompany({ data, settings }) {
           <div className={styles.end} role="status">
             <BrandMark state="join" />
             <p>Obrigado por ter usado o Ponto União. O acesso de todos os gestores terminou.</p>
-            {!LIVE && <p className={look.note}>Demonstração: nada foi apagado. Ao entrar de novo, a empresa de exemplo continua.</p>}
             <Button full onClick={out}>Sair</Button>
           </div>
         </Sheet>

@@ -42,7 +42,6 @@ function Account({ efi }) {
     <>
       <Sum label="Na conta da Efí" value={x ? x.naConta : "Conferindo"} action={{ name: "Conferir de novo", icon: "turn", status, onClick: check }}>{x ? <>{efi.ligado ? "Pagamento automático ligado" : "Pagamento automático desligado"}. Conferido às {hour(x.conferidaEm)}.</> : "Perguntando para a Efí quanto tem lá."}</Sum>
       <Problem problem={problem} onRetry={check} />
-      {efi.exemplo && <div className={styles.note}><Soft>Demonstração: os números são de exemplo, e nada é enviado para a Efí.</Soft></div>}
       {out.parada && <Stopped out={out} />}
       <div className={styles.pair}>
         <section className={styles.box} aria-label="O dinheiro cobre tudo?"><h2>O dinheiro cobre tudo?</h2>

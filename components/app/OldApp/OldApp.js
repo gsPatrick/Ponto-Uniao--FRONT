@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Lost from "@/components/app/Lost/Lost";
+import { LIVE } from "@/lib/api";
 import useSettings from "@/hooks/useSettings";
 import { needNet } from "@/lib/notify";
 
@@ -23,7 +24,7 @@ export default function OldApp({ area }) {
   return (
     <Lost inside title="Atualize para continuar." text="Esta versão do aplicativo é antiga e parou de funcionar. Nada do que você fez se perdeu. Se esta tela voltar, feche o aplicativo e abra de novo.">
       <Button status={busy ? "loading" : "idle"} onClick={update}>Atualizar agora</Button>
-      <Button variant="quiet" onClick={() => save("appMinimo", "")}>Sair da simulação</Button>
+      {!LIVE && <Button variant="quiet" onClick={() => save("appMinimo", "")}>Sair da simulação</Button>}
     </Lost>
   );
 }

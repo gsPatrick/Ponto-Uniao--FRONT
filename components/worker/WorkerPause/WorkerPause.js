@@ -48,7 +48,6 @@ function JustifySheet({ onClose }) {
           <label className={styles.field}><strong>Conte mais, se quiser</strong><textarea rows={4} maxLength={limites.justificativa} value={text} onChange={(e) => setText(e.target.value)} /></label>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full aria-disabled={!reason} status={status} onClick={() => send(close)}>Enviar</Button>
-          {!LIVE && <p className={styles.soft}>Demonstração: fica só neste aparelho e ninguém recebe ainda.</p>}
         </>
       )}
     </Sheet>

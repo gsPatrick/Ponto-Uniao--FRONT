@@ -94,7 +94,6 @@ export function Offered({ m, p }) {
   return (
     <div className={styles.pair}>
       <p role="status"><strong>Esperando a resposta de {first(p)}.</strong> Pode aceitar ou pedir revisão.</p>
-      {!LIVE && <p className={styles.soft}>Demonstração: responder por {first(p)}.</p>}
       {task.trouble}
       {!LIVE && <div className={styles.demo}><Button full variant="quiet" status={task.on("sim")} onClick={() => task.go("sim", `${first(p)} aceitou. ${goes(m)}`, "acceptOffer", acceptOffer, m.id, p.id)}>Aceitar</Button><Button full variant="quiet" status={task.on("nao")} onClick={() => task.go("nao", "O caso foi para revisão.", "askReview", askReview, m.id, p.id)}>Pedir revisão</Button></div>}
     </div>

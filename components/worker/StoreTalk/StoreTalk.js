@@ -46,7 +46,6 @@ function LateSheet({ mission, late, onClose }) {
           <p className={styles.soft}>O horário da missão não muda. {ruleOf(mission, "TOLERANCE") > 0 ? `Passando de ${spanText(ruleOf(mission, "TOLERANCE"))} de atraso, o` : "O"} valor conta a partir do seu check-in.</p>
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full status={status} onClick={() => send(close)}>Avisar a loja</Button>
-          {!LIVE && mission.company !== "modelo" && <p className={styles.soft}>Demonstração: esta loja é um exemplo e não recebe o aviso.</p>}
         </>
       )}
     </Sheet>

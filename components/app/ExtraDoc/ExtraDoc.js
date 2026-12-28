@@ -65,7 +65,6 @@ export default function ExtraDoc({ area }) {
             : <FilePick label={doc.name} hint={doc.hint} value={file} onPick={pick} missing={tried} />}
           <Problem problem={problem} onRetry={send} />
           <Button full type="submit" status={status}>{status === "loading" ? "Enviando" : "Enviar para análise"}</Button>
-          {!LIVE && <p className={styles.soft}>Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página.</p>}
         </form>
       )}
     </section>

@@ -79,7 +79,6 @@ export default function PaySheet({ bill: b, settings, onReceipt, onClose }) {
           {!held && charge?.daEquipe && <Button full status={status} onClick={() => inform(charge, true)}>Já paguei</Button>}
           {!held && !charge?.daEquipe && charge?.metodo === "boleto" && <Button full variant="quiet" status={status} onClick={() => inform(charge, true)}>Já paguei este boleto</Button>}
           {!LIVE && <SlideToReserve key={held ? "banco" : "pagar"} net label={held ? "Simular a confirmação" : "Simular pagamento"} doneLabel="Paga" onComplete={() => pay(held ? held.metodo : way)} />}
-          {!LIVE && <p>Demonstração: arraste para ver a fatura paga. Nada é cobrado.</p>}
         </div>}
       </>
     )}</Sheet>

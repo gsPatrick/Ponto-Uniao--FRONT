@@ -13,7 +13,6 @@ import Problem from "@/components/app/Problem/Problem";
 import FilePick from "@/components/molecules/FilePick/FilePick";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useAction from "@/hooks/useAction";
-import { LIVE } from "@/lib/api";
 import { upTo } from "@/lib/file";
 import { role, sentence, shortDate } from "@/lib/missions";
 import { PROOF_DAYS } from "@/lib/rules";
@@ -82,7 +81,7 @@ export function WorkCardSheet({ trainings, open = [], onClose }) {
           <FilePick label="Carteira de trabalho" accept={PDF} hint={`Só PDF, de ${upTo()}.`} value={file} onPick={pick} missing={tried} fault={wrong} busy={status === "loading"} />
           <Problem problem={problem} onRetry={() => send(close)} />
           <Button full status={status} onClick={() => send(close)}>Enviar para análise</Button>
-          <p className={styles.note}>A resposta sai em até {PROOF_DAYS * 24} horas úteis. Só a nossa equipe vê o arquivo.{!LIVE && " Demonstração: ele não sai deste aparelho."}</p>
+          <p className={styles.note}>A resposta sai em até {PROOF_DAYS * 24} horas úteis. Só a nossa equipe vê o arquivo.</p>
         </>
       )}
     </Sheet>

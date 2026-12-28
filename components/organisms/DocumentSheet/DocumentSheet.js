@@ -85,7 +85,7 @@ export default function DocumentSheet({ item, name, onClose }) {
           <Button full variant="quiet" status={status} onClick={() => (state === "ok" && !asking ? setAsking(true) : input.current.click())}>{asking ? "Escolher o novo arquivo" : "Enviar outro"}</Button>
           {asking && <button type="button" className={styles.keep} onClick={() => setAsking(false)}>Manter o aprovado</button>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          {!LIVE && <p className={styles.note}>{sent ? "Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página." : "Documento de exemplo, sem valor."}</p>}
+          {!LIVE && !sent && <p className={styles.note}>Documento de exemplo, sem valor.</p>}
         </DocumentViewer>
       ) : (
         <>
@@ -94,7 +94,7 @@ export default function DocumentSheet({ item, name, onClose }) {
           <Problem problem={problem} onRetry={() => send(last.current)} />
           {blocked ? <Button full as={Link} href={`/${area}/configuracoes?topico=ajuda`}>Falar com o suporte</Button> : <Button full status={status} onClick={() => input.current.click()}>{state === "falta" ? "Enviar documento" : "Enviar outro"}</Button>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          {!blocked && <p className={styles.note}>JPG, PNG ou PDF de {upTo()}.{!LIVE && " Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página."}</p>}
+          {!blocked && <p className={styles.note}>JPG, PNG ou PDF de {upTo()}.</p>}
         </>
       )}
     </Sheet>

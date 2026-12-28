@@ -14,7 +14,6 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import TextField from "@/components/molecules/TextField/TextField";
 import useAction from "@/hooks/useAction";
 import useSettings from "@/hooks/useSettings";
-import { LIVE } from "@/lib/api";
 import { shortDate } from "@/lib/missions";
 import { useRules } from "@/services/rules";
 import { checkExit, deleteAccount } from "@/services/account";
@@ -90,7 +89,6 @@ export default function DeleteSheet({ onDelete, onClose }) {
             {exit.inativada
               ? <div className={styles.now}><BrandMark state="loading" /><p><strong>{exit.inativada.ate ? "Suas reservas estão suspensas" : "A conta está em análise"}</strong>{`Se você excluir agora, a conta fica inativada ${until(exit.inativada.ate)}. Só depois os dados são apagados.`}</p></div>
               : <p>{TEXT[area]}</p>}
-            {!LIVE && <p className={styles.note}>Demonstração: some só o que está salvo neste aparelho, e qualquer senha serve.</p>}
             <TextField label={`Para confirmar, escreva ${WORD}`} value={text} autoComplete="off" autoCapitalize="characters" state={tried && !ready ? "error" : "idle"} error={`Escreva ${WORD}, com todas as letras.`} onChange={(e) => { setText(e.target.value); setTried(false); }} />
             <Secret value={senha} error={isWrong(problem) ? problem.text : tried && !senha ? "Digite a sua senha." : ""} onChange={(v) => { setSenha(v); clear(); }} />
             {!isWrong(problem) && <Problem problem={problem} onRetry={go} />}
