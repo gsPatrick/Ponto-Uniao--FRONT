@@ -36,21 +36,26 @@
 .shut i { display: none; }
 .card { position: absolute; display: grid; gap: 18px; width: min(384px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; overflow: hidden auto; border-radius: 28px; background: var(--surface); transition: left 420ms var(--ease-saida), top 420ms var(--ease-saida); }
 .middle { inset: 0; height: fit-content; margin: auto; }
-.words { display: grid; gap: 6px; overflow-wrap: anywhere; line-height: 1.45; animation: surge 320ms var(--ease-saida); }
-.words small b { white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-weight: 650; }
-.words small { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--text-caption); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.words { display: grid; gap: 8px; overflow-wrap: anywhere; line-height: 1.45; animation: surge 320ms var(--ease-saida); }
 .words h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.625rem; letter-spacing: -0.03em; line-height: 1.1; outline: none; }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.skip { min-height: 44px; margin-left: auto; padding: 0 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.top p { min-width: 0; font-size: var(--text-caption); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.top strong, .top span { display: block; }
+.top strong { font-weight: 700; }
+.top span { color: var(--ink-soft); }
+.skip { flex-shrink: 0; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+/* O botão de seguir é o maior; sem "Voltar", ocupa a linha. */
+.acts { display: flex; gap: 10px; }
+.acts > * { flex: 1.5; min-width: 0; padding-inline: 12px; }
+.acts > :first-child:not(:last-child) { flex: 1; }
 @keyframes surge { from { opacity: 0; transform: translateY(10px); } }
-@media (max-width: 400px) { .card { padding: 20px; } .acts > :not(.skip) { padding-inline: 16px; } }
-@media (max-width: 350px) { .acts { gap: 6px; } .acts > :not(.skip) { padding-inline: 12px; } .skip { padding: 0; } }
+@media (max-width: 400px) { .card { padding: 20px 22px 22px; } }
 @media (prefers-reduced-motion: reduce) { .hole, .card { transition: none; } .words, .path li { animation: none; } }
 :global(html[data-movimento="menos"]) :is(.hole, .card) { transition: none; }
 :global(html[data-movimento="menos"]) :is(.words, .path li) { animation: none; }
 /* Perguntas obrigatórias: um botão só. */
 .must { grid-template-columns: minmax(0, 1fr); }
 .left { padding: 12px 16px; border-radius: 16px; background: color-mix(in srgb, var(--bad) 12%, transparent); font-weight: 650; line-height: 1.4; }
-.words { display: grid; gap: 18px; }
+.fields { display: grid; gap: 18px; }
 /* O menu do admin é comprido: no computador, os itens ficam em duas colunas. */
 @media (min-width: 761px) { .path:has(> :nth-child(9)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

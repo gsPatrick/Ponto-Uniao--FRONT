@@ -16,3 +16,20 @@ test("a animação vem depois da última parada, em todas as áreas, e a janela 
 test("quem escolheu menos movimento vê o fim parado, e quem já está no aplicativo não recebe o botão de baixar", () => {
   const tela = ler("components/app/Everywhere/Everywhere.js"); assert.match(tela, /useState\(calm \? END : 0\)/); assert.match(tela, /inside \? <Button full onClick=\{onDone\}>Continuar/);
 });
+test("a logo aparece inteira e a cor do fundo sai do ponto dela, sem bola solta atrás dos aparelhos", () => {
+  const tela = ler("components/app/Everywhere/Everywhere.js"), css = ler("components/app/Everywhere/Everywhere.module.css");
+  assert.match(tela, /className=\{styles\.logo\}[^>]*><BrandMark/); assert.match(tela, /b\.height \* \(18 \/ 64\)/);
+  assert.doesNotMatch(css, /\.ended \.sky/);
+});
+test("o navegador aparece nos três aparelhos, cada um com a barra dele", () => {
+  const tela = ler("components/app/Everywhere/Everywhere.js"); assert.match(tela, /KINDS\.map\(\(kind, k\) => <Device/); assert.match(tela, /at === WEB \? styles\.web/);
+});
+test("as trocas são fluidas: nada muda de tamanho nem de lugar por layout, só transform, opacidade e cor", () => {
+  const css = ler("components/app/Everywhere/Everywhere.module.css");
+  for (const [, t] of css.matchAll(/transition: ([^;]+);/g)) assert.doesNotMatch(t, /\b(width|height|left|top|margin|padding|border-radius|clip-path)\b/, t);
+});
+test("a cor que recolhe vira o ponto da logo: claro depois do claro, laranja no fim, sem demora", () => {
+  const css = ler("components/app/Everywhere/Everywhere.module.css");
+  assert.match(css, /\[data-cena="3"\] \.logo \{ --mark-dot: var\(--surface-2\); \}/);
+  assert.doesNotMatch(css, /(\.ended|\[data-cena="4"\]) \.logo/); assert.match(css, /\.logo circle \{ transition: fill 260ms; \}/);
+});

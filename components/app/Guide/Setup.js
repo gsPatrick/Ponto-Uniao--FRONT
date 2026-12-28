@@ -120,7 +120,7 @@ function Words({ id, settings, store, onNext, children }) {
     <Frame action="Salvar" status={status} problem={problem} onAction={send}>
       {children}
       {unit && settings.unidades.length > 1 && <p className={styles.unit}><Icon name="pin" size={20} />{unit.nome}</p>}
-      <div ref={me} className={styles.words}>{fields.map(([k, label, { format = (v) => v, ...rest }]) => <TextField key={k} label={label} value={d[k]} onChange={(e) => setD({ ...d, [k]: format(e.target.value) })} state={tried && wrong[k] ? "error" : "idle"} error={wrong[k] || ""} {...rest} />)}</div>
+      <div ref={me} className={styles.fields}>{fields.map(([k, label, { format = (v) => v, ...rest }]) => <TextField key={k} label={label} value={d[k]} onChange={(e) => setD({ ...d, [k]: format(e.target.value) })} state={tried && wrong[k] ? "error" : "idle"} error={wrong[k] || ""} {...rest} />)}</div>
       {tried && count > 0 && <p className={styles.left} role="alert">{leftText(count)}</p>}
     </Frame>
   );

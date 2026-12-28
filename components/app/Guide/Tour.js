@@ -98,15 +98,14 @@ function Walk({ stop, at, calm, onAt, onLeave }) {
     <dialog ref={ref} className={styles.tour} aria-labelledby="guia-parte" onCancel={(e) => { e.preventDefault(); onLeave(); }} onKeyDown={keys}>
       <div className={`${styles.hole} ${spot?.hole ? "" : styles.shut} ${tap ? styles.item : ""} ${pressed ? styles.pressed : ""}`} style={spot?.hole || undefined} aria-hidden="true" onClick={tap ? next : undefined}><i /></div>
       <div ref={card} className={`${styles.card} ${spot ? "" : styles.middle}`} style={spot?.card}>
+        <div className={styles.top}><p><strong>{stop.chapter}, {stop.n} de {stop.of}</strong><span>Conta de exemplo</span></p><button type="button" className={styles.skip} onClick={onLeave}>Pular</button></div>
         <div key={at} className={styles.words} aria-live="polite">
-          <small>{stop.chapter}, {stop.n} de {stop.of}<b>Conta de exemplo</b></small>
           <h2 ref={title} id="guia-parte" tabIndex={-1}>{stop.title}</h2>
           <p>{stop.text}</p>
         </div>
         <div className={styles.acts}>
-          <Button status={here ? "idle" : "loading"} onClick={next}>{stop.head || press ? "Abrir" : "Próximo"}</Button>
-          {at > 0 && <Button variant="quiet" onClick={() => onAt(at - 1)}>Voltar</Button>}
-          <button type="button" className={styles.skip} onClick={onLeave}>Pular</button>
+          {at > 0 && <Button full variant="quiet" onClick={() => onAt(at - 1)}>Voltar</Button>}
+          <Button full status={here ? "idle" : "loading"} onClick={next}>{stop.head || press ? "Abrir" : "Próximo"}</Button>
         </div>
       </div>
     </dialog>
