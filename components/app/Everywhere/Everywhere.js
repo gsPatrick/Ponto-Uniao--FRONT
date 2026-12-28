@@ -2,6 +2,7 @@
 /**
  * Everywhere: o fim do guia, nas três áreas. "Use o Ponto União no celular, no tablet, no computador ou no navegador."
  *
+ * Abertura: a logo no meio e uma frase que diz do que se trata. Depois ela sobe para o alto e o celular entra.
  * Imagem:   celular, tablet e computador, com o menu e o nome da própria pessoa. Na troca, um estica até a forma do outro enquanto some.
  *           No navegador, os três aparecem juntos, cada um com a barra do endereço. No fim, as barras somem e os três ficam.
  * Fluidez:  nada muda de tamanho durante a cena. Só transform e opacity, que a placa de vídeo anima sozinha; as escalas saem de uma medida só.
@@ -22,8 +23,8 @@ import styles from "./Everywhere.module.css";
 
 const KINDS = ["celular", "tablet", "computador"];
 const PLACES = ["no celular", "no tablet", "no computador", "ou no navegador", "onde você estiver"];
-const WEB = 3, END = 4;
-const TIMES = [2900, 5500, 8100, 12200]; // quando vira tablet, computador, os três no navegador e, por fim, os três
+const OPEN = -1, WEB = 3, END = 4;
+const TIMES = [4200, 7700, 10300, 12900, 16800]; // quando entra o celular, vira tablet, computador, os três no navegador e, por fim, os três
 const ROOMS = [0, 1, 2, 3];
 
 const SHARE = [0.2, 0.36, 1], SIDE = [0.52, -0.5, 0]; // com os três juntos: a largura e o lugar de cada um, em relação ao computador
@@ -49,13 +50,13 @@ function Device({ k, at, name, icons }) {
 
 /** name: como a pessoa é chamada. items: o menu dela. calm: menos movimento. onGo(endereço): sai do guia e abre a página de baixar. */
 export default function Everywhere({ area, name, items, calm, onGo, onDone }) {
-  const [at, setAt] = useState(calm ? END : 0), [turn, setTurn] = useState(0);
+  const [at, setAt] = useState(calm ? END : OPEN), [turn, setTurn] = useState(0);
   const { device, ready, status, install } = useInstall(area);
   const ref = useRef(null), title = useRef(null), logo = useRef(null), stage = useRef(null), ended = at === END, inside = device === "app", installed = status === "done";
   useEffect(() => { const el = ref.current; if (!el.open) el.showModal(); title.current.focus(); return () => el.close(); }, []);
   useEffect(() => {
     if (calm) { setAt(END); return; }
-    const timers = TIMES.map((ms, i) => setTimeout(() => setAt((n) => Math.max(n, i + 1)), ms));
+    const timers = TIMES.map((ms, i) => setTimeout(() => setAt((n) => Math.max(n, i)), ms));
     return () => timers.forEach(clearTimeout);
   }, [turn, calm]);
   // Mede uma vez: onde está o ponto da logo, de onde sai a cor, e a escala de cada aparelho em cada cena.
@@ -63,7 +64,7 @@ export default function Everywhere({ area, name, items, calm, onGo, onDone }) {
     const el = ref.current, box = logo.current, put = (to, vars) => { for (const k in vars) to.style.setProperty(k, vars[k]); };
     const measure = () => {
       const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), drop = el.querySelector("[data-cor]").offsetWidth;
-      put(el, { "--x": `${b.left - a.left + b.width / 2}px`, "--y": `${b.top - a.top + el.scrollTop + b.height * (18 / 64)}px`, "--sol": (b.width * (16 / 64)) / drop });
+      put(el, { "--x": `${b.left - a.left + b.width / 2}px`, "--y": `${b.top - a.top + el.scrollTop + b.height * (18 / 64)}px`, "--lado": `${a.width / 2 - (b.left - a.left + b.width / 2)}px`, "--meio": `${a.height * 0.34 - (b.top - a.top + b.height / 2)}px`, "--sol": (b.width * (16 / 64)) / drop });
       const all = [...stage.current.querySelectorAll("[data-aparelho]")], w = all.map((d) => d.offsetWidth), h = all.map((d) => d.offsetHeight);
       const wide = Math.min(stage.current.offsetWidth * 0.68, stage.current.offsetHeight * 1.34);
       all.forEach((d, k) => put(d, { "--f": (SHARE[k] * wide) / w[k], "--side": `${SIDE[k] * wide}px`, "--ix": (w[k - 1] ?? w[k]) / w[k], "--iy": (h[k - 1] ?? h[k]) / h[k], "--ox": (w[k + 1] ?? w[k]) / w[k], "--oy": (h[k + 1] ?? h[k]) / h[k] }));
@@ -73,15 +74,19 @@ export default function Everywhere({ area, name, items, calm, onGo, onDone }) {
     const watch = new ResizeObserver(measure); for (const one of [el, box, box.parentElement, stage.current]) watch.observe(one);
     return () => { cancelAnimationFrame(frame); watch.disconnect(); };
   }, [turn]);
-  const again = () => { setAt(0); setTurn(turn + 1); };
+  const again = () => { setAt(OPEN); setTurn(turn + 1); };
   const download = () => (ready ? install() : onGo(`${APPS[area].path}${area === "admin" || device === "computador" ? "" : "?passos"}`));
   const icons = items.slice(0, 4).map((i) => i.icon);
   return (
     <dialog ref={ref} className={`${styles.root} ${at >= WEB ? styles.together : ""} ${ended ? styles.ended : ""}`} data-cena={at} aria-labelledby="em-todo-lugar" onCancel={(e) => { e.preventDefault(); onDone(); }}>
       <div key={`fundo${turn}`} className={styles.sky} aria-hidden="true"><i data-cor /><i /></div>
       {!calm && <button type="button" className={styles.corner} onClick={ended ? again : () => setAt(END)}>{ended ? "Ver de novo" : "Pular"}</button>}
+      {!calm && <div key={`abertura${turn}`} className={styles.intro} aria-hidden="true">
+        <strong>O Ponto União se adapta à sua rotina.</strong>
+        <p>Em casa, na rua ou no trabalho, use no aparelho que estiver com você.</p>
+      </div>}
       <div className={styles.copy}>
-        <span ref={logo} className={styles.logo} aria-hidden="true"><BrandMark key={turn} state="join" /></span>
+        <span ref={logo} className={styles.logo} aria-hidden="true"><span className={styles.mark}><BrandMark key={turn} state="join" /></span></span>
         <h2 ref={title} id="em-todo-lugar" tabIndex={-1}>
           <span className="sr-only">Use o Ponto União no celular, no tablet, no computador ou no navegador de qualquer aparelho.</span>
           <span aria-hidden="true" className={styles.lead}>Use o Ponto União</span>

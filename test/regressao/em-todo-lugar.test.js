@@ -14,11 +14,11 @@ test("a animação vem depois da última parada, em todas as áreas, e a janela 
   const tour = ler("components/app/Guide/Tour.js"); assert.match(tour, /at === stops\.length\) return <Everywhere area=\{area\}/); assert.match(tour, /at > stops\.length\) return <Cover key="fim"/);
 });
 test("quem escolheu menos movimento vê o fim parado, e quem já está no aplicativo não recebe o botão de baixar", () => {
-  const tela = ler("components/app/Everywhere/Everywhere.js"); assert.match(tela, /useState\(calm \? END : 0\)/); assert.match(tela, /inside \? <Button full onClick=\{onDone\}>Continuar/);
+  const tela = ler("components/app/Everywhere/Everywhere.js"); assert.match(tela, /useState\(calm \? END : OPEN\)/); assert.match(tela, /inside \? <Button full onClick=\{onDone\}>Continuar/);
 });
 test("a logo aparece inteira e a cor do fundo sai do ponto dela, sem bola solta atrás dos aparelhos", () => {
   const tela = ler("components/app/Everywhere/Everywhere.js"), css = ler("components/app/Everywhere/Everywhere.module.css");
-  assert.match(tela, /className=\{styles\.logo\}[^>]*><BrandMark/); assert.match(tela, /b\.height \* \(18 \/ 64\)/);
+  assert.match(tela, /className=\{styles\.logo\}[^>]*><span className=\{styles\.mark\}><BrandMark/); assert.match(tela, /b\.height \* \(18 \/ 64\)/);
   assert.doesNotMatch(css, /\.ended \.sky/);
 });
 test("o navegador aparece nos três aparelhos, cada um com a barra dele", () => {
@@ -32,4 +32,9 @@ test("a cor que recolhe vira o ponto da logo: claro depois do claro, laranja no 
   const css = ler("components/app/Everywhere/Everywhere.module.css");
   assert.match(css, /\[data-cena="3"\] \.logo \{ --mark-dot: var\(--surface-2\); \}/);
   assert.doesNotMatch(css, /(\.ended|\[data-cena="4"\]) \.logo/); assert.match(css, /\.logo circle \{ transition: fill 260ms; \}/);
+});
+test("antes do celular, a abertura diz do que se trata; quem pediu menos movimento vai direto ao fim", () => {
+  const tela = ler("components/app/Everywhere/Everywhere.js"); assert.match(tela, /OPEN = -1/); assert.match(tela, /!calm && <div key=\{`abertura/);
+  const [primeiro] = tela.match(/TIMES = \[(\d+)/).slice(1).map(Number); assert.ok(primeiro >= 3500, "tempo para ler a frase");
+  assert.match(ler("components/app/Everywhere/Everywhere.module.css"), /:is\(\[data-cena="-1"\], \[data-cena="0"\]\) \.sky i:first-child \{ transform: scale\(0\); \}/);
 });
