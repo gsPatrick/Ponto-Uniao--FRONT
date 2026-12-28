@@ -19,7 +19,7 @@ import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
 import { saveUnit } from "@/services/company";
 import { focusWrong, leftText } from "./focusWrong";
-import SignOut from "./SignOut";
+import { locked } from "./locked";
 import { asksOf } from "./stops";
 import styles from "./Guide.module.css";
 
@@ -49,7 +49,7 @@ export default function Setup({ area, onDone }) {
   const next = () => (at + 1 < asks.length ? setAt(at + 1) : onDone());
   const Step = id === "avisos" ? Alerts : ["foto", "logo"].includes(id) ? Photo : Words;
   return (
-    <dialog ref={ref} className={shell.root} aria-labelledby="guia-pergunta" onCancel={(e) => e.preventDefault()}>
+    <dialog ref={ref} className={shell.root} aria-labelledby="guia-pergunta" {...locked}>
       <div className={shell.body}>
         <header className={shell.head}>
           <BrandMark key={at} state="join" />
@@ -59,7 +59,7 @@ export default function Setup({ area, onDone }) {
             {asks.length > 1 && <ol className={styles.bar} aria-label={`Pergunta ${at + 1} de ${asks.length}`}>{asks.map((a, i) => <li key={a} className={i <= at ? styles.past : ""} />)}</ol>}
           </div>
         </header>
-        <Step key={id} id={id} area={area} settings={settings} store={store} push={push} onNext={next}>
+        <Step key={id} id={id} settings={settings} store={store} push={push} onNext={next}>
           <div className={styles.ask}><h3 ref={title} id="guia-pergunta" tabIndex={-1}>{ask}</h3><p>{why}</p></div>
         </Step>
       </div>
@@ -68,23 +68,23 @@ export default function Setup({ area, onDone }) {
 }
 
 /** A pergunta em cima e os botões embaixo, sempre à vista. Só com onNext dá para passar. */
-function Frame({ children, area, action, status, onAction, onNext, problem }) {
+function Frame({ children, action, status, onAction, onNext, problem }) {
   return (
     <form className={shell.side} noValidate onSubmit={(e) => { e.preventDefault(); onAction(); }}>
       <div className={shell.main}>{children}<Problem problem={problem} onRetry={onAction} /></div>
       <div className={`${shell.acts} ${onNext ? "" : styles.must}`}>
         <Button full type="submit" status={status}>{action}</Button>
-        {onNext ? <Button full variant="quiet" onClick={onNext}>Agora não</Button> : <SignOut area={area} />}
+        {onNext && <Button full variant="quiet" onClick={onNext}>Agora não</Button>}
       </div>
     </form>
   );
 }
-function Photo({ id, area, settings, store, onNext, children }) {
+function Photo({ id, settings, store, onNext, children }) {
   const [sheet, setSheet] = useState(false), logo = id === "logo";
   const { foto } = settings;
   return (
     <>
-      <Frame area={area} action={foto ? "Continuar" : logo ? "Escolher logo" : "Escolher foto"} onAction={() => (foto ? onNext() : setSheet(true))}>
+      <Frame action={foto ? "Continuar" : logo ? "Escolher logo" : "Escolher foto"} onAction={() => (foto ? onNext() : setSheet(true))}>
         {children}
         <button type="button" className={styles.face} aria-label={foto ? "Trocar a imagem" : "Escolher a imagem"} onClick={() => setSheet(true)}>
           {foto ? <Avatar name={settings.apelido || settings.nome || ""} src={foto} /> : <Icon name="camera" size={44} />}
@@ -103,7 +103,7 @@ const WORDS = {
   sobre: { start: () => ({ sobre: "" }), fields: [["sobre", "Sobre a empresa", { maxLength: 160, placeholder: "Mercado de bairro, com equipe pequena" }]], check: (d) => ({ sobre: d.sobre.trim().length < 10 && "Escreva pelo menos 10 letras." }) },
   chegada: { start: () => ({ chegada: "" }), fields: [["chegada", "Como chegar", { maxLength: 140, placeholder: "Entrada de serviço, pela lateral" }]], check: (d) => ({ chegada: d.chegada.trim().length < 2 && "Diga por onde entrar." }) },
 };
-function Words({ id, area, settings, store, onNext, children }) {
+function Words({ id, settings, store, onNext, children }) {
   const { start, fields, check } = WORDS[id], [d, setD] = useState(() => start(settings)), [tried, setTried] = useState(false), { run, status, problem } = useAction(), me = useRef(null);
   const wrong = check(d), count = Object.values(wrong).filter(Boolean).length, unit = id === "chegada" && settings.unidades.find((u) => !u.chegada?.trim());
   const send = async () => {
@@ -117,7 +117,7 @@ function Words({ id, area, settings, store, onNext, children }) {
     } else see();
   };
   return (
-    <Frame area={area} action="Salvar" status={status} problem={problem} onAction={send}>
+    <Frame action="Salvar" status={status} problem={problem} onAction={send}>
       {children}
       {unit && settings.unidades.length > 1 && <p className={styles.unit}><Icon name="pin" size={20} />{unit.nome}</p>}
       <div ref={me} className={styles.words}>{fields.map(([k, label, { format = (v) => v, ...rest }]) => <TextField key={k} label={label} value={d[k]} onChange={(e) => setD({ ...d, [k]: format(e.target.value) })} state={tried && wrong[k] ? "error" : "idle"} error={wrong[k] || ""} {...rest} />)}</div>

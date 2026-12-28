@@ -15,7 +15,7 @@ import Problem from "@/components/app/Problem/Problem";
 import shell from "@/components/app/Terms/Terms.module.css";
 import bar from "@/components/app/Guide/Guide.module.css";
 import { focusWrong, leftText } from "@/components/app/Guide/focusWrong";
-import SignOut from "@/components/app/Guide/SignOut";
+import { locked } from "@/components/app/Guide/locked";
 import PasswordField from "@/components/molecules/PasswordField/PasswordField";
 import useAction from "@/hooks/useAction";
 import useContentDraft from "@/hooks/useContentDraft";
@@ -97,7 +97,7 @@ export default function StartSetup({ only: one, onDone }) {
     go(at + 1);
   };
   return (
-    <dialog ref={ref} className={shell.root} aria-labelledby="comecar-pergunta" onCancel={(e) => { e.preventDefault(); if (one) { drop(); onDone(); } }}>
+    <dialog ref={ref} className={shell.root} aria-labelledby="comecar-pergunta" {...(one ? { onCancel: (e) => { e.preventDefault(); drop(); onDone(); } } : locked)}>
       <div className={shell.body}>
         <header className={shell.head}>
           <BrandMark key={at} state="join" />
@@ -119,7 +119,6 @@ export default function StartSetup({ only: one, onDone }) {
           <div className={`${shell.acts} ${bar.stick} ${one || at ? "" : bar.must}`}>
             <Button full type="submit" status={status}>{changed || count ? "Salvar" : "Está certo"}</Button>
             {(one || at > 0) && <Button full variant="quiet" onClick={() => { drop(); if (one) onDone(); else go(at - 1); }}>Voltar</Button>}
-            {!one && at === 0 && <SignOut area="admin" />}
           </div>
         </form>
       </div>

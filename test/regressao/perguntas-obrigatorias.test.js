@@ -30,7 +30,8 @@ test("chave que não combina com o tipo não salva em Sistema, e o histórico di
 test("nenhuma pergunta obrigatória tem \"Agora não\"; só os avisos, que o aparelho pode recusar", () => {
   assert.doesNotMatch(ler("components/admin/AdminStart/StartSetup.js"), /Agora não/);
   const setup = ler("components/app/Guide/Setup.js"); assert.equal(setup.match(/<Frame [^\n]*onNext=/g).length, 1); assert.match(setup, /function Alerts[^]*onNext=\{\(\) => \{ push\.later/);
-  assert.match(setup, /onCancel=\{\(e\) => e\.preventDefault\(\)\}/);
+  assert.match(setup, /\{\.\.\.locked\}/); assert.match(ler("components/admin/AdminStart/StartSetup.js"), /: locked\)\}/);
+  assert.match(ler("components/app/Guide/locked.js"), /onClose: [^\n]*showModal/, "dois Esc seguidos fechavam a janela");
 });
 test("não dá para seguir com todas as funções desligadas, e cada unidade responde como a equipe entra", () => {
   assert.match(ler("components/admin/AdminStart/StartSetup.js"), /ligada: roles\.every\(\(r\) => r\.inactive\)/);
@@ -38,4 +39,7 @@ test("não dá para seguir com todas as funções desligadas, e cada unidade res
 });
 test("recusado pela API, a tela vai até o aviso, que ficava atrás dos botões", () => {
   assert.match(ler("components/admin/AdminStart/StartSetup.js"), /return focusWrong\(ref\.current\); \/\/ recusado/); assert.match(ler("components/app/Guide/Setup.js"), /else see\(\);/);
+});
+test("as perguntas são respondidas na hora: nenhuma tem saída", () => {
+  for (const f of ["components/admin/AdminStart/StartSetup.js", "components/app/Guide/Setup.js"]) assert.doesNotMatch(ler(f), /SignOut|continuar depois|closeSession/);
 });
