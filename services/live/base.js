@@ -148,8 +148,24 @@ function listen(b) {
   b.source = s;
   const on = () => { changed(b.area); refreshSoon(b.area); };
   s.addEventListener("mudou", on); s.addEventListener("tudo", on);
+  s.addEventListener("vagas", (e) => { try { seats(b, JSON.parse(e.data).missoes); } catch {} });
   s.addEventListener("sair", () => { quiet(b); refresh(b.area); });
   s.onerror = () => { if (s.readyState === EventSource.CLOSED) { quiet(b); b.quietLive = true; } }; // recusado: fica a pergunta de minuto em minuto
+}
+const empty1 = (_, i) => ({ id: `x${i}`, name: "", status: "reservada", hoursOk: false, rating: 0 }); // como a API manda quem não é a pessoa
+/** { id: [ocupados, lugares] ou null }: alguém reservou, saiu, ou a loja mudou. Só troca o número na lista, sem ler nada. A missão da própria pessoa vem pela leitura. */
+function seats(b, moved) {
+  let any = false;
+  const missions = b.server?.missions?.flatMap((m) => {
+    const now = moved[m.id];
+    if (now === undefined || m.people.some((p) => p.id === "voce")) return [m];
+    any = true;
+    return now ? [{ ...m, seats: now[1], people: Array.from({ length: now[0] }, empty1) }] : [];
+  });
+  if (!any) return;
+  // Esta parte já não é a que a API marcou: a próxima leitura pede ela inteira.
+  const { missions: _, ...partes } = b.server.partes ?? {};
+  b.server = { ...b.server, missions, versao: "", partes }; tell(b);
 }
 let changed = () => {};
 /** "Tentar de novo": a base e as listas desta tela. */
