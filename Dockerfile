@@ -7,17 +7,14 @@ RUN npm ci --omit=dev --no-audit --no-fund
 # ---------- Build ----------
 FROM node:24-bookworm-slim AS builder
 WORKDIR /app
-# O Next grava estes dois valores no build: mudou algum, publique de novo.
-ARG API_URL=https://eternizagestao-ponto-uniao-api.0yjn0n.easypanel.host
-ARG NEXT_PUBLIC_API=sim
+# O endereço da API já está em next.config.mjs. API_URL é opcional: só para usar outro, e vale no build.
+ARG API_URL=
 ENV API_URL=$API_URL \
-    NEXT_PUBLIC_API=$NEXT_PUBLIC_API \
     NEXT_TELEMETRY_DISABLED=1 \
     TZ=America/Sao_Paulo \
     STANDALONE=sim
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN test "$NEXT_PUBLIC_API" != "sim" || test -n "$API_URL" || { echo "Falta API_URL: o endereço interno da API, por exemplo http://ponto-uniao_api:3333"; exit 1; }
 RUN npm run build
 
 # ---------- Execução ----------

@@ -16,15 +16,17 @@ function version() {
   return hash.digest("hex").slice(0, 8);
 }
 const VERSAO = version();
+/** Publicado sem API_URL, vale o endereço público da API. Só a demonstração fica sem nenhum. */
+const API_URL = process.env.API_URL || (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_API !== "demonstracao" ? "https://eternizagestao-ponto-uniao-api.0yjn0n.easypanel.host" : "");
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   output: process.env.STANDALONE === "sim" ? "standalone" : undefined, // só na imagem do Docker
   experimental: { instrumentationHook: true }, // instrumentation.js: avisos com hora marcada
-  env: { VERSAO },
+  env: { VERSAO, API_URL },
   // Com API_URL, o site repassa os pedidos: o navegador só conhece um endereço.
-  rewrites: async () => (process.env.API_URL ? [{ source: "/api/v1/:path*", destination: `${process.env.API_URL}/api/v1/:path*` }] : []),
+  rewrites: async () => (API_URL ? [{ source: "/api/v1/:path*", destination: `${API_URL}/api/v1/:path*` }] : []),
   // Atalhos. Não podem ser páginas em app/app: o build do Next confunde essa pasta com a página inicial.
   redirects: async () => [
     { source: "/app", destination: "/autonomo/baixar", permanent: false },
