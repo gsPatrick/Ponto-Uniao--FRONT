@@ -8,6 +8,7 @@ import { missingOf, startOf } from "@/lib/admin/start";
 import arrumar from "@/lib/config/arrumar";
 import INICIAL from "@/lib/config/inicial";
 import { getSnapshot, toggleFavorite } from "@/services/missions";
+import { addressLine, readCompany } from "@/services/admin/receita";
 import { rulesNow } from "@/services/rules";
 import { sampleOn, setSample } from "@/services/sample";
 import { adminStore, companyStore, workerStore } from "@/services/settings";
@@ -64,3 +65,12 @@ test("do zero falta tudo que é obrigatório, e preencher tira da lista", () => 
 });
 // 28/12/2026: com 15 funções, "Está certo" ficava no fim da lista, longe do dedo.
 test("as perguntas do admin deixam os botões à vista no celular", () => assert.match(ler("components/admin/AdminStart/StartSetup.js"), /shell\.acts\} \$\{bar\.stick/));
+// 28/12/2026: a razão social vinha antes do CNPJ, e a pessoa escrevia o que a Receita já sabe.
+test("o CNPJ vem primeiro e preenche o nome e o endereço, sem apagar o que não veio", () => {
+  const campos = ler("components/admin/AdminSystem/topics/CompanyFields.js"); assert.ok(campos.indexOf('id="cnpj"') < campos.indexOf('id="razao"'));
+  for (const f of ["AdminStart/StartSetup", "AdminSystem/topics/Contacts"]) assert.match(ler(`components/admin/${f}.js`), /<CompanyFields /, f);
+  const endereco = { rua: "Rua A", numero: "10", complemento: "", bairro: "Centro", cidade: "Salvador", uf: "BA", cep: "40000000" };
+  assert.equal(addressLine(endereco), "Rua A, 10, Centro, Salvador, BA, CEP 40000-000");
+  assert.deepEqual(readCompany({ razao: "Loja Ltda", ativa: false, situacao: "baixada", endereco }), { found: true, fill: { razao: "Loja Ltda", endereco: addressLine(endereco) }, closed: "baixada" });
+  for (const r of [null, {}, [], { razao: null, endereco: null }, { razao: 5 === 6, endereco: { cidade: "Salvador" } }]) assert.deepEqual(readCompany(r), { found: false, fill: {}, closed: "" });
+});

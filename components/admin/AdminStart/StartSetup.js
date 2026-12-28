@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import { Amount, Rule, Toggle } from "@/components/admin/Kit";
+import CompanyFields from "@/components/admin/AdminSystem/topics/CompanyFields";
 import { Field } from "@/components/admin/AdminSystem/topics/Contacts";
 import Problem from "@/components/app/Problem/Problem";
 import shell from "@/components/app/Terms/Terms.module.css";
@@ -19,12 +20,12 @@ import useRuleDraft, { joinDrafts } from "@/hooks/useRuleDraft";
 import useStart from "@/hooks/useStart";
 import { PLACED } from "@/lib/admin/ruleTopics";
 import { missingOf } from "@/lib/admin/start";
-import { digits, maskCnpj, maskPhone } from "@/lib/validate";
+import { digits, isCnpj, maskPhone } from "@/lib/validate";
 import styles from "./AdminStart.module.css";
 
 const LOOK = Object.fromEntries(PLACED.map(({ topic, own, show, ...r }) => [r.id, r]));
 const TEXT = {
-  empresa: ["Quem é a empresa?", "Igual ao cartão do CNPJ. Aparece nos termos, nas faturas e nos comprovantes."],
+  empresa: ["Quem é a empresa?", "Digite o CNPJ, e buscamos o nome e o endereço na Receita. Aparecem nos termos, nas faturas e nos comprovantes."],
   contato: ["Como falam com você?", "Preencha pelo menos um. O que ficar vazio não aparece para ninguém."],
   dados: ["Quem cuida dos dados das pessoas?", "Pode ser você. O nome e o e-mail aparecem na Política de Privacidade."],
   pix: ["Onde você recebe?", "A empresa vê estes dados ao pedir uma recarga. Confira com calma: o dinheiro vai para esta chave."],
@@ -35,10 +36,7 @@ const phone = (v) => maskPhone(v.replace(/^55(?=\d{10,11}$)/, ""));
 
 /** Cada passo desenha os campos e diz o que ainda falta neles. */
 const STEPS = {
-  empresa: ({ texts }) => {
-    const v = texts.value("empresa"), put = (k) => (x) => texts.set("empresa", { ...v, [k]: x });
-    return <><Field id="razao" icon="doc" name="Razão social" value={v.razao} onChange={put("razao")} /><Field id="cnpj" icon="shield" name="CNPJ" value={v.cnpj} show={maskCnpj} keep={(x) => maskCnpj(x).replace(/[^A-Z0-9]/g, "")} onChange={put("cnpj")} /><Field id="sede" icon="home" name="Endereço da sede" value={v.endereco} onChange={put("endereco")} /></>;
-  },
+  empresa: ({ texts }) => { const v = texts.value("empresa"); return <CompanyFields short value={v} onChange={(x) => texts.set("empresa", { ...v, ...x })} />; },
   contato: ({ texts }) => {
     const v = texts.value("contatos"), put = (k) => (x) => texts.set("contatos", { ...v, [k]: x });
     return <><Field id="whatsapp" brand="whatsapp" name="WhatsApp" value={v.whatsapp} show={phone} keep={(x) => digits(x).slice(0, 13)} inputMode="tel" onChange={put("whatsapp")} /><Field id="email" icon="mail" name="E-mail do suporte" value={v.email} type="email" inputMode="email" onChange={put("email")} /><Field id="horario" icon="clock" name="Horário de atendimento" value={v.horario} empty="Por exemplo: de segunda a sexta, das 9h às 18h." onChange={put("horario")} /></>;
@@ -72,7 +70,7 @@ export default function StartSetup({ only, onDone }) {
 
   const id = asks[at], [ask, why] = TEXT[id], Step = STEPS[id], draft = joinDrafts(texts, rules), changed = draft.changes.length > 0;
   const firm = texts.value("empresa"), talk = texts.value("contatos"), care = texts.value("privacidade"), pay = rules.value("PAY_TO");
-  const lacks = { empresa: !(firm.razao.trim() && firm.cnpj && firm.endereco.trim()) && "Preencha os três campos.", contato: !(talk.whatsapp || talk.email || talk.telefone) && "Preencha o WhatsApp ou o e-mail.", dados: !(care.encarregado.trim() && care.email.trim()) && "Preencha o nome e o e-mail.", pix: !(pay.chave.trim() && pay.titular.trim()) && "Preencha a chave e o nome de quem recebe." }[id];
+  const lacks = { empresa: !firm.cnpj ? "Digite o CNPJ." : !isCnpj(firm.cnpj) ? "Confira o CNPJ." : !(firm.razao.trim() && firm.endereco.trim()) && "Falta a razão social ou o endereço.", contato: !(talk.whatsapp || talk.email || talk.telefone) && "Preencha o WhatsApp ou o e-mail.", dados: !(care.encarregado.trim() && care.email.trim()) && "Preencha o nome e o e-mail.", pix: !(pay.chave.trim() && pay.titular.trim()) && "Preencha a chave e o nome de quem recebe." }[id];
   const wrong = lacks || draft.problem || (changed && draft.password && !senha && "Digite a sua senha para salvar.");
   const next = () => { setTried(false); clear(); if (at + 1 < asks.length) setAt(at + 1); else onDone(); };
   const skip = () => { texts.undo(); rules.undo(); next(); };

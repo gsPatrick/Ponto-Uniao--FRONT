@@ -1,5 +1,6 @@
 "use client";
 /** Contatos e empresa. Vazio, o contato some do site, dos e-mails e do aplicativo: nunca fica um botão que não abre nada. */
+import CompanyFields from "./CompanyFields";
 import BrandIcon from "@/components/atoms/BrandIcon/BrandIcon";
 import Icon from "@/components/atoms/Icon/Icon";
 import TextField from "@/components/molecules/TextField/TextField";
@@ -8,7 +9,7 @@ import kit from "@/components/admin/Kit/Adjust.module.css";
 import useContentDraft from "@/hooks/useContentDraft";
 import { contactProblem, SOCIALS, socialUrl } from "@/lib/admin/content";
 import { nomeDaRede } from "@/lib/config/arrumar";
-import { digits, maskCnpj, maskPhone } from "@/lib/validate";
+import { digits, maskPhone } from "@/lib/validate";
 import styles from "./System.module.css";
 
 const local = (v) => v.replace(/^55(?=\d{10,11}$)/, ""), phone = (v) => (v.startsWith("0800") ? v.replace(/^(0800)(\d{0,3})(\d*)$/, (_, a, b, c) => [a, b, c].filter(Boolean).join(" ")) : maskPhone(local(v)));
@@ -37,9 +38,7 @@ export default function Contacts() {
       <Card title="Redes sociais" text="Escreva só o nome do perfil. O endereço se completa sozinho."><div className={styles.fields}>{SOCIALS.map((r) => <Field key={r} id={r} brand={r} name={nomeDaRede(r)} value={c.redes[r] ?? ""} hint="Aparece no fim do site." empty="Vazio: não aparece no site." onChange={(v) => net(r, v)} onBlur={(ev) => net(r, socialUrl(r, ev.target.value))} />)}</div></Card>
       <Card title="Dados da empresa" text="Vão nos termos, nas faturas e nos comprovantes. O que já foi emitido não muda.">
         <div className={styles.fields}>
-          <Field id="razao" icon="doc" name="Razão social" value={e.razao} hint="Igual à do CNPJ." empty="Preencha antes de começar: os termos precisam dela." onChange={company("razao")} />
-          <Field id="cnpj" icon="shield" name="CNPJ" value={e.cnpj} show={maskCnpj} keep={(v) => maskCnpj(v).replace(/[^A-Z0-9]/g, "")} hint="Aparece nos termos e nos papéis." empty="Preencha antes de começar: os termos precisam dele." onChange={company("cnpj")} />
-          <Field id="sede" icon="home" name="Endereço da sede" value={e.endereco} hint="Aparece nos termos." empty="Preencha antes de começar: os termos precisam dele." onChange={company("endereco")} />
+          <CompanyFields value={e} onChange={(v) => draft.set("empresa", { ...e, ...v })} />
           <Field id="nomeDaTaxa" icon="wallet" name="Nome da taxa" value={e.nomeDaTaxa} hint="Como a empresa vê a taxa. Quem trabalha não vê." empty="Escreva um nome para a taxa." onChange={company("nomeDaTaxa")} />
           <Field id="rodape" icon="edit" name="Frase do fim do site" value={e.rodape} hint="Uma frase curta." empty="Vazio: a frase não aparece." onChange={company("rodape")} />
           <Field id="papel" icon="download" name="Frase do fim dos papéis" value={e.papel} hint="Vai em faturas e comprovantes." empty="Vazio: a frase não aparece." onChange={company("papel")} />
