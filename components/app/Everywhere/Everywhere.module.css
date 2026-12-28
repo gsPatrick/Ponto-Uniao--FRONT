@@ -3,24 +3,22 @@
 .root[open] { display: grid; grid-template: auto minmax(180px, 1fr) auto / minmax(0, 1fr); gap: clamp(16px, 3.4dvh, 36px); }
 .root { scrollbar-width: none; }
 .root::-webkit-scrollbar { display: none; }
-/* O fundo: três cores. As duas de cima são círculos que saem do ponto da logo e voltam para ele. O texto troca de cor junto. */
+/* O fundo: uma cor por cima da outra, cada uma um círculo que nasce no ponto da logo e cresce. O texto troca de cor junto. */
 .root { --calma: cubic-bezier(0.6, 0, 0.16, 1); transition: color 700ms 260ms; }
 .root[data-cena="1"], .root[data-cena="3"] { color: var(--on-accent); }
-/* O ponto e o fundo são a mesma coisa: a cor nasce do ponto, que já está com ela, e volta para ele, que já está com ela.
-   No laranja o ponto fica claro, porque o próximo fundo é o claro e é ele que recolhe depois. */
-:is([data-cena="1"], [data-cena="3"]) .logo { --mark-dot: var(--surface-2); }
-.logo circle { transition: fill 260ms; }
-/* Quando uma cor sai, o ponto só troca depois que ela já passou. */
-:is([data-cena="1"], [data-cena="2"]) .logo circle { transition-delay: 520ms; }
 .root[data-cena="2"] { color: var(--ink); }
-.root.ended { transition: color 700ms 700ms; }
 .sky { position: absolute; inset: 0; overflow: hidden; }
-.sky i { position: absolute; left: var(--x); top: var(--y); width: 40vmax; height: 40vmax; margin: -20vmax 0 0 -20vmax; border-radius: 50%; background: var(--accent); transform: scale(var(--sol)); will-change: transform; }
-.sky i:last-child { background: var(--surface-2); transform: scale(0); }
-/* Antes da primeira cor, nada: com a logo no meio, o círculo parado no alto seria uma bola solta. */
-:is([data-cena="-1"], [data-cena="0"]) .sky i:first-child { transform: scale(0); }
-:is([data-cena="1"], [data-cena="2"], [data-cena="3"]) .sky i:first-child, [data-cena="2"] .sky i:last-child { transform: scale(6.4); }
+.sky i { position: absolute; left: var(--x); top: var(--y); width: 40vmax; height: 40vmax; margin: -20vmax 0 0 -20vmax; border-radius: 50%; background: var(--accent); transform: scale(0); will-change: transform; }
+.sky i:nth-child(2) { background: var(--surface-2); }
+.sky i:nth-child(4) { background: var(--painel); }
+.sky .full { transform: scale(6.4); }
 [data-pronto] .sky i { transition: transform 1700ms var(--calma); }
+.logo { display: block; width: 1em; height: 1em; font-size: clamp(48px, 9dvh, 76px); line-height: 0; }
+/* O ponto tem sempre a cor que vai sair dele. Só troca depois que a anterior já passou. */
+[data-cena="1"] .logo { --mark-dot: var(--surface-2); }
+[data-cena="3"] .logo { --mark-dot: var(--painel); }
+.logo circle { transition: fill 260ms 520ms; }
+[data-cena="-1"] .logo circle { transition: none; }
 .root > :not(.sky, .corner, .intro) { position: relative; }
 .logo { display: block; width: 1em; height: 1em; font-size: clamp(48px, 9dvh, 76px); line-height: 0; }
 .root::backdrop { background: var(--painel); }

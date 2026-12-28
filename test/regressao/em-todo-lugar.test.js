@@ -28,15 +28,15 @@ test("as trocas são fluidas: nada muda de tamanho nem de lugar por layout, só 
   const css = ler("components/app/Everywhere/Everywhere.module.css");
   for (const [, t] of css.matchAll(/transition: ([^;]+);/g)) assert.doesNotMatch(t, /\b(width|height|left|top|margin|padding|border-radius|clip-path)\b/, t);
 });
-test("o fundo nasce do ponto e volta para ele com a mesma cor: no laranja o ponto é claro, no fim é laranja", () => {
+test("toda cor do fundo nasce do ponto e cresce, nenhuma recolhe; o ponto já tem a próxima cor", () => {
   const css = ler("components/app/Everywhere/Everywhere.module.css");
-  assert.match(css, /:is\(\[data-cena="1"\], \[data-cena="3"\]\) \.logo \{ --mark-dot: var\(--surface-2\); \}/);
-  assert.doesNotMatch(css, /(\.ended|\[data-cena="4"\]) \.logo/); assert.match(css, /\.logo circle \{ transition: fill 260ms; \}/);
+  assert.match(ler("components/app/Everywhere/Everywhere.js"), /\[1, 2, 3, 4\]\.map\(\(n\) => <i key=\{n\} className=\{at >= n \? styles\.full/);
+  assert.match(css, /\.sky i \{[^}]*transform: scale\(0\)/); assert.doesNotMatch(css, /data-cena[^{\n]*\.sky/);
+  assert.match(css, /\[data-cena="1"\] \.logo \{ --mark-dot: var\(--surface-2\); \}/); assert.match(css, /\[data-cena="3"\] \.logo \{ --mark-dot: var\(--painel\); \}/);
 });
 test("antes do celular, a abertura diz do que se trata; quem pediu menos movimento vai direto ao fim", () => {
   const tela = ler("components/app/Everywhere/Everywhere.js"); assert.match(tela, /OPEN = -1/); assert.match(tela, /!calm && <div key=\{`abertura/);
   const [primeiro] = tela.match(/TIMES = \[(\d+)/).slice(1).map(Number); assert.ok(primeiro >= 5500, "tempo para ler a frase");
-  assert.match(ler("components/app/Everywhere/Everywhere.module.css"), /:is\(\[data-cena="-1"\], \[data-cena="0"\]\) \.sky i:first-child \{ transform: scale\(0\); \}/);
 });
 test("a janela abre antes da medida, para a logo já nascer no meio", () => {
   const tela = ler("components/app/Everywhere/Everywhere.js"), abre = tela.indexOf("useLayoutEffect(() => { const el = ref.current; if (!el.open) el.showModal()");

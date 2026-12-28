@@ -6,8 +6,8 @@
  * Imagem:   celular, tablet e computador, com o menu e o nome da própria pessoa. Na troca, um estica até a forma do outro enquanto some.
  *           No navegador, os três aparecem juntos, cada um com a barra do endereço. No fim, as barras somem e os três ficam.
  * Fluidez:  nada muda de tamanho durante a cena. Só transform e opacity, que a placa de vídeo anima sozinha; as escalas saem de uma medida só.
- * Fundo:    a cor sai do ponto da logo, que está inteira no alto, toma a tela e, no fim, volta para ele. Nunca uma bola solta: sem o U,
- *           parece a logo cortada.
+ * Fundo:    cada cor nasce no ponto da logo, que está inteira no alto, e cresce até tomar a tela. Nenhuma recolhe. O ponto já fica com a
+ *           próxima cor antes de ela sair. Nunca uma bola solta: sem o U, parece a logo cortada.
  * Driver:   o tempo, uma vez só (TIMES). "Pular" vai direto ao fim; "Ver de novo" recomeça.
  * Fim:      o botão de baixar, com o nome do aparelho em uso. Quem já está no aplicativo só continua.
  * Menos movimento: abre no fim, parado.
@@ -70,8 +70,8 @@ export default function Everywhere({ area, name, items, calm, onGo, onDone }) {
   useLayoutEffect(() => {
     const el = ref.current, box = logo.current, put = (to, vars) => { for (const k in vars) to.style.setProperty(k, vars[k]); };
     const measure = () => {
-      const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), drop = el.querySelector("[data-cor]").offsetWidth;
-      put(el, { "--x": `${b.left - a.left + b.width / 2}px`, "--y": `${b.top - a.top + el.scrollTop + b.height * (18 / 64)}px`, "--lado": `${a.width / 2 - (b.left - a.left + b.width / 2)}px`, "--meio": `${a.height * 0.34 - (b.top - a.top + b.height / 2)}px`, "--sol": (b.width * (16 / 64)) / drop });
+      const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      put(el, { "--x": `${b.left - a.left + b.width / 2}px`, "--y": `${b.top - a.top + el.scrollTop + b.height * (18 / 64)}px`, "--lado": `${a.width / 2 - (b.left - a.left + b.width / 2)}px`, "--meio": `${a.height * 0.34 - (b.top - a.top + b.height / 2)}px` });
       const all = [...stage.current.querySelectorAll("[data-aparelho]")], w = all.map((d) => d.offsetWidth), h = all.map((d) => d.offsetHeight);
       const wide = Math.min(stage.current.offsetWidth * 0.68, stage.current.offsetHeight * 1.34);
       all.forEach((d, k) => put(d, { "--f": (SHARE[k] * wide) / w[k], "--side": `${SIDE[k] * wide}px`, "--ix": (w[k - 1] ?? w[k]) / w[k], "--iy": (h[k - 1] ?? h[k]) / h[k], "--ox": (w[k + 1] ?? w[k]) / w[k], "--oy": (h[k + 1] ?? h[k]) / h[k] }));
@@ -86,7 +86,7 @@ export default function Everywhere({ area, name, items, calm, onGo, onDone }) {
   const icons = items.slice(0, 4).map((i) => i.icon);
   return (
     <dialog ref={ref} className={`${styles.root} ${at >= WEB ? styles.together : ""} ${ended ? styles.ended : ""}`} data-cena={at} aria-labelledby="em-todo-lugar" onCancel={(e) => { e.preventDefault(); onDone(); }}>
-      <div key={`fundo${turn}`} className={styles.sky} aria-hidden="true"><i data-cor /><i /></div>
+      <div key={`fundo${turn}`} className={styles.sky} aria-hidden="true">{[1, 2, 3, 4].map((n) => <i key={n} className={at >= n ? styles.full : ""} />)}</div>
       {!calm && <button type="button" className={styles.corner} onClick={ended ? again : () => setAt(END)}>{ended ? "Ver de novo" : "Pular"}</button>}
       {!calm && <div key={`abertura${turn}`} className={styles.intro} aria-hidden="true">
         <strong><Typed text="O Ponto União se adapta à sua rotina." from={800} each={46} /></strong>
