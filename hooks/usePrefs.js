@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 /** Escolhas salvas no aparelho. Viram data-* no html, e o CSS faz o resto. */
-const DEFAULTS = { menu: "aberto", barra: "fixo", texto: "normal", contraste: "normal", movimento: "normal" };
+export const DEFAULTS = { menu: "aberto", barra: "fixo", texto: "normal", contraste: "normal", movimento: "normal", negrito: "normal", leitura: "normal", foco: "normal", semana: "domingo" };
 
 export default function usePrefs() {
   const [prefs, setPrefs] = useState(DEFAULTS);

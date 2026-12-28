@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const { originOf, topUpKinds } = await import("@/lib/admin/money");
+const { originOf, sideOf, topUpKinds, topUpTabs, twoSides } = await import("@/lib/admin/money");
 const { needsProof, phaseOf, proofOf, topUpRule, topUps } = await import("@/lib/topup");
 const { costRows, costSum } = await import("@/lib/costs");
 const { deadline, isWaiting, moveSheet, partsText, unitName } = await import("@/lib/bills");
@@ -103,8 +103,9 @@ test("comprovante obrigatório só na recarga manual, e a automática mostra o c
   assert.deepEqual([needsProof({}), needsProof({ comprovante: true }), needsProof({ pedeComprovante: false }), needsProof({ automatica: true, pedeComprovante: false })], [true, false, false, false]);
   const tela = readFileSync("components/company/CompanyWallet/TopUpStatus.js", "utf8"); assert.match(tela, /r\.automatica \? <div className=\{bills\.code\}><code>\{r\.codigo\}/); assert.match(tela, /if \(on && lacks\)/);
 });
-test("no painel, cada recarga diz se foi a Efí ou se espera a equipe, e dá para filtrar", () => {
-  const all = [{ fase: "confirmada", modo: "automatico" }, { fase: "confirmada", modo: "manual" }, { fase: "recusada", modo: "manual" }], n = (tab, l) => Object.fromEntries(topUpKinds(tab, l).map(([id, , q]) => [id, q]));
-  assert.deepEqual([n("conferidas", all).automatica, n("conferidas", all).manual, n("conferidas", all.slice(1)).manual], [1, 2, 0]); assert.deepEqual(all.map(originOf), ["Automática, pela Efí", "Manual", "Manual"]);
-  assert.deepEqual(topUpKinds("esperando", all).map(([id]) => id), ["todos", "automatica", "manual"]);
+test("no painel, Manual e Efí ficam separadas quando existem as duas, e a Efí não tem aba para conferir", () => {
+  const all = [{ id: 1, fase: "confirmada", modo: "automatico" }, { id: 2, fase: "conferencia", modo: "manual" }, { id: 3, fase: "recusada", modo: "manual" }], ids = (l) => l.map((r) => r.id);
+  assert.deepEqual([twoSides(all), twoSides(all.slice(1)), twoSides(all.slice(0, 1)), twoSides([])], [true, false, false, false]); assert.deepEqual(all.map(originOf), ["Automática, pela Efí", "Manual", "Manual"]);
+  assert.deepEqual([ids(sideOf(all, "manual")), ids(sideOf(all, "efi")), ids(sideOf(all.slice(1), "efi"))], [[2, 3], [1], [2, 3]]);
+  assert.deepEqual([topUpTabs(sideOf(all, "efi")).length, topUpTabs(sideOf(all, "manual")).length, topUpTabs([]).length], [2, 3, 3]); assert.deepEqual(topUpKinds("conferidas", sideOf(all, "manual")).find(([id]) => id === "recusada")[2], 1);
 });

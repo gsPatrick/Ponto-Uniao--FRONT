@@ -31,10 +31,16 @@ export async function listSessions(store) {
     aparelho: find([["iPhone", "iPhone"], ["iPad", "iPad"], ["Android", "Android"], ["Mac", "Mac"], ["Windows", "Windows"], ["Linux", "Linux"]]),
     navegador: find([["Edg", "Edge"], ["OPR", "Opera"], ["SamsungBrowser", "Samsung Internet"], ["Firefox", "Firefox"], ["Chrome", "Chrome"], ["Safari", "Safari"]]),
   };
-  const other = { id: "outro", atual: false, ultimoAcesso: new Date(Date.now() - 864e5).toISOString(), aparelho: "Celular de exemplo", navegador: "" };
-  return store.get().outroAparelho ? [here, other] : [here];
+  return store.get().outroAparelho ? [here, ...samples()] : [here];
 }
-const endNow = (store) => mustSave(store.save({ outroAparelho: false }));
+/** Os outros aparelhos da demonstração. Os que a pessoa desconecta saem até ela atualizar a página; sem nenhum, a escolha fica salva. */
+const gone = new Set();
+const samples = () => [["iphone", "iPhone", "Safari", 3], ["celular", "Celular Android", "Chrome", 26], ["pc", "Computador Windows", "Edge", 74]].filter(([id]) => !gone.has(id))
+  .map(([id, aparelho, navegador, hours]) => ({ id, atual: false, aparelho, navegador, ultimoAcesso: new Date(Date.now() - hours * 36e5).toISOString() }));
+function endNow(store, id) {
+  if (id) gone.add(id);
+  if (!id || !samples().length) { gone.clear(); mustSave(store.save({ outroAparelho: false })); }
+}
 export const endSession = link("endSession", endNow);
 export const endOthers = link("endOthers", endNow);
 export const setTwoSteps = link("setTwoSteps", (store, on) => mustSave(store.save({ duasEtapas: on })));

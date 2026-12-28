@@ -29,3 +29,6 @@
 .play { display: grid; gap: 4px; text-align: center; font-size: var(--text-caption); color: var(--ink-soft); }
 .play > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
 .play button { min-height: 44px; font-weight: 650; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+/* O comprovante é o passo que falta: bloco com mais folga que os outros anexos. */
+.proof > label { gap: 16px 18px; padding: 20px; line-height: 1.45; }
+@media (max-width: 345px) { .proof > label { padding: 18px 16px; } }

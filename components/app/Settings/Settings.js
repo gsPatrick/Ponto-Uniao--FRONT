@@ -25,6 +25,7 @@ import { saveCopy } from "@/components/app/DataCenter/copy";
 import Simulate from "@/components/app/Simulate/Simulate";
 import Support from "@/components/app/Support/Support";
 import useAction from "@/hooks/useAction";
+import { DEFAULTS } from "@/hooks/usePrefs";
 import { needNet, notify } from "@/lib/notify";
 import { setTwoSteps } from "@/services/account";
 import { act as ask } from "@/services/act";
@@ -133,7 +134,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
   };
   const restore = () => {
     setTheme("encontro");
-    Object.entries({ menu: "aberto", barra: "fixo", texto: "normal", contraste: "normal", movimento: "normal" }).forEach(([k, v]) => setPref(k, v));
+    Object.entries(DEFAULTS).forEach(([k, v]) => setPref(k, v));
   };
 
   // Inativada, a conta ainda existe até a suspensão terminar: a pessoa só sai.

@@ -55,7 +55,7 @@ export default function TopUpStatus({ item: r, place, settings, onAgain, onClose
       <div className={bills.total}><p className={bills.sum} style={fit(done ? r.recebido || r.valor : r.valor)}>{brl(done ? r.recebido || r.valor : r.valor)}</p><p>{PHASES[phase]}. Para {place}.</p><BrandMark state={done ? "join" : phase === "conferencia" ? "loading" : "empty"} /></div>
       <div className={styles.told} role="status"><h3>{title}</h3><p>{text}</p>{r.por && r.por !== actor(settings).nome && <p className={styles.soft}>Pedida por {r.por}, em {day(r.criadaEm)}.</p>}</div>
       {phase === "aguardando" && (r.automatica ? <div className={bills.code}><code>{r.codigo}</code><Button variant="secondary" full onClick={copy}>Copiar código Pix</Button></div> : <PayTo to={r.pix} />)}
-      {team && <div ref={pick}><FilePick label="Comprovante do Pix" hint={r.pedeComprovante === false ? "Se quiser, anexe em foto ou PDF." : "Obrigatório. Em foto ou PDF."} fault={missed && lacks ? "Anexe o comprovante para avisar que pagou." : ""} {...proofOf(r)} onPick={attach} /></div>}
+      {team && <div ref={pick} className={styles.proof}><FilePick label="Comprovante do Pix" hint={r.pedeComprovante === false ? "Se quiser, anexe em foto ou PDF." : "Obrigatório. Em foto ou PDF."} fault={missed && lacks ? "Anexe o comprovante para avisar que pagou." : ""} {...proofOf(r)} onPick={attach} /></div>}
       <div className={bills.foot}>
         <Problem problem={problem} onRefresh={onClose} />
         {team && phase !== "conferencia" && <Button full status={status} onClick={() => inform(true)}>{phase === "aguardando" ? "Já paguei" : "Já paguei, conferir"}</Button>}

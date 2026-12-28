@@ -87,19 +87,22 @@ function Rate({ item, value, words, store }) {
 
 const Text = ({ item }) => <span className={styles.text}><strong>{item.name}</strong>{item.text}</span>;
 
+const Pick = ({ item, value, onChange }) => (
+  <label className={styles.line}><Text item={item} />
+    <span className={styles.select}>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>{item.options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
+      <Icon name="down" size={18} />
+    </span>
+  </label>
+);
+
 function Control({ item, value, words, save, store, run, go, job }) {
-  const { prefs, setPref } = useShell();
+  const { prefs, setPref, themeChoice, setTheme } = useShell();
   switch (item.t) {
     case "switch": return <Switch checked={value} onChange={(on) => (item.sure ? run(item.id, item, on) : save(item.id, on))} label={<Text item={item} />} />;
     case "pref": return <Switch checked={prefs[item.id] === item.on} onChange={(on) => setPref(item.id, on ? item.on : "normal")} label={<Text item={item} />} />;
-    case "choice": return (
-      <label className={styles.line}><Text item={item} />
-        <span className={styles.select}>
-          <select value={value} onChange={(e) => save(item.id, e.target.value)}>{item.options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
-          <Icon name="down" size={18} />
-        </span>
-      </label>
-    );
+    case "look": return <Pick item={item} value={item.id === "tema" ? themeChoice : prefs[item.id]} onChange={(v) => (item.id === "tema" ? setTheme(v) : setPref(item.id, v))} />;
+    case "choice": return <Pick item={item} value={value} onChange={(v) => save(item.id, v)} />;
     case "chips": return <div className={styles.wrap}><Text item={item} /><Chips label={item.name} options={item.options} all={item.all} value={value} onChange={(v) => save(item.id, v)} /></div>;
     case "field": return (
       <button type="button" className={styles.line} onClick={() => run("editar", item)}>

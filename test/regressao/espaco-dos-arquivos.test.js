@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { ligarAparelho } from "../apoio/aparelho.js";
 
 ligarAparelho();
-const { howLong, percent } = await import("@/components/admin/AdminSettings/spaceMath"), { space } = await import("@/lib/file"), { storageNow } = await import("@/services/admin/armazenamento");
+const { howLong, percent } = await import("@/components/admin/AdminSpace/spaceMath"), { space } = await import("@/lib/file"), { storageNow } = await import("@/services/admin/armazenamento");
 const GB = 1e9, meses = (...l) => l.map((bytes, i) => ({ mes: `2026-0${i + 1}`, bytes }));
 
 test("quanto dura conta só os meses inteiros, e cala quando não sabe", () => {

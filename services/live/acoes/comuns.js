@@ -13,7 +13,7 @@ export default {
 /** As de PATCH /conta/preferencias, na API: src/features/conta/conta.schema.js. */
 const BOTH = ["novoAcesso", "novidades", "canalApp", "canalCelular", "canalEmail", "canalWhats", "silencio", "silencioDe", "silencioAte", "melhorar", "economia", "vibrar", "numero", "pushDepois"];
 /** A aparência vale nas três áreas: hooks/useSharedLook.js. */
-const LOOK = ["tema", "menu", "barra", "texto", "contraste", "movimento"];
+const LOOK = ["tema", "menu", "barra", "texto", "contraste", "movimento", "negrito", "leitura", "foco", "semana"];
 const WORKER = ["guia", "distancia", "minimo", "liberadas", "funcoes", "dias", "periodos", "meta", "reserva", "ocultar", "comprovante", "localizacao", "fotoLojas", "perto", "lembrete", "pagamentos", "comunidade", "antes"];
 const COMPANY = ["guia", "vagas", "chegadas", "horas", "faturas"];
 const prefs = (area, of) => ({ area, of, later: true, send: (patch) => ["PATCH", "/conta/preferencias", patch] });

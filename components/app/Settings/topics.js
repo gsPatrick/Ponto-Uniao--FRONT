@@ -3,7 +3,7 @@
  * Dados pessoais ficam em Perfil; Pix, em Ganhos; filtros, em Missões. A tela, a busca e o celular nascem
  * daqui: para incluir uma opção, basta acrescentar uma linha.
  *
- * Tipos: switch, choice, chips, field (abre folha), link, action, info, live, devices.
+ * Tipos: switch, look (escolha da aparência), choice, chips, field (abre folha), link, action, info, live, devices.
  * sure: antes de mudar, pede a senha.
  */
 import { VERSION } from "@/components/app/OldApp/version";
@@ -62,16 +62,23 @@ const TOPICS = [
     ] },
   ] },
   { id: "personalizacao", section: "Preferências", name: "Personalização", icon: "look", text: "Tema, menu e texto", groups: [], words: ["Tema", "Modo escuro", "Menu lateral", "Menu de baixo", "Tamanho do texto"] },
-  { id: "acessibilidade", section: "Preferências", name: "Acessibilidade e idioma", icon: "access", text: "Contraste, movimento e idioma", groups: [
+  { id: "acessibilidade", section: "Preferências", name: "Acessibilidade e idioma", icon: "access", text: "Leitura, contraste, movimento e idioma", words: ["Negrito", "Letra maior", "Fonte", "Teclado", "Calendário"], groups: [
     { title: "Ver melhor", items: [
       { t: "pref", id: "contraste", on: "alto", name: "Alto contraste", text: "Textos e linhas mais fortes." },
       { t: "pref", id: "movimento", on: "menos", name: "Menos movimento", text: "Troca as animações por mudanças diretas." },
-      { t: "topic", id: "texto", name: "Tamanho do texto", text: "Normal, grande ou maior.", to: "personalizacao", label: "Mudar" },
+      { t: "look", id: "tema", name: "Tema", text: "Claro, escuro ou igual ao do aparelho.", options: [["encontro", "Claro"], ["tarde", "Escuro"], ["auto", "Automático"]] },
+      { t: "pref", id: "foco", on: "forte", name: "Destacar a seleção", text: "Contorno mais grosso para quem usa o teclado." },
+    ] },
+    { title: "Ler melhor", items: [
+      { t: "look", id: "texto", name: "Tamanho do texto", text: "Vale em todas as telas.", options: [["normal", "Normal"], ["grande", "Grande"], ["maior", "Maior"]] },
+      { t: "pref", id: "negrito", on: "sim", name: "Texto em negrito", text: "Letras mais grossas." },
+      { t: "pref", id: "leitura", on: "folga", name: "Mais espaço no texto", text: "Letras, palavras e linhas mais separadas." },
     ] },
     { title: "Idioma e região", items: [
       { t: "info", id: "idioma", name: "Idioma", value: "Português (Brasil)" },
       { t: "live", id: "fuso", name: "Fuso horário" },
       { t: "info", id: "moeda", name: "Moeda", value: "Real (R$)" },
+      { t: "look", id: "semana", name: "A semana começa", text: "Nos calendários.", options: [["domingo", "No domingo"], ["segunda", "Na segunda"]] },
     ] },
   ] },
 

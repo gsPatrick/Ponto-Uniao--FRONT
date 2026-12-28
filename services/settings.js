@@ -153,7 +153,7 @@ function makeLive(area, sample) {
   };
 }
 /** No guia, o que continua sendo da pessoa: a aparência, os aceites, o papel dela e como a empresa paga. O resto é do exemplo. */
-const STAY = ["tema", "menu", "barra", "texto", "contraste", "movimento", "guia", "aceite", "aceites", "termos", "appMinimo", "modo"];
+const STAY = ["tema", "menu", "barra", "texto", "contraste", "movimento", "negrito", "leitura", "foco", "semana", "guia", "aceite", "aceites", "termos", "appMinimo", "modo"];
 const NAMED = { autonomo: { apelido: "Marina Alves" }, empresa: {}, admin: {} };
 export const mixFor = (area) => (sample, real) => {
   const next = { ...sample, ...NAMED[area], ...Object.fromEntries(STAY.filter((k) => k in real).map((k) => [k, real[k]])) }, papel = area === "empresa" && real.gestores.find((g) => g.id === real.quem)?.papel;

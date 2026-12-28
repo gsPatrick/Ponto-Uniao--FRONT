@@ -1,5 +1,6 @@
 "use client";
 /** Configurações do aplicativo na área do admin. */
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { NoticeTiles } from "@/components/app/Settings/Extras";
 import Photo from "@/components/app/Settings/Photo";
@@ -11,7 +12,6 @@ import { resetAdmin } from "@/services/admin/store";
 import { resetConfig } from "@/services/config";
 import { resetRules } from "@/services/rules";
 import { setTrouble } from "@/services/trouble";
-import Space from "./Space";
 import TOPICS from "./topics";
 
 const NOTICES = [
@@ -23,16 +23,21 @@ const NOTICES = [
 const Notices = () => <NoticeTiles list={NOTICES} />;
 function Account() { const [{ nome }] = useSettings(); return <Photo name={nome} text="Aparece só para você, no menu e no Início." />; }
 /** Sem rosto ou digital por enquanto, e sem pedidos ao suporte: quem responde o suporte é o admin. */
-const TOPS = { conta: Account, avisos: Notices, espaco: Space, seguranca: null, ajuda: null };
+const TOPS = { conta: Account, avisos: Notices, seguranca: null, ajuda: null };
 
 /** Aqui é só como o aplicativo se comporta para o admin; o que vale para as pessoas e as empresas fica em Sistema. */
 const DOOR = { section: "Para todo mundo", href: "/admin/sistema", icon: "filter", name: "Sistema", text: "Taxas, prazos, funções e textos" };
 
+/** Mudou para Sistema: a busca daqui ainda leva até lá. */
+const ELSEWHERE = [{ name: "Espaço dos arquivos", words: "gigas gb cloudflare armazenamento documentos fotos anexos limite", where: "Sistema", href: "/admin/sistema?topico=espaco" }];
+
 export default function AdminSettings() {
   const [settings, , store] = useSettings();
   const router = useRouter();
+  // O endereço antigo do espaço dos arquivos continua valendo.
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("topico") === "espaco") router.replace("/admin/sistema?topico=espaco"); }, [router]);
   const starts = VOLUMES.map((v) => ({ ...v, run: () => { store.save({ volume: v.id, lidos: [] }); router.push("/admin"); } }));
   const reset = () => { store.save({ volume: "comum", lidos: [] }); resetAdmin(); resetRules(); resetConfig(); setTrouble(""); notify("Demonstração reiniciada."); };
-  return <Settings topics={TOPICS} tops={TOPS} person={settings.nome} who="Admin" door={DOOR} account="/admin/configuracoes?topico=conta" onDelete={() => {}}
+  return <Settings topics={TOPICS} tops={TOPS} person={settings.nome} who="Admin" door={DOOR} elsewhere={ELSEWHERE} account="/admin/configuracoes?topico=conta" onDelete={() => {}}
     demo={{ starts, problems: ["sessao", "carregar", "velho"], hint: "Ligue um e feche. A sessão vencida aparece ao salvar o seu nome.", onReset: reset }} />;
 }

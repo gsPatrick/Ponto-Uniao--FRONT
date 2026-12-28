@@ -1,0 +1,7 @@
+.root { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 18px; background: var(--painel); color: var(--painel-u); }
+.root > svg { width: 28px; height: 28px; fill: currentColor; }
+.root[data-marca="outro"] > svg { fill: none; }
+.root[data-marca="android"] { background: #3ddc84; color: #06251a; }
+.root[data-marca="windows"] { background: #0067c0; color: #fff; }
+.root[data-marca="linux"] { background: #fcc624; color: #1b1400; }
+.root i { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }

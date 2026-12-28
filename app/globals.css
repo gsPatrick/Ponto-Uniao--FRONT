@@ -152,6 +152,14 @@ html[data-contraste="alto"] { --ink-soft: var(--ink); --line: color-mix(in srgb,
 html[data-contraste="alto"][data-theme="encontro"] { --ink: #050d2e; --canvas: #ffffff; --surface: #eaf0fc; --painel: #050d2e; --brand: #050d2e; }
 html[data-contraste="alto"][data-theme="tarde"] { --ink: #ffffff; --canvas: #000000; }
 
+/* Ler melhor, escolhido em Configurações. O que já é grosso continua mais grosso que o resto. */
+html[data-negrito="sim"] body { font-weight: 600; }
+html[data-negrito="sim"] :is(strong, b, h1, h2, h3) { font-weight: 800; }
+html[data-leitura="folga"] body { letter-spacing: 0.03em; word-spacing: 0.1em; }
+html[data-leitura="folga"] nav { letter-spacing: normal; word-spacing: normal; } /* o menu de baixo não tem largura sobrando */
+html[data-leitura="folga"] p { line-height: 1.75; }
+html[data-foco="forte"] :focus-visible { outline: 5px solid var(--accent); outline-offset: 4px; box-shadow: 0 0 0 4px var(--canvas); }
+
 /* Menos movimento, escolhido em Configurações. */
 html[data-movimento="menos"] *, html[data-movimento="menos"] *::before, html[data-movimento="menos"] *::after {
   animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important;

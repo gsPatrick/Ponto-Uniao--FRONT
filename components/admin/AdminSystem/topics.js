@@ -3,6 +3,7 @@
  * Para ligar o seu: importe o componente e troque `null` por ele. Sem componente, o tópico não aparece.
  * words: por onde a busca também acha. Cada palavra leva ao tópico.
  */
+import Space from "@/components/admin/AdminSpace/Space";
 import Auto from "./topics/Auto";
 import Community from "./topics/Community";
 import Contacts from "./topics/Contacts";
@@ -32,6 +33,7 @@ const ALL = [
   row("seguidas", "Missões", "Limites de missões seguidas", "block", "No mesmo lugar", ["Pausa", "Mesma unidade", "Vínculo", "Limite por loja"], ruleTopic("seguidas")),
   row("documentos", "Pessoas", "Cadastro e documentos", "doc", "O que cada cadastro pede", ["Carteira de trabalho", "Convites", "Verificação", "RG e CNH", "Procuração", "Motivos para recusar"], Documents),
   row("arquivos", "Pessoas", "Arquivos e guarda", "disk", "Onde ficam e por quanto tempo", ["Armazenamento", "Cloudflare", "LGPD", "Apagar documentos", "Prazo de guarda", "Tamanho do arquivo", "Anexos", "Espaço", "Registros de acesso", "Dados de uso", "Cadastro abandonado", "Exclusão da conta"], Files),
+  row("espaco", "Pessoas", "Espaço dos arquivos", "chart", "Quanto ocupa e quanto sobra", ["Gigas", "GB", "Limite", "Armazenamento cheio", "Fotos", "Comprovantes"], Space),
   row("cursos", "Pessoas", "Cursos", "book", "O que a pessoa lê e as turmas", ["Lugares por turma", "Cancelar inscrição", "Treinamento", "Turma", "Texto do curso", "Criar curso"], Courses),
   row("seguro", "Pessoas", "Seguro de acidentes", "shield", "O que cobre e como acionar", ["Seguradora", "Apólice", "Acidente", "Cobertura"], Cover),
   row("pontuacao", "Pessoas", "Pontuação e conquistas", "gift", "Como a nota é feita", ["Pesos", "Metas", "Confiança", "Pontual", "Nota", "Medalhas", "Presença"], Score),

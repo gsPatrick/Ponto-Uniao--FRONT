@@ -9,7 +9,7 @@ import useRuleDraft from "@/hooks/useRuleDraft";
 import Link from "next/link";
 import { space } from "@/lib/file";
 import { count } from "@/lib/missions";
-import TestStorage from "@/components/admin/AdminSettings/TestStorage";
+import TestStorage from "@/components/admin/AdminSpace/TestStorage";
 import { FREE_GB, storageNow } from "@/services/admin/armazenamento";
 import RuleCards from "./RuleCards";
 import styles from "./System.module.css";
@@ -26,7 +26,7 @@ function Place() {
       </div>
       {cloud && <div className={styles.space}><Level at={s.bytes} of={free} alert={s.bytes > free * 0.8} text={s.bytes > free ? `Passou dos ${FREE_GB} GB grátis. A Cloudflare cobra o que passar.` : `${size} de ${FREE_GB} GB grátis`} /></div>}
       <TestStorage />
-      <Link className={styles.link} href="/admin/configuracoes?topico=espaco">Ver o espaço completo<Icon name="arrow" size={18} /></Link>
+      <Link className={styles.link} href="/admin/sistema?topico=espaco">Ver o espaço completo<Icon name="arrow" size={18} /></Link>
     </Card>
   );
 }

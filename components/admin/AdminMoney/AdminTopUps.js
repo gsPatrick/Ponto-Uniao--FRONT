@@ -11,7 +11,7 @@ import Problem from "@/components/app/Problem/Problem";
 import useAdmin from "@/hooks/useAdmin";
 import useExport from "@/hooks/useExport";
 import useFilters from "@/hooks/useFilters";
-import { PHASE, TOPUP_KINDS, TOPUP_TABS, dayOf, hourOf, isAuto, originOf, topUpKinds, topUpSheet, topUpTab, topUpValue, topUps, total } from "@/lib/admin/money";
+import { PHASE, TOPUP_KINDS, TOPUP_TABS, dayOf, hourOf, isAuto, originOf, sideOf, topUpKinds, topUpSheet, topUpTab, topUpTabs, topUpValue, topUps, total, twoSides } from "@/lib/admin/money";
 import { reais } from "@/lib/admin/pix";
 import { cleanCode, codeTime } from "@/lib/admin/pixCode";
 import { unitText, until, waitOf } from "@/lib/admin/queues";
@@ -22,6 +22,7 @@ import { act } from "@/services/act";
 import { confirmTopUp, recargasNow, refuseTopUp, saldosNow } from "@/services/admin/dinheiro";
 import Odd from "@/components/admin/AdminEfi/Odd";
 import NoKey from "./NoKey";
+import Origin from "./Origin";
 import Proof, { Band, ManualCard } from "./Proof";
 import styles from "./Money.module.css";
 
@@ -76,15 +77,16 @@ function TopUp({ r, onClose }) {
   );
 }
 export default function AdminTopUps() {
-  const all = useAdmin(recargasNow), f = useFilters({ tabs: TOPUP_TABS.map(([id]) => id), kinds: TOPUP_KINDS.map(([id]) => id) }), { tab, kind, query } = f, sheet = useExport();
-  const here = useMemo(() => all.filter((r) => topUpTab(r) === tab), [all, tab]), list = useMemo(() => topUps(all, { tab, kind, query }), [all, tab, kind, query]), one = f.open && all.find((r) => r.id === f.open);
+  const every = useAdmin(recargasNow), f = useFilters({ tabs: TOPUP_TABS.map(([id]) => id), kinds: TOPUP_KINDS.map(([id]) => id), sides: ["manual", "efi"] }), { kind, query, side } = f, both = twoSides(every), all = useMemo(() => sideOf(every, side), [every, side]), tabs = topUpTabs(all), tab = tabs.some(([id]) => id === f.tab) ? f.tab : tabs[0][0], sheet = useExport();
+  const here = useMemo(() => all.filter((r) => topUpTab(r) === tab), [all, tab]), list = useMemo(() => topUps(all, { tab, kind, query }), [all, tab, kind, query]), one = f.open && every.find((r) => r.id === f.open);
   const sum = total(tab === "conferidas" ? list.filter((r) => r.recebido) : list, topUpValue);
   return (
     <>
-      <Head title="Recargas" text="A manual espera você: abra o comprovante, confira no banco e confirme. A automática a Efí confirma sozinha." />
+      <Head title="Recargas" text={both || !every.some(isAuto) ? "O pagamento manual espera você: abra o comprovante, confira no banco e aprove." : "A Efí confirma cada pagamento sozinha."} />
       <NoKey />
       <Odd only={["recarga-de-encerrada", "fatura-em-dobro", "fatura-a-mais"]} text="Este dinheiro entrou, mas não virou saldo nem fatura. Resolva com a empresa e marque aqui." className={styles.odd} />
-      <Filters tabs={TOPUP_TABS} tab={tab} onTab={(t) => f.go(t)} kinds={topUpKinds(tab, here)} kind={kind} onKind={(k) => f.go(tab, k)} />
+      {both && <Origin all={every} side={side} onSide={f.turn} />}
+      <Filters tabs={tabs} tab={tab} onTab={(t) => f.go(t)} kinds={topUpKinds(tab, here)} kind={kind} onKind={(k) => f.go(tab, k)} />
       {list.length > 0 && <Sum art={{ conferir: "recarga", esperando: "espera", conferidas: "feito" }[tab]} label={TEXT[tab]} value={sum} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`recargas-${tab}-${today()}.csv`, () => topUpSheet(list)) }}>{tab === "conferidas" ? <><b>{plural(list.filter((r) => r.recebido).length, "recarga paga", "recargas pagas")}</b>, de {list.length.toLocaleString("pt-BR")} na lista</> : <><b>{plural(list.length, "recarga", "recargas")}</b> de {plural(new Set(list.map((r) => r.empresa.id)).size, "empresa", "empresas")}</>}</Sum>}
       <Problem problem={sheet.problem} />
       {list.length || query ? <List label="Lista de recargas" search="Buscar empresa" items={list} filters={f} tiles={tab === "conferir"} row={(r) => { const w = whenOf(r); return tab === "conferir" ? <ManualCard key={r.id} r={r} onOpen={() => f.show(r.id)} /> : <Row key={r.id} name={r.nome} text={unitText(r.unidade.nome)} flags={[originFlag(r, tab), tab === "conferidas" && r.fase !== "confirmada" && [PHASE[r.fase], r.fase === "recusada"]].filter(Boolean)} when={w.text} late={w.late} value={topUpValue(r)} onOpen={() => f.show(r.id)} />; }} />

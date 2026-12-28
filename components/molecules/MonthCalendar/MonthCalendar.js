@@ -1,5 +1,6 @@
 "use client";
 import Icon from "@/components/atoms/Icon/Icon";
+import usePrefs from "@/hooks/usePrefs";
 import { addDays, dayName, monthKey, monthName, parse } from "@/lib/missions";
 import styles from "./MonthCalendar.module.css";
 
@@ -16,8 +17,9 @@ function says(day) {
  * fill estica os dias até a altura do cartão.
  */
 export default function MonthCalendar({ month, first, last, min, blocked = [], picked = [], marked, trim = false, fill = false, onMonth, onPick }) {
+  const [{ semana }] = usePrefs(), from = semana === "segunda" ? 1 : 0, column = (d) => (parse(d).getDay() - from + 7) % 7; // em que coluna o dia cai
   const start = `${month}-01`;
-  const days = Array.from({ length: 31 }, (_, i) => addDays(start, i)).filter((d) => d.startsWith(month) && (!trim || d >= addDays(min, -parse(min).getDay())));
+  const days = Array.from({ length: 31 }, (_, i) => addDays(start, i)).filter((d) => d.startsWith(month) && (!trim || d >= addDays(min, -column(min))));
   const move = (n) => onMonth(monthKey(start, -n));
   return (
     <div className={`${styles.root} ${fill ? styles.fill : ""}`}>
@@ -26,13 +28,13 @@ export default function MonthCalendar({ month, first, last, min, blocked = [], p
         <button type="button" aria-label="Mês anterior" disabled={month <= first} onClick={() => move(-1)}><Icon name="back" /></button>
         <button type="button" aria-label="Próximo mês" disabled={month >= last} onClick={() => move(1)}><Icon name="next" /></button>
       </div>
-      <div className={styles.week} aria-hidden="true">{WEEK.map((w) => <span key={w}>{w}</span>)}</div>
+      <div className={styles.week} aria-hidden="true">{[...WEEK.slice(from), ...WEEK.slice(0, from)].map((w) => <span key={w}>{w}</span>)}</div>
       <div key={month} className={styles.days} role="group" aria-label={monthName(month)}>
         {days.map((d, i) => {
           const [off, on, yes] = [blocked.includes(d), marked.includes(d), picked.includes(d)];
           return (
             <button key={d} type="button" disabled={d < min} aria-pressed={off || yes} aria-label={`${says(d)}${on ? ", com missão" : off ? ", indisponível" : ""}`}
-              className={`${off ? styles.off : ""} ${yes ? styles.yes : ""} ${on ? styles.on : ""} ${d === min ? styles.today : ""}`} style={i ? undefined : { gridColumnStart: parse(d).getDay() + 1 }} onClick={() => onPick(d)}>
+              className={`${off ? styles.off : ""} ${yes ? styles.yes : ""} ${on ? styles.on : ""} ${d === min ? styles.today : ""}`} style={i ? undefined : { gridColumnStart: column(d) + 1 }} onClick={() => onPick(d)}>
               {parse(d).getDate()}
             </button>
           );
