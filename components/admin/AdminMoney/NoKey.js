@@ -8,5 +8,9 @@ import styles from "./Money.module.css";
 export default function NoKey() {
   const { values } = useRules();
   if (values.PAY_TO?.chave || values.MONEY_MODE === "automatico") return null;
-  return <Alert title="Falta a sua chave Pix"><p>Sem ela, a empresa pede a recarga e não sabe para onde pagar. <Link className={styles.go} href="/admin/sistema?topico=taxas">Cadastrar a chave</Link></p></Alert>;
+  return (
+    <div className={styles.noKey}>
+      <Alert title="Falta a sua chave Pix"><p>Sem ela, a empresa pede a recarga e não sabe para onde pagar.</p><Link className={styles.noKeyLink} href="/admin/sistema?topico=taxas#chave">Cadastrar a chave</Link></Alert>
+    </div>
+  );
 }

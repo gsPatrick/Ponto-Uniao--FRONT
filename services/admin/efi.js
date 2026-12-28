@@ -14,7 +14,7 @@ const check = (senha) => { if (!senha) fail("pede-senha", "Digite a sua senha.")
 const wait = () => new Promise((r) => setTimeout(r, 500));
 /** volume: [na conta, das empresas e pessoas, comissão, saldo antigo, empresas dele, parados, voltaram, problemas, comissões, contestado, preso pela Justiça]. */
 const MIX = { poucos: [620, 480, 38, 0, 0, 0, 0, 0, 1, 0, 0], comum: [21450, 14980.5, 1215.4, 3200, 6, 3, 1, 3, 6, 216, 0], muitos: [1284300.75, 1310940.2, 98420.15, 214800.9, 180, 48, 12, 34, 30, 8640.5, 12000] };
-const PROBLEMS = [["pix-em-dobro", { centavos: 21600 }], ["sem-dono", { tipo: "cobranca", centavos: 15000 }], ["valor-diferente", { esperado: 50000, veio: 45000 }], ["recarga-devolvida", { voltou: 30000 }], ["pix-sem-chave", {}], ["devolucao-sem-dono", {}]];
+const PROBLEMS = [["pix-em-dobro", { centavos: 21600 }], ["recarga-de-encerrada", { centavos: 20000 }], ["sem-dono", { tipo: "cobranca", centavos: 15000 }], ["valor-diferente", { esperado: 50000, veio: 45000 }], ["recarga-devolvida", { voltou: 30000 }], ["pix-sem-chave", {}], ["devolucao-sem-dono", {}]];
 const cents = (n) => Math.round(n * 100) / 100;
 const accountDemo = live((s) => {
   const m = MIX[s.volume], mine = s.mudou.efi?.conta || {};

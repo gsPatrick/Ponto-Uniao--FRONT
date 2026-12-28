@@ -103,7 +103,7 @@ export default function AdminTopUps() {
     <>
       <Head title="Recargas" text="A empresa paga na sua conta e avisa. Confira no banco e confirme: o saldo entra na hora." />
       <NoKey />
-      <Odd only={["recarga-de-encerrada", "fatura-em-dobro", "fatura-a-mais"]} text="Este dinheiro entrou, mas não virou saldo nem fatura. Resolva com a empresa e marque aqui." />
+      <Odd only={["recarga-de-encerrada", "fatura-em-dobro", "fatura-a-mais"]} text="Este dinheiro entrou, mas não virou saldo nem fatura. Resolva com a empresa e marque aqui." className={styles.odd} />
       <Filters tabs={TOPUP_TABS} tab={tab} onTab={(t) => f.go(t)} kinds={tab === "conferidas" ? TOPUP_KINDS.map(([id, name, test]) => [id, name, here.filter(test).length]) : []} kind={kind} onKind={(k) => f.go(tab, k)} />
       {list.length > 0 && <Sum art={{ conferir: "recarga", esperando: "espera", conferidas: "feito" }[tab]} label={TEXT[tab]} value={sum} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`recargas-${tab}-${today()}.csv`, () => topUpSheet(list)) }}>{tab === "conferidas" ? <><b>{plural(list.filter((r) => r.recebido).length, "recarga paga", "recargas pagas")}</b>, de {list.length.toLocaleString("pt-BR")} na lista</> : <><b>{plural(list.length, "recarga", "recargas")}</b> de {plural(new Set(list.map((r) => r.empresa.id)).size, "empresa", "empresas")}</>}</Sum>}
       <Problem problem={sheet.problem} />

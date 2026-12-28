@@ -19,4 +19,7 @@
 .code { display: grid; gap: 12px; }
 .code > p { font-size: var(--text-caption); color: var(--ink-soft); }
 .codeText { overflow-wrap: anywhere; }
-.go { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* Falta a chave Pix */
+.noKey { margin-bottom: 24px; }
+.noKeyLink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.odd { margin-bottom: 24px; }

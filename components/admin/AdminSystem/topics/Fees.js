@@ -1,5 +1,6 @@
 "use client";
 /** Taxas e pagamentos: a taxa da empresa, a recarga, para onde a empresa paga e a fatura. */
+import { useEffect, useRef } from "react";
 import Icon from "@/components/atoms/Icon/Icon";
 import TextField from "@/components/molecules/TextField/TextField";
 import { SaveBar, Setting } from "@/components/admin/Kit";
@@ -14,9 +15,12 @@ export const Locked = ({ name, text, value }) => <Setting name={name} text={text
 
 function PayTo({ draft }) {
   const now = draft.value("PAY_TO"), put = (k, v) => draft.set("PAY_TO", { ...now, [k]: v });
+  const me = useRef(null);
+  // Quem vem do aviso "Falta a sua chave Pix" cai direto aqui.
+  useEffect(() => { if (window.location.hash === "#chave") me.current?.scrollIntoView({ block: "center" }); }, []);
   return (
-    <div className={styles.fields} role="group" aria-label="Para onde a empresa paga">
-      <p className={styles.say}>{now.chave ? "A empresa vê estes dados ao pedir uma recarga. Trocar pede a sua senha." : "Sem a chave Pix, a empresa pede a recarga, mas não sabe para onde pagar. Preencha antes de começar."}</p>
+    <div ref={me} className={styles.fields} role="group" aria-label="Para onde a empresa paga">
+      <p className={styles.say}>{now.chave ? "A empresa vê estes dados ao pedir uma recarga. Trocar pede a sua senha." : "Sem a chave Pix, a empresa pede a recarga, mas não sabe para onde pagar. Quando você salvar, os pedidos que já esperam também passam a ver."}</p>
       {PAY_FIELDS.map(([k, name]) => <TextField key={k} label={name} hint={HINT[k]} value={now[k] ?? ""} maxLength={k === "instrucao" ? 200 : 120} autoComplete="off" onChange={(e) => put(k, e.target.value)} />)}
     </div>
   );
