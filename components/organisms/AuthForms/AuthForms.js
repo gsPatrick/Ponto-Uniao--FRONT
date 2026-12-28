@@ -17,6 +17,7 @@ import { contactsOf } from "@/lib/contact";
 import { useConfig } from "@/services/config";
 import { LEGAL_VERSION } from "@/lib/legal/meta";
 import { EMAIL_MAX, hideCpf, PASSWORD_MAX, isCnpj, isCpf, isEmail, isFullName, isName, isPassword, maskCnpj, maskCpf, isCep, maskCep } from "@/lib/validate";
+import { inboxOn } from "@/services/inbox";
 import { canAutofill, enterWithKey, isKnown } from "@/services/passkeys";
 import { companyDraft, workerDraft } from "@/services/onboarding";
 import styles from "./AuthForms.module.css";
@@ -382,6 +383,8 @@ export function CodeForm({ app, email, reason, go, finish, onProgress, onFail })
       setAgain("sent"); setLeft(30); input.current?.focus();
     } catch (e) { setAgain("idle"); setLost(e); if (e.wait) setLeft(Math.ceil(e.wait / 1000)); onFail(); }
   };
+  const [inbox, setInbox] = useState(false); // enquanto não há servidor de e-mail, o código está na caixa provisória
+  useEffect(() => { let here = true; inboxOn().then((on) => here && setInbox(on)); return () => { here = false; }; }, []);
   const change = (v) => {
     setCode(v);
     if (v) check.clear();
@@ -396,6 +399,7 @@ export function CodeForm({ app, email, reason, go, finish, onProgress, onFail })
         <button type="button" className={styles.link} disabled={left > 0 || again === "busy"} onClick={resend}>
           {again === "busy" ? "Enviando..." : left > 0 ? `Reenviar em ${span(left)}` : "Reenviar código"}
         </button>
+        {inbox && <a className={styles.inbox} href="/caixa-de-entrada" target="_blank" rel="noopener"><Icon name="mail" />Ver o código na caixa de entrada<span className="sr-only"> (abre em outra aba)</span></a>}
         {lost && <p className={styles.fail} role="alert">{lost.message}</p>}
         {again === "sent" && <p className={styles.wait} role="status">Enviamos outro código. Só o mais novo vale.</p>}
       </div>

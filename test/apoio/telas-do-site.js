@@ -1,6 +1,6 @@
 /** Todas as telas, por área. unidade/telas.test.js confere que nenhuma página de app/ ficou de fora. */
 export const TELAS = {
-  site: ["/", "/entrar", "/cadastro", "/cadastro/empresa", "/autonomo/entrar", "/autonomo/cadastro", "/autonomo/baixar", "/empresa/entrar", "/empresa/cadastro", "/empresa/baixar", "/app", "/app/empresa", "/convite", "/baixar", "/termos", "/privacidade", "/conta-propria"],
+  site: ["/", "/entrar", "/cadastro", "/caixa-de-entrada", "/cadastro/empresa", "/autonomo/entrar", "/autonomo/cadastro", "/autonomo/baixar", "/empresa/entrar", "/empresa/cadastro", "/empresa/baixar", "/app", "/app/empresa", "/convite", "/baixar", "/termos", "/privacidade", "/conta-propria"],
   autonomo: ["", "/missoes", "/ganhos", "/relatorios", "/perfil", "/pausa", "/camiseta", "/comunidade", "/configuracoes", "/documentos", "/regras"].map((c) => `/autonomo${c}`),
   empresa: ["", "/missoes", "/nova", "/faturas", "/relatorios", "/conta", "/configuracoes", "/documentos", "/regras"].map((c) => `/empresa${c}`),
   admin: ["", "/pix", "/retidos", "/contestacoes", "/recargas", "/saldos", "/faturas", "/relatorios", "/ganho", "/efi", "/sistema", "/comecar", "/configuracoes", "/missoes", "/missoes/decidir", "/cadastros", "/documentos", "/verificacao", "/pessoas", "/empresas", "/cursos", "/suporte", "/notas", "/camisetas", "/comunidade", "/dicas", "/registro", "/uso"].map((c) => `/admin${c}`),

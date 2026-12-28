@@ -17,6 +17,7 @@
 .pair { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px; }
 .actions { display: grid; justify-items: center; gap: 6px; margin-top: 4px; }
 .link { min-height: 44px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; font-variant-numeric: tabular-nums; }
+.inbox { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 8px 18px; border-radius: 24px; background: var(--surface-2); font-weight: 600; text-decoration: none; }
 .link:disabled { color: var(--ink-soft); text-decoration: none; cursor: default; }
 .choices { display: grid; gap: 12px; margin-top: 10px; }
 .choice { min-height: 68px; font-size: 1.125rem; }
