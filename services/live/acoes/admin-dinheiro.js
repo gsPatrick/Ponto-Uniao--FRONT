@@ -28,7 +28,7 @@ const pixNow = joined([TODO, FAILED], (...all) => [...new Map(all.flatMap((r) =>
 
 /* Recargas, saldos e faturas */
 const WAIT = listOf(`${D}/recargas?fase=conferencia`), OPEN = listOf(`${D}/recargas?fase=aguardando`), OVER = listOf(`${D}/recargas?fase=encerradas`);
-const topUp = (r) => ({ ...r, nome: words(r.empresa?.nome), empresa: shop(r.empresa), unidade: { id: r.unidade?.id ?? "", nome: words(r.unidade?.nome) }, valor: money(r.valor), total: money(r.valor), recebido: r.recebido ?? null, codigoPix: words(r.codigoPix), motivo: words(r.motivo), por: words(r.por) || "A empresa", criadaEm: since(r.criadaEm), venceEm: since(r.venceEm), desde: since(r.informadaEm ?? r.criadaEm), comprovante: r.comprovante ?? null });
+const topUp = (r) => ({ ...r, nome: words(r.empresa?.nome), empresa: shop(r.empresa), unidade: { id: r.unidade?.id ?? "", nome: words(r.unidade?.nome) }, valor: money(r.valor), total: money(r.valor), recebido: r.recebido ?? null, codigoPix: words(r.codigoPix), motivo: words(r.motivo), por: words(r.por) || "A empresa", criadaEm: since(r.criadaEm), venceEm: since(r.venceEm), desde: since(r.informadaEm ?? r.criadaEm), comprovante: r.comprovante ?? null, conferidaEm: r.conferidaEm ?? r.pagaEm ?? null });
 const recargasNow = joined([WAIT, OPEN, OVER], (...all) => all.flatMap((r) => r.itens).map(topUp));
 
 const UNITS = listOf(`${D}/saldos`), LOWS = resource(`${D}/saldos-baixos?limite=100`, { empty: { minimo: 0, empresas: 0, itens: [], total: 0 }, all: true });

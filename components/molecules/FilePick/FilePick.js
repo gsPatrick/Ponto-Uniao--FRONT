@@ -31,7 +31,7 @@ export default function FilePick({ label, accept = ACCEPT, hint, value, onPick, 
       <input type="file" accept={accept} className="sr-only" aria-label={label} aria-describedby={id} aria-invalid={!!note || (busy && hold)} onChange={(e) => { read(e.target.files[0]); e.target.value = ""; }} />
       <span className={styles.frame} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {busy ? <BrandMark state="loading" /> : value?.src ? <img key={value.name} src={value.src} alt="" /> : value ? <span key={value.name} className={styles.pdf}><Icon name="doc" size={34} />PDF</span> : <BrandMark state={over || sent ? "join" : "empty"} />}
+        {busy ? <BrandMark state="loading" /> : value?.src ? <img key={value.name} src={value.src} alt="" /> : value ? <span key={value.name} className={styles.pdf}><Icon name="doc" size={34} />{/\.(png|jpe?g|webp|heic)$/i.test(value.name) ? "Foto" : "PDF"}</span> : <BrandMark state={over || sent ? "join" : "empty"} />}
       </span>
       <span className={styles.text}>
         <strong>{label}</strong>

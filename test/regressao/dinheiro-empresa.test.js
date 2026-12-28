@@ -1,9 +1,11 @@
 /** Dinheiro da empresa na demonstração: recarga, taxa, gastos e convite. Cada teste conta o erro que voltaria. */
 import "../apoio/atalho.mjs";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const { phaseOf, proofOf, topUpRule, topUps } = await import("@/lib/topup");
+const { originOf, topUpKinds } = await import("@/lib/admin/money");
+const { needsProof, phaseOf, proofOf, topUpRule, topUps } = await import("@/lib/topup");
 const { costRows, costSum } = await import("@/lib/costs");
 const { deadline, isWaiting, moveSheet, partsText, unitName } = await import("@/lib/bills");
 const DAY = 864e5, at = (days) => new Date(Date.now() + days * DAY).toISOString();
@@ -20,8 +22,8 @@ test("cada recarga cai em uma situação só, com os mesmos nomes da API", () =>
 });
 // 25/12/2026: o mínimo e a chave ficavam presos aos valores de quando o arquivo abriu.
 test("o pedido novo usa a regra que recebeu, e falta de chave não trava a recarga", () => {
-  const X = { TOPUP_MIN: 50, TOPUP_MAX: 1000, TOPUP_DAYS: 3, PAY_TO: { chave: "", titular: "", banco: "", instrucao: "" } };
-  assert.deepEqual(topUpRule(X), { min: 50, max: 1000, days: 3, payTo: null });
+  const X = { TOPUP_MIN: 50, TOPUP_MAX: 1000, TOPUP_DAYS: 3, TOPUP_PROOF: true, PAY_TO: { chave: "", titular: "", banco: "", instrucao: "" } };
+  assert.deepEqual(topUpRule(X), { min: 50, max: 1000, days: 3, proof: true, payTo: null });
   assert.deepEqual(topUpRule({ ...X, TOPUP_MIN: 100, PAY_TO: { ...X.PAY_TO, chave: "pix@exemplo.com" } }).payTo.chave, "pix@exemplo.com");
 });
 test("pessoas mais taxa dá o total do movimento, para a saída e para o estorno", () => {
@@ -95,4 +97,14 @@ test("a planilha da fatura soma o total, com a taxa em uma linha", async () => {
 test("fatura paga da API continua no histórico, com o comprovante", async () => {
   const { shownBills } = await import("@/lib/bills"), paid = { id: "f", month: -1, total: 88, items: [], status: "Paga", vencimento: "2026-12-28" };
   assert.equal(shownBills([{ ...paid, fechadaEm: "2026-12-01" }], "2026-12-26").length, 1); assert.equal(shownBills([paid], "2026-12-26").length, 0);
+});
+// 28/12/2026: com a Efí ligada, a recarga mandava combinar o pagamento com a equipe, e o código Pix não aparecia. E o comprovante era opcional.
+test("comprovante obrigatório só na recarga manual, e a automática mostra o código", () => {
+  assert.deepEqual([needsProof({}), needsProof({ comprovante: true }), needsProof({ pedeComprovante: false }), needsProof({ automatica: true, pedeComprovante: false })], [true, false, false, false]);
+  const tela = readFileSync("components/company/CompanyWallet/TopUpStatus.js", "utf8"); assert.match(tela, /r\.automatica \? <div className=\{bills\.code\}><code>\{r\.codigo\}/); assert.match(tela, /if \(on && lacks\)/);
+});
+test("no painel, cada recarga diz se foi a Efí ou se espera a equipe, e dá para filtrar", () => {
+  const all = [{ fase: "confirmada", modo: "automatico" }, { fase: "confirmada", modo: "manual" }, { fase: "recusada", modo: "manual" }], n = (tab, l) => Object.fromEntries(topUpKinds(tab, l).map(([id, , q]) => [id, q]));
+  assert.deepEqual([n("conferidas", all).automatica, n("conferidas", all).manual, n("conferidas", all.slice(1)).manual], [1, 2, 0]); assert.deepEqual(all.map(originOf), ["Automática, pela Efí", "Manual", "Manual"]);
+  assert.deepEqual(topUpKinds("esperando", all).map(([id]) => id), ["todos", "automatica", "manual"]);
 });

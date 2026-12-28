@@ -7,7 +7,7 @@
  */
 import { INFORMED_DAYS, billable, isLive, isWaiting } from "@/lib/bills";
 import { BILLING, PIX_HOURS, SLIP_DAYS } from "@/lib/rules";
-import { isChecking, phaseOf, topUpRule } from "@/lib/topup";
+import { isChecking, needsProof, phaseOf, topUpRule } from "@/lib/topup";
 import { FREE, freesNow } from "@/lib/blocked";
 import { closingOf } from "@/lib/closing";
 import { actor, ownMissions, prepaid } from "@/lib/company";
@@ -71,8 +71,8 @@ function openTopUp(id) {
 }
 const newTopUp = (unit, value, extra) => {
   const { version, values } = rulesNow();
-  const { min, days, payTo } = topUpRule(values);
-  return { ...charge("pix", value, "", "", { unit }), id: `r${Date.now()}`, codigo: "", venceEm: new Date(Date.now() + days * 24 * HOUR).toISOString(), motivo: "", recebido: null, conferidaEm: null, comprovante: null, pix: payTo, minimo: min, ruleVersion: version, ...extra };
+  const { min, days, proof, payTo } = topUpRule(values);
+  return { ...charge("pix", value, "", "", { unit }), id: `r${Date.now()}`, codigo: "", venceEm: new Date(Date.now() + days * 24 * HOUR).toISOString(), motivo: "", recebido: null, conferidaEm: null, comprovante: null, automatica: false, pedeComprovante: proof, pix: payTo, minimo: min, ruleVersion: version, ...extra };
 };
 /** Pedir de novo o mesmo valor para a mesma unidade continua o pedido que está em aberto. */
 async function chargeTopUpNow(unit, value) {
@@ -88,7 +88,7 @@ async function chargeTopUpNow(unit, value) {
 }
 /** "Já paguei". Vale também depois do prazo, ou de uma recusa. on false desfaz. */
 async function informTopUpNow(id, on) {
-  openTopUp(id);
+  if (needsProof(openTopUp(id)) && on) throw refuse("falta-comprovante", "Anexe o comprovante do Pix antes de avisar que pagou.", 422);
   editTopUp(id, on ? { situacao: "aberta", motivo: "", informadaEm: now(), informadaPor: me() } : { informadaEm: null, informadaPor: "" });
 }
 async function cancelTopUpNow(id) {

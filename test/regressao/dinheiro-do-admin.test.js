@@ -1,5 +1,6 @@
 /** 25/12/2026: recargas, saldos, faturas, retidos, contestados e ganho. O dinheiro muda em um lugar só, e a caixa do Início acompanha no centavo. */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 import { ligarAparelho } from "../apoio/aparelho.js";
 
@@ -83,7 +84,13 @@ test("listas e planilhas: busca por CNPJ sem pontos, ordem e nada que vire fórm
 
 /** 27/12/2026: o painel não lembrava de cadastrar a chave Pix, e o dinheiro de empresa encerrada só aparecia na página da Efí. */
 test("Recargas e Início lembram da chave Pix que falta, e Recargas mostra o dinheiro que não virou saldo", async () => {
-  const { readFileSync } = await import("node:fs"), ler = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+  const ler = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
   for (const f of ["components/admin/AdminMoney/AdminTopUps.js", "components/admin/AdminHome/AdminHome.js"]) assert.match(ler(f), /<NoKey \/>/, f);
   assert.match(ler("components/admin/AdminMoney/AdminTopUps.js"), /<Odd only=\{\["recarga-de-encerrada"/); assert.match(ler("services/live/acoes/admin-dinheiro.js"), /UNITS, ODD\]/);
+});
+// 28/12/2026: a recarga paga à mão parecia uma linha qualquer, e o comprovante ficava escondido dentro dela.
+test("a recarga manual chama a atenção na fila, com Ver e Baixar o comprovante no próprio cartão", () => {
+  const ler = (p) => readFileSync(p, "utf8"), lista = ler("components/admin/AdminMoney/AdminTopUps.js"), cartao = ler("components/admin/AdminMoney/Proof.js");
+  assert.match(lista, /tab === "conferir" \? <ManualCard/); assert.match(lista, /<Band r=\{r\} \/>/); for (const t of [/Pagamento manual/, /get\("ver"\)/, /get\("baixar"\)/]) assert.match(cartao, t);
+  const nome = m.proofName({ nome: "Padaria São João & Cia", informadaEm: "2026-12-28T15:00:00Z" }, { name: "Comprovante.pdf" }); assert.equal(nome, "comprovante-padaria-sao-joao-cia-2026-12-28.pdf");
 });

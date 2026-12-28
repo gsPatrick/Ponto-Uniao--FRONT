@@ -31,11 +31,12 @@ export function useRealFile(arquivo, name, renew) {
   }, [arquivo?.id, arquivo?.endereco, turn]); // eslint-disable-line react-hooks/exhaustive-deps
   return { ...state, again: () => setTurn((n) => n + 1), broke: () => setState({ lost: "O arquivo chegou com defeito. Tente de novo ou peça outro." }) };
 }
+/** onSave: põe o botão de baixar embaixo da foto; o leitor de PDF já tem o dele. */
 /** Aberto grande. A foto, como hoje; o PDF, no leitor que o site já tem. O Chrome do Android não desenha PDF dentro da página: ele abre no aparelho. */
-export function BigFile({ file, url, name, onClose }) {
+export function BigFile({ file, url, name, onSave, onClose }) {
   const plain = isPdf(file) && navigator.pdfViewerEnabled === false;
   // eslint-disable-next-line @next/next/no-img-element
-  if (!isPdf(file)) return <Sheet title={name} wide onClose={onClose}><img className={styles.big} src={url} alt={name} /></Sheet>;
+  if (!isPdf(file)) return <Sheet title={name} wide onClose={onClose}><img className={`${styles.big} ${onSave ? styles.whole : ""}`} src={url} alt={name} />{onSave && <Button full onClick={onSave}>Baixar</Button>}</Sheet>;
   return (
     <Sheet title={name} wide={!plain} onClose={onClose}>
       {plain ? <div className={styles.plain}><Icon name="doc" size={40} /><p>Este aparelho abre PDF fora do aplicativo.</p><Button full onClick={() => saveBlob(file, file.name)}>Baixar e abrir</Button></div>
