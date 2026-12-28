@@ -3,6 +3,7 @@
  * O guia pelo sistema, item por item do menu: acende o item, explica, abre a página e acende a parte da vez. As paradas vêm de stops.js.
  * onMenu("item" | "mais" | "pagina" | "fim"): a moldura abre o menu, a folha "Mais" ou recolhe os dois.
  * Depois da última parada vêm a animação dos aparelhos (Everywhere) e a janela do fim.
+ * Quem pula, no convite ou no meio, também vê a animação; depois dela vai direto ao Início, sem a janela do fim.
  * O <dialog> prende o foco e segura os toques da página. Voltar no aparelho encerra.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -29,7 +30,7 @@ const callOf = (area, s) => (area === "autonomo" ? s.apelido : area === "admin" 
 /** at: -1 é o convite; depois da última parte, o fim. Entre os dois, as telas mostram a conta de exemplo. */
 export default function Tour({ area, items, folded, onMenu, at, onAt: move, onDone: end }) {
   const [settings] = useSettings(), { values } = useRules(), data = useDemo(), router = useRouter(), calm = useReducedMotion();
-  const [stops, setStops] = useState([]);
+  const [stops, setStops] = useState([]), [skipped, setSkipped] = useState(false);
   const ended = useRef(null), home = `/${area}`, [goal] = useState(() => firstStep(area, settings, data)); // com a conta de verdade, antes do exemplo
   const onAt = (n) => { setSample(n >= 0 && n < stops.length); move(n); }, onDone = () => { setSample(false); onMenu("fim"); end(); };
   useEffect(() => { setStops(stopsOf(area, settings, values, items, window.matchMedia("(max-width: 860px)").matches ? folded : [])); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -41,12 +42,14 @@ export default function Tour({ area, items, folded, onMenu, at, onAt: move, onDo
   useEffect(() => { onMenu(where); }, [where, at, onMenu]);
   const leave = (href = home) => { onDone(); if (window.location.pathname + window.location.search !== href) router.push(href); else window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
 
+  const skip = () => { setSkipped(true); onAt(stops.length); };
+
   if (!stops.length) return null;
   const parts = stops.filter((s) => s.head);
-  if (at < 0) return <Cover key="inicio" title={WELCOME[area][0]} text={WELCOME[area][1]} head="O que você vai ver" steps={parts} note="No guia, você vê uma conta de exemplo. Os nomes e os valores não são de verdade, e nada muda na sua conta." action="Começar" other="Agora não" onAction={() => onAt(0)} onLeave={() => leave()} />;
-  if (at === stops.length) return <Everywhere area={area} name={callOf(area, settings)} items={items} calm={calm} onGo={leave} onDone={() => onAt(at + 1)} />;
+  if (at < 0) return <Cover key="inicio" title={WELCOME[area][0]} text={WELCOME[area][1]} head="O que você vai ver" steps={parts} note="No guia, você vê uma conta de exemplo. Os nomes e os valores não são de verdade, e nada muda na sua conta." action="Começar" other="Agora não" onAction={() => onAt(0)} onLeave={skip} />;
+  if (at === stops.length) return <Everywhere area={area} name={callOf(area, settings)} items={items} calm={calm} onGo={leave} onDone={() => (skipped ? leave() : onAt(at + 1))} />;
   if (at > stops.length) return <Cover key="fim" done title="Você já sabe usar" text="Para ver de novo, abra Ajuda, em Configurações." head={goal.text} steps={parts} note="O exemplo acabou. Daqui em diante, é a sua conta." action={goal.name} other="Ir para o Início" onAction={() => leave(goal.href)} onLeave={() => leave()} />;
-  return <Walk stop={stop} at={at} calm={calm} onAt={onAt} onLeave={() => leave()} />;
+  return <Walk stop={stop} at={at} calm={calm} onAt={onAt} onLeave={skip} />;
 }
 
 /** Uma parte acesa e o cartão que a explica. */

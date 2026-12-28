@@ -42,3 +42,9 @@ test("a janela abre antes da medida, para a logo já nascer no meio", () => {
   const tela = ler("components/app/Everywhere/Everywhere.js"), abre = tela.indexOf("useLayoutEffect(() => { const el = ref.current; if (!el.open) el.showModal()");
   assert.ok(abre > 0 && abre < tela.indexOf("const measure"));
 });
+test("quem pula o guia, no convite ou no meio, também vê a animação, e depois dela vai ao Início", () => {
+  const tour = ler("components/app/Guide/Tour.js");
+  assert.match(tour, /const skip = \(\) => \{ setSkipped\(true\); onAt\(stops\.length\); \}/);
+  assert.match(tour, /other="Agora não" onAction=\{\(\) => onAt\(0\)\} onLeave=\{skip\}/); assert.match(tour, /<Walk [^>]*onLeave=\{skip\}/s);
+  assert.match(tour, /onDone=\{\(\) => \(skipped \? leave\(\) : onAt\(at \+ 1\)\)\}/);
+});
