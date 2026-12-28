@@ -13,7 +13,8 @@
 import { useSyncExternalStore } from "react";
 import { applyRules, FIRST_RULES } from "@/lib/rules";
 import { applyRoles, FIRST_ROLES } from "@/lib/missions";
-import { checkRules, diffRules, forRole, RULE, ruleWarnings, WITH_PASSWORD } from "@/lib/ruleList";
+import { diffRules, forRole, RULE, ruleWarnings, WITH_PASSWORD } from "@/lib/ruleList";
+import { rulesError } from "@/lib/rulesError";
 import { LIVE } from "@/lib/api";
 import { addGate, onFresh, redraw, RULES } from "@/services/live/base";
 import { readRules, readVersion, sendRules } from "@/services/live/regras";
@@ -134,7 +135,7 @@ const join = (now, values) => ({ ...now, ...values, ...(values.PAY_TO && { PAY_T
 /** O que mudaria, sem salvar: { version, mudou, erro, warnings, needsPassword, meanwhile }. meanwhile: o que outra pessoa trocou desde `base`. */
 export function previewRules({ base, values }) {
   const now = last(), next = join(now.values, values), mudou = diffRules(now.values, next);
-  return { version: now.version, mudou: mudou.map((m) => ({ ...hide(m), name: RULE[m.regra]?.name, when: RULE[m.regra]?.when })), erro: checkRules(next, now.values), warnings: ruleWarnings(now.values, next), needsPassword: mudou.some((m) => WITH_PASSWORD.includes(m.regra)), meanwhile: base && base !== now.version ? diffRules(rulesOf(base), now.values).map(hide) : [] };
+  return { version: now.version, mudou: mudou.map((m) => ({ ...hide(m), name: RULE[m.regra]?.name, when: RULE[m.regra]?.when })), erro: rulesError(next, now.values), warnings: ruleWarnings(now.values, next), needsPassword: mudou.some((m) => WITH_PASSWORD.includes(m.regra)), meanwhile: base && base !== now.version ? diffRules(rulesOf(base), now.values).map(hide) : [] };
 }
 /**
  * Salva uma versão, mesmo mudando várias regras. values: só o que muda. base: a versão que a pessoa abriu. by: quem.

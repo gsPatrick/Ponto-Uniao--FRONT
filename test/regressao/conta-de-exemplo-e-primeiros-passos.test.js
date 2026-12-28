@@ -60,8 +60,8 @@ test("do zero falta tudo que é obrigatório, e preencher tira da lista", () => 
   const v = { ...rulesNow().values, PAY_TO: { chave: "", titular: "", banco: "", instrucao: "" }, MONEY_MODE: "manual" }, falta = (see, vals, ok) => missingOf(startOf(see, vals, ok)).map((x) => x.id);
   const vazio = ver({ empresa: { ...ver()("empresa"), razao: "", cnpj: "", endereco: "" }, contatos: { ...ver()("contatos"), whatsapp: "", email: "", telefone: "" }, privacidade: { ...ver()("privacidade"), encarregado: "", email: "" } });
   assert.deepEqual(falta(vazio, v), ["empresa", "contato", "dados", "pix", "taxas", "valores", "termos", "advogado"]);
-  const cheio = ver({ empresa: { razao: "R", cnpj: "1", endereco: "E" }, contatos: { whatsapp: "5511900000000" }, privacidade: { encarregado: "A", email: "a@exemplo.com" } });
-  assert.deepEqual(falta(cheio, { ...v, PAY_TO: { chave: "a@exemplo.com", titular: "A" } }, ["taxas", "valores"]), ["termos", "advogado"]);
+  const cheio = ver({ empresa: { razao: "R", cnpj: "1", endereco: "E" }, contatos: { whatsapp: "5511900000000", email: "s@exemplo.com", horario: "Segunda, das 9h às 18h" }, privacidade: { encarregado: "A", email: "a@exemplo.com" } });
+  assert.deepEqual(falta(cheio, { ...v, PAY_TO: { chave: "a@exemplo.com", titular: "A", banco: "Inter" } }, ["taxas", "valores"]), ["termos", "advogado"]);
 });
 // 28/12/2026: com 15 funções, "Está certo" ficava no fim da lista, longe do dedo.
 test("as perguntas do admin deixam os botões à vista no celular", () => assert.match(ler("components/admin/AdminStart/StartSetup.js"), /shell\.acts\} \$\{bar\.stick/));

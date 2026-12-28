@@ -4,6 +4,7 @@ import Link from "next/link";
 import Button from "@/components/atoms/Button/Button";
 import bills from "@/components/company/CompanyBills/CompanyBills.module.css";
 import styles from "@/components/company/CompanyWallet/CompanyWallet.module.css";
+import { bareKey, KEY_TYPE, typeOfKey } from "@/lib/admin/payTo";
 import { notify } from "@/lib/notify";
 
 const HELP = "/empresa/configuracoes?topico=ajuda";
@@ -15,8 +16,9 @@ export default function PayTo({ to }) {
       <Button as={Link} href={HELP} variant="secondary" full>Falar com a nossa equipe</Button>
     </div>
   );
-  const copy = async () => { try { await navigator.clipboard.writeText(to.chave); notify("Chave copiada."); } catch { notify("Não deu para copiar."); } };
-  const rows = [["Chave Pix", to.chave], ["Titular", to.titular], ["Banco", to.banco]].filter(([, v]) => v);
+  const type = KEY_TYPE[to.tipo || typeOfKey(to.chave)];
+  const copy = async () => { try { await navigator.clipboard.writeText(bareKey(to)); notify("Chave copiada."); } catch { notify("Não deu para copiar."); } };
+  const rows = [[`Chave Pix${type ? ` (${type.name})` : ""}`, to.chave], ["Titular", to.titular], ["Banco", to.banco]].filter(([, v]) => v);
   return (
     <div className={bills.code}>
       {rows.length > 0 && <dl className={styles.payto}>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}

@@ -1,5 +1,6 @@
 "use client";
 /** Contatos e empresa. Vazio, o contato some do site, dos e-mails e do aplicativo: nunca fica um botão que não abre nada. */
+import { useState } from "react";
 import CompanyFields from "./CompanyFields";
 import OpenHours from "./OpenHours";
 import BrandIcon from "@/components/atoms/BrandIcon/BrandIcon";
@@ -16,9 +17,9 @@ import styles from "./System.module.css";
 const local = (v) => v.replace(/^55(?=\d{10,11}$)/, ""), phone = (v) => (v.startsWith("0800") ? v.replace(/^(0800)(\d{0,3})(\d*)$/, (_, a, b, c) => [a, b, c].filter(Boolean).join(" ")) : maskPhone(local(v)));
 /** Um contato: ícone, campo e o aviso do que está errado. Também em AdminStart. */
 export function Field({ id, name, value, empty, hint, brand, icon, show = (v) => v, keep = (v) => v, onBlur, onChange, ...rest }) {
-  const problem = contactProblem(id, value);
+  const [typing, setTyping] = useState(false), problem = !typing && contactProblem(id, value); // ninguém é corrigido no meio do número
   return <div className={styles.contact}>{brand ? <BrandIcon name={brand} size={44} /> : <span className={styles.round} aria-hidden="true"><Icon name={icon} size={22} /></span>}
-    <TextField label={name} value={show(value)} state={problem ? "error" : "idle"} error={problem} hint={value ? hint : empty} maxLength={200} autoComplete="off" onBlur={onBlur} onChange={(e) => onChange(keep(e.target.value))} {...rest} /></div>;
+    <TextField label={name} value={show(value)} state={problem ? "error" : "idle"} error={problem || ""} hint={value ? hint : empty} maxLength={200} autoComplete="off" onFocus={() => setTyping(true)} onBlur={(e) => { setTyping(false); onBlur?.(e); }} onChange={(e) => onChange(keep(e.target.value))} {...rest} /></div>;
 }
 export default function Contacts() {
   const draft = useContentDraft("contatos"), c = draft.value("contatos"), e = draft.value("empresa"), p = draft.value("privacidade");

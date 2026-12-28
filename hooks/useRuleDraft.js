@@ -10,7 +10,8 @@ import { sayPayTo } from "@/lib/admin/payTo";
 import { sayRoles } from "@/lib/admin/roles";
 import { PLACED } from "@/lib/admin/ruleTopics";
 import { sayRule } from "@/lib/admin/units";
-import { checkRules, RULE, ruleWarnings, WITH_PASSWORD } from "@/lib/ruleList";
+import { RULE, ruleWarnings, WITH_PASSWORD } from "@/lib/ruleList";
+import { rulesError } from "@/lib/rulesError";
 import { act } from "@/services/act";
 import { jot } from "@/services/admin/store";
 import { publishRules, useRules } from "@/services/rules";
@@ -31,7 +32,7 @@ export default function useRuleDraft(topic) {
   /** Várias de uma vez. As que voltaram ao valor de agora saem do rascunho. */
   const setAll = (more) => put(Object.fromEntries(Object.entries({ ...draft, ...more }).filter(([id, v]) => !same(v, values[id]))));
   const ids = Object.keys(draft).filter((id) => !same(draft[id], values[id])), all = { ...values, ...draft }, changes = ids.flatMap((id) => sayChange(id, values[id], draft[id]));
-  const wrong = ids.length ? checkRules(all, values) : null;
+  const wrong = ids.length ? rulesError(all, values) : null;
   const after = [...new Set(ids.map((id) => RULE[id].when)), ...(ids.length ? ruleWarnings(values, all) : []), KEPT], password = ids.some((id) => WITH_PASSWORD.includes(id));
   const save = async ({ text, senha }) => {
     await act("publishRules", publishRules, { base: version, values: Object.fromEntries(ids.map((id) => [id, draft[id]])), reason: text, password: senha, by: nome });
