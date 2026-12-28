@@ -28,7 +28,11 @@ const TOPICS = [
   shared("armazenamento", { text: LIVE ? "Limpeza" : "Limpeza e demonstração", note: undefined, words: LIVE ? [] : ["Simular primeiro dia", "Simular muitos dados", "Simular sessão vencida"], groups: swap(swap(without("armazenamento", "economia"), "simular", { text: "Primeiro dia, dia comum, muitos dados e problemas." }), "recomecar", { text: "O Início volta ao dia comum, e as simulações são desfeitas." }) }),
   { id: "espaco", section: "Privacidade", name: "Espaço dos arquivos", icon: "chart", text: "Quanto ocupa e quanto sobra", words: ["Gigas", "GB", "Cloudflare", "Armazenamento", "Documentos", "Fotos", "Anexos", "Limite"], groups: [] },
   shared("termos", { text: "Os textos que as pessoas aceitam" }),
-  shared("ajuda", { text: "O que as pessoas leem", words: [], groups: [
+  shared("ajuda", { text: "O guia e o que as pessoas leem", words: ["Guia", "Primeiros passos", "Como usar"], groups: [
+    { title: "Aprender a usar", items: [
+      { t: "link", id: "guia", name: "Como usar o painel", text: "Um guia pelo sistema, com uma conta de exemplo.", href: "/admin?guia=1", label: "Ver" },
+      { t: "link", id: "comecar", name: "Primeiros passos", text: "O que preencher para abrir o sistema.", href: "/admin/comecar", label: "Abrir" },
+    ] },
     { title: "Páginas públicas", items: [
       { t: "link", id: "site", name: "Site", text: "Como quem ainda não tem conta vê.", href: "/", label: "Ver", out: true },
       { t: "link", id: "duvidas", name: "Dúvidas frequentes", text: "Pagamento, cancelamento e cadastro.", href: "/#duvidas", label: "Ver", out: true },

@@ -178,7 +178,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
   const results = query.trim() ? search(query).filter((r) => fits(r) && (!r.show || settings[r.show])) : null;
 
   return (
-    <div className={`${styles.root} ${topic ? styles.inside : ""} ${moved ? styles.moved : ""}`}>
+    <div data-guia="ajustes" className={`${styles.root} ${topic ? styles.inside : ""} ${moved ? styles.moved : ""}`}>
       <div className={styles.head}><PageHead title={title} /></div>
       <div className={styles.side}>
         <label className={styles.search}>

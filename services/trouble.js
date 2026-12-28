@@ -6,6 +6,7 @@
 import { LIVE } from "@/lib/api";
 import { holdNotice } from "@/lib/notify";
 import CONFLICTS from "@/services/conflicts";
+import { sampleOn, withSample } from "@/services/sample";
 import { onBase, readAgain, statusNow } from "@/services/live/base";
 
 const KEY = "ponto.problema";
@@ -23,9 +24,9 @@ export const TROUBLES = [
   { id: "fila", name: "Recusada depois", text: "O que foi feito sem internet não é aceito quando ela volta." },
 ];
 const subs = new Set();
-export const getTrouble = () => { if (LIVE) return statusNow(); try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
+export const getTrouble = () => { if (sampleOn()) return ""; if (LIVE) return statusNow(); try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
 export function setTrouble(id) { if (LIVE) { if (!id && statusNow()) holdNotice(readAgain()); return; } try { if (id) sessionStorage.setItem(KEY, id); else sessionStorage.removeItem(KEY); } catch {} subs.forEach((f) => f()); }
-export const subscribe = LIVE ? (fn) => onBase(fn) : (fn) => { subs.add(fn); return () => subs.delete(fn); };
+export const subscribe = withSample(LIVE ? (fn) => onBase(fn) : (fn) => { subs.add(fn); return () => subs.delete(fn); });
 
 /** O que a API responderia quando a situação mudou. Cada ação tem o seu, em services/conflicts. */
 export const conflictOf = (name) => { const [code, message, status = 409] = CONFLICTS[name] || ["situacao", "A situação mudou. Atualize e veja como ficou."]; return fail(code, status, message); };

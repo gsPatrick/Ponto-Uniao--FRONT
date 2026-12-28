@@ -44,7 +44,7 @@ export function Sum({ label, value, art, children, action, more }) {
 export function List({ label, search = "Buscar pelo nome", items, filters: f, size = 12, pick, tiles, row }) {
   const can = pick ? items.filter(pick.can) : [], whole = can.length > 0 && can.every((x) => pick.ids.includes(x.id));
   return (
-    <section className={styles.box} aria-label={label}>
+    <section data-guia="lista" className={styles.box} aria-label={label}>
       <SearchField inside label={search} value={f.query} onChange={(q) => { f.search(q); pick?.set([]); }} />
       {can.length > 1 && <div className={styles.all}><Checkbox checked={whole} onChange={() => pick.set(whole ? [] : can.map((x) => x.id))}>{whole ? "Tirar a escolha" : `Escolher os ${num(can.length)}`}</Checkbox></div>}
       <Paged items={items} size={size} label="Páginas da lista" reset={f.key}>{(slice, page) => <ul key={page} className={`${tiles ? styles.tiles : styles.list} ${pick ? styles.pick : ""}`}>{slice.map(row)}</ul>}</Paged>

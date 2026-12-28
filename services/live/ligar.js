@@ -19,6 +19,7 @@ import { enqueue, flush, getQueue, setDeliver } from "@/lib/outbox";
 import { ACTIONS, MORE, READS, SCREENS } from "@/services/live/acoes";
 import { accountNow, areaNow, ended, hold, parting, redraw, refresh, setMore, setQueued } from "@/services/live/base";
 import { outdated, setScreens } from "@/services/live/espiar";
+import { sampleOn } from "@/services/sample";
 
 const fail = (code, message, status) => Object.assign(new Error(message), { code, ...(status && { status }) });
 const noNet = () => fail("sem-rede", "Sem internet. Nada mudou. Tente de novo quando a conexão voltar.");
@@ -87,6 +88,7 @@ export function link(name, demo) {
   if (!LIVE) return demo;
   const live = (...args) => {
     const a = ACTIONS[name], area = areaNow();
+    if (sampleOn()) return watch(Promise.reject(fail("exemplo", "Esta é a conta de exemplo do guia. Nada mudou.", 422)), area);
     if (!a) return watch(Promise.reject(missing(name)), area);
     if (!navigator.onLine) {
       if (!demo.queued) return watch(Promise.reject(noNet()), area);
@@ -97,8 +99,8 @@ export function link(name, demo) {
   };
   return Object.assign(live, demo.queued && { queued: true });
 }
-/** Leitura que a demonstração inventa na hora: export const reviews = linkRead("reviews", reviewsNow, () => []). Sem ligação, vale o vazio, nunca o exemplo. */
-export const linkRead = (name, demo, empty) => (LIVE ? (...args) => READS[name]?.(...args) ?? empty(...args) : demo);
+/** Leitura que a demonstração inventa na hora: export const reviews = linkRead("reviews", reviewsNow, () => []). Sem ligação, vale o vazio, nunca o exemplo; ele só aparece no guia (services/sample.js). */
+export const linkRead = (name, demo, empty) => (LIVE ? (...args) => (sampleOn() ? demo(...args) : READS[name]?.(...args) ?? empty(...args)) : demo);
 
 if (LIVE) {
   setMore(MORE); setScreens(SCREENS);

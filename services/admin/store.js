@@ -7,6 +7,7 @@ import { LIVE } from "@/lib/api";
 import { today } from "@/lib/missions";
 import { volumeOf } from "@/services/admin/demo";
 import { baseNow } from "@/services/live/base";
+import { sampleOn } from "@/services/sample";
 import { adminStore } from "@/services/settings";
 
 const KEY = "ponto.admin", KEEP = 200; // linhas do registro guardadas no aparelho
@@ -18,14 +19,16 @@ const fresh = () => ({ volume: volumeOf(adminStore.get().volume), dia: today(), 
 /** Ligado à API: vazio, sem exemplo, e um objeto novo a cada vez que a base ou uma lista lida à parte muda. */
 let view, blank;
 function liveNow() { const now = baseNow("admin"); if (!blank || view !== now) { view = now; blank = { volume: "novo", dia: today(), em: Date.now(), mudou: {}, acoes: [] }; } return blank; }
+let shown; // a conta de exemplo do guia
 /** O retrato de agora. Trocar de volume ou de dia recomeça a demonstração. "Há quanto tempo espera" conta de `em`: assim o aviso lido continua o mesmo. */
 export function adminNow() {
+  if (sampleOn()) return shown?.dia === today() ? shown : (shown = { volume: "comum", dia: today(), em: Date.now(), mudou: {}, acoes: [] });
   if (LIVE) return liveNow();
   if (!state) state = read();
   if (state.volume !== volumeOf(adminStore.get().volume) || state.dia !== today()) { state = fresh(); write(); }
   return state;
 }
-function save(next) { state = next; write(); subs.forEach((f) => f()); }
+function save(next) { if (sampleOn()) return; state = next; write(); subs.forEach((f) => f()); }
 export const resetAdmin = () => { if (!LIVE) save(fresh()); };
 if (!LIVE && typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY) { state = read(); subs.forEach((f) => f()); } });
 /** Com a API, adminStore.subscribe já ouve a base (onBase): ouvir outra vez com a mesma função deixaria um relógio solto. */

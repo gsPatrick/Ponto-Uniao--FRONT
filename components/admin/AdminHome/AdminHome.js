@@ -16,6 +16,10 @@ import { adminNotices, ago, inLine, waiting } from "@/lib/admin/queues";
 import { parse } from "@/lib/missions";
 import { badge } from "@/lib/touch";
 import { useConfig } from "@/services/config";
+import { StartCard } from "@/components/admin/AdminStart/AdminStart";
+import useStart from "@/hooks/useStart";
+import { missingOf } from "@/lib/admin/start";
+import { sampleOn } from "@/services/sample";
 import NoKey from "@/components/admin/AdminMoney/NoKey";
 import Agenda from "./Agenda";
 import { Low, Queues, Shops, Today } from "./Lists";
@@ -37,6 +41,7 @@ export default function AdminHome() {
   const [settings, save] = useSettings();
   const data = useAdminHome(), { limites } = useConfig();
   const [hidden, setHidden] = useState(settings.ocultar);
+  const start = useStart().list, left = start && !sampleOn() ? missingOf(start) : []; // no guia, os dados são de exemplo
   const [bell, setBell] = useState(false); // a folha de avisos aberta
   const { filas, itens, numeros, contas } = data;
   const agenda = useMemo(() => agendaOf(itens, { prazoDosDados: limites.prazoDosDados }), [itens, limites.prazoDosDados]);
@@ -56,7 +61,7 @@ export default function AdminHome() {
       <PageHead title={inLine(hello(), settings.nome.trim().split(" ")[0])}>
         <HeadTools fresh={unread.length} onNews={() => setBell(true)} href={`${ACCOUNT}?topico=conta`} label="Seus dados e foto" name={settings.nome || settings.email || "Admin"} photo={settings.foto} />
       </PageHead>
-      <NoKey />
+      {left.length > 0 ? <StartCard left={left} /> : !sampleOn() && <NoKey />}
       <div className={styles.home}>
         <Pay filas={filas} semChave={data.semana.semChave} hidden={hidden} onHide={() => setHidden(!hidden)} hrefOf={hrefOf} className={styles.pay} />
         <Agenda key={settings.volume} rows={agenda} count={waiting(filas)} broken={data.tarefasComFalha} hidden={hidden} hrefOf={hrefOf} className={card("agenda")} />

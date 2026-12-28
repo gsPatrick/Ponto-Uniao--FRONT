@@ -31,7 +31,7 @@ test("o guia anda pelas páginas, e cada parte que ele acende existe na página 
 });
 // 27/12/2026: com a API, a página seguinte ainda carregando desmontava o guia, e ele sumia no primeiro "Próximo".
 test("o guia não some enquanto a próxima página carrega", () => {
-  assert.match(ler("components/app/AppShell/AppShell.js"), /\{!admin && <Guide area=\{area\} ready=\{ready\}/);
+  assert.match(ler("components/app/AppShell/AppShell.js"), /<Guide area=\{area\} ready=\{ready\}/);
   assert.match(ler("components/app/Guide/Guide.js"), /walking \|\| \(home && ready\)/);
 });
 test("o guia escreve o prazo e o dia do Pix pela regra, e pula a página que a pessoa não tem", () => {

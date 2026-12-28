@@ -130,5 +130,5 @@ let contents = null;
 export const setContents = (r) => { contents = r; };
 const READY = { state: () => ({ loading: false, lost: false }) };
 export const screens = {
-  "/admin/sistema": [() => contents ?? READY],
+  "/admin/sistema": [() => contents ?? READY], "/admin/comecar": [() => contents ?? READY],
   ...contas.screens, "/admin/cursos": [CLASSES], "/admin/comunidade": [POSTS, GONE], "/admin/dicas": TIPS, "/admin/registro": [LOG], "/admin/uso": [{ state: () => USAGE.state(30, "") }] };

@@ -26,7 +26,7 @@ export default function Agenda({ rows, count, broken, hidden, hrefOf = () => "",
   const [all, setAll] = useState(false);
   const seen = all ? rows : rows.slice(0, FIRST);
   return (
-    <section className={className}>
+    <section data-guia="fazer" className={className}>
       <div className={styles.head}><h2>{rows.length ? "O que fazer" : "Tudo em dia"}</h2>{count > 0 && <p>{count.toLocaleString("pt-BR")} esperando você</p>}</div>
       {broken.map((t) => <p key={t.nome} className={styles.broken}><Icon name="info" size={20} /><span><strong>Tarefa automática parada: {t.nome}.</strong> Avise quem cuida do sistema.</span></p>)}
       {rows.length ? WHEN.map(([id, name]) => {

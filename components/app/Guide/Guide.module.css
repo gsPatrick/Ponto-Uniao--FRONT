@@ -17,6 +17,9 @@
 .seen span { background: var(--accent); color: var(--on-accent); }
 @media (max-width: 760px) { .cover { scrollbar-width: none; } .cover::-webkit-scrollbar { display: none; } .path { gap: 6px; } .path li { gap: 12px; } .path span { width: 32px; height: 32px; } .stick { position: sticky; bottom: 0; padding-top: 12px; background: var(--canvas); } }
 
+.note { display: flex; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--surface-2); line-height: 1.4; }
+.note svg { flex-shrink: 0; margin-top: 1px; }
+
 /* Passeio */
 .tour { --veu: color-mix(in srgb, var(--painel) 78%, transparent); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--ink); }
 /* No escuro o painel é claro demais para apagar a tela. */
@@ -30,7 +33,8 @@
 .card { position: absolute; display: grid; gap: 18px; width: min(384px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; overflow: hidden auto; border-radius: 28px; background: var(--surface); transition: left 420ms var(--ease-saida), top 420ms var(--ease-saida); }
 .middle { inset: 0; height: fit-content; margin: auto; }
 .words { display: grid; gap: 6px; overflow-wrap: anywhere; line-height: 1.45; animation: surge 320ms var(--ease-saida); }
-.words small { font-size: var(--text-caption); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.words small b { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-weight: 650; }
+.words small { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--text-caption); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .words h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.625rem; letter-spacing: -0.03em; line-height: 1.1; outline: none; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .skip { min-height: 44px; margin-left: auto; padding: 0 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }

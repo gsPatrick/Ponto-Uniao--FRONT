@@ -5,7 +5,8 @@ import { Card, SaveBar, Setting, Toggle } from "@/components/admin/Kit";
 import kit from "@/components/admin/Kit/Adjust.module.css";
 import useContentDraft from "@/hooks/useContentDraft";
 import useRuleDraft, { joinDrafts } from "@/hooks/useRuleDraft";
-import { CONTENT, FAQ, FAQ_KEYS, LEGAL, phrases } from "@/lib/admin/content";
+import { CONTENT, FAQ, FAQ_KEYS, LEGAL } from "@/lib/admin/content";
+import { blanksOf as left } from "@/lib/admin/start";
 import { frases } from "@/lib/regras-texto/frases";
 import { useConfig } from "@/services/config";
 import { useRules } from "@/services/rules";
@@ -13,7 +14,6 @@ import ItemsSheet, { OpenRows, sayOn } from "./ItemsSheet";
 import LegalSheet from "./LegalSheet";
 import RuleCards from "./RuleCards";
 
-const left = (doc) => phrases(doc).reduce((n, [, , t]) => n + (t.match(/\[\[/g)?.length ?? 0), 0);
 export default function Texts() {
   const rules = useRuleDraft("textos"), draft = useContentDraft("textos"), { values } = useRules(), config = useConfig(), live = frases(values, config), [open, setOpen] = useState(null);
   const doc = open?.startsWith("legal.") && draft.value(open), faq = open?.startsWith("duvidas.") && open.slice(8);

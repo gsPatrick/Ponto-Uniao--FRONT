@@ -302,7 +302,7 @@ export default function AppShell({ area, counts = {}, children }) {
           {toast && <p key={toast.id} className={styles.toast}><BrandMark state="join" />{toast.text}</p>}
         </div>
         {ready && owes && !stale && !off && signs && !exit && <Terms area={area} who={me ? me.nome : ""} onLeave={leave} />}
-        {!admin && <Guide area={area} ready={ready} ok={!owes && !stale && !off && !trouble && !exit && !ended} />}
+        <Guide area={area} ready={ready} ok={!owes && !stale && !off && !trouble && !exit && !ended} />
         <div className={styles.cover} aria-hidden="true" />
         {ended && !exit && <SessionEnd area={area} />}
         {exit && <Farewell from={exit} name={person} src={photo} theme={theme} onEnd={gone} />}

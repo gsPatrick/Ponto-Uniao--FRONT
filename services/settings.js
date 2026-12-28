@@ -5,6 +5,7 @@
 import { LIVE } from "@/lib/api";
 import { VERSAO } from "@/lib/regras-texto/textos/meta"; // a conta de exemplo já aceitou o texto de agora
 import { restoreLive, saveLive } from "@/services/live/ajustes";
+import { sampled } from "@/services/sample";
 import { nameNow, onBase, settingsNow } from "@/services/live/base";
 import { fit } from "@/services/live/vazio";
 import { onConfig } from "@/services/config";
@@ -94,10 +95,11 @@ const ADMIN = {
   canalApp: true, canalCelular: false, canalEmail: true, canalWhats: false, vibrar: true, numero: true, silencio: false, silencioDe: "22", silencioAte: "7",
   // Privacidade
   ocultar: false, economia: false, melhorar: false,
+  guia: "", conferidos: [], // o primeiro acesso, em components/app/Guide; os Primeiros passos que a pessoa já olhou
   volume: "comum", // demonstração: "novo", "poucos", "comum" ou "muitos" (services/admin/home.js)
   chamados: [], pedidos: [], conta: "ativa", contaMotivo: "", docPedido: null, aceite: VERSAO, aceites: [], termos: null, impedida: false, appMinimo: "",
 };
-const ADMIN_DATA = [...SAFE, "nome", "email", "foto", "fotoBase", "fotoCorte", "lidos", "volume", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo"];
+const ADMIN_DATA = [...SAFE, "guia", "conferidos", "nome", "email", "foto", "fotoBase", "fotoCorte", "lidos", "volume", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo"];
 
 /** Um lugar de configurações neste aparelho. `mine` são os dados que "Restaurar" mantém. */
 function makeStore(key, defaults, mine) {
@@ -150,7 +152,14 @@ function makeLive(area, sample) {
     clear() { import("@/services/attachments").then((m) => m.sweepAttachments(0)).catch(() => {}); },
   };
 }
-const store = (area, key, defaults, mine) => (LIVE ? makeLive(area, defaults) : makeStore(key, defaults, mine));
+/** No guia, o que continua sendo da pessoa: a aparência, os aceites, o papel dela e como a empresa paga. O resto é do exemplo. */
+const STAY = ["tema", "menu", "barra", "texto", "contraste", "movimento", "guia", "aceite", "aceites", "termos", "appMinimo", "modo"];
+const NAMED = { autonomo: { apelido: "Marina Alves" }, empresa: {}, admin: {} };
+export const mixFor = (area) => (sample, real) => {
+  const next = { ...sample, ...NAMED[area], ...Object.fromEntries(STAY.filter((k) => k in real).map((k) => [k, real[k]])) }, papel = area === "empresa" && real.gestores.find((g) => g.id === real.quem)?.papel;
+  return papel ? { ...next, gestores: next.gestores.map((g) => (g.id === next.quem ? { ...g, papel, unidade: "" } : g)) } : next;
+};
+const store = (area, key, defaults, mine) => sampled(LIVE ? makeLive(area, defaults) : makeStore(key, defaults, mine), defaults, mixFor(area));
 export const workerStore = store("autonomo", KEY, DEFAULTS, MINE);
 export const companyStore = store("empresa", "ajustes.empresa", COMPANY, COMPANY_DATA);
 export const adminStore = store("admin", "ajustes.admin", ADMIN, ADMIN_DATA);

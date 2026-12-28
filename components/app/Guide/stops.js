@@ -36,19 +36,32 @@ const COMPANY = [
   { page: "/empresa/missoes?aba=conferir", at: "lista", icon: "clock", title: "Confirme as horas", text: "Quando a missão termina, confira o horário e confirme. É isso que libera o pagamento de quem trabalhou." },
   { page: "/empresa/conta", at: "conta", icon: "store", title: "Organize a empresa", text: "Cadastre unidades e dê acesso a outros gestores, cada um com o seu papel." },
 ];
+const ADMIN = [
+  { page: "/admin", at: "fazer", icon: "check", title: "Veja o que fazer", text: "O Início junta tudo que espera você: o que é, de quem é e até quando. Toque em uma linha para resolver." },
+  { page: "/admin/cadastros", at: "lista", icon: "doc", title: "Aprove quem chega", text: "Confira os documentos das pessoas e das empresas. Aprove, peça outro ou recuse. Só entra quem você aprovar." },
+  { page: "/admin/recargas", at: "lista", icon: "plus", title: "Confirme as recargas", text: ({ MONEY_MODE }) => (MONEY_MODE === "automatico" ? "A Efí recebe e confirma sozinha. Aqui você acompanha o que entrou." : "A empresa paga na sua chave Pix e avisa. Ache o dinheiro no extrato do banco e só então confirme. Aí o saldo dela entra.") },
+  { page: "/admin/missoes", at: "lista", icon: "list", title: "Acompanhe as missões", text: "Veja quem vai e quem já chegou. Se a loja e a pessoa não concordarem com as horas, você decide em Para decidir." },
+  { page: "/admin/pix", at: "lista", icon: "wallet", title: "Faça o Pix das pessoas", text: ({ PAYOUT_DAY, MONEY_MODE }) => `O Pix sai ${diaDaSemana(PAYOUT_DAY).no}. ${MONEY_MODE === "automatico" ? "A Efí paga sozinha, e aqui ficam os que precisam de você." : "Pague pelo app do seu banco e marque aqui o que já foi pago."}` },
+  { page: "/admin/suporte", at: "lista", icon: "chat", title: "Responda quem chama", text: "As conversas chegam aqui, das mais urgentes às mais novas. A pessoa recebe a sua resposta no aplicativo." },
+  { page: "/admin/ganho", at: "ganho", icon: "chart", title: "Veja quanto você ganhou", text: "A sua taxa em cada missão, por mês e por empresa." },
+  { page: "/admin/sistema", at: "ajustes", icon: "filter", title: "Mude as regras", text: "Taxas, valores, prazos, termos e contatos ficam aqui. Uma mudança vale dali em diante e fica no histórico." },
+];
+const STOPS = { autonomo: WORKER, empresa: COMPANY, admin: ADMIN };
 export const pathOf = (page) => page.split("?")[0];
 /** open(path): a pessoa tem essa página no menu. */
 export function stopsOf(area, settings, values, open = () => true) {
-  const list = (area === "empresa" ? COMPANY : WORKER).filter((s) => (!s.part || partOn(s.part)) && (!s.when || s.when(settings)) && open(pathOf(s.page)));
+  const list = STOPS[area].filter((s) => (!s.part || partOn(s.part)) && (!s.when || s.when(settings)) && open(pathOf(s.page)));
   return list.map((s) => ({ ...s, text: typeof s.text === "function" ? s.text(values) : s.text }));
 }
 export const WELCOME = {
   autonomo: ["Aprenda a usar o Ponto União", "Um guia pelo sistema, da reserva ao Pix."],
   empresa: ["Aprenda a usar o Ponto União", "Um guia pelo sistema, do saldo às horas da equipe."],
+  admin: ["Aprenda a usar o painel", "Um guia pelo seu dia: o que chega, o que pagar e onde mudar as regras."],
 };
 
 /** Para onde a pessoa vai no fim: o primeiro passo de verdade. */
 export function firstStep(area, settings, data) {
+  if (area === "admin") return { name: "Ver primeiros passos", href: "/admin/comecar", text: "Agora é conferir se está tudo preenchido." };
   if (area !== "empresa") return { name: "Ver missões", href: "/autonomo/missoes", text: "Agora é escolher a primeira missão." };
   if (!settings.unidades.length && can(settings, "conta")) return { name: "Cadastrar unidade", href: "/empresa/conta?aba=unidades", text: "Agora é cadastrar a primeira unidade." };
   const empty = !settings.unidades.some((u) => walletOf(data, u.id) > 0);

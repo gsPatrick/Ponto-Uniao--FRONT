@@ -10,6 +10,7 @@ import useDemo from "@/hooks/useDemo";
 import useReducedMotion from "@/hooks/useReducedMotion";
 import useSettings from "@/hooks/useSettings";
 import { useRules } from "@/services/rules";
+import { setSample } from "@/services/sample";
 import Cover from "./Cover";
 import { placeOf, scrollFor } from "./place";
 import { firstStep, pathOf, stopsOf, WELCOME } from "./stops";
@@ -19,12 +20,13 @@ const SETTLE = 900; // a página ainda rola e se arruma depois de abrir: o foco 
 const MISSING = 1500; // a página abriu e a parte não apareceu: o cartão vai para o meio
 const find = (at) => [...document.querySelectorAll(`[data-guia="${at}"]`)].find((el) => el.getClientRects().length);
 
-/** at: -1 é o convite; depois da última parte, o fim. */
-export default function Tour({ area, at, onAt, onDone }) {
+/** at: -1 é o convite; depois da última parte, o fim. Entre os dois, as telas mostram a conta de exemplo. */
+export default function Tour({ area, at, onAt: move, onDone: end }) {
   const [settings] = useSettings(), { values } = useRules(), data = useDemo(), router = useRouter(), calm = useReducedMotion();
   const [stops, setStops] = useState([]);
-  const ended = useRef(null), home = `/${area}`, goal = firstStep(area, settings, data);
-  useEffect(() => { setStops(stopsOf(area, settings, values, (p) => p === home || !!document.querySelector(`[data-guia="${p}"]`))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const ended = useRef(null), home = `/${area}`, [goal] = useState(() => firstStep(area, settings, data)); // com a conta de verdade, antes do exemplo
+  const onAt = (n) => { setSample(n >= 0 && n < stops.length); move(n); }, onDone = () => { setSample(false); end(); };
+  useEffect(() => { setStops(stopsOf(area, settings, values, (p) => area === "admin" || p === home || !!document.querySelector(`[data-guia="${p}"]`))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   ended.current = onDone;
   useEffect(() => { const back = () => ended.current(); window.addEventListener("popstate", back); return () => window.removeEventListener("popstate", back); }, []);
   // A próxima página já vai carregando enquanto a pessoa lê.
@@ -32,8 +34,8 @@ export default function Tour({ area, at, onAt, onDone }) {
   const leave = (href = home) => { onDone(); if (window.location.pathname + window.location.search !== href) router.push(href); else window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
 
   if (!stops.length) return null;
-  if (at < 0) return <Cover key="inicio" title={WELCOME[area][0]} text={WELCOME[area][1]} head="O que você vai ver" steps={stops} action="Começar" other="Agora não" onAction={() => onAt(0)} onLeave={() => leave()} />;
-  if (at >= stops.length) return <Cover key="fim" done title="Você já sabe usar" text="Para ver de novo, abra Ajuda, em Configurações." head={goal.text} steps={stops} action={goal.name} other="Ir para o Início" onAction={() => leave(goal.href)} onLeave={() => leave()} />;
+  if (at < 0) return <Cover key="inicio" title={WELCOME[area][0]} text={WELCOME[area][1]} head="O que você vai ver" steps={stops} note="No guia, você vê uma conta de exemplo. Os nomes e os valores não são de verdade, e nada muda na sua conta." action="Começar" other="Agora não" onAction={() => onAt(0)} onLeave={() => leave()} />;
+  if (at >= stops.length) return <Cover key="fim" done title="Você já sabe usar" text="Para ver de novo, abra Ajuda, em Configurações." head={goal.text} steps={stops} note="O exemplo acabou. Daqui em diante, é a sua conta." action={goal.name} other="Ir para o Início" onAction={() => leave(goal.href)} onLeave={() => leave()} />;
   return <Walk stop={stops[at]} at={at} total={stops.length} calm={calm} onAt={onAt} onLeave={() => leave()} />;
 }
 
@@ -81,7 +83,7 @@ function Walk({ stop, at, total, calm, onAt, onLeave }) {
       <div className={`${styles.hole} ${spot?.hole ? "" : styles.shut}`} style={spot?.hole || undefined} aria-hidden="true"><i /></div>
       <div ref={card} className={`${styles.card} ${spot ? "" : styles.middle}`} style={spot?.card}>
         <div key={at} className={styles.words} aria-live="polite">
-          <small>{at + 1} de {total}</small>
+          <small>{at + 1} de {total}<b>Conta de exemplo</b></small>
           <h2 ref={title} id="guia-parte" tabIndex={-1}>{stop.title}</h2>
           <p>{stop.text}</p>
         </div>

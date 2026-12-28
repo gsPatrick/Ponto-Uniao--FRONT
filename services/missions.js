@@ -21,6 +21,7 @@ import { rateOf } from "@/lib/rate";
 import { baseNow, onBase, redraw } from "@/services/live/base";
 import { link, linkRead } from "@/services/live/ligar";
 import { needPart } from "@/services/parts";
+import { onSample, sampleOn } from "@/services/sample";
 import { onRules, rulesFor, rulesNow, rulesOf } from "@/services/rules";
 import { companyStore, workerStore } from "@/services/settings";
 
@@ -187,13 +188,17 @@ const read = () => {
   return null;
 };
 const save = (next) => {
+  if (sampleOn()) return; // no guia, a conta é só para olhar
   if (LIVE) return console.error("Dado de exemplo não entra na conta de verdade.");
   state = next;
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
   subs.forEach((fn) => fn());
 };
 
+let shown = null; // a conta de exemplo do guia, nova a cada dia
+const sample = () => (shown?.day === today() ? shown : (shown = sweep(seed())));
 export function getSnapshot() {
+  if (sampleOn()) return sample();
   if (LIVE) return baseNow();
   if (!state) {
     state = read();
@@ -202,9 +207,9 @@ export function getSnapshot() {
   return state;
 }
 /** Regra trocada no painel: a tela aberta desenha de novo, com os mesmos dados. */
-onRules(() => { if (LIVE) return redraw(); if (state) { state = { ...state }; subs.forEach((fn) => fn()); } });
+onRules(() => { if (shown) shown = { ...shown }; if (LIVE) return redraw(); if (state) { state = { ...state }; subs.forEach((fn) => fn()); } });
 /** O relógio também muda os dados: confirmação que venceu, sobra de missão paga antes. */
-const tick = () => { const s = getSnapshot(); const next = sweep(s); if (next !== s) save(next); };
+const tick = () => { if (sampleOn()) return; const s = getSnapshot(); const next = sweep(s); if (next !== s) save(next); };
 let clockwork;
 const onStorage = (e) => {
   if (e.key !== KEY) return;
@@ -212,6 +217,10 @@ const onStorage = (e) => {
   subs.forEach((fn) => fn());
 };
 export function subscribe(fn) {
+  const off = onSample(fn), stop = listen(fn);
+  return () => { off(); stop(); };
+}
+function listen(fn) {
   if (LIVE) return onBase(fn);
   if (!subs.size) { window.addEventListener("storage", onStorage); clockwork = setInterval(tick, 20000); }
   subs.add(fn);

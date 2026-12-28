@@ -31,7 +31,7 @@ export default function AdminGain() {
       <Sum label={`Seu ganho em ${name}`} value={shown.total} action={shops?.length ? { name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`ganho-${year ? name : now.mes}.csv`, () => gainSheet(shops)) } : undefined}>{shown.total > 0 ? <><b>{plural(shown.quantas, "missão confirmada", "missões confirmadas")}</b>{shops && ` em ${plural(shops.length, "empresa", "empresas")}`}{versus && <>. {versus}</>}</> : "Nenhuma missão confirmada neste período"}</Sum>
       <Problem problem={sheet.problem} />
       {shown.total > 0 ? <>
-        <div className={styles.pair}>
+        <div data-guia="ganho" className={styles.pair}>
           <section className={styles.box} aria-label="Mês a mês"><h2>Mês a mês</h2>{months.length > 1 ? <PayChart weeks={months.map((m) => ({ date: m.mes, label: short(m.mes), total: m.total, empty: !m.total }))} at={at} onAt={(i) => { setPicked(i); if (year) f.go("mes"); }} span={6} label="Ganho por mês" none="sem ganho" /> : <p className={styles.soft}>Este é o primeiro mês. Os próximos aparecem aqui, lado a lado.</p>}</section>
           <section className={styles.box} aria-label="De onde vem"><h2>De onde vem</h2>
             <MathRows rows={[["Taxa das missões", shown.missoes], [`Taxa das antecipações, ${plural(shown.pedidos, "pedido", "pedidos")}`, shown.antecipacoes], ["Seu ganho", shown.total]]} />
