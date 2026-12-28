@@ -15,7 +15,6 @@ import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import Segmented from "@/components/molecules/Segmented/Segmented";
-import useInstall from "@/hooks/useInstall";
 import useReducedMotion from "@/hooks/useReducedMotion";
 import useReveal from "@/hooks/useReveal";
 import { useLive } from "@/lib/regras-agora";
@@ -39,7 +38,6 @@ export default function SiteDevices() {
   const [example] = shown(useLive(), ["estoque"]);
   const [id, setId] = useState(DEVICES[0].id);
   const [pull, setPull] = useState(null); // largura enquanto a pessoa puxa
-  const { status, start } = useInstall();
   const still = useReducedMotion();
   const stage = useRef(null);
   const timers = useRef([]);
@@ -68,7 +66,7 @@ export default function SiteDevices() {
         <h2 className={styles.title}>{t.titulo}</h2>
         <p className={styles.text}><span>{t.texto}</span> <span>{t.texto2}</span></p>
         <div className={styles.picker}><Segmented label="Aparelho" options={DEVICES} value={id} onChange={(v) => { stop(); setId(v); }} /><p>{t.puxe}</p></div>
-        <Button className={styles.go} status={status} doneLabel="Instalado" onClick={start}><Icon name="download" />{t.botao}</Button>
+        <Button className={styles.go} href="/baixar"><Icon name="download" />{t.botao}</Button>
       </div>
 
       <div ref={stage} className={styles.stage} aria-hidden="true">

@@ -1,0 +1,34 @@
+.section { display: grid; grid-template-rows: auto 1fr; gap: clamp(20px, 4svh, 44px); min-height: calc(100svh - 76px); padding: clamp(20px, 5svh, 56px) clamp(8px, 1.1vw, 20px) clamp(8px, 1.1vw, 20px); background: var(--canvas); }
+.title { padding-inline: clamp(12px, 4vw, 84px); font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.25rem, min(5.4vw, 9svh), 5.5rem); letter-spacing: var(--display-tracking); line-height: 1; text-wrap: balance; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.1vw, 20px); }
+.card {
+  display: grid; grid-template-rows: auto 1fr auto; gap: clamp(20px, 3.4svh, 36px); padding: clamp(24px, 4vw, 72px);
+  border-radius: clamp(28px, 3.4vw, 56px); text-decoration: none; animation: chega 800ms var(--ease-saida) calc(var(--i) * 90ms) backwards;
+}
+.autonomo { background: var(--painel); color: #ffffff; }
+.empresa { background: var(--painel-ponto); color: var(--painel); }
+.card:focus-visible { outline: 3px solid var(--painel-ponto); outline-offset: 3px; }
+.empresa:focus-visible { outline-color: var(--painel); }
+/* O contorno separa o ícone do painel da mesma cor. */
+.card img { width: clamp(64px, 6.4vw, 104px); height: auto; border-radius: 24%; box-shadow: 0 0 0 3px currentColor; transition: transform 400ms var(--ease-saida); }
+.words { align-self: end; display: grid; gap: 12px; }
+.words strong { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2rem, 4vw, 4rem); letter-spacing: var(--display-tracking); line-height: 1; }
+.words span { max-width: 34ch; font-size: clamp(1.0625rem, 1.4vw, 1.375rem); line-height: 1.4; text-wrap: pretty; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 650; }
+.foot i { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #ffffff; color: var(--painel); transition: transform 400ms var(--ease-saida); }
+.empresa .foot i { background: var(--painel); color: #ffffff; }
+@media (hover: hover) { .card:hover img { transform: translateY(-6px) rotate(-4deg); } .card:hover .foot i { transform: translateX(6px); } }
+@keyframes chega { from { opacity: 0; transform: translateY(48px) scale(0.96); } }
+
+@media (max-width: 620px) {
+  .section { gap: 18px; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .card { grid-template: auto auto / auto minmax(0, 1fr); align-content: space-between; gap: 18px 16px; padding: 22px; }
+  .card img { width: 56px; }
+  .words { align-self: center; gap: 6px; }
+  .words strong { font-size: 1.75rem; }
+  .words span { font-size: 1rem; }
+  .foot { grid-column: 1 / -1; font-size: var(--text-caption); }
+  .foot i { width: 48px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } .card img, .foot i { transition: none; } }

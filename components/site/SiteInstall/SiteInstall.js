@@ -27,7 +27,7 @@ const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export default function SiteInstall() {
   const [section, seen] = useReveal();
-  const { device, status, start } = useInstall();
+  const { device } = useInstall();
   const still = useReducedMotion();
   const [id, setId] = useState("android");
   const [step, setStep] = useState(0);
@@ -93,7 +93,7 @@ export default function SiteInstall() {
           <p className={`${styles.end} ${over ? styles.show : ""}`} aria-hidden={!over}>{id === "computador" ? t.prontoComputador : t.pronto}</p>
           {device !== "app" && (device === "computador" && id !== "computador"
             ? <Button className={styles.go} href="#aplicativo">{t.qr}</Button>
-            : <Button className={styles.go} status={status} onClick={start}><Icon name="download" size={22} />{botoes.baixar}</Button>)}
+            : <Button className={styles.go} href="#aplicativo"><Icon name="download" size={22} />{botoes.baixar}</Button>)}
         </div>
       </div>
     </section>

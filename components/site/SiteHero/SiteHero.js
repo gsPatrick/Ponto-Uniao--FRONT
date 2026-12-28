@@ -10,7 +10,6 @@
 import { useRef, useState } from "react";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
-import useInstall from "@/hooks/useInstall";
 import { SITE } from "@/lib/siteTexts";
 import styles from "./SiteHero.module.css";
 
@@ -32,7 +31,6 @@ export default function SiteHero() {
   const [joined, setJoined] = useState(false);
   const [origin, setOrigin] = useState({});
   const stage = useRef(null);
-  const { status, start } = useInstall();
 
   const toggle = (e) => {
     const box = stage.current.getBoundingClientRect();
@@ -55,7 +53,7 @@ export default function SiteHero() {
           <div className={styles.actions}>
             <Button href="/entrar?etapa=cadastro">{botoes.autonomo}</Button>
             <Button variant="quiet" className={styles.quiet} href="/entrar?etapa=cadastro&tipo=empresa">{botoes.empresa}</Button>
-            <Button className={styles.app} status={status} doneLabel="Instalado" onClick={start}><Icon name="download" />{botoes.baixar}</Button>
+            <Button className={styles.app} href="/baixar"><Icon name="download" />{botoes.baixar}</Button>
           </div>
         </div>
       </div>
