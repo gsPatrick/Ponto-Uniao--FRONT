@@ -4,22 +4,22 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/atoms/Button/Button";
-import Icon from "@/components/atoms/Icon/Icon";
 import Problem from "@/components/app/Problem/Problem";
 import Paged from "@/components/molecules/Paged/Paged";
 import { Alert, Blank, Head, MathRows, Names, Soft, Sum } from "@/components/admin/Kit";
 import { OnlyOwner } from "@/components/admin/AdminSystem/topics/Owners";
 import useAction from "@/hooks/useAction";
 import useAdmin from "@/hooks/useAdmin";
-import { balanceOf, heldText, problemLink, problemText, problemValue, shareState, shareWait, shareWeek, WAIT_LINK, waitText } from "@/lib/admin/efi";
+import { balanceOf, heldText, shareState, shareWait, shareWeek, WAIT_LINK, waitText } from "@/lib/admin/efi";
 import { ago } from "@/lib/admin/queues";
 import { plural } from "@/lib/company";
 import { dayShort } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
-import { checkEfi, efiNow, efiProblemsNow, retryOut, returnedNow, sharesNow, solveEfiProblem } from "@/services/admin/efi";
+import { checkEfi, efiNow, retryOut, returnedNow, sharesNow } from "@/services/admin/efi";
 import { iOwn, useOwners } from "@/services/admin/owners";
+import Odd from "./Odd";
 import { PassSheet, ReserveSheet, ShareSheet } from "./EfiSheets";
 import styles from "./Efi.module.css";
 
@@ -85,21 +85,6 @@ function Waiting({ out, back }) {
       {!out.esperam.length && !back.length && <Soft>Nenhum. Todos os Pix da Efí estão andando.</Soft>}
       {out.esperam.length > 0 && <Names items={out.esperam.map((w) => { const [name, text] = waitText(w.motivo), to = WAIT_LINK[w.motivo]; return { id: w.motivo, name: `${name}: ${plural(w.quantos, "Pix", "Pix")}`, text, value: w.total, onOpen: to && (() => router.push(to)) }; })} />}
       {back.length > 0 && <><h3>Voltaram, falta registrar</h3><Soft>Veja no extrato da Efí quanto voltou e registre em cada um. Até lá, a sua comissão espera.</Soft><Paged items={back} size={5} label="Páginas dos que voltaram">{(slice) => <Names items={slice.map((p) => ({ id: p.id, name: p.nome, foto: p.foto, face: true, text: `Avisado ${ago(p.desde)}`, value: p.total, onOpen: () => router.push(`/admin/pix?aba=feitos&abrir=${encodeURIComponent(p.id)}`) }))} />}</Paged></>}
-    </section>
-  );
-}
-/** O que a Efí avisou e não bateu com o sistema. Sai daqui quando alguém diz que resolveu. */
-function Odd() {
-  const list = useAdmin(efiProblemsNow), { run, problem } = useAction(), [busy, setBusy] = useState("");
-  const solve = async (id) => { setBusy(id); if (await run(() => act("solveEfiProblem", solveEfiProblem, id))) notify("Resolvido. Fica no Registro."); setBusy(""); };
-  if (!list.length) return null;
-  return (
-    <section className={styles.box} aria-label="Avisos para conferir"><h2>Avisos para conferir</h2><p>A Efí avisou destes pagamentos, e eles não bateram com o sistema. Nada foi mudado sozinho.</p>
-      <Problem problem={problem} />
-      <Paged items={list} size={6} label="Páginas dos avisos">{(slice) => <ul className={styles.odd}>{slice.map((p) => { const [name, text] = problemText(p.tipo), value = problemValue(p.detalhe), to = problemLink(p); return (
-        <li key={p.id}><span><strong>{name}{value ? `: ${brl(value)}` : ""}</strong>{text}<small>{ago(p.em)}</small></span>
-          <div>{to && <Link className={styles.link} href={to}>Abrir</Link>}<button type="button" className={styles.link} disabled={busy === p.id} aria-label={`Já resolvi: ${name}`} onClick={() => solve(p.id)}><Icon name="check" size={18} />Já resolvi</button></div></li>
-      ); })}</ul>}</Paged>
     </section>
   );
 }

@@ -24,6 +24,8 @@ import { today } from "@/lib/missions";
 import { brl } from "@/lib/themes";
 import { act } from "@/services/act";
 import { confirmTopUp, recargasNow, refuseTopUp, saldosNow, seeProof } from "@/services/admin/dinheiro";
+import Odd from "@/components/admin/AdminEfi/Odd";
+import NoKey from "./NoKey";
 import styles from "./Money.module.css";
 
 const TEXT = { conferir: "Total que as empresas dizem ter pago", esperando: "Total pedido, ainda sem pagamento", conferidas: "Total que chegou" };
@@ -54,10 +56,10 @@ function Proof({ r }) {
 }
 function Confirm({ r, saldo, onBack, close }) {
   const [how, setHow] = useState("certo"), [value, setValue] = useState(""), other = how === "outro", came = other ? reais(value) : r.valor, wrong = other && value && !(came > 0) ? "Escreva um valor, como 180,50." : other && came === r.valor ? "É o valor pedido. Escolha Chegou certo." : "", sum = !wrong && came > 0;
-  const [code, setCode] = useState(""), [none, setNone] = useState(false), asks = r.modo !== "automatico", made = asks && !none ? codeTime(code) : null, bad = !none && code && !made, before = made && made < Date.parse(r.criadaEm) - 60000, ready = sum && (!asks || none || !!made);
+  const [code, setCode] = useState(""), [none, setNone] = useState(false), asks = r.modo !== "automatico", made = asks && !none ? codeTime(code) : null, bad = !none && code && !made, before = made && made < Date.parse(r.criadaEm) - 60000, gone = r.empresa.situacao === "encerrada", ready = sum && (!asks || none || !!made);
   return (
-    <Decide action={sum ? `Pôr ${brl(came)} no saldo` : "Pôr no saldo"} done="Recarga confirmada. O saldo já está na empresa." ready={ready} onRun={() => act("confirmTopUp", confirmTopUp, r.id, other ? came : undefined, made ? code : undefined)} onBack={onBack} onDone={close}
-      after={[sum && `A unidade ${r.unidade.nome} fica com ${brl(saldo + came)} de saldo.`, "A empresa recebe um aviso na hora.", other && "A empresa vê o valor pedido e o que chegou.", "Se foi engano, dá para corrigir em Saldos."]}>
+    <Decide action={gone ? "Registrar que chegou" : sum ? `Pôr ${brl(came)} no saldo` : "Pôr no saldo"} done={gone ? "Registrado. Falta devolver o dinheiro para a empresa." : "Recarga confirmada. O saldo já está na empresa."} ready={ready} onRun={() => act("confirmTopUp", confirmTopUp, r.id, other ? came : undefined, made ? code : undefined)} onBack={onBack} onDone={close}
+      after={gone ? ["A empresa já encerrou a conta: este valor não vira saldo.", "Um aviso fica em Recargas até você devolver o dinheiro."] : [sum && `A unidade ${r.unidade.nome} fica com ${brl(saldo + came)} de saldo.`, "A empresa recebe um aviso na hora.", other && "A empresa vê o valor pedido e o que chegou.", "Se foi engano, dá para corrigir em Saldos."]}>
       <Segmented label="Quanto chegou" options={[{ id: "certo", name: "Chegou certo" }, { id: "outro", name: "Outro valor" }]} value={how} onChange={setHow} />
       {other ? <TextField label="Quanto chegou, em reais" inputMode="decimal" placeholder="0,00" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} state={wrong ? "error" : "idle"} error={wrong} hint={`A empresa pediu ${brl(r.valor)}.`} /> : <p>Você viu {brl(r.valor)} de {r.nome} no extrato do seu banco?</p>}
       {asks && <div className={styles.code}>
@@ -100,6 +102,8 @@ export default function AdminTopUps() {
   return (
     <>
       <Head title="Recargas" text="A empresa paga na sua conta e avisa. Confira no banco e confirme: o saldo entra na hora." />
+      <NoKey />
+      <Odd only={["recarga-de-encerrada", "fatura-em-dobro", "fatura-a-mais"]} text="Este dinheiro entrou, mas não virou saldo nem fatura. Resolva com a empresa e marque aqui." />
       <Filters tabs={TOPUP_TABS} tab={tab} onTab={(t) => f.go(t)} kinds={tab === "conferidas" ? TOPUP_KINDS.map(([id, name, test]) => [id, name, here.filter(test).length]) : []} kind={kind} onKind={(k) => f.go(tab, k)} />
       {list.length > 0 && <Sum art={{ conferir: "recarga", esperando: "espera", conferidas: "feito" }[tab]} label={TEXT[tab]} value={sum} action={{ name: "Baixar planilha", status: sheet.status, onClick: () => sheet.save(`recargas-${tab}-${today()}.csv`, () => topUpSheet(list)) }}>{tab === "conferidas" ? <><b>{plural(list.filter((r) => r.recebido).length, "recarga paga", "recargas pagas")}</b>, de {list.length.toLocaleString("pt-BR")} na lista</> : <><b>{plural(list.length, "recarga", "recargas")}</b> de {plural(new Set(list.map((r) => r.empresa.id)).size, "empresa", "empresas")}</>}</Sum>}
       <Problem problem={sheet.problem} />

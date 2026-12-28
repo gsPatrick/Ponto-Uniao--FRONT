@@ -16,6 +16,7 @@ import { adminNotices, ago, inLine, waiting } from "@/lib/admin/queues";
 import { parse } from "@/lib/missions";
 import { badge } from "@/lib/touch";
 import { useConfig } from "@/services/config";
+import NoKey from "@/components/admin/AdminMoney/NoKey";
 import Agenda from "./Agenda";
 import { Low, Queues, Shops, Today } from "./Lists";
 import { Gain, Hold, Income, Ledger, Pay } from "./Money";
@@ -55,6 +56,7 @@ export default function AdminHome() {
       <PageHead title={inLine(hello(), settings.nome.trim().split(" ")[0])}>
         <HeadTools fresh={unread.length} onNews={() => setBell(true)} href={`${ACCOUNT}?topico=conta`} label="Seus dados e foto" name={settings.nome || settings.email || "Admin"} photo={settings.foto} />
       </PageHead>
+      <NoKey />
       <div className={styles.home}>
         <Pay filas={filas} semChave={data.semana.semChave} hidden={hidden} onHide={() => setHidden(!hidden)} hrefOf={hrefOf} className={styles.pay} />
         <Agenda key={settings.volume} rows={agenda} count={waiting(filas)} broken={data.tarefasComFalha} hidden={hidden} hrefOf={hrefOf} className={card("agenda")} />

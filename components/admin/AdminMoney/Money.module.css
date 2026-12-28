@@ -19,3 +19,4 @@
 .code { display: grid; gap: 12px; }
 .code > p { font-size: var(--text-caption); color: var(--ink-soft); }
 .codeText { overflow-wrap: anywhere; }
+.go { font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

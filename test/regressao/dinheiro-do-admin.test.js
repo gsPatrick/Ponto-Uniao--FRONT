@@ -80,3 +80,10 @@ test("listas e planilhas: busca por CNPJ sem pontos, ordem e nada que vire fórm
   const datas = m.bills(d.faturasNow(), { tab: "abertas", query: "" }).map((f) => f.vencimento); assert.deepEqual(datas, datas.toSorted());
   assert(m.topUpSheet([{ ...r, nome: "=SOMA(A1)" }]).includes('"\'=SOMA(A1)"')); assert(!/undefined|NaN/.test(m.billSheet(d.faturasNow()) + m.balanceSheet(d.saldosNow()) + m.topUpSheet(all)));
 });
+
+/** 27/12/2026: o painel não lembrava de cadastrar a chave Pix, e o dinheiro de empresa encerrada só aparecia na página da Efí. */
+test("Recargas e Início lembram da chave Pix que falta, e Recargas mostra o dinheiro que não virou saldo", async () => {
+  const { readFileSync } = await import("node:fs"), ler = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+  for (const f of ["components/admin/AdminMoney/AdminTopUps.js", "components/admin/AdminHome/AdminHome.js"]) assert.match(ler(f), /<NoKey \/>/, f);
+  assert.match(ler("components/admin/AdminMoney/AdminTopUps.js"), /<Odd only=\{\["recarga-de-encerrada"/); assert.match(ler("services/live/acoes/admin-dinheiro.js"), /UNITS, ODD\]/);
+});

@@ -1,6 +1,7 @@
 /** Admin, dinheiro: Pix, retidos, contestações, recargas, saldos, faturas e ganho. Formato em ./index.js. O que cada campo vira está nas fichas, em Maturacao/paginas/admin-*.md. */
 import { addDays, monthKey, parse, today, iso } from "@/lib/missions";
 import { openFile } from "@/services/live/arquivo";
+import { ODD } from "@/services/live/problemas";
 import { resource } from "@/services/live/espiar";
 import { dayIn, inParts, joined, jobText, listOf, longOf, money, shop, since, words } from "@/services/live/painel";
 
@@ -107,5 +108,5 @@ export default {
 export const fields = [];
 export const reads = { pixNow, paidNow, pixOf, onePix, paidSheet: (kind, query) => PAID.all(paidAsk(kind, query)), recargasNow, saldosNow, lowNow, movesOfCompany, faturasNow, blocksNow, retidosNow, contestacoesNow, gainOf, earningsNow };
 export const screens = {
-  "/admin/pix": [TODO, FAILED, { state: () => PAID.state("") }], "/admin/recargas": [WAIT, OPEN, OVER, UNITS], "/admin/saldos": [UNITS, LOWS], "/admin/faturas": BILLS, "/admin/retidos": [HELD, FREED], "/admin/contestacoes": [ASKED, SAID], "/admin/ganho": [HISTORY],
+  "/admin/pix": [TODO, FAILED, { state: () => PAID.state("") }], "/admin/recargas": [WAIT, OPEN, OVER, UNITS, ODD], "/admin/saldos": [UNITS, LOWS], "/admin/faturas": BILLS, "/admin/retidos": [HELD, FREED], "/admin/contestacoes": [ASKED, SAID], "/admin/ganho": [HISTORY],
 };
