@@ -77,6 +77,7 @@ const AREAS = {
     { href: "/autonomo", name: "Início", icon: "home" },
     { href: "/autonomo/missoes", name: "Missões", icon: "list" },
     { href: "/autonomo/ganhos", name: "Ganhos", icon: "wallet" },
+    { href: "/autonomo/relatorios", name: "Relatórios", icon: "doc" },
     { href: "/autonomo/perfil", name: "Perfil", icon: "user" },
     { href: "/autonomo/configuracoes", name: "Configurações", icon: "settings", extra: true },
   ],
@@ -85,6 +86,7 @@ const AREAS = {
     { href: "/empresa/missoes", name: "Missões", icon: "list" },
     { href: "/empresa/nova", name: "Publicar", icon: "plus", need: "publicar" },
     { href: "/empresa/faturas", name: "Saldo", bill: "Faturas", icon: "wallet", need: "dinheiro" },
+    { href: "/empresa/relatorios", name: "Relatórios", icon: "doc" },
     { href: "/empresa/conta", name: "Conta", icon: "user" },
     { href: "/empresa/configuracoes", name: "Configurações", icon: "settings", extra: true },
   ],
@@ -110,8 +112,9 @@ const ROOMS = {
   "/empresa/documentos": { need: "conta", name: "Documentos e dados", title: "Os documentos ficam com outra pessoa" },
 };
 /** Com a conta desativada, ainda dá para acertar o dinheiro e levar os dados. */
-const AFTER = { autonomo: ["/autonomo/ganhos", "/autonomo/documentos"], empresa: ["/empresa/faturas", "/empresa/documentos"], admin: [] };
+const AFTER = { autonomo: ["/autonomo/ganhos", "/autonomo/relatorios", "/autonomo/documentos"], empresa: ["/empresa/faturas", "/empresa/relatorios", "/empresa/documentos"], admin: [] };
 
+const ROOM = 5; // itens que cabem na barra do celular
 const KIND = { autonomo: "Autônomo", empresa: "Empresa", admin: "Admin" };
 const most = (n) => (n > 99 ? "99+" : n);
 
@@ -129,7 +132,7 @@ export default function AppShell({ area, counts = {}, children }) {
   const items = AREAS[area].map((it) => (it.bill && BILLING ? { ...it, name: it.bill } : it)).filter((it, i) => (!it.need || can(settings, it.need) || (it.need === "dinheiro" && prepaid(settings))) && (!off || !i || it.extra || AFTER[area].includes(it.href)));
   const index = placeOf(items, path);
   const few = items.length < 3 && !off; // com uma tela só, Configurações entra na barra do celular
-  const main = items.filter((it) => !it.extra), bar = admin && !few ? barOf(main) : main, more = bar.length < main.length; // celular: o que não cabe na barra vai para "Mais"
+  const main = items.filter((it) => !it.extra), bar = few ? main : admin ? barOf(main) : main.length > ROOM ? main.slice(0, ROOM - 1) : main, more = bar.length < main.length; // celular: o que não cabe na barra vai para "Mais"
   const spot = few ? index : more && !bar.includes(items[index]) ? bar.length : bar.indexOf(items[index]), rest = main.filter((it) => !bar.includes(it)).reduce((n, it) => n + (counts[it.href] || 0), 0);
   const titles = main.filter((it) => it.first).length, above = items.slice(0, index + 1).filter((it) => it.first).length;
   const [menuOpen, setMenuOpen] = useState(false);

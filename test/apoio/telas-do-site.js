@@ -1,12 +1,13 @@
 /** Todas as telas, por área. unidade/telas.test.js confere que nenhuma página de app/ ficou de fora. */
 export const TELAS = {
   site: ["/", "/entrar", "/cadastro", "/cadastro/empresa", "/autonomo/entrar", "/autonomo/cadastro", "/autonomo/baixar", "/empresa/entrar", "/empresa/cadastro", "/empresa/baixar", "/app", "/app/empresa", "/convite", "/baixar", "/termos", "/privacidade", "/conta-propria"],
-  autonomo: ["", "/missoes", "/ganhos", "/perfil", "/pausa", "/camiseta", "/comunidade", "/configuracoes", "/documentos", "/regras"].map((c) => `/autonomo${c}`),
-  empresa: ["", "/missoes", "/nova", "/faturas", "/conta", "/configuracoes", "/documentos", "/regras"].map((c) => `/empresa${c}`),
-  admin: ["", "/pix", "/retidos", "/contestacoes", "/recargas", "/saldos", "/faturas", "/ganho", "/efi", "/sistema", "/comecar", "/configuracoes", "/missoes", "/missoes/decidir", "/cadastros", "/documentos", "/verificacao", "/pessoas", "/empresas", "/cursos", "/suporte", "/notas", "/camisetas", "/comunidade", "/dicas", "/registro", "/uso"].map((c) => `/admin${c}`),
+  autonomo: ["", "/missoes", "/ganhos", "/relatorios", "/perfil", "/pausa", "/camiseta", "/comunidade", "/configuracoes", "/documentos", "/regras"].map((c) => `/autonomo${c}`),
+  empresa: ["", "/missoes", "/nova", "/faturas", "/relatorios", "/conta", "/configuracoes", "/documentos", "/regras"].map((c) => `/empresa${c}`),
+  admin: ["", "/pix", "/retidos", "/contestacoes", "/recargas", "/saldos", "/faturas", "/relatorios", "/ganho", "/efi", "/sistema", "/comecar", "/configuracoes", "/missoes", "/missoes/decidir", "/cadastros", "/documentos", "/verificacao", "/pessoas", "/empresas", "/cursos", "/suporte", "/notas", "/camisetas", "/comunidade", "/dicas", "/registro", "/uso"].map((c) => `/admin${c}`),
 };
 /** Partes de uma tela que abrem pelo endereço: também passam por larguras, tema escuro e acessibilidade. */
 export const PARTES = [
+  "/autonomo/relatorios?ver=ganhos", "/empresa/relatorios?ver=gastos", "/admin/relatorios?ver=recargas",
   ...["reputacao", "cursos", "agenda"].map((a) => `/autonomo/perfil?aba=${a}`), ...["extrato", "analise", "gastos"].map((a) => `/autonomo/ganhos?aba=${a}`),
   ...["gastos", "estornos"].map((a) => `/empresa/faturas?aba=${a}`), "/empresa/missoes?aba=encerradas", "/autonomo/comunidade?aba=dicas", "/autonomo/documentos?aba=lgpd", "/autonomo/documentos?aba=dados", "/empresa/documentos?aba=lgpd", "/empresa/documentos?aba=dados",
 ];

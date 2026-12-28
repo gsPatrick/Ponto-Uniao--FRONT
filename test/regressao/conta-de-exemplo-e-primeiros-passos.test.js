@@ -51,7 +51,7 @@ test("o guia avisa antes e desliga o exemplo ao terminar, pular ou sair da pági
   assert.match(ler("components/app/Guide/Guide.js"), /useEffect\(\(\) => \(\) => setSample\(false\), \[\]\)/);
   assert.match(ler("services/live/ligar.js"), /if \(sampleOn\(\)\) return watch\(Promise\.reject/); assert.equal(sampleOn(), false);
 });
-const ONDE = { "/admin": "admin/AdminHome/Agenda", "/admin/ganho": "admin/AdminMoney/AdminGain", "/admin/sistema": "app/Settings/Settings", "/admin/configuracoes": "app/Settings/Settings", "/admin/comecar": "admin/AdminStart/AdminStart", "/admin/efi": "app/Page/Page", "/admin/uso": "app/Page/Page" };
+const ONDE = { "/admin/relatorios": "app/Reports/Reports", "/admin": "admin/AdminHome/Agenda", "/admin/ganho": "admin/AdminMoney/AdminGain", "/admin/sistema": "app/Settings/Settings", "/admin/configuracoes": "app/Settings/Settings", "/admin/comecar": "admin/AdminStart/AdminStart", "/admin/efi": "app/Page/Page", "/admin/uso": "app/Page/Page" };
 const ITENS = [...adminItems(), { href: "/admin/configuracoes", name: "Configurações", icon: "settings" }];
 test("cada parte do guia do admin existe na página", () => {
   const partes = stopsOf("admin", adminStore.get(), rulesNow().values, ITENS).filter((s) => s.page && !s.press); assert.ok(partes.length >= 27);

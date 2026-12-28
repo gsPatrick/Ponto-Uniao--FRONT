@@ -23,6 +23,7 @@ test("empresa: quem não cuida da conta não recebe pergunta sobre ela", () => {
 const menu = (area) => (area === "admin" ? [...adminItems(), { href: "/admin/configuracoes", name: "Configurações", icon: "settings" }]
   : [...ler("components/app/AppShell/AppShell.js").matchAll(new RegExp(`\\{ href: "(/${area}[^"]*)", name: "([^"]+)",.*icon: "([^"]+)"`, "g"))].map(([, href, name, icon]) => ({ href, name, icon })));
 const PAGINAS = {
+  "/autonomo/relatorios": ["app/Reports/Reports"], "/empresa/relatorios": ["app/Reports/Reports"],
   "/autonomo/configuracoes": ["app/Settings/Settings"], "/empresa/configuracoes": ["app/Settings/Settings"],
   "/autonomo": ["worker/WorkerHome/WorkerHome"], "/autonomo/missoes": ["worker/WorkerMissions/WorkerMissions"], "/autonomo/ganhos": ["worker/WorkerEarnings/Overview", "worker/WorkerEarnings/WorkerEarnings"], "/autonomo/perfil": ["worker/WorkerProfile/WorkerProfile"],
   "/empresa": ["company/CompanyHome/CompanyHome"], "/empresa/faturas": ["company/CompanyWallet/CompanyWallet"], "/empresa/nova": ["company/CompanyPublish/CompanyPublish"], "/empresa/missoes": ["company/CompanyMissions/CompanyMissions"], "/empresa/conta": ["company/CompanyAccount/CompanyAccount"],

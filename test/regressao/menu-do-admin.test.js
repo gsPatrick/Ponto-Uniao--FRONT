@@ -28,7 +28,7 @@ test("a soma do menu cheio é o total do Início, e só página pronta vira link
   }
 });
 test("menu em grupos, sem título repetido, e quatro lugares no celular", () => {
-  const all = adminItems(cheio); assert.equal(all.length, 12); assert.deepEqual(all.filter((i) => i.first).map((i) => i.group), ["Dia a dia", "Dinheiro", "Pessoas", "Ajustes"]);
+  const all = adminItems(cheio); assert.equal(all.length, 13); assert.deepEqual(all.filter((i) => i.first).map((i) => i.group), ["Dia a dia", "Dinheiro", "Pessoas", "Ajustes"]);
   assert.equal(barOf(all).length, 4); assert.equal(barOf(all)[0].href, "/admin"); assert.equal(barOf(all.slice(0, 5)).length, 5, "cabendo todos, não há Mais");
   assert.deepEqual(siblings("/admin", {}), []);
 });

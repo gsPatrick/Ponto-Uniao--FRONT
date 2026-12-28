@@ -121,7 +121,7 @@ const NAS_TELAS = Object.entries({
   "components/app/Settings/topics.js": ["1 hora", "12 horas", "3 horas"], "lib/push/auto.js": ["1 hora"], "components/company/CompanyAccount/fields.js": ["24 horas", "48 horas", "72 horas", "R$ 1.000", "R$ 10.000", "R$ 2.000", "R$ 20.000", "R$ 5.000"],
   "lib/filters.js": ["1 km", "10 km", "2 km", "5 km", "R$ 100", "R$ 150", "R$ 70"], "lib/calendar.js": ["3 horas"],
   // O período que a tela mostra, contagem no singular e a escala da pontuação.
-  "components/company/CompanyAccount/Units.js": ["7 dias"], "components/company/CompanyHome/Cards.js": ["7 dias"], "components/worker/WorkerProfile/Agenda.js": ["90 dias"], "components/worker/WorkerEarnings/Overview.js": ["1 dia"], "components/worker/WorkerProfile/Reputation.js": ["100 pontos"], "components/organisms/PayChart/PayChart.js": ["100%"],
+  "lib/reports.js": ["3 meses", "7 dias", "da segunda"], "components/company/CompanyAccount/Units.js": ["7 dias"], "components/company/CompanyHome/Cards.js": ["7 dias"], "components/worker/WorkerProfile/Agenda.js": ["90 dias"], "components/worker/WorkerEarnings/Overview.js": ["1 dia"], "components/worker/WorkerProfile/Reputation.js": ["100 pontos"], "components/organisms/PayChart/PayChart.js": ["100%"],
   // Lista inicial da reserva de cada pessoa: a equipe troca em Listas.
   "lib/config/listas.js": ["10%", "15%", "20%", "30%", "5%"],
 }).flatMap(([f, l]) => l.map((n) => `${f}: ${n}`));

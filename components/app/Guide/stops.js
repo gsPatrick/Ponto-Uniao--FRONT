@@ -39,6 +39,9 @@ const WORKER = [
     { page: "/autonomo/ganhos", at: "caminho", title: "O caminho do dinheiro", text: "Aqui você acompanha o valor de cada missão, da reserva até cair na sua conta. Ele anda quando a loja confirma as horas." },
     { page: "/autonomo/ganhos?aba=extrato", at: "aba", door: { at: "aba:extrato", title: "Extrato", text: "Cada Pix que você já recebeu fica nesta aba." }, title: "Extrato", text: "Toque em um Pix para ver as missões que entraram nele. Dá para baixar tudo em uma planilha." },
   ] },
+  { href: "/autonomo/relatorios", menu: "Tudo o que você fez e recebeu, pronto para ver e baixar.", stops: [
+    { page: "/autonomo/relatorios", at: "relatorios", title: "Seus relatórios", text: "Toque em um, escolha o período e os outros filtros. Depois baixe em PDF ou em planilha." },
+  ] },
   { href: "/autonomo/perfil", menu: "Seus dados, sua nota, seus documentos e os cursos.", stops: [
     { page: "/autonomo/perfil", at: "perfil", title: "O que a loja vê de você", text: "Foto, nota e experiência. Um perfil completo ajuda a loja a conhecer você." },
     { page: "/autonomo/perfil?aba=reputacao", at: "perfil", door: { at: "aba:reputacao", title: "Reputação", text: "Sua pontuação e o que as lojas disseram ficam aqui." }, title: "Sua reputação", text: "Veja o que faz a pontuação subir. Se uma nota for injusta, você contesta aqui." },
@@ -68,6 +71,9 @@ const COMPANY = [
   { href: "/empresa/faturas", menu: "O dinheiro da empresa: o que entrou, o que foi usado e cada gasto.", stops: [
     { page: "/empresa/faturas", at: "saldo", when: prepaid, title: "Ponha saldo", text: "Peça a recarga, pague por Pix e avise. O saldo entra quando o pagamento é confirmado. Cada missão usa uma parte dele." },
     { page: "/empresa/faturas", at: "topo", when: (s) => !prepaid(s), title: "Veja as faturas", text: "Quanto a empresa gastou, o que vence e o que já foi pago." },
+  ] },
+  { href: "/empresa/relatorios", menu: "Gastos, missões e presença da empresa, prontos para ver e baixar.", stops: [
+    { page: "/empresa/relatorios", at: "relatorios", title: "Seus relatórios", text: "Toque em um, escolha o período e os outros filtros. Depois baixe em PDF ou em planilha." },
   ] },
   { href: "/empresa/conta", menu: "Os dados da empresa, as unidades e quem mais usa a conta.", stops: [
     { page: "/empresa/conta", at: "conta", title: "Os dados da empresa", text: "O nome, a logo e a apresentação que as pessoas veem antes de reservar." },
@@ -111,6 +117,9 @@ const ADMIN = [
   { href: "/admin/ganho", menu: "Quanto fica com você.", stops: [
     { page: "/admin/ganho", at: "ganho", title: "Ganho", text: "A sua taxa em cada missão, por mês e por empresa." },
     { page: "/admin/efi", at: "topo", door: "A conta por onde passa o Pix automático.", title: "Conta Efí", text: (v) => (auto(v) ? "O saldo na Efí, os Pix que esperam e a sua comissão." : "Só é usada quando o Pix automático estiver ligado. Por enquanto, você paga e confirma à mão.") },
+  ] },
+  { href: "/admin/relatorios", menu: "Todos os números do Ponto União em um lugar só.", stops: [
+    { page: "/admin/relatorios", at: "relatorios", title: "Seus relatórios", text: "Toque em um, escolha o período e os outros filtros. Depois baixe em PDF ou em planilha." },
   ] },
   { href: "/admin/pessoas", menu: "Todo mundo que já tem conta.", stops: [
     { page: "/admin/pessoas", at: "lista", title: "Autônomos", text: "Busque pelo nome e veja missões, ganhos e documentos. Dá para suspender ou reativar a conta." },
