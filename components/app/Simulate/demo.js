@@ -13,7 +13,7 @@ import { communityCase, demoCommunity } from "@/services/community";
 import { classCase, demoClasses, leaveAllClasses } from "@/services/classes";
 import { demoAnswers, demoDiscount, demoPartBack, demoPix, hasAnswers, partBack, pixCase } from "@/services/money";
 import { demoMany, hasMany } from "@/services/many";
-import { demoReviewAnswers, demoShirtRefused, demoTips, demoWorkCard, hasReviewAnswers, hasTipAnswers, workCardCase } from "@/services/profile";
+import { demoReviewAnswers, demoNoShirt, demoShirtRefused, demoTips, demoWorkCard, hasReviewAnswers, hasTipAnswers, workCardCase } from "@/services/profile";
 import { companyStore, workerStore } from "@/services/settings";
 
 const OLD = "0.0"; // versão de exemplo, anterior à de agora
@@ -86,6 +86,7 @@ export function workerCases(settings, data) {
     { id: "turmas-muitas", part: "turmas", name: "Muitas turmas", text: "Quatorze turmas, algumas lotadas.", ...one(classes, "muitas", demoClasses), href: "/autonomo/perfil?aba=cursos" },
     { id: "turmas-vazio", part: "turmas", name: "Nenhuma turma", text: "A equipe ainda não marcou aula presencial.", ...one(classes, "vazio", demoClasses), href: "/autonomo/perfil?aba=cursos" },
     { id: "camiseta", part: "camiseta", name: "Camiseta recusada", text: "O pedido voltou com um motivo.", on: settings.camiseta?.estado === "recusada", set: demoShirtRefused, href: "/autonomo/camiseta" },
+    { id: "sem-camiseta", part: "camiseta", name: "Sem a camiseta", text: "A equipe ainda não marcou que você recebeu. O check-in fica fechado.", on: !settings.camisetaEm, set: demoNoShirt, href: "/autonomo" },
     { id: "dicas", part: "comunidade", name: "Dicas respondidas", text: "Uma publicada e uma recusada.", on: hasTipAnswers(settings), set: demoTips, href: "/autonomo/comunidade?aba=dicas" },
     { id: "conversas-respostas", part: "comunidade", name: "Publicações respondidas", text: "Uma apareceu, uma saiu com o motivo e uma espera.", ...one(talk, "respostas", demoCommunity), href: "/autonomo/comunidade" },
     { id: "conversas-cheias", part: "comunidade", name: "Comunidade cheia", text: "Muitas conversas, com textos no limite.", ...one(talk, "cheia", demoCommunity), href: "/autonomo/comunidade" },
@@ -120,7 +121,7 @@ export function resetCases() {
     const { documentos, ...ask } = dropDoc(s);
     store.save({ ...ask, documentos: Object.fromEntries(Object.entries(documentos).filter(([d]) => !s.trocados[d])), trocados: {}, recusados: {}, verificacao: false, conta: "ativa", contaMotivo: "", termos: null, impedida: false, appMinimo: "", pedidos: s.pedidos.filter((p) => p.id !== LATE), aceite: termsNow({}, store === companyStore ? "empresa" : "autonomo").version, aceites: [], chamados: s.chamados.filter((c) => c.tipo !== REVIEW) });
   }
-  demoClasses(""); demoWorkCard(""); if (workerStore.get().camiseta?.estado === "recusada") demoShirtRefused(false);
+  demoClasses(""); demoWorkCard(""); if (workerStore.get().camiseta?.estado === "recusada") demoShirtRefused(false); if (!workerStore.get().camisetaEm) demoNoShirt(false);
   demoTips(false); demoCommunity(""); demoReviewAnswers(false); demoAnswers(false);
   companyCases(companyStore, companyStore.get())[0].set(false);
   companyStore.save({ semProcuracao: null, encerramentoPedidoEm: "", quem: companyStore.get().gestores.find((g) => g.papel === "dono")?.id || companyStore.defaults.quem });

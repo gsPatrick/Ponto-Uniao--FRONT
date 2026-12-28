@@ -74,6 +74,7 @@ export function demoWorkCard(kind) {
   keep({ verificacao: locked, carteira: kind ? { situacao: state, funcoes: roles, aceitas: kind === "aceita" ? open : [], liberadas: open, voltou: kind === "voltou", suporte: locked, motivo: SAID[kind] || "", enviada: today(), ate: addWorkdays(today(), PROOF_DAYS) } : null });
 }
 const NO = "Este motivo é um exemplo.";
+export const demoNoShirt = (on) => keep({ camisetaEm: on ? "" : "2026-01-12", camiseta: null });
 export const demoShirtRefused = (on) => keep({ camiseta: on ? { tamanho: "GG", modo: "retirada", estado: "recusada", em: today(), motivo: `O tamanho GG acabou. ${NO}` } : null });
 const TIPS = [
   { id: "exemplo-publicada", texto: "Leve uma garrafa de água cheia. Nem toda loja tem bebedouro perto.", situacao: "publicada" },

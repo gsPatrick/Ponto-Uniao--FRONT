@@ -19,7 +19,7 @@ const STATE = { enviando: "Para fazer", falhou: "Falhou", pago: "Feito", devolvi
 const keyText = ({ tipo, texto }) => [KEY[tipo], texto].filter(Boolean).join(", ");
 const Some = ({ items, none, size = 6, label }) => (items.length ? <Paged items={items} size={size} label={label}>{(part) => <Names items={part} />}</Paged> : <Soft>{none}</Soft>);
 function Summary({ f }) {
-  return <Part title="Resumo"><Facts rows={[["No Ponto União desde", since(f.criadoEm)], ["Funções", f.funcoes.map(jobName).join(", ")], ["Missões", done(f.missoesFeitas)], ["Nota das lojas", f.nota ? f.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "Ainda sem nota"], ["Faltas", f.faltas ? count(f.faltas, "falta", "faltas") : "Nenhuma"], ["Para receber", f.naFila || f.semPix ? brl(f.naFila + (f.semPix || 0)) : "Nada agora"], ["Chave Pix", keyText(f.chave)]]} /></Part>;
+  return <Part title="Resumo"><Facts rows={[["No Ponto União desde", since(f.criadoEm)], ["Funções", f.funcoes.map(jobName).join(", ")], ["Missões", done(f.missoesFeitas)], ["Nota das lojas", f.nota ? f.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "Ainda sem nota"], ["Camiseta", f.camisetaEm ? `Recebida em ${low(f.camisetaEm)}` : "Ainda não recebeu"], ["Faltas", f.faltas ? count(f.faltas, "falta", "faltas") : "Nenhuma"], ["Para receber", f.naFila || f.semPix ? brl(f.naFila + (f.semPix || 0)) : "Nada agora"], ["Chave Pix", keyText(f.chave)]]} /></Part>;
 }
 function Missions({ f }) {
   const line = (m) => ({ id: m.id, name: `${m.role}, ${m.place}`, text: `${m.unit}. ${dayShort(m.date)}, ${time(m)}` });

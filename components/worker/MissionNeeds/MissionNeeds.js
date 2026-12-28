@@ -2,18 +2,22 @@
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import { courseName } from "@/components/worker/WorkerTraining/WorkerTraining";
 import { role } from "@/lib/missions";
+import { needsShirt } from "@/lib/booking";
 import { SEALS } from "@/lib/rules";
 import { grade, hasSeal, lowRating, presence } from "@/lib/worker";
+import useSettings from "@/hooks/useSettings";
+import { rulesFor } from "@/services/rules";
 import styles from "./MissionNeeds.module.css";
 
 
-function needsOf(m, data) {
+function needsOf(m, data, { camisetaEm }) {
   const { worker } = data;
   const { training, seal } = role(m.role);
   const courses = [...new Set([...(training ? [m.role] : []), ...(m.needs?.trainings || [])])];
   const wanted = [...new Set([seal, m.needs?.seal].filter(Boolean))];
   const now = [worker.rating ? `nota ${grade(worker)}` : "ainda sem nota", `${worker.done} ${worker.done === 1 ? "missão feita" : "missões feitas"}`, ...(presence(data).isNew ? [] : [`${Math.round(presence(data).rate * 100)}% de presença`])].join(", ");
   return [
+    ...(needsShirt(rulesFor(m.role)) ? [{ id: "camiseta", ok: !!camisetaEm, name: "Camiseta", text: camisetaEm ? "Você já recebeu" : "Dá para reservar, mas o check-in só abre depois que você receber a sua. Peça em Camiseta, no Perfil." }] : []),
     ...courses.map((id) => {
       const ok = worker.trainings.includes(id);
       return { id: `curso-${id}`, ok, name: `Curso: ${courseName(id)}`, text: ok ? "Concluído" : "É curto e você faz aqui no aplicativo." };
@@ -28,7 +32,7 @@ function needsOf(m, data) {
 }
 
 export default function MissionNeeds({ mission, data }) {
-  const list = needsOf(mission, data);
+  const [settings] = useSettings(), list = needsOf(mission, data, settings);
   if (!list.length) return null;
   return (
     <section className={styles.root}>

@@ -1,11 +1,12 @@
 /** Como a área do autônomo fala de horários, endereço e extras da missão. Só texto: as regras vêm de lib/rules.js. */
 import { agreed, dayShort, fullTime, hourText, hoursUntil, iso, parse, role, ruleOf, shortDate, time } from "@/lib/missions";
-import { notOpenYet, opensOn, rowLimit, termOf } from "@/lib/booking";
+import { needsShirt, notOpenYet, opensOn, rowLimit, termOf } from "@/lib/booking";
 import { horas } from "@/lib/regras-texto/escrever";
 import { classAt } from "@/lib/classes";
 import { perkNames } from "@/lib/perks";
 import { clashOf, issueOf, lowRating, missingSeal, needsMe, needsTraining, qualifies, reviewOf, tileNote } from "@/lib/worker";
 import { ME } from "@/services/missions";
+import { rulesOf } from "@/services/rules";
 
 /** "22h às 4h do dia seguinte". */
 export { fullTime };
@@ -31,6 +32,8 @@ export const leftOf = (m, me) => hoursUntil(m) + agreed(m, me);
 export const canConfirm = (m, me) => me?.status === "reservada" && !m.canceled && hoursUntil(m) <= termOf(me, "CONFIRM_FROM", m.role);
 /** O check-in abre pouco antes do início e vale até o fim da missão. */
 export const canCheckIn = (m, me) => me?.status === "confirmada" && !m.canceled && hoursUntil(m) <= ruleOf(m, "CHECKIN_FROM") && leftOf(m, me) > 0;
+/** Falta a camiseta: a equipe ainda não marcou que a pessoa recebeu. Vale a regra da reserva. */
+export const noShirt = (m, me, settings) => ["reservada", "confirmada"].includes(me?.status) && !m.canceled && !settings.camisetaEm && !!(me.rules ? me.rules.SHIRT_REQUIRED : needsShirt(rulesOf(me.ruleVersion, m.role)));
 export const extraAsked = (m, me) => me?.extra?.stage === "pedida" && !m.canceled && ["reservada", "confirmada", "presente"].includes(me.status) && leftOf(m, me) > 0;
 /** Problema da missão. Quem não fez o check-in até o fim já pode informar os horários, sem esperar o prazo do check-out. */
 export const problemOf = (m, me) => issueOf(m, me) || (me?.status === "confirmada" && !m.canceled && leftOf(m, me) <= 0 ? { kind: "entrada" } : null);

@@ -14,6 +14,12 @@ test("autônomo: pergunta só o que o cadastro deixou em branco", () => {
   assert.deepEqual(asksOf("autonomo", novo, { name: "Ana Souza Lima", push: "perguntar" }), ["foto", "apelido", "contato", "avisos"]);
   assert.deepEqual(asksOf("autonomo", { ...novo, apelido: "Ana", foto: "x", contatoTelefone: "(11) 90000-0000" }, { name: "Ana Souza Lima", push: "sem" }), []);
 });
+// 28/12/2026: a camiseta virou obrigatória, e quem entrava só descobria no dia da missão.
+test("autônomo: a camiseta obrigatória é pedida no primeiro acesso, menos para quem já pediu ou já recebeu", () => {
+  const s = { ...getSettings(), apelido: "Ana", foto: "x", contatoTelefone: "(11) 90000-0000", camisetaEm: "", camiseta: null }, pede = (mais, shirt = true) => asksOf("autonomo", { ...s, ...mais }, { name: "Ana Souza", push: "sem", shirt });
+  assert.deepEqual(pede({}), ["camiseta"]); assert.deepEqual(pede({ camiseta: { estado: "recusada" } }), ["camiseta"]);
+  assert.deepEqual([pede({}, false), pede({ camisetaEm: "2026-12-28" }), pede({ camiseta: { estado: "pedida" } })], [[], [], []]);
+});
 test("empresa: quem não cuida da conta não recebe pergunta sobre ela", () => {
   const dona = { ...companyStore.get(), foto: "", sobre: "", unidades: [{ id: "a", nome: "A", chegada: "" }] };
   assert.deepEqual(asksOf("empresa", dona, { push: "ligado" }), ["logo", "sobre", "chegada"]);

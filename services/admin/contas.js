@@ -70,6 +70,7 @@ function stopAccountDemo(id, motivo) {
   if (c.situacao === "encerrada") fail("encerrada", "Esta empresa foi encerrada."); if (c.situacao === "desativada") fail("ja-esta", "Esta conta já está desativada.", 409);
   change("conta.desativar", c, { situacao: "desativada", motivo: text, origem: null, bloqueioGuardado: c.situacao === "bloqueada" ? { origem: c.origem, motivo: c.motivo } : null }, { motivo: text });
 }
+function markShirtDemo(id, recebeu) { change(recebeu ? "camiseta.recebida" : "camiseta.nao-recebida", contaOfDemo(id), { camisetaEm: recebeu ? new Date().toISOString() : null }, {}); }
 /** O bloqueio da equipe volta sempre; o de dívida, só se ainda houver fatura vencida. */
 export const blockBack = (c) => (c.bloqueioGuardado && (c.bloqueioGuardado.origem !== "divida" || c.vencidas.length) ? c.bloqueioGuardado : null);
 function resumeAccountDemo(id) {
@@ -137,6 +138,7 @@ export const fichaOf = linkRead("fichaOf", fichaOfDemo, () => null);
 export const pendingOf = linkRead("pendingOf", pendingOfDemo, () => NONE);
 export const seeAccount = link("seeAccount", seeAccountDemo);
 export const stopAccount = link("stopAccount", stopAccountDemo);
+export const markShirt = link("markShirt", markShirtDemo);
 export const resumeAccount = link("resumeAccount", resumeAccountDemo);
 export const blockShop = link("blockShop", blockShopDemo);
 export const changeKey = link("changeKey", changeKeyDemo);

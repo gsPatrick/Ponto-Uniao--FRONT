@@ -16,7 +16,7 @@ import Problem from "@/components/app/Problem/Problem";
 import StoreRating from "@/components/worker/StoreRating/StoreRating";
 import MissionReceipt from "@/components/worker/MissionReceipt/MissionReceipt";
 import { ExtraAsk, TellStore } from "@/components/worker/StoreTalk/StoreTalk";
-import { canCheckIn, canConfirm, fullTime, hourAt, leftOf, mapUrl, moment, problemOf, unconfirmedText } from "@/components/worker/WorkerMission/say";
+import { canCheckIn, canConfirm, fullTime, hourAt, leftOf, mapUrl, moment, noShirt, problemOf, unconfirmedText } from "@/components/worker/WorkerMission/say";
 import useTick from "@/components/worker/WorkerMission/useTick";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
@@ -150,7 +150,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
   const [sheet, setSheet] = useState(null);
   const { run, status: sending, problem } = useAction();
   const data = useDemo();
-  const [{ verificacao }] = useSettings();
+  const [settings] = useSettings(), { verificacao } = settings;
   // Enquanto a folha do código termina, o painel espera: a pessoa vê o ponto cair depois que ela sai.
   const held = useRef(current);
   if (sheet !== "in" && sheet !== "out") held.current = current;
@@ -178,7 +178,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
     );
   }
 
-  const issue = problemOf(mission, me);
+  const issue = problemOf(mission, me), shirt = !issue && noShirt(mission, me, settings);
   const status = issue ? "problema" : me.status;
   const waiting = ["reservada", "confirmada"].includes(status) && hoursUntil(mission) > ruleOf(mission, "CHECKIN_FROM");
   const confirm = async () => {
@@ -193,11 +193,13 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
         <h2 className={styles.title}>{role(mission.role).name}</h2>
         <p className={styles.where}>{mission.place}{mission.unit && `, ${mission.unit}`}{mission.address && status !== "finalizada" && <span>{mission.address}</span>}</p>
         <div key={status} className={styles.action}>
-          <p className={styles.text}>{guide(mission, me, issue)}</p>
+          {(!shirt || status === "reservada" || waiting) && <p className={styles.text}>{guide(mission, me, issue)}</p>}
           {!issue && <ExtraAsk mission={mission} me={me} />}
+          {shirt && <p className={styles.text}><strong>Falta a camiseta.</strong> {settings.camiseta && settings.camiseta.estado !== "recusada" ? "O check-in abre quando a nossa equipe marcar que você recebeu a sua." : "Ela é obrigatória. Peça a sua para poder fazer o check-in."}</p>}
           <Problem problem={problem} onRetry={confirm} />
           {canConfirm(mission, me) && <Button status={sending} onClick={confirm}>Confirmar presença</Button>}
-          {canCheckIn(mission, me) && <Button onClick={() => setSheet("in")}>Fazer check-in</Button>}
+          {canCheckIn(mission, me) && !shirt && <Button onClick={() => setSheet("in")}>Fazer check-in</Button>}
+          {shirt && <Button as={Link} href="/autonomo/camiseta" variant={canConfirm(mission, me) || waiting ? "secondary" : "primary"}>{settings.camiseta && settings.camiseta.estado !== "recusada" ? "Ver meu pedido" : "Pedir camiseta"}</Button>}
           {status === "confirmada" && waiting && <Button href={mapUrl(mission)} target="_blank" rel="noopener">Como chegar<span className="sr-only"> (abre o mapa em outra aba)</span></Button>}
           {status === "presente" && <Button variant="secondary" onClick={() => setSheet(me.manual ? "horas" : "out")}>{me.manual ? "Encerrar missão" : "Fazer check-out"}</Button>}
           {status === "problema" && issue.stage && <Button onClick={onOpen}>Responder à loja</Button>}

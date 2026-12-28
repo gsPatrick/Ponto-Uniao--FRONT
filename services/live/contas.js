@@ -65,6 +65,7 @@ const rows = (r) => (r?.area === "empresa" ? [["CNPJ", shop(r).cnpj], ["Razão s
 export default {
   seeAccount: { send: (id) => ["POST", act(id, "dados")], back: rows, refresh: false },
   stopAccount: { send: (id, motivo) => ["POST", act(id, "situacao"), { situacao: "desativada", motivo: motivo.trim() }] },
+  markShirt: { send: (id, recebeu) => ["POST", act(id, "camiseta"), { recebeu }] },
   resumeAccount: { send: (id) => ["POST", act(id, "situacao"), { situacao: "ativa" }] },
   blockShop: { send: (id, bloquear, motivo) => ["POST", `${D}/empresas/${who(id)}/bloqueio`, { bloquear, motivo: motivo.trim() }] },
   changeKey: { send: (id, { tipo, chave, senha, identidade }) => ["PUT", `${E}/pessoas/${who(id)}/chave-pix`, { tipo: tipo === "telefone" ? "celular" : tipo, ...(tipo !== "cpf" && { chave: chave.trim() }), senha, identidade: identidade.trim() }] },

@@ -56,6 +56,7 @@ export default function AccountSheet({ id, onClose }) {
                   {shop && !(f.situacao === "bloqueada" && f.origem === "equipe") && <Button full variant="secondary" onClick={() => go("bloquear")}>Bloquear empresa</Button>}
                   <Button full variant="secondary" onClick={() => go("parar")}>Desativar conta</Button>
                 </>}
+                {!shop && <Button full variant="secondary" onClick={() => go("camiseta")}>{f.camisetaEm ? "Desmarcar camiseta" : "Marcar camiseta recebida"}</Button>}
                 {!shop && <Button full variant="secondary" onClick={() => go("segurar")}>Segurar um ganho</Button>}
                 {f.podeTrocarChave && <Button full variant="secondary" onClick={() => go("chave")}>Trocar chave Pix</Button>}
               </section>}

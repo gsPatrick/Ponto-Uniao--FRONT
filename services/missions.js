@@ -8,7 +8,7 @@
  */
 import { addDays, agreed, clock, dayShort, hourText, hoursUntil, iso, monthKey, nowAt, overlaps, parse, pay, role, ROLES, shortDate, time, toHours, today, workedHours } from "@/lib/missions";
 import { FIRST_RULES } from "@/lib/rules";
-import { notOpenYet, rowLimit, sameTerms, termOf, termsOf } from "@/lib/booking";
+import { needsShirt, notOpenYet, rowLimit, sameTerms, termOf, termsOf } from "@/lib/booking";
 import { classAt, saysClass } from "@/lib/classes";
 import { readReport, withDay } from "@/lib/relato";
 import { feeOf, withFee } from "@/lib/fee";
@@ -349,10 +349,12 @@ async function checkCodeNow(id, typed) {
   await wait(700);
   if (getSnapshot().missions.find((m) => m.id === id).code !== typed) throw Object.assign(new Error("Código incorreto. Confira com a loja."), { code: "codigo", status: 400 });
 }
-const checkInNow = (id) => editPerson(id, ME, { status: "presente", in: nowAt(byId(id)) });
+/** Como na API: sem a marca de que recebeu a camiseta, a entrada não abre. */
+const needShirt = (id) => { const p = mineIn(id); if (!workerStore.get().camisetaEm && needsShirt(rulesOf(p.ruleVersion, byId(id).role))) throw Object.assign(new Error("Você ainda não recebeu a camiseta, e ela é obrigatória para começar a missão. Veja o seu pedido em Camiseta ou fale com o suporte."), { code: "sem-camiseta", status: 422 }); };
+const checkInNow = (id) => needShirt(id) || editPerson(id, ME, { status: "presente", in: nowAt(byId(id)) });
 const checkOutNow = (id) => editPerson(id, ME, { status: "finalizada", out: nowAt(byId(id)) });
 /** Chegou sem código: vale o horário de agora, e a missão passa por análise no fim. */
-const checkInManualNow = (id) => editPerson(id, ME, { status: "presente", manual: true, in: nowAt(byId(id)) });
+const checkInManualNow = (id) => needShirt(id) || editPerson(id, ME, { status: "presente", manual: true, in: nowAt(byId(id)) });
 
 /* Missão sem check-in ou check-out. issue: { kind, from, to, hours, reason, text, on, stage, offer } */
 async function reportHoursNow(id, report) { await wait(800); editPerson(id, ME, { status: "analise", issue: { ...report, on: today(), stage: "loja" } }); }

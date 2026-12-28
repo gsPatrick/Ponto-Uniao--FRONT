@@ -8,6 +8,7 @@ import Icon from "@/components/atoms/Icon/Icon";
 import Problem from "@/components/app/Problem/Problem";
 import TextField from "@/components/molecules/TextField/TextField";
 import PhotoSheet from "@/components/organisms/PhotoSheet/PhotoSheet";
+import ShirtFields, { shirtLacks } from "@/components/worker/ShirtFields/ShirtFields";
 import shell from "@/components/app/Terms/Terms.module.css";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
@@ -16,7 +17,11 @@ import useSettings from "@/hooks/useSettings";
 import { notify } from "@/lib/notify";
 import { isMobile, maskPhone } from "@/lib/validate";
 import { mustSave } from "@/services/account";
+import { needsShirt } from "@/lib/booking";
 import { act } from "@/services/act";
+import { useConfig } from "@/services/config";
+import { orderShirt } from "@/services/profile";
+import { useRules } from "@/services/rules";
 import { saveUnit } from "@/services/company";
 import { focusWrong, leftText } from "./focusWrong";
 import { locked } from "./locked";
@@ -27,6 +32,7 @@ const TEXT = {
   foto: ["Coloque uma foto", "Ajuda a loja a reconhecer você na chegada."],
   apelido: ["Como quer ser chamado?", "É o nome que a loja vai ver."],
   contato: ["Quem avisamos em uma emergência?", "Só usamos se algo acontecer com você em uma missão."],
+  camiseta: ["Peça a sua camiseta", "Ela é obrigatória: o check-in só abre depois que você receber a sua."],
   logo: ["Coloque a logo da empresa", "Quem reserva reconhece a loja mais rápido."],
   sobre: ["Apresente a empresa", "Uma frase para quem nunca trabalhou aí."],
   chegada: ["Como a equipe entra?", "Quem reservar uma missão vê isto antes de sair de casa."],
@@ -35,11 +41,11 @@ const TEXT = {
 const PUSH = { bloqueado: "O aparelho bloqueou os avisos. Dá para liberar em Configurações.", brave: "O Brave está segurando os avisos. Veja como liberar em Configurações.", falhou: "Não deu para ligar agora. Tente de novo em Configurações.", "desligado-geral": "Os avisos no aparelho estão fora do ar. O sino e o e-mail continuam." };
 
 export default function Setup({ area, onDone }) {
-  const [settings, , store] = useSettings(), data = useDemo(), push = usePush(area);
+  const [settings, , store] = useSettings(), data = useDemo(), push = usePush(area), { values } = useRules(), shirt = needsShirt(values);
   const [asks, setAsks] = useState(null), [at, setAt] = useState(0);
   const ref = useRef(null), title = useRef(null), known = push.state !== null;
   // A lista fecha uma vez: responder a uma pergunta não pode mudar o número das outras.
-  useEffect(() => { if (known && !asks) setAsks(asksOf(area, settings, { name: data.worker?.name, push: push.state })); }, [known, asks, area, settings, data, push.state]);
+  useEffect(() => { if (known && !asks) setAsks(asksOf(area, settings, { name: data.worker?.name, push: push.state, shirt })); }, [known, asks, area, settings, data, push.state, shirt]);
   const none = asks?.length === 0, open = asks?.length > 0;
   useEffect(() => { if (none) onDone(); }, [none]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!open) return; const el = ref.current; if (!el.open) el.showModal(); return () => el.close(); }, [open]);
@@ -47,7 +53,7 @@ export default function Setup({ area, onDone }) {
   if (!open) return null;
   const id = asks[at], [ask, why] = Array.isArray(TEXT[id]) ? TEXT[id] : TEXT[id][area];
   const next = () => (at + 1 < asks.length ? setAt(at + 1) : onDone());
-  const Step = id === "avisos" ? Alerts : ["foto", "logo"].includes(id) ? Photo : Words;
+  const Step = id === "avisos" ? Alerts : id === "camiseta" ? Shirt : ["foto", "logo"].includes(id) ? Photo : Words;
   return (
     <dialog ref={ref} className={shell.root} aria-labelledby="guia-pergunta" {...locked}>
       <div className={shell.body}>
@@ -124,6 +130,13 @@ function Words({ id, settings, store, onNext, children }) {
       {tried && count > 0 && <p className={styles.left} role="alert">{leftText(count)}</p>}
     </Frame>
   );
+}
+/** O pedido já chega para a equipe em Camisetas. */
+function Shirt({ settings, onNext, children }) {
+  const { modos } = useConfig().camiseta, [value, setValue] = useState({ size: "", way: modos[0].id }), [tried, setTried] = useState(false), { run, status, problem } = useAction();
+  const { size, home } = shirtLacks(value, settings.endereco);
+  const send = async () => { setTried(true); if (!size && !home && await run(() => act("orderShirt", orderShirt, value.size, value.way))) onNext(); };
+  return <Frame action="Pedir camiseta" status={status} problem={problem} onAction={send}>{children}<div className={styles.fields}><ShirtFields value={value} onChange={setValue} address={settings.endereco} tried={tried} link={false} /></div></Frame>;
 }
 function Alerts({ push, onNext, children }) {
   const yes = async () => { const r = await push.turnOn(); if (PUSH[r]) notify(PUSH[r]); if (r !== "perguntar") onNext(); };

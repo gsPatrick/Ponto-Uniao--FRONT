@@ -12,7 +12,7 @@ import { brl } from "@/lib/themes";
 import { maskPhone } from "@/lib/validate";
 import { act } from "@/services/act";
 import { reasonsNow } from "@/services/admin/conteudos";
-import { blockBack, blockShop, changeKey, finishClosing, giveBack, giveUpClosing, keyOk, linkManager, pendingOf, resumeAccount, stopAccount } from "@/services/admin/contas";
+import { blockBack, blockShop, changeKey, finishClosing, giveBack, giveUpClosing, keyOk, linkManager, markShirt, pendingOf, resumeAccount, stopAccount } from "@/services/admin/contas";
 import { jobName } from "@/services/admin/demoContas";
 import { earningsNow, holdEarning } from "@/services/admin/pix";
 import { adminNow } from "@/services/admin/store";
@@ -30,6 +30,12 @@ function Resume({ f, onBack, onDone }) {
   const kept = f.area === "empresa" && blockBack(f), who = whoOf(f);
   return <Decide reasons={BACK} action="Reativar conta" done={kept ? "Conta reativada. Continua bloqueada." : "Conta reativada."} onRun={() => act("resumeAccount", resumeAccount, f.id)} onBack={onBack} onDone={onDone}
     after={kept ? ["A empresa volta, mas continua bloqueada.", `Lê no aviso: ${quote(`Motivo: ${kept.motivo}`)}.`, "Para ela publicar, toque depois em Liberar empresa."] : [`${who} recebe um aviso na hora.`, f.emVerificacao ? "Continua em verificação, até você decidir sobre o documento." : f.area === "empresa" ? "Já pode publicar missões." : "Já pode reservar missões.", "Dá para desativar de novo se precisar."]} />;
+}
+/** Entregue em mãos, sem pedido, ou marcada por engano. */
+function Shirt({ f, onBack, onDone }) {
+  const got = !f.camisetaEm;
+  return <Decide action={got ? "Sim, recebeu" : "Sim, desmarcar"} done={got ? "Camiseta marcada como recebida." : "Camiseta desmarcada."} onRun={() => act("markShirt", markShirt, f.id, got)} onBack={onBack} onDone={onDone}
+    after={got ? ["O check-in da pessoa é liberado na hora.", "Marque só depois de entregar a camiseta.", "Dá para desmarcar se for engano."] : ["Se a camiseta for obrigatória, a pessoa não consegue começar missão nova.", "Quem já está trabalhando continua.", "Dá para marcar de novo."]} />;
 }
 function Block({ f, onBack, onDone }) {
   const after = (name) => [name ? `A empresa recebe um aviso e lê: ${quote(name)}.` : "A empresa recebe um aviso com o motivo que você escolher.", "Não publica missão nova. As que já existem continuam, e quem trabalhou recebe.", f.origem === "divida" ? "Mesmo pagando a fatura, só volta quando você liberar." : "Só volta quando você liberar."];
@@ -88,6 +94,7 @@ function Hold({ f, onBack, onDone }) {
   );
 }
 export const STEPS = {
+  camiseta: { title: (f) => (f.camisetaEm ? "Desmarcar camiseta" : "Camiseta recebida"), Form: Shirt },
   segurar: { title: () => "Segurar um ganho", Form: Hold },
   parar: { title: () => "Desativar conta", Form: Stop }, voltar: { title: () => "Reativar conta", Form: Resume }, bloquear: { title: () => "Bloquear empresa", Form: Block }, liberar: { title: () => "Liberar empresa", Form: Free },
   chave: { title: () => "Trocar chave Pix", Form: Key }, pedir: { title: () => "Pedir documento", Form: Ask }, ligar: { title: () => "Ligação com a empresa", Form: Link },

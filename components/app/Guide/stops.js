@@ -4,15 +4,15 @@ import { diaDaSemana, entre } from "@/lib/regras-texto/escrever";
 import { canPublish } from "@/lib/blocked";
 import { can, prepaid, walletOf } from "@/lib/company";
 
-/** As perguntas do primeiro acesso: só o que o cadastro não pediu ou a pessoa deixou em branco. push: o estado de hooks/usePush.js. */
-export function asksOf(area, settings, { name = "", push = "" } = {}) {
+/** As perguntas do primeiro acesso: só o que o cadastro não pediu ou a pessoa deixou em branco. push: o estado de hooks/usePush.js. shirt: a camiseta é obrigatória? */
+export function asksOf(area, settings, { name = "", push = "", shirt = false } = {}) {
   const has = (v) => !!String(v ?? "").trim(), avisos = ["perguntar", "desligado"].includes(push) && "avisos";
   if (area === "empresa") {
     if (!can(settings, "conta")) return [avisos].filter(Boolean);
     return [!settings.foto && "logo", !has(settings.sobre) && "sobre", settings.unidades.some((u) => !has(u.chegada)) && "chegada", avisos].filter(Boolean);
   }
   const full = has(name) && settings.apelido?.trim() === name.trim() && /\s/.test(name.trim()); // a conta nasce com o nome do documento
-  return [!settings.foto && "foto", (!has(settings.apelido) || full) && "apelido", !has(settings.contatoTelefone) && "contato", avisos].filter(Boolean);
+  return [!settings.foto && "foto", (!has(settings.apelido) || full) && "apelido", !has(settings.contatoTelefone) && "contato", shirt && !settings.camisetaEm && (!settings.camiseta || settings.camiseta.estado === "recusada") && "camiseta", avisos].filter(Boolean);
 }
 
 /**
@@ -48,7 +48,7 @@ const WORKER = [
     { page: "/autonomo/perfil?aba=cursos", at: "perfil", part: "cursos", door: { at: "aba:cursos", title: "Cursos", text: "É nesta aba que você libera mais funções." }, title: "Libere mais funções", text: "Algumas funções pedem um curso rápido ou a carteira de trabalho. Você faz os dois aqui." },
     { page: "/autonomo/perfil?aba=agenda", at: "perfil", door: { at: "aba:agenda", title: "Agenda", text: "Os dias e os horários em que você pode trabalhar." }, title: "Sua agenda", text: "Marque quando você pode. Isso ajuda a encontrar missões que cabem no seu dia." },
     { page: "/autonomo/documentos", at: "dados", door: { page: "/autonomo/perfil", title: "Documentos e dados", text: "Este botão leva aos seus documentos." }, title: "Documentos e dados", text: "Envie ou troque um documento e veja tudo o que guardamos sobre você." },
-    { page: "/autonomo/camiseta", at: "camiseta", part: "camiseta", door: { page: "/autonomo/perfil", text: "Este botão é para pedir a camiseta." }, title: "Camiseta", text: "Ela não é exigida. Se quiser, escolha o tamanho e como receber." },
+    { page: "/autonomo/camiseta", at: "camiseta", part: "camiseta", door: { page: "/autonomo/perfil", text: "Este botão é para pedir a camiseta." }, title: "Camiseta", text: "Escolha o tamanho e como receber. Se ela for obrigatória, a página avisa: aí o check-in só abre depois que você receber a sua." },
     { page: "/autonomo/comunidade", at: "comunidade", part: "comunidade", door: { page: "/autonomo/perfil", text: "Este botão leva às conversas de quem trabalha." }, title: "Comunidade", text: "Troque experiência com outras pessoas e leia dicas curtas." },
     { page: "/autonomo/vida", at: "vida", part: "vida", door: { page: "/autonomo/perfil", text: "Este botão leva ao texto do dia." }, title: "Vida", text: "Um texto curto por dia. Guarde os que você gostar." },
   ] },

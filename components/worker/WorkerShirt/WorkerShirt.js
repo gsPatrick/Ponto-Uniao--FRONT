@@ -1,6 +1,6 @@
 "use client";
 /**
- * WorkerShirt: pedir a camiseta, só para quem quiser. Ninguém precisa dela para trabalhar.
+ * WorkerShirt: pedir a camiseta. Quando ela é obrigatória, o check-in só abre depois que a equipe marca que a pessoa recebeu.
  * O pedido fica em settings.camiseta: { tamanho, modo, estado, em, motivo }. Recusado, traz o motivo.
  */
 import { useEffect, useState } from "react";
@@ -8,14 +8,13 @@ import Link from "next/link";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import { PageHead } from "@/components/app/Page/Page";
-import Chips from "@/components/molecules/Chips/Chips";
-import Segmented from "@/components/molecules/Segmented/Segmented";
+import ShirtFields, { shirtLacks } from "@/components/worker/ShirtFields/ShirtFields";
 import { Card } from "@/components/worker/WorkerEarnings/parts";
 import useSettings from "@/hooks/useSettings";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import { LIVE } from "@/lib/api";
-import { shortDate } from "@/lib/missions";
+import { shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
 import PartOff from "@/components/app/PartOff/PartOff";
@@ -23,9 +22,10 @@ import { partOn } from "@/lib/parts";
 import { useConfig } from "@/services/config";
 import { cancelShirt, orderShirt } from "@/services/profile";
 import { useRules } from "@/services/rules";
+import { needsShirt } from "@/lib/booking";
 import styles from "./WorkerShirt.module.css";
 
-function Order({ order, on, onSave }) {
+function Order({ order, on, must, onSave }) {
   const { etapas } = useConfig().camiseta;
   const { run, status, problem, clear } = useAction();
   useEffect(clear, [order.estado, clear]); // o pedido andou: a recusa de antes não vale mais
@@ -37,7 +37,7 @@ function Order({ order, on, onSave }) {
       {order.motivo && <p className={styles.where}>{order.motivo}</p>}
       <Problem problem={problem} onRetry={() => drop()} />
       <Button full status={status} onClick={() => drop()}>{on ? "Fazer outro pedido" : "Entendi"}</Button>
-      <p className={styles.note}>A camiseta não é exigida. Suas missões e seus ganhos não mudam.</p>
+      <p className={styles.note}>{must ? "Ela é obrigatória para fazer o check-in. Faça outro pedido ou fale com o suporte." : "A camiseta não é exigida. Suas missões e seus ganhos não mudam."}</p>
     </Card>
   );
   const list = etapas[order.modo] ?? Object.values(etapas)[0];
@@ -59,31 +59,27 @@ function Order({ order, on, onSave }) {
 
 function Ask({ address }) {
   const { run, status, problem } = useAction();
-  const { tamanhos, modos, local } = useConfig().camiseta;
-  const [size, setSize] = useState("");
-  const [way, setWay] = useState(modos[0].id);
-  const [tried, setTried] = useState(false);
-  const noHome = way === "entrega" && !address;
+  const { modos } = useConfig().camiseta;
+  const [value, setValue] = useState({ size: "", way: modos[0].id }), [tried, setTried] = useState(false);
+  const { size, home } = shirtLacks(value, address), lacks = size || home;
   const send = async () => {
     setTried(true);
-    if (!size || noHome) return;
-    if (await run(() => act("orderShirt", orderShirt, size, way))) notify("Camiseta pedida.");
+    if (lacks) return;
+    if (await run(() => act("orderShirt", orderShirt, value.size, value.way))) notify("Camiseta pedida.");
   };
   return (
     <Card title="Pedir a minha">
-      <div className={`${styles.field} ${styles.sizes}`}><h3>Tamanho</h3><Chips label="Tamanho" options={tamanhos.map((s) => [s, s])} value={size} onChange={setSize} />{tried && !size && <p className={styles.bad} role="alert">Escolha um tamanho.</p>}</div>
-      <div className={styles.field}><h3>Como prefere receber?</h3><Segmented label="Como receber" options={modos} value={way} onChange={setWay} />
-        <p className={styles.where}>{way === "retirada" ? local || "O suporte diz onde retirar." : address || "Você ainda não informou o endereço."} {way === "entrega" && <Link href="/autonomo/perfil#dados">{address ? "Mudar endereço" : "Informar endereço"}</Link>}</p></div>
+      <ShirtFields value={value} onChange={setValue} address={address} tried={tried} />
       <Problem problem={problem} onRetry={send} />
-      <Button full status={status} onClick={send} aria-disabled={!size || noHome}>Pedir camiseta</Button>
+      <Button full status={status} onClick={send} aria-disabled={lacks}>Pedir camiseta</Button>
     </Card>
   );
 }
 
 export default function WorkerShirt() {
-  const [{ camiseta, endereco }, save] = useSettings();
-  const set = (order) => save("camiseta", order);
-  const on = partOn("camiseta", useRules().values);
+  const [{ camiseta, camisetaEm, endereco }, save] = useSettings();
+  const set = (order) => { save("camiseta", order); if (order.estado === "entregue") save("camisetaEm", today()); };
+  const { values } = useRules(), on = partOn("camiseta", values), required = needsShirt(values), must = required && !camisetaEm;
   if (!on && !camiseta) return <PartOff title="Camiseta" text="A camiseta não é exigida. Suas missões e seus ganhos não mudam." back={{ href: "/autonomo/perfil", name: "Voltar ao Perfil" }} />;
   return (
     <>
@@ -94,9 +90,11 @@ export default function WorkerShirt() {
             <path d="M68 12 22 34 4 80l30 14 10-16v104h112V78l10 16 30-14-18-46-46-22c-6 14-18 20-32 20S74 26 68 12Z" />
             <g transform="translate(68 74)"><path d="M14 24v10a18 18 0 0 0 36 0V24" /><circle key={camiseta?.estado || "sem"} cx="32" cy="18" r="9" /></g>
           </svg>
-          <div><h2>Só se você quiser.</h2><p>A camiseta não é exigida para trabalhar. Sem ela, você reserva, faz missões e recebe do mesmo jeito.</p></div>
+          <div>{must ? <><h2>Você precisa dela para trabalhar.</h2><p>Dá para reservar sem a camiseta, mas o check-in só abre depois que a nossa equipe marca que você recebeu a sua.</p></>
+            : required ? <><h2>Você já tem a sua.</h2><p>Recebida em {shortDate(camisetaEm)}. O check-in está liberado. Leve a camiseta quando for trabalhar.</p></>
+              : <><h2>Só se você quiser.</h2><p>A camiseta não é exigida para trabalhar. Sem ela, você reserva, faz missões e recebe do mesmo jeito.</p></>}</div>
         </section>
-        {camiseta ? <Order order={camiseta} on={on} onSave={set} /> : <Ask address={endereco} />}
+        {camiseta ? <Order order={camiseta} on={on} must={must} onSave={set} /> : <Ask address={endereco} />}
       </div>
     </>
   );

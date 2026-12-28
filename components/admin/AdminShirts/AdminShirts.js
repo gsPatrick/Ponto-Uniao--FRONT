@@ -22,7 +22,7 @@ const NO = [["tamanho", "Este tamanho acabou"], ["endereco", "O endereço está 
 const WAY = ["pedida", "separada", "pronta", "entregue"], WAY_NAMES = ["Pedida", "Separada", "A caminho", "Entregue"], ART = { pedida: "camiseta", separada: "embalagem", pronta: "carga", entregue: "feito", recusada: "falhou" };
 const dayOf = (at) => shortDate(iso(new Date(at)));
 /** O que acontece ao passar de etapa, dito antes. */
-const AFTER = { separada: "A pessoa é avisada de que a camiseta foi separada e não pode mais cancelar.", pronta: "A pessoa é avisada de que já pode esperar a entrega ou retirar.", entregue: "A pessoa é avisada, e o pedido termina." };
+const AFTER = { separada: "A pessoa é avisada de que a camiseta foi separada e não pode mais cancelar.", pronta: "A pessoa é avisada de que já pode esperar a entrega ou retirar.", entregue: "A pessoa é avisada, e o check-in dela é liberado." };
 function ShirtSheet({ shirt: c, onClose }) {
   const [refusing, setRefusing] = useState(false), { run, status, problem } = useAction(), step = nextStep(c);
   const move = async (close) => { if (await run(() => act("moveShirts", moveShirts, [c.id], step.para))) { notify("Camiseta atualizada."); close(); } };
@@ -54,7 +54,7 @@ export default function AdminShirts() {
   const tabs = SHIRT_TABS.map(([id, name]) => [id, name, all.filter((c) => c.estado === id).length]).filter(([id, , n], i) => i < 4 || n || id === tab), waits = tab === "pedida" || tab === "separada";
   return (
     <>
-      <Head title="Camisetas" text="Separe, envie e marque aqui. A pessoa acompanha cada etapa." />
+      <Head title="Camisetas" text="Separe, envie e marque aqui. Só quem está como Entregue consegue fazer o check-in, se a camiseta for obrigatória." />
       <Filters tabs={tabs} tab={tab} onTab={(t) => { setPicked([]); f.go(t); }} />
       {list.length > 0 && <Sum art={ART[tab]} label={tabs.find(([id]) => id === tab)?.[1]} value={list.length.toLocaleString("pt-BR")}>{waits && oldest(list)}</Sum>}
       {list.length || query ? <List label="Pedidos de camiseta" items={list} filters={f} pick={step ? { can: () => true, ids: picked, set: setPicked } : undefined} row={(c) => { const w = waits ? waitOf(c) : { text: `Pedido em ${dayOf(c.desde)}` }; return (

@@ -18,7 +18,7 @@ export const keyOf = (n, nome) => (n % 3 === 0 ? ["email", emailOf(nome, n)] : n
 
 export function personAt(n, s) {
   const many = s.volume === "muitos", nome = personName(n, many), fresh = s.volume === "poucos", done = fresh ? n % 2 : (n * 7) % 64;
-  return { id: `p${n}`, n, area: "autonomo", nome, foto: n % 4 === 1 ? face(nome) : "", email: emailOf(nome, n), celular: phoneOf(n), cidade: CITY[n % 4], criadoEm: at(s, fresh ? 3 + n : 6 + (n * 11) % 300),
+  return { id: `p${n}`, n, area: "autonomo", nome, foto: n % 4 === 1 ? face(nome) : "", email: emailOf(nome, n), celular: phoneOf(n), cidade: CITY[n % 4], camisetaEm: fresh ? null : at(s, 2 + n % 5), criadoEm: at(s, fresh ? 3 + n : 6 + (n * 11) % 300),
     situacao: !fresh && n % 37 === 21 ? "desativada" : "ativa", motivo: !fresh && n % 37 === 21 ? "A pessoa pediu uma pausa" : "", saidaPedidaEm: !fresh && n % 97 === 40 ? at(s, 2) : null,
     funcoes: [JOBS[n % 6][0], ...(n % 3 ? [] : [JOBS[(n + 2) % 6][0]])], missoesFeitas: done, nota: done ? 4 + ((n * 3) % 11) / 10 : null };
 }
