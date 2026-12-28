@@ -5,12 +5,12 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import useDemo from "@/hooks/useDemo";
 import useReducedMotion from "@/hooks/useReducedMotion";
 import useSettings from "@/hooks/useSettings";
 import { useRules } from "@/services/rules";
+import Cover from "./Cover";
 import { placeOf, scrollFor } from "./place";
 import { firstStep, pathOf, stopsOf, WELCOME } from "./stops";
 import styles from "./Guide.module.css";
@@ -21,19 +21,30 @@ const find = (at) => [...document.querySelectorAll(`[data-guia="${at}"]`)].find(
 
 /** at: -1 é o convite; depois da última parte, o fim. */
 export default function Tour({ area, at, onAt, onDone }) {
-  const [settings] = useSettings(), { values } = useRules(), data = useDemo(), router = useRouter(), path = usePathname(), calm = useReducedMotion();
-  const [stops, setStops] = useState([]), [spot, setSpot] = useState(null);
-  const ref = useRef(null), card = useRef(null), title = useRef(null), ended = useRef(null);
-  const stop = stops[at], end = stops.length > 0 && at >= stops.length, goal = firstStep(area, settings, data), home = `/${area}`;
-  const page = stop?.page, target = stop?.at, here = !!page && path === pathOf(page);
-  useEffect(() => { setStops(stopsOf(area, settings, values, (p) => p === home || !!document.querySelector(`[data-guia="${p}"]`))); const el = ref.current; if (!el.open) el.showModal(); return () => el.close(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { title.current?.focus({ preventScroll: true }); }, [at, stops]);
+  const [settings] = useSettings(), { values } = useRules(), data = useDemo(), router = useRouter(), calm = useReducedMotion();
+  const [stops, setStops] = useState([]);
+  const ended = useRef(null), home = `/${area}`, goal = firstStep(area, settings, data);
+  useEffect(() => { setStops(stopsOf(area, settings, values, (p) => p === home || !!document.querySelector(`[data-guia="${p}"]`))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   ended.current = onDone;
   useEffect(() => { const back = () => ended.current(); window.addEventListener("popstate", back); return () => window.removeEventListener("popstate", back); }, []);
-
-  useEffect(() => { if (page && window.location.pathname !== pathOf(page)) router.push(page); }, [page, router]);
   // A próxima página já vai carregando enquanto a pessoa lê.
   useEffect(() => { if (stops[at + 1]) router.prefetch(stops[at + 1].page); }, [stops, at, router]);
+  const leave = (href = home) => { onDone(); if (window.location.pathname + window.location.search !== href) router.push(href); else window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
+
+  if (!stops.length) return null;
+  if (at < 0) return <Cover key="inicio" title={WELCOME[area][0]} text={WELCOME[area][1]} head="O que você vai ver" steps={stops} action="Começar" other="Agora não" onAction={() => onAt(0)} onLeave={() => leave()} />;
+  if (at >= stops.length) return <Cover key="fim" done title="Você já sabe usar" text="Para ver de novo, abra Ajuda, em Configurações." head={goal.text} steps={stops} action={goal.name} other="Ir para o Início" onAction={() => leave(goal.href)} onLeave={() => leave()} />;
+  return <Walk stop={stops[at]} at={at} total={stops.length} calm={calm} onAt={onAt} onLeave={() => leave()} />;
+}
+
+/** Uma parte acesa e o cartão que a explica. */
+function Walk({ stop, at, total, calm, onAt, onLeave }) {
+  const router = useRouter(), path = usePathname(), [spot, setSpot] = useState(null);
+  const ref = useRef(null), card = useRef(null), title = useRef(null);
+  const { page, at: target } = stop, here = path === pathOf(page);
+  useEffect(() => { const el = ref.current; if (!el.open) el.showModal(); return () => el.close(); }, []);
+  useEffect(() => { title.current.focus({ preventScroll: true }); }, [at]);
+  useEffect(() => { if (window.location.pathname !== pathOf(page)) router.push(page); }, [page, router]);
 
   const look = useCallback((el) => {
     if (!card.current || !ref.current) return;
@@ -41,7 +52,6 @@ export default function Tour({ area, at, onAt, onDone }) {
     setSpot((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
   }, []);
   useEffect(() => {
-    if (!target) { setSpot(null); return; }
     // Enquanto a página troca, o cartão fica onde está e o foco se apaga.
     if (!here) { setSpot((old) => old && { ...old, hole: null }); return; }
     const began = performance.now();
@@ -65,23 +75,20 @@ export default function Tour({ area, at, onAt, onDone }) {
     return () => { cancelAnimationFrame(frame); grown.disconnect(); window.removeEventListener("resize", move); window.removeEventListener("scroll", move); };
   }, [at, target, here, look, calm]);
 
-  const leave = (href = home) => { onDone(); if (window.location.pathname + window.location.search !== href) router.push(href); else window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
-  const keys = (e) => { if (at < 0 || end) return; if (e.key === "ArrowRight") onAt(at + 1); if (e.key === "ArrowLeft" && at > 0) onAt(at - 1); };
-  const [name, text] = stop ? [stop.title, stop.text] : end ? ["Você já sabe usar", `${goal.text} Para ver o guia de novo, abra Ajuda, em Configurações.`] : WELCOME[area];
+  const keys = (e) => { if (e.key === "ArrowRight") onAt(at + 1); if (e.key === "ArrowLeft" && at > 0) onAt(at - 1); };
   return (
-    <dialog ref={ref} className={styles.tour} aria-labelledby="guia-parte" onCancel={(e) => { e.preventDefault(); leave(); }} onKeyDown={keys}>
+    <dialog ref={ref} className={styles.tour} aria-labelledby="guia-parte" onCancel={(e) => { e.preventDefault(); onLeave(); }} onKeyDown={keys}>
       <div className={`${styles.hole} ${spot?.hole ? "" : styles.shut}`} style={spot?.hole || undefined} aria-hidden="true"><i /></div>
       <div ref={card} className={`${styles.card} ${spot ? "" : styles.middle}`} style={spot?.card}>
-        {!stop && <BrandMark key={String(end)} state="join" />}
         <div key={at} className={styles.words} aria-live="polite">
-          {stop && <small>{at + 1} de {stops.length}</small>}
-          <h2 ref={title} id="guia-parte" tabIndex={-1}>{name}</h2>
-          <p>{text}</p>
+          <small>{at + 1} de {total}</small>
+          <h2 ref={title} id="guia-parte" tabIndex={-1}>{stop.title}</h2>
+          <p>{stop.text}</p>
         </div>
         <div className={styles.acts}>
-          {end ? <><Button onClick={() => leave(goal.href)}>{goal.name}</Button><Button variant="quiet" onClick={() => leave()}>Ir para o Início</Button></>
-            : !stop ? <><Button onClick={() => onAt(0)}>Começar</Button><Button variant="quiet" onClick={() => leave()}>Agora não</Button></>
-              : <><Button onClick={() => onAt(at + 1)}>Próximo</Button>{at > 0 && <Button variant="quiet" onClick={() => onAt(at - 1)}>Voltar</Button>}<button type="button" className={styles.skip} onClick={() => leave()}>Pular</button></>}
+          <Button onClick={() => onAt(at + 1)}>Próximo</Button>
+          {at > 0 && <Button variant="quiet" onClick={() => onAt(at - 1)}>Voltar</Button>}
+          <button type="button" className={styles.skip} onClick={onLeave}>Pular</button>
         </div>
       </div>
     </dialog>
