@@ -52,15 +52,26 @@
   .fold a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
 }
 
-/* Papel: só o texto. */
+.letterhead { display: none; }
+
+/* Papel: a mesma cara dos PDFs do sistema (API/src/templates/pdf). */
 @media print {
+  @page { size: A4; margin: 16mm; }
   .page > :not(.main), .docs, .meta button, .index, .fold { display: none; }
-  .page, .summary { background: none; color: #000; }
+  .page { background: none; color: #12235a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .main { padding: 0; }
-  .title { font-size: 28pt; }
-  .summary { padding: 12pt; border: 1pt solid #000; }
+  .head { display: block; margin: 0 0 16pt; padding: 20pt 24pt; border-radius: 14pt; background: #12235a; color: #ffffff; }
+  .letterhead { display: flex; align-items: center; gap: 6pt; margin: 0 0 20pt -4pt; font-family: var(--font-display); font-size: 14pt; font-weight: 700; }
+  .title { font-size: 25pt; line-height: 1.1; color: #ffffff; }
+  .lead { margin-top: 8pt; font-size: 11pt; color: #c9d5f5; }
+  .meta, .meta p, .draft { margin-top: 10pt; font-size: 9pt; background: none; color: #c9d5f5; padding: 0; }
+  .summary { margin: 0 0 18pt; padding: 16pt 18pt; border-radius: 14pt; background: #f1f4fb; color: #12235a; break-inside: avoid; }
+  .summary h2, .body h2 { font-size: 14pt; color: #12235a; break-after: avoid; }
+  .summary ul { grid-template-columns: 1fr; gap: 5pt; font-size: 10pt; }
   .columns { display: block; }
-  .body { display: block; max-width: none; }
-  .body section { break-inside: avoid; margin-bottom: 18pt; }
-  .todo { background: none; color: #000; outline: 1pt solid #000; }
+  .body { display: block; max-width: none; font-size: 10pt; line-height: 1.5; }
+  .body section { margin: 0 0 16pt; animation: none; }
+  .body p, .body li { break-inside: avoid; }
+  .body li::before { background: #ff6b1a; }
+  .todo { background: none; color: inherit; outline: 1pt solid currentColor; }
 }

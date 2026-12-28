@@ -9,10 +9,10 @@ import download from "@/lib/download";
 import { LEGAL_VERSION } from "@/lib/legal/meta";
 import privacidade from "@/lib/legal/privacidade";
 import termos from "@/lib/legal/termos";
-import { dayShort, monthKey, monthName, parse, role } from "@/lib/missions";
+import { monthKey, monthName, parse, role, shortDate } from "@/lib/missions";
 import { billPaper, deadline, readBill, shownBills, unitName } from "@/lib/bills";
 import { costRows, costSum } from "@/lib/costs";
-import { acceptance, paper } from "@/lib/papers";
+import { acceptance, fullDate, paper } from "@/lib/papers";
 import { brl } from "@/lib/themes";
 import { earned } from "@/lib/worker";
 import { configAt, useConfig } from "@/services/config";
@@ -56,22 +56,24 @@ export default function CompanyData() {
   const { done } = monthCost(list, data.day);
   const now = monthKey(data.day);
   const month = monthName(now);
-  const worked = list.filter((m) => !m.canceled && monthKey(m.date) === now).flatMap((m) => m.people.filter((p) => ["finalizada", "analise"].includes(p.status)).map((p) => [`${p.name}, ${role(m.role).name}, ${dayShort(m.date)}`, brl(earned(m, p))]));
+  const worked = list.filter((m) => !m.canceled && monthKey(m.date) === now).sort((a, b) => a.date.localeCompare(b.date)).flatMap((m) => m.people.filter((p) => ["finalizada", "analise"].includes(p.status)).map((p) => [p.name, brl(earned(m, p)), { date: shortDate(m.date), sub: `${role(m.role).name}, ${unitName(s.unidades)(m.unitId)}` }]));
   const sum = costSum(costRows(list.filter((m) => monthKey(m.date) === now)));
   // Cada papel vê só os documentos da parte que cuida.
   const [owns, money] = [can(s, "conta"), can(s, "dinheiro")];
   const groups = [
     owns && { title: "Enviados pela empresa", items: sentBy(s, config.documentos.empresa) },
     money && { title: BILLING ? "Faturas e gastos" : "Saldo e gastos", link: BILLING ? ["/empresa/faturas", "Ver faturas"] : ["/empresa/faturas?aba=gastos", "Ver gastos"], items: [
-      { id: "gastos", icon: "wallet", name: `Gastos de ${month.split(" ")[0].toLowerCase()}`, text: `${brl(done)} até agora`, status: "Atualizado hoje", details: [["Mês", month], ["Pessoas", brl(sum.pay)], [feeName, brl(sum.fee)], ["Total", brl(done)]],
-        make: () => paper({ kind: "gastos", fields: [["Empresa", s.nome], ["Mês", month], ["Total", brl(done)]], rows: [...worked, ["Pessoas", brl(sum.pay)], [feeName, brl(sum.fee)], ["Total", brl(done)]] }),
+      { id: "gastos", file: `gastos-${now}`, icon: "wallet", name: `Gastos de ${month.split(" ")[0].toLowerCase()}`, text: `${brl(done)} até agora`, status: "Atualizado hoje", details: [["Mês", month], ["Pessoas", brl(sum.pay)], [feeName, brl(sum.fee)], ["Total", brl(done)]],
+        pdf: `/empresa/gastos.pdf?mes=${now}`,
+        make: () => paper({ kind: "gastos", hero: [`Total de ${month.toLowerCase()}`, brl(done)], fields: [["Empresa", s.razao || s.nome], ["CNPJ", s.cnpj], ["Mês", month], ["Emitido em", fullDate(data.day)]],
+          rows: [{ title: "Quem trabalhou", ...(!worked.length && { text: "Ninguém trabalhou neste mês." }) }, ...worked], sums: [["Pessoas", brl(sum.pay)], [feeName, brl(sum.fee)]], total: ["Total", brl(done)] }),
         extra: [{ name: "Baixar planilha", onClick: () => download("ponto-uniao-gastos.csv", `\ufeff${costSheet(list)}`, "text/csv;charset=utf-8") }] },
       ...seenBills(shownBills(data.company.invoices, data.day), s).map((f) => {
         const b = readBill(f, data.day);
         const where = b.unidade ? unitName(s.unidades)(b.unidade) : "";
-        return { id: `fatura-${f.id}`, name: `Fatura de ${b.name.toLowerCase()}${where && `, ${where}`}`, text: `${brl(b.total)}. ${deadline(b)}`, status: deadline(b),
+        return { id: `fatura-${f.id}`, file: `fatura-${b.key}`, name: `Fatura de ${b.name.toLowerCase()}${where && `, ${where}`}`, text: `${brl(b.total)}. ${deadline(b)}`, status: deadline(b),
           details: [["Mês", b.name], ...(where ? [["Unidade", where]] : []), ["Missões", String(b.missions)], ["Total", brl(b.total)], ...(b.notaFiscal ? [["Nota fiscal", b.notaFiscal]] : [])],
-          make: () => billPaper(f, data.day, s) };
+          pdf: `/empresa/faturas/${f.id}.pdf`, make: () => billPaper(f, data.day, s) };
       }),
     ] },
     { title: "Termos aceitos", items: LEGAL.map(([doc, href]) => ({ id: `aceite-${href.slice(1)}`, icon: "check", name: doc.title, text: `Versão ${LEGAL_VERSION}, aceita no cadastro`, status: "Aceito no cadastro", details: [["Versão", LEGAL_VERSION], ["Conta", s.nome]], make: () => acceptance(doc, s.nome), extra: [{ name: "Ler o texto completo", href }] })) },

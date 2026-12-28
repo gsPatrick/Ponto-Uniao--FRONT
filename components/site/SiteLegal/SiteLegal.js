@@ -67,6 +67,7 @@ export default function SiteLegal({ path }) {
       <SiteHeader />
       <main className={styles.main}>
         <header className={styles.head}>
+          <div className={styles.letterhead} aria-hidden="true"><svg viewBox="0 0 64 64" width="40" height="40"><path d="M14 24v10a18 18 0 0 0 36 0V24" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" /><circle cx="32" cy="18" r="9" fill="#ff6b1a" /></svg>ponto união</div>
           <nav className={styles.docs} aria-label="Textos legais">
             {LEGAL_LINKS.map((l) => <a key={l.href} href={l.href} aria-current={l.href === path ? "page" : undefined}>{l.name}</a>)}
           </nav>

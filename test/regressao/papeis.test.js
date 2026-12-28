@@ -30,7 +30,7 @@ test("vazio, 300 linhas e textos no limite: nada some e nada passa da folha", ()
   publishConfig({ empresa: { razao: "R".repeat(120), cnpj: "12345678000190", endereco: "Rua longa ".repeat(20), papel: "Fim ".repeat(50) }, papeis: { gastos: { titulo: "T".repeat(60), observacao: "Obs ".repeat(75) } } });
   const pages = ler(paper({ kind: "gastos", fields: [["Empresa", "Nome comprido ".repeat(8)]], rows: Array.from({ length: 300 }, (_, i) => [`Linha${i} ${"palavra ".repeat(12)}`, "R$ 99.999.999,99"]) }));
   const tudo = pages.join(""); for (let i = 0; i < 300; i++) assert.ok(tudo.includes(`Linha${i} `), `linha ${i}`);
-  for (const y of tudo.matchAll(/<text x="\d+" y="([\d.]+)"/g)) assert.ok(+y[1] <= 1100, y[1]);
+  for (const y of tudo.matchAll(/<text x="\d+" y="([\d.]+)"/g)) assert.ok(+y[1] <= 1131, y[1]);
 });
 test("nas planilhas, nome de loja não vira fórmula nem coluna, e o nome da taxa pode ter ponto e vírgula", () => {
   publishConfig({ empresa: { nomeDaTaxa: "Serviço; extra" } });

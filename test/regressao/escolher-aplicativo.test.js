@@ -22,3 +22,8 @@ test("a escolha mostra os dois, sem nenhum marcado, e não oferece nenhum ao nav
   assert.match(s, /\["autonomo", "empresa"\]\.map/); assert.match(s, /href=\{APPS\[id\]\.path\}/); assert.doesNotMatch(s, /useState|"admin"/);
   assert.match(ler("app/baixar/page.js"), /manifest: null/);
 });
+/** 28/12/2026: a logo entortava ao passar o mouse. */
+test("a logo dos dois cartões fica parada e reta com o mouse em cima", () => {
+  const css = ler("components/site/SiteChoose/SiteChoose.module.css");
+  assert.doesNotMatch(css, /rotate|hover img/);
+});

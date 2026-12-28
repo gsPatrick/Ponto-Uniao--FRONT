@@ -13,7 +13,7 @@ import { LEGAL_VERSION } from "@/lib/legal/meta";
 import privacidade from "@/lib/legal/privacidade";
 import termos from "@/lib/legal/termos";
 import { count, monthKey, monthName, role, shortDate } from "@/lib/missions";
-import { acceptance, paper } from "@/lib/papers";
+import { acceptance, fullDate, paper } from "@/lib/papers";
 import statement from "@/lib/statement";
 import { brl } from "@/lib/themes";
 import { isSending, ownCopy, payDay, pixCode, received, settledOnly } from "@/lib/worker";
@@ -32,7 +32,8 @@ export default function WorkerData() {
   const { documentos } = useConfig();
   const name = s.apelido || data.worker.name;
   const pixes = received(data);
-  const line = (i) => [`${role(i.role).name}, ${i.place}, ${shortDate(i.date)}`, brl(i.pay)];
+  const line = (i) => [i.roleName || role(i.role).name, brl(i.pay), { date: shortDate(i.date), sub: [i.place, i.note].filter(Boolean).join(", ") }];
+  const row = (p) => [pixName(p), brl(p.total), { date: shortDate(payDay(p)), sub: `${count(p.items.length)}${p.fee > 0 ? `, taxa de ${brl(p.fee)}` : ""}` }];
   // Comprovante e informe, só do que o banco confirmou.
   const sure = settledOnly(pixes);
   const sum = sure.reduce((t, p) => t + p.total, 0);
@@ -41,14 +42,25 @@ export default function WorkerData() {
   const months = [...new Set(mine.map((p) => monthKey(payDay(p))))];
   const yearSum = mine.reduce((t, p) => t + p.total, 0);
 
+  const total = (list) => list.reduce((t, p) => t + p.total, 0), ofMonth = (list, m) => list.filter((p) => monthKey(payDay(p)) === m);
+  /** O que ainda não saiu vem à parte e fica fora do total: a soma das linhas bate com ele. */
+  const statementPaper = (paid, sending, all) => {
+    const keys = [...new Set(paid.map((p) => monthKey(payDay(p))))].sort().reverse(), late = (a, b) => payDay(b).localeCompare(payDay(a));
+    return paper({ kind: "extrato", hero: ["Total recebido", brl(all)], fields: [["Nome", name], ["Emitido em", fullDate(data.day)], ["Pix recebidos", count(paid.length, "Pix", "Pix")]],
+      rows: [...(sending.length ? [{ title: "A caminho", value: brl(total(sending)), text: "Ainda não saiu. Por isso não entra no total." }, ...[...sending].sort(late).map(row)] : []), ...keys.flatMap((m) => [{ title: monthName(m), value: brl(total(ofMonth(paid, m))) }, ...ofMonth(paid, m).sort(late).map(row)])],
+      total: ["Total recebido", brl(all)] });
+  };
+
   const money = pixes.length ? [
     { id: "extrato", icon: "wallet", name: "Extrato completo", text: `${count(sure.length, "Pix", "Pix")}, ${brl(sum)}`, status: "Atualizado hoje", details: [["Repasses", String(sure.length)], ["Total", brl(sum)]],
-      make: () => paper({ kind: "extrato", fields: [["Nome", name], ["Total", brl(sum)]], rows: pixes.map((p) => [`${pixName(p)} de ${shortDate(p.date)}, ${isSending(p) ? "aguardando o envio" : count(p.items.length)}`, brl(p.total)]) }),
+      pdf: "/autonomo/ganhos/extrato.pdf", make: () => statementPaper(sure, pixes.filter(isSending), sum),
       extra: [{ name: "Baixar planilha", onClick: () => download("ponto-uniao-extrato.csv", `\ufeff${statement(sure)}`, "text/csv;charset=utf-8") }] },
     ...(year ? [{ id: `informe-${year}`, icon: "calendar", name: `Informe de ${year}`, text: "Quanto você recebeu em cada mês", details: [["Ano", year], ["Total", brl(yearSum)]],
-      make: () => paper({ kind: "informe", data: { ano: year }, fields: [["Nome", name], ["Total do ano", brl(yearSum)]], rows: months.map((m) => [monthName(m), brl(mine.filter((p) => monthKey(payDay(p)) === m).reduce((t, p) => t + p.total, 0))]) }) }] : []),
-    ...sure.slice(0, LAST).map((p) => ({ id: `pix-${p.id}`, name: `Comprovante de ${shortDate(p.date)}`, text: `${count(p.items.length)}, ${brl(p.total)}`, status: "Pix enviado", details: [["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(pixCode(p) ? [pixCode(p)] : [])],
-      make: () => paper({ kind: "pix", when: payDay(p), signed: p.papel, fields: [["Para", name], ["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(pixCode(p) ? [pixCode(p)] : [])], rows: p.items.map(line) }) })),
+      pdf: `/autonomo/ganhos/informe.pdf?ano=${year}`, make: () => paper({ kind: "informe", data: { ano: year }, hero: [`Recebido em ${year}`, brl(yearSum)], fields: [["Nome", name], ["Ano", year], ["Emitido em", fullDate(data.day)]], rows: [{ title: "Mês a mês" }, ...[...months].sort().map((m) => { const here = ofMonth(mine, m); return [monthName(m), brl(total(here)), { sub: count(here.length, "Pix recebido", "Pix recebidos") }]; })], total: ["Total do ano", brl(yearSum)], notice: "Soma só o que o banco já confirmou, pelo dia em que cada Pix caiu." }) }] : []),
+    ...sure.slice(0, LAST).map((p) => ({ id: `pix-${p.id}`, file: `comprovante-pix-${payDay(p)}`, name: `Comprovante de ${shortDate(p.date)}`, text: `${count(p.items.length)}, ${brl(p.total)}`, status: "Pix enviado", details: [["Data", shortDate(payDay(p))], ["Valor", brl(p.total)], ["Taxa", brl(p.fee)], ...(p.chave ? [["Chave", mask(p.chave)]] : []), ...(pixCode(p) ? [pixCode(p)] : [])],
+      pdf: `/autonomo/ganhos/pix/${p.id}.pdf`,
+      make: () => paper({ kind: "pix", when: payDay(p), signed: p.papel, hero: ["Valor recebido", brl(p.total)], status: { text: "Pix enviado", tone: "certo" }, fields: [["Para", name], ["Pago em", fullDate(payDay(p))], ["Tipo", pixName(p)], ["Chave Pix", mask(p.chave)], ...(pixCode(p) ? [pixCode(p)] : [])],
+        rows: [{ title: "O que foi pago" }, ...p.items.map(line)], sums: p.fee > 0 ? [["Soma", brl(p.total + p.fee)], [p.early ? "Taxa para antecipar" : "Taxa do Pix", `- ${brl(p.fee)}`]] : [], total: ["Você recebeu", brl(p.total)] }) })),
   ] : [];
 
   const groups = [

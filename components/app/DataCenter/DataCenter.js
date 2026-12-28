@@ -19,7 +19,7 @@ import { Empty, PageHead } from "@/components/app/Page/Page";
 import Paged from "@/components/molecules/Paged/Paged";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import DocumentSheet, { sentFile } from "@/components/organisms/DocumentSheet/DocumentSheet";
-import { fileName, saveBlob, toPng } from "@/components/organisms/DocumentViewer/save";
+import { fileName, saveBlob, savePaper, toPng } from "@/components/organisms/DocumentViewer/save";
 import { useShell } from "@/components/app/AppShell/AppShell";
 import ExtraDoc from "@/components/app/ExtraDoc/ExtraDoc";
 import { docNow } from "@/components/app/ExtraDoc/docs";
@@ -31,7 +31,7 @@ import privacidade from "@/lib/legal/privacidade";
 import termos from "@/lib/legal/termos";
 import { parse } from "@/lib/missions";
 import { notify } from "@/lib/notify";
-import { acceptance } from "@/lib/papers";
+import { acceptance, acceptancePdf } from "@/lib/papers";
 import samples from "@/lib/samples";
 import Problem from "@/components/app/Problem/Problem";
 import { termsNow } from "@/components/app/Terms/now";
@@ -53,11 +53,11 @@ function signed(item, name, settings, area) {
   const { version } = termsNow(settings, area);
   const doc = LEGAL[item.id];
   if (!doc) return item;
-  if (aceite !== version) return { ...item, text: `Versão ${aceite} aceita. Falta aceitar a ${version}`, status: "Novo aceite pendente", make: () => acceptance(doc, name, { version: aceite, em: aceites.find((a) => a.versao === aceite)?.em }), details: [["Versão", aceite], ["Conta", name]] };
+  if (aceite !== version) return { ...item, text: `Versão ${aceite} aceita. Falta aceitar a ${version}`, status: "Novo aceite pendente", pdf: acceptancePdf(item.id, aceites.find((a) => a.versao === aceite)), make: () => acceptance(doc, name, { version: aceite, em: aceites.find((a) => a.versao === aceite)?.em }), details: [["Versão", aceite], ["Conta", name]] };
   const last = aceites.find((a) => a.versao === version);
   if (!last) return item;
   const on = parse(last.em).toLocaleDateString("pt-BR");
-  return { ...item, text: `Versão ${version}, aceita em ${on}`, status: `Aceito em ${on}`, make: () => acceptance(doc, name, { on, em: last.em, by: last.quem }),
+  return { ...item, text: `Versão ${version}, aceita em ${on}`, status: `Aceito em ${on}`, pdf: acceptancePdf(item.id, last), make: () => acceptance(doc, name, { on, em: last.em, by: last.quem }),
     details: [["Versão", version], ["Conta", name], ["Aceito em", on], ...(last.quem ? [["Por", last.quem]] : [])] };
 }
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -109,7 +109,8 @@ function Papers({ groups, name, onOpen }) {
       const file = sentFile(d.id);
       if (file) saveBlob(file, file.name);
       else if (LIVE && d.state) for (const p of await openPapers(d.id)) saveBlob(p.file, p.file.name);
-      else for (const p of d.make ? d.make() : samples(d, name)) saveBlob(await toPng(p.src), fileName(d.id, p.name));
+      else if (d.make) await savePaper({ id: d.file ?? d.id, pdf: d.pdf, pages: d.make() });
+      else for (const p of samples(d, name)) saveBlob(await toPng(p.src), fileName(d.id, p.name));
       notify("Documento baixado.");
     } catch { notify("Não foi possível baixar. Tente de novo."); }
   };

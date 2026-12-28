@@ -10,14 +10,14 @@
 .card:focus-visible { outline: 3px solid var(--painel-ponto); outline-offset: 3px; }
 .empresa:focus-visible { outline-color: var(--painel); }
 /* O contorno separa o ícone do painel da mesma cor. */
-.card img { width: clamp(64px, 6.4vw, 104px); height: auto; border-radius: 24%; box-shadow: 0 0 0 3px currentColor; transition: transform 400ms var(--ease-saida); }
+.card img { width: clamp(64px, 6.4vw, 104px); height: auto; border-radius: 24%; box-shadow: 0 0 0 3px currentColor; }
 .words { align-self: end; display: grid; gap: 12px; }
 .words strong { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2rem, 4vw, 4rem); letter-spacing: var(--display-tracking); line-height: 1; }
 .words span { max-width: 34ch; font-size: clamp(1.0625rem, 1.4vw, 1.375rem); line-height: 1.4; text-wrap: pretty; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 650; }
 .foot i { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #ffffff; color: var(--painel); transition: transform 400ms var(--ease-saida); }
 .empresa .foot i { background: var(--painel); color: #ffffff; }
-@media (hover: hover) { .card:hover img { transform: translateY(-6px) rotate(-4deg); } .card:hover .foot i { transform: translateX(6px); } }
+@media (hover: hover) { .card:hover .foot i { transform: translateX(6px); } }
 @keyframes chega { from { opacity: 0; transform: translateY(48px) scale(0.96); } }
 
 @media (max-width: 620px) {
@@ -31,4 +31,4 @@
   .foot { grid-column: 1 / -1; font-size: var(--text-caption); }
   .foot i { width: 48px; height: 48px; }
 }
-@media (prefers-reduced-motion: reduce) { .card { animation: none; } .card img, .foot i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } .foot i { transition: none; } }

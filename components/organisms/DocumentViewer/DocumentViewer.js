@@ -4,6 +4,7 @@
  *
  * file:    File escolhido pela pessoa (imagem ou PDF), ou
  * pages:   [{ name, src }] com as imagens prontas
+ * pdf:     papel do sistema: onde a API entrega o arquivo. Ele baixa inteiro, em PDF
  * details: [[nome, valor]]; status: a situação; children: ações extras
  * Mover: arrastar. Aproximar: botões, pinça, roda ou dois toques.
  */
@@ -13,14 +14,14 @@ import Icon from "@/components/atoms/Icon/Icon";
 import Pagination from "@/components/molecules/Pagination/Pagination";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import { notify } from "@/lib/notify";
-import { fileName, saveBlob, toPng } from "./save";
+import { dressed, fileName, saveBlob, savePaper, toPng } from "./save";
 import styles from "./DocumentViewer.module.css";
 
 const MAX = 4;
 const TABS = 3; // com mais partes, os nomes não cabem lado a lado
 const START = { z: 1, x: 0, y: 0, r: 0 };
 
-export default function DocumentViewer({ file, pages, name, details, status, children }) {
+export default function DocumentViewer({ file, pages, pdf: from, name, details, status, children }) {
   const [url, setUrl] = useState("");
   const [at, setAt] = useState(0);
   const [view, setView] = useState(START);
@@ -28,6 +29,8 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
   const stage = useRef(null);
   const fingers = useRef(new Map());
   const page = pages?.[at];
+  const [nice, setNice] = useState({});
+  const shown = nice[page?.src] || page?.src;
   const pdf = (file ?? page?.file)?.type === "application/pdf";
 
   useEffect(() => {
@@ -36,6 +39,14 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
     setUrl(u);
     return () => URL.revokeObjectURL(u);
   }, [file]);
+
+  // O papel do sistema ganha as letras da marca.
+  useEffect(() => {
+    if (!page?.paper) return;
+    let on = true;
+    dressed(page.src).then((src) => { if (on) setNice({ [page.src]: src }); });
+    return () => { on = false; };
+  }, [page]);
 
   // Não deixa a imagem fugir da área.
   const move = (fn) => setView((v) => {
@@ -78,7 +89,8 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
   };
   const save = async () => {
     try {
-      if (file ?? page?.file) saveBlob(file ?? page.file, (file ?? page.file).name);
+      if (page?.paper) await savePaper({ id: name, pdf: from, pages });
+      else if (file ?? page?.file) saveBlob(file ?? page.file, (file ?? page.file).name);
       else saveBlob(await toPng(page.src), fileName(name, page.name));
       notify("Documento baixado.");
     } catch { notify("Não foi possível baixar. Tente de novo."); }
@@ -96,7 +108,7 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
             onPointerDown={down} onPointerMove={slide} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} onDoubleClick={() => (view.z > 1 ? setView({ ...START, r: view.r }) : zoom(2.2))}>
             <div className={styles.move} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})` }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {(url || page) && <img key={page?.src || url} src={page?.src || url} alt={page ? `${page.name} do documento` : file.name} draggable={false} data-side={view.r % 180 ? "" : undefined} style={{ rotate: `${view.r}deg` }} />}
+              {(url || page) && <img key={page?.src || url} src={shown || url} alt={page ? `${page.name} do documento` : file.name} draggable={false} data-side={view.r % 180 ? "" : undefined} style={{ rotate: `${view.r}deg` }} />}
             </div>
           </div>
         )}
@@ -112,7 +124,7 @@ export default function DocumentViewer({ file, pages, name, details, status, chi
       <div className={styles.info}>
         <p className={styles.status}>{status}</p>
         <dl>{details.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        <Button full onClick={save}>{pages?.length > 1 ? `Baixar ${page.name.toLowerCase()}` : "Baixar"}</Button>
+        <Button full onClick={save}>{page?.paper ? "Baixar PDF" : pages?.length > 1 ? `Baixar ${page.name.toLowerCase()}` : "Baixar"}</Button>
         {children}
       </div>
     </div>
