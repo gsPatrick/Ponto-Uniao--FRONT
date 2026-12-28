@@ -9,6 +9,7 @@ import Button from "@/components/atoms/Button/Button";
 import { Amount, Rule, Toggle } from "@/components/admin/Kit";
 import CompanyFields from "@/components/admin/AdminSystem/topics/CompanyFields";
 import { Field } from "@/components/admin/AdminSystem/topics/Contacts";
+import OpenHours from "@/components/admin/AdminSystem/topics/OpenHours";
 import Problem from "@/components/app/Problem/Problem";
 import shell from "@/components/app/Terms/Terms.module.css";
 import bar from "@/components/app/Guide/Guide.module.css";
@@ -39,7 +40,7 @@ const STEPS = {
   empresa: ({ texts }) => { const v = texts.value("empresa"); return <CompanyFields short value={v} onChange={(x) => texts.set("empresa", { ...v, ...x })} />; },
   contato: ({ texts }) => {
     const v = texts.value("contatos"), put = (k) => (x) => texts.set("contatos", { ...v, [k]: x });
-    return <><Field id="whatsapp" brand="whatsapp" name="WhatsApp" value={v.whatsapp} show={phone} keep={(x) => digits(x).slice(0, 13)} inputMode="tel" onChange={put("whatsapp")} /><Field id="email" icon="mail" name="E-mail do suporte" value={v.email} type="email" inputMode="email" onChange={put("email")} /><Field id="horario" icon="clock" name="Horário de atendimento" value={v.horario} empty="Por exemplo: de segunda a sexta, das 9h às 18h." onChange={put("horario")} /></>;
+    return <><Field id="whatsapp" brand="whatsapp" name="WhatsApp" value={v.whatsapp} show={phone} keep={(x) => digits(x).slice(0, 13)} inputMode="tel" onChange={put("whatsapp")} /><Field id="email" icon="mail" name="E-mail do suporte" value={v.email} type="email" inputMode="email" onChange={put("email")} /><OpenHours value={v.horario} onChange={put("horario")} /></>;
   },
   dados: ({ texts }) => {
     const v = texts.value("privacidade"), put = (k) => (x) => texts.set("privacidade", { ...v, [k]: x });

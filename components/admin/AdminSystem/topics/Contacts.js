@@ -1,6 +1,7 @@
 "use client";
 /** Contatos e empresa. Vazio, o contato some do site, dos e-mails e do aplicativo: nunca fica um botão que não abre nada. */
 import CompanyFields from "./CompanyFields";
+import OpenHours from "./OpenHours";
 import BrandIcon from "@/components/atoms/BrandIcon/BrandIcon";
 import Icon from "@/components/atoms/Icon/Icon";
 import TextField from "@/components/molecules/TextField/TextField";
@@ -31,7 +32,7 @@ export default function Contacts() {
           {c.whatsapp && <Field id="mensagem" icon="chat" name="Mensagem que já vem escrita" value={c.whatsappMensagem} hint="A pessoa pode trocar antes de enviar." empty="Vazio: a conversa abre sem texto." onChange={contact("whatsappMensagem")} />}
           <Field id="telefone" icon="phone" name="Telefone" value={c.telefone} show={phone} keep={(v) => digits(v).slice(0, 11)} inputMode="tel" hint="Com DDD, ou 0800." empty="Vazio: o telefone não aparece." onChange={contact("telefone")} />
           <Field id="email" icon="mail" name="E-mail do suporte" value={c.email} type="email" inputMode="email" hint="Aparece no site e no fim dos e-mails." empty="Vazio: o e-mail não aparece." onChange={contact("email")} />
-          <Field id="horario" icon="clock" name="Horário de atendimento" value={c.horario} hint="Aparece junto dos contatos." empty="Por exemplo: de segunda a sexta, das 9h às 18h." onChange={contact("horario")} />
+          <OpenHours value={c.horario} onChange={contact("horario")} />
           <Field id="endereco" icon="pin" name="Endereço de atendimento" value={c.endereco} hint="Aparece junto dos contatos." empty="Só se você atende as pessoas em algum lugar." onChange={contact("endereco")} />
         </div>
       </Card>

@@ -1,0 +1,17 @@
+.root { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 14px; }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; margin-top: 32px; border-radius: 14px; background: var(--surface-2); }
+.body { display: grid; gap: 12px; }
+.body strong { font-weight: 600; }
+.row { display: grid; gap: 10px; }
+.row + .row { padding-top: 12px; border-top: 1px solid var(--line); }
+.time { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 30rem; }
+.time > div { display: grid; gap: 6px; }
+.time > div > span { font-size: var(--text-caption); color: var(--ink-soft); }
+.ready { display: flex; flex-wrap: wrap; gap: 8px; }
+.ready button { min-height: 44px; padding: 0 16px; border: 1.5px solid currentColor; border-radius: 22px; font-weight: 600; }
+.ready button:active { transform: scale(0.97); }
+.link { justify-self: start; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.say { font-size: var(--text-caption); color: var(--ink-soft); line-height: 1.4; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .root { grid-template-columns: minmax(0, 1fr); } .icon { display: none; } }
+@media (max-width: 480px) { .row > :first-child { gap: 4px; } .row > :first-child button { padding: 0; font-size: 0.8125rem; } }
+@media (max-width: 350px) { .row > :first-child { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
