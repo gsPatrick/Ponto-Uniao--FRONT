@@ -20,10 +20,16 @@ const VERSAO = version();
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  output: process.env.STANDALONE === "sim" ? "standalone" : undefined, // só na imagem do Docker
   experimental: { instrumentationHook: true }, // instrumentation.js: avisos com hora marcada
   env: { VERSAO },
   // Com API_URL, o site repassa os pedidos: o navegador só conhece um endereço.
   rewrites: async () => (process.env.API_URL ? [{ source: "/api/v1/:path*", destination: `${process.env.API_URL}/api/v1/:path*` }] : []),
+  // Atalhos. Não podem ser páginas em app/app: o build do Next confunde essa pasta com a página inicial.
+  redirects: async () => [
+    { source: "/app", destination: "/autonomo/baixar", permanent: false },
+    { source: "/app/empresa", destination: "/empresa/baixar", permanent: false },
+  ],
   generateBuildId: () => VERSAO,
   // O navegador precisa conferir este arquivo sempre: é por ele que a atualização chega.
   headers: async () => [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
