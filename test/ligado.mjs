@@ -38,7 +38,7 @@ try {
   const arquivosDaApi = join(rodada.pasta, "arquivos"); mkdirSync(arquivosDaApi);
   // A API roda em NODE_ENV=test: lê .env.test, nunca o .env, e não fala com serviço de fora.
   const par = createECDH("prime256v1"), VAPID = { VAPID_PUBLICA: par.generateKeys("base64url"), VAPID_PRIVADA: par.getPrivateKey("base64url"), VAPID_CONTATO: "mailto:contato@exemplo.com" }; // avisos no aparelho: um par só desta subida
-  api = spawn(process.execPath, ["test/ligado/api.js"], { cwd: API, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...rodada.env, ...VAPID, NODE_ENV: "test", CEP_DE_VERDADE: seguir ? "sim" : "", PORT: String(PORTA_API), APOIO_PORTA: String(APOIO), DATABASE_URL: BANCO, ARQUIVOS_PASTA: arquivosDaApi, WEB_ORIGENS: `http://localhost:${SITE}`, PAGAMENTOS_MODO: "manual", LOG_NIVEL: "error" } });
+  api = spawn(process.execPath, ["test/ligado/api.js"], { cwd: API, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...rodada.env, ...VAPID, NODE_ENV: "test", CEP_DE_VERDADE: seguir ? "sim" : "", PORT: String(PORTA_API), APOIO_PORTA: String(APOIO), DATABASE_URL: BANCO, ARQUIVOS_MODO: "local", ARQUIVOS_PASTA: arquivosDaApi, WEB_ORIGENS: `http://localhost:${SITE}`, PAGAMENTOS_MODO: "manual", LOG_NIVEL: "error" } });
   let dito = "";
   const pronta = new Promise((ok, erro) => { api.stdout.on("data", (t) => { dito += t; if (/API pronta/.test(dito)) ok(); }); api.on("exit", () => erro(new Error(`A API não subiu:\n${dito.slice(-3000)}`))); });
   api.stderr.on("data", (t) => { dito = (dito + t).slice(-6000); process.stderr.write(t); });
