@@ -76,3 +76,9 @@ test("no exemplo, o perfil conta as mesmas vezes que a lista de pessoas, e nunca
   assert([...vezes.values()].some((v) => v.n), "o exemplo precisa ter quem já veio");
   for (const [id, { nome, n }] of vezes) if (id !== ME) { const c = personCard(id, nome); assert.equal(c.here, n, nome); assert(c.done >= c.here, nome); }
 });
+// 28/12/2026: a página Missões do autônomo não abria. Causa: a distância guardada na conta não era uma das opções do filtro.
+test("um filtro guardado com valor fora da lista não derruba a página de missões", async () => {
+  const { activeFilters, NO_FILTERS } = await import("@/lib/filters");
+  assert.deepEqual(activeFilters({ ...NO_FILTERS, distancia: "20", minimo: "33", funcoes: null }), []);
+  assert.equal(activeFilters({ ...NO_FILTERS, minimo: "100" })[0].name, "A partir de R$ 100");
+});
