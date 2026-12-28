@@ -40,7 +40,7 @@ export default function AppCard() {
   if (own) return (
     <section className={styles.card}>
       {icon}
-      <p><strong>{app.short}</strong>{inside ? "Instalado neste aparelho. Abre sempre na versão mais nova." : ready || device !== "computador" ? "Você está no navegador. O aplicativo abre direto da tela inicial." : "Para instalar, abra no Chrome ou no Edge e toque no ícone de instalar, na barra de endereço."}</p>
+      <p><strong>{app.name}</strong>{inside ? "Instalado neste aparelho. Abre sempre na versão mais nova." : ready || device !== "computador" ? "Você está no navegador. O aplicativo abre direto da tela inicial." : "Para instalar, abra no Chrome ou no Edge e toque no ícone de instalar, na barra de endereço."}</p>
       {!inside && (ready ? <Button status={status} onClick={install}>Instalar</Button> : device !== "computador" && <Button onClick={() => setSteps(true)}>Ver como instalar</Button>)}
       {steps && <InstallGuide device={device} ready={ready} onInstall={install} onCopy={async () => notify(await copyText(window.location.origin + app.home) ? "Endereço copiado." : `Não deu para copiar. O endereço é ${window.location.host}.`)} onClose={() => setSteps(false)} />}
     </section>
@@ -48,7 +48,7 @@ export default function AppCard() {
   return (
     <section className={styles.card}>
       {icon}
-      <p><strong>{app.short}</strong>{inside ? "Instalado neste aparelho. As versões novas entram sozinhas." : "Você está no navegador. O aplicativo abre direto da tela inicial."}</p>
+      <p><strong>{app.name}</strong>{inside ? "Instalado neste aparelho. As versões novas entram sozinhas." : "Você está no navegador. O aplicativo abre direto da tela inicial."}</p>
       {inside ? <Button variant="secondary" status={busy ? "loading" : "idle"} disabled={!online} onClick={look}>Procurar atualização</Button>
         : <Button as={Link} href={app.path}>Baixar o aplicativo</Button>}
     </section>

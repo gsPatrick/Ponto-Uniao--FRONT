@@ -1,6 +1,6 @@
 /** A área do admin: login único pela conta, filas somadas sem repetir e nenhum código de fila ou ação na tela. */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { ligarAparelho } from "../apoio/aparelho.js";
 
@@ -77,4 +77,19 @@ test("instala como aplicativo separado, abre na entrada e não guarda telas para
   const m = JSON.parse(readFileSync("public/admin.webmanifest", "utf8"));
   assert.deepEqual([m.id, m.scope, m.start_url], ["/admin", "/admin", "/admin/entrar"]); for (const i of m.icons) assert(existsSync(`public${i.src}`), i.src);
   assert.doesNotMatch(readFileSync("components/pwa/worker.js".replace("components/", existsSync("components/pwa/worker.js") ? "components/" : ""), "utf8"), /["'|(/]admin/);
+});
+/* 28/12/2026: são três aplicativos, e o do admin só se baixa de dentro do painel. */
+test("três aplicativos separados, com o mesmo nome no manifesto e na tela", async () => {
+  const { APPS } = await import("@/lib/apps");
+  const m = Object.keys(APPS).map((id) => [id, JSON.parse(readFileSync(`public/${id}.webmanifest`, "utf8"))]);
+  assert.deepEqual(m.map(([, x]) => x.name), ["Ponto União - Autônomo", "Ponto União - Empresa", "Ponto União - Administração"]);
+  for (const [id, x] of m) assert.deepEqual([x.id, x.scope, x.name, x.short_name], [`/${id}`, `/${id}`, APPS[id].name, APPS[id].short]);
+  for (const k of ["short_name", "id"]) assert.equal(new Set(m.map(([, x]) => x[k])).size, 3, k);
+});
+test("o aplicativo do admin só se instala pelo painel: nenhuma página de fora oferece", () => {
+  const files = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name.endsWith(".js")).map((f) => `${f.parentPath}/${f.name}`);
+  const who = files("app").filter((f) => readFileSync(f, "utf8").includes('appMetadata("admin"'));
+  assert.deepEqual(who.toSorted(), ["app/admin/(painel)/layout.js", "app/admin/entrar/page.js"]); // a entrada só abre no aplicativo já instalado: lib/boot.js
+  assert(!existsSync("app/admin/baixar") && !existsSync("app/app/admin"));
+  for (const f of files("components/site")) assert.doesNotMatch(readFileSync(f, "utf8"), /["'`/]admin\b/, f);
 });
