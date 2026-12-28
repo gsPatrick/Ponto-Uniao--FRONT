@@ -69,7 +69,7 @@ export default function About({ data, settings, name, onSheet }) {
         </dl>
       </section>
 
-      <ul className={styles.links}>{links.map((l) => <li key={l.name}>{l.href ? <Link href={l.href}><Icon name={l.icon} size={24} />{l.name}</Link> : <button type="button" onClick={() => onSheet({ id: l.sheet })}><Icon name={l.icon} size={24} />{l.name}</button>}</li>)}</ul>
+      <ul className={styles.links}>{links.map((l) => <li key={l.name}>{l.href ? <Link href={l.href} data-guia={`aba:${l.href}`}><Icon name={l.icon} size={24} />{l.name}</Link> : <button type="button" onClick={() => onSheet({ id: l.sheet })}><Icon name={l.icon} size={24} />{l.name}</button>}</li>)}</ul>
 
       <section id="especiais" className={styles.data}>
         <h2>Missões especiais</h2>

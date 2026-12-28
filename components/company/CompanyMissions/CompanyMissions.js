@@ -99,6 +99,9 @@ export default function CompanyMissions() {
   useEffect(() => { side.current?.scrollTo({ top: 0 }); }, [shown?.id]);
 
   const go = (id) => { setTab(id); setPicked(null); setKept(null); };
+  // O endereço troca com a tela já aberta (guia, aviso): a aba acompanha.
+  const askedTab = params.get("aba"), was = useRef(askedTab);
+  useEffect(() => { if (was.current !== askedTab) { was.current = askedTab; go(TABS.includes(askedTab) ? askedTab : TABS[0]); } }, [askedTab]); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (m) => { setPicked(m.id); setKept(m.id); setSheet(true); };
   const narrow = (set) => (v) => { set(v); setPicked(null); setKept(null); };
   const filtered = !!query.trim() || unit !== ALL || job !== ALL || (tab === "encerradas" && month !== ALL);

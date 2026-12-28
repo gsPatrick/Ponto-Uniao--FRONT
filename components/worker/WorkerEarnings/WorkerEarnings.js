@@ -62,7 +62,7 @@ export default function WorkerEarnings() {
         </div>
       </PageHead>
       {tab.id !== "extrato" && <Problem problem={problem} onRetry={save} />}
-      <div>
+      <div data-guia="aba">
         <div className={styles.tabs}><Segmented label="Partes de Ganhos" options={TABS} value={tab.id} onChange={go} /></div>
         {money.off && <OffCard advance={canAdvance} />}
         <tab.View key={tab.id} data={data} settings={settings} money={money} hidden={hidden} onSheet={setSheet} onTab={go} />

@@ -1,6 +1,6 @@
 /** O primeiro acesso: o guia só pergunta o que falta, respeita o papel, e o cartão nunca cobre a parte acesa. */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { placeOf } from "@/components/app/Guide/place";
 import { asksOf, pathOf, stopsOf } from "@/components/app/Guide/stops";
@@ -24,12 +24,14 @@ const menu = (area) => (area === "admin" ? [...adminItems(), { href: "/admin/con
   : [...ler("components/app/AppShell/AppShell.js").matchAll(new RegExp(`\\{ href: "(/${area}[^"]*)", name: "([^"]+)",.*icon: "([^"]+)"`, "g"))].map(([, href, name, icon]) => ({ href, name, icon })));
 const PAGINAS = {
   "/autonomo/configuracoes": ["app/Settings/Settings"], "/empresa/configuracoes": ["app/Settings/Settings"],
-  "/autonomo": ["worker/WorkerHome/WorkerHome"], "/autonomo/missoes": ["worker/WorkerMissions/WorkerMissions"], "/autonomo/ganhos": ["worker/WorkerEarnings/Overview"], "/autonomo/perfil": ["worker/WorkerProfile/WorkerProfile"],
+  "/autonomo": ["worker/WorkerHome/WorkerHome"], "/autonomo/missoes": ["worker/WorkerMissions/WorkerMissions"], "/autonomo/ganhos": ["worker/WorkerEarnings/Overview", "worker/WorkerEarnings/WorkerEarnings"], "/autonomo/perfil": ["worker/WorkerProfile/WorkerProfile"],
   "/empresa": ["company/CompanyHome/CompanyHome"], "/empresa/faturas": ["company/CompanyWallet/CompanyWallet"], "/empresa/nova": ["company/CompanyPublish/CompanyPublish"], "/empresa/missoes": ["company/CompanyMissions/CompanyMissions"], "/empresa/conta": ["company/CompanyAccount/CompanyAccount"],
+  "/autonomo/documentos": ["app/DataCenter/DataCenter"], "/empresa/documentos": ["app/DataCenter/DataCenter"], "/autonomo/regras": ["app/Rules/Rules"], "/empresa/regras": ["app/Rules/Rules"],
+  "/autonomo/camiseta": ["worker/WorkerShirt/WorkerShirt"], "/autonomo/comunidade": ["worker/WorkerCommunity/WorkerCommunity"], "/autonomo/vida": ["worker/WorkerLife/WorkerLife"],
 };
 test("o guia anda pelas páginas, e cada parte que ele acende existe na página dela", () => {
   for (const area of ["autonomo", "empresa"]) {
-    const partes = stopsOf(area, area === "empresa" ? { ...companyStore.get(), modo: "saldo" } : getSettings(), rulesNow().values, menu(area)).filter((s) => s.page);
+    const partes = stopsOf(area, area === "empresa" ? { ...companyStore.get(), modo: "saldo" } : getSettings(), rulesNow().values, menu(area)).filter((s) => s.page && !s.press);
     assert.ok(new Set(partes.map((s) => pathOf(s.page))).size >= 4, `${area}: passa por poucas páginas`);
     for (const s of partes) { assert.ok(PAGINAS[pathOf(s.page)].some((f) => ler(`components/${f}.js`).includes(`data-guia="${s.at}"`)), `${s.page} ${s.at}`); assert.equal(typeof s.text, "string"); }
   }
@@ -84,3 +86,32 @@ test("no celular, o que não cabe na barra é mostrado dentro de Mais, e Mais é
   assert.equal(partes[partes.findIndex((s) => s.at === "mais") + 1].at, "/admin/missoes");
   for (const f of ["app/AppShell/More", "app/AppShell/AppShell"]) assert.match(ler(`components/${f}.js`), /data-guia=\{i/, f);
 });
+// 28/12/2026: as páginas que ficam em abas abriam sem o guia mostrar onde tocar, e o autônomo e a empresa nem passavam pelas páginas de dentro.
+test("antes de cada página de dentro, o guia acende a aba ou o botão que leva a ela", () => {
+  const v = { ...rulesNow().values, LIFE: true }, dona = companyStore.get();
+  for (const [area, s] of [["autonomo", getSettings()], ["empresa", dona], ["admin", {}]]) {
+    const partes = stopsOf(area, s, v, menu(area)), itens = new Set(menu(area).map((i) => i.href)), vistas = new Set();
+    for (const [i, x] of partes.entries()) {
+      if (x.press) { assert.ok(x.text && x.title && x.at.startsWith("aba:") && x.page, `${area} ${x.title}`); assert.ok(!partes[i + 1].press && partes[i + 1].page !== x.page, `${x.at} não abre nada`); }
+      if (!x.page || x.press || vistas.has(x.page)) continue;
+      vistas.add(x.page);
+      assert.ok(itens.has(x.page) || partes[i - 1].press, `${x.page} abre sem mostrar onde tocar`);
+    }
+  }
+});
+test("o guia passa por toda página do autônomo e da empresa, menos a de quem está suspenso", () => {
+  const v = { ...rulesNow().values, LIFE: true };
+  for (const [area, s] of [["autonomo", getSettings()], ["empresa", companyStore.get()]]) {
+    const pasta = new URL(`../../app/${area}/(painel)/`, import.meta.url), donas = readdirSync(pasta, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(new URL(`${d.name}/page.js`, pasta))).map((d) => `/${area}/${d.name}`);
+    const vistas = new Set(stopsOf(area, s, v, menu(area)).filter((x) => x.page && !x.press).map((x) => pathOf(x.page)));
+    assert.deepEqual([`/${area}`, ...donas].filter((p) => p !== "/autonomo/pausa" && !vistas.has(p)), [], area);
+  }
+  assert.ok(!stopsOf("autonomo", getSettings(), { ...v, LIFE: false, COMMUNITY: false, SHIRT: false }, menu("autonomo")).some((x) => /vida|comunidade|camiseta/.test(`${x.page} ${x.at}`)), "parte desligada aparece no guia");
+});
+test("as abas e os botões que o guia acende estão marcados, e trocar o endereço troca a aba de Missões", () => {
+  for (const f of ["admin/Kit/Head", "molecules/Segmented/Segmented", "worker/WorkerProfile/About", "app/Settings/Items", "app/Settings/Settings"]) assert.match(ler(`components/${f}.js`), /data-guia=\{`aba:/, f);
+  assert.match(ler("components/company/CompanyAccount/CompanyAccount.js"), /data-guia="aba:\/empresa\/documentos"/);
+  for (const f of ["worker/WorkerMissions/WorkerMissions", "company/CompanyMissions/CompanyMissions"]) assert.match(ler(`components/${f}.js`), /was\.current !== askedTab/, f);
+});
+// 28/12/2026: de Sistema não dava para chegar a Primeiros passos, e o guia acendia o título no lugar do botão.
+test("Sistema tem o botão que leva a Primeiros passos", () => assert.match(ler("components/admin/AdminSystem/AdminSystem.js"), /href: "\/admin\/comecar"/));

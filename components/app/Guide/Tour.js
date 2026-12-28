@@ -48,16 +48,16 @@ export default function Tour({ area, items, folded, onMenu, at, onAt: move, onDo
 function Walk({ stop, at, calm, onAt, onLeave }) {
   const router = useRouter(), path = usePathname(), [spot, setSpot] = useState(null);
   const ref = useRef(null), card = useRef(null), title = useRef(null);
-  const [pressed, setPressed] = useState(false), { page, at: target, menu } = stop, here = !page || path === pathOf(page);
+  const [pressed, setPressed] = useState(false), { page, at: target, menu, press } = stop, tap = menu || press, here = !page || path === pathOf(page);
   useEffect(() => { const el = ref.current; if (!el.open) el.showModal(); return () => el.close(); }, []);
   useEffect(() => { title.current.focus({ preventScroll: true }); }, [at]);
   useEffect(() => { if (page && window.location.pathname + window.location.search !== page) router.push(page); }, [page, router]);
 
   const look = useCallback((el) => {
     if (!card.current || !ref.current) return;
-    const next = placeOf(el.getBoundingClientRect(), { width: card.current.offsetWidth, height: card.current.offsetHeight }, { width: ref.current.clientWidth, height: ref.current.clientHeight }, menu);
+    const next = placeOf(el.getBoundingClientRect(), { width: card.current.offsetWidth, height: card.current.offsetHeight }, { width: ref.current.clientWidth, height: ref.current.clientHeight }, menu, press ? 4 : undefined);
     setSpot((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
-  }, [menu]);
+  }, [menu, press]);
   useEffect(() => {
     // Enquanto a página troca, o cartão fica onde está e o foco se apaga.
     if (!here) { setSpot((old) => old && { ...old, hole: null }); return; }
@@ -71,7 +71,7 @@ function Walk({ stop, at, calm, onAt, onLeave }) {
           until = now + SETTLE; found.scrollIntoView({ block: "nearest" });
           // "Mais" abre por cima de tudo: o guia volta para a frente dele.
           if (found.closest("dialog")) { ref.current.close(); ref.current.showModal(); title.current.focus({ preventScroll: true }); }
-        } else if (found) { until = now + SETTLE; window.scrollBy({ top: scrollFor(found.getBoundingClientRect(), { height: card.current.offsetHeight }, window.innerHeight), behavior: calm ? "auto" : "smooth" }); }
+        } else if (found) { until = now + SETTLE; if (press) found.scrollIntoView({ block: "nearest", inline: "center" }); window.scrollBy({ top: scrollFor(found.getBoundingClientRect(), { height: card.current.offsetHeight }, window.innerHeight), behavior: calm ? "auto" : "smooth" }); }
         else if (now - began > MISSING) setSpot(null);
       }
       move();
@@ -84,14 +84,14 @@ function Walk({ stop, at, calm, onAt, onLeave }) {
     window.addEventListener("resize", move);
     window.addEventListener("scroll", move, { passive: true, capture: true });
     return () => { cancelAnimationFrame(frame); grown.disconnect(); window.removeEventListener("resize", move); window.removeEventListener("scroll", move, { capture: true }); };
-  }, [at, target, page, menu, here, look, calm]);
+  }, [at, target, page, menu, press, here, look, calm]);
 
-  // No menu, o item afunda antes de a página abrir, como em um toque de verdade.
-  const next = () => { if (pressed) return; if (!menu || calm) return onAt(at + 1); setPressed(true); setTimeout(() => { setPressed(false); onAt(at + 1); }, PRESS); };
+  // No menu e nas abas, o item afunda antes de a página abrir, como em um toque de verdade.
+  const next = () => { if (pressed) return; if (!tap || calm) return onAt(at + 1); setPressed(true); setTimeout(() => { setPressed(false); onAt(at + 1); }, PRESS); };
   const keys = (e) => { if (e.key === "ArrowRight") next(); if (e.key === "ArrowLeft" && at > 0) onAt(at - 1); };
   return (
     <dialog ref={ref} className={styles.tour} aria-labelledby="guia-parte" onCancel={(e) => { e.preventDefault(); onLeave(); }} onKeyDown={keys}>
-      <div className={`${styles.hole} ${spot?.hole ? "" : styles.shut} ${menu ? styles.item : ""} ${pressed ? styles.pressed : ""}`} style={spot?.hole || undefined} aria-hidden="true" onClick={menu ? next : undefined}><i /></div>
+      <div className={`${styles.hole} ${spot?.hole ? "" : styles.shut} ${tap ? styles.item : ""} ${pressed ? styles.pressed : ""}`} style={spot?.hole || undefined} aria-hidden="true" onClick={tap ? next : undefined}><i /></div>
       <div ref={card} className={`${styles.card} ${spot ? "" : styles.middle}`} style={spot?.card}>
         <div key={at} className={styles.words} aria-live="polite">
           <small>{stop.chapter}, {stop.n} de {stop.of}<b>Conta de exemplo</b></small>
@@ -99,7 +99,7 @@ function Walk({ stop, at, calm, onAt, onLeave }) {
           <p>{stop.text}</p>
         </div>
         <div className={styles.acts}>
-          <Button status={here ? "idle" : "loading"} onClick={next}>{stop.head ? "Abrir" : "Próximo"}</Button>
+          <Button status={here ? "idle" : "loading"} onClick={next}>{stop.head || press ? "Abrir" : "Próximo"}</Button>
           {at > 0 && <Button variant="quiet" onClick={() => onAt(at - 1)}>Voltar</Button>}
           <button type="button" className={styles.skip} onClick={onLeave}>Pular</button>
         </div>

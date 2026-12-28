@@ -54,7 +54,7 @@ test("o guia avisa antes e desliga o exemplo ao terminar, pular ou sair da pági
 const ONDE = { "/admin": "admin/AdminHome/Agenda", "/admin/ganho": "admin/AdminMoney/AdminGain", "/admin/sistema": "app/Settings/Settings", "/admin/configuracoes": "app/Settings/Settings", "/admin/comecar": "admin/AdminStart/AdminStart", "/admin/efi": "app/Page/Page", "/admin/uso": "app/Page/Page" };
 const ITENS = [...adminItems(), { href: "/admin/configuracoes", name: "Configurações", icon: "settings" }];
 test("cada parte do guia do admin existe na página", () => {
-  const partes = stopsOf("admin", adminStore.get(), rulesNow().values, ITENS).filter((s) => s.page); assert.ok(partes.length >= 27);
+  const partes = stopsOf("admin", adminStore.get(), rulesNow().values, ITENS).filter((s) => s.page && !s.press); assert.ok(partes.length >= 27);
   for (const s of partes) assert.ok(ler(`components/${ONDE[s.page] || "admin/Kit/List"}.js`).includes(`data-guia="${s.at}"`), s.page);
 });
 const base = arrumar(INICIAL), ver = (trocas = {}) => (id) => trocas[id] ?? CONTENT[id].first(base);

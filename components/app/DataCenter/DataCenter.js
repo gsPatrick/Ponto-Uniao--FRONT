@@ -84,7 +84,7 @@ export default function DataCenter({ name, groups, fields, shares, extra, settin
         <button type="button" className={styles.copy} aria-label="Baixar uma cópia dos meus dados" aria-busy={status === "loading"} onClick={copy}><Icon name="download" size={22} /><span>{status === "loading" ? "Juntando os dados" : "Baixar meus dados"}</span></button>
       </PageHead>
       {problem && <div className={styles.trouble}><Problem problem={problem} onRetry={copy} /></div>}
-      <div>
+      <div data-guia="dados">
         <div className={styles.tabs}><Segmented label="Partes de Documentos e dados" options={TABS} value={tab} onChange={go} /></div>
         <div key={tab} className={styles.view}>
           {tab === "documentos" && <ExtraDoc area={area} />}

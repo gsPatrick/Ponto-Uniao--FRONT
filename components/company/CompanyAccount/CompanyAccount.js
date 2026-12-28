@@ -46,7 +46,7 @@ export default function CompanyAccount() {
     <>
       <PageHead title="Conta">
         <div className={styles.tools}>
-        <Link href="/empresa/documentos" className={styles.see}><Icon name="shield" size={22} /><span>Documentos e dados</span></Link>
+        <Link href="/empresa/documentos" data-guia="aba:/empresa/documentos" className={styles.see}><Icon name="shield" size={22} /><span>Documentos e dados</span></Link>
         <button type="button" className={styles.see} onClick={() => setPreview(true)}><Icon name="eye" size={22} /><span>Como veem a empresa</span></button>
         </div>
       </PageHead>

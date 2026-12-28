@@ -115,6 +115,9 @@ export default function WorkerMissions() {
   useEffect(() => { side.current?.scrollTo({ top: 0 }); }, [shown?.id]);
 
   const go = (id) => { setTab(id); setPicked(null); setKept(null); };
+  // O endereço troca com a tela já aberta (guia, aviso): a aba acompanha.
+  const askedTab = params.get("aba"), was = useRef(askedTab);
+  useEffect(() => { if (was.current !== askedTab) { was.current = askedTab; go(["minhas", "salvas"].includes(askedTab) ? askedTab : "abertas"); } }, [askedTab]); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (m) => { setKept(null); setPicked(m.id); if (!split) setSheet("missao"); };
   const close = () => setSheet(null);
   const isSaved = (m) => settings.salvas.includes(m.id);

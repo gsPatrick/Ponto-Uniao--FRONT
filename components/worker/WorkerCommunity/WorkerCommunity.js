@@ -16,7 +16,7 @@ export default function WorkerCommunity() {
   return (
     <>
       <PageHead title="Comunidade" text={tab.text} back={{ href: "/autonomo/perfil", name: "Voltar ao Perfil" }} />
-      <div>
+      <div data-guia="comunidade">
         <div className={styles.tabs}><Segmented label="Partes da Comunidade" options={TABS} value={tab.id} onChange={go} /></div>
         <tab.View key={tab.id} />
       </div>

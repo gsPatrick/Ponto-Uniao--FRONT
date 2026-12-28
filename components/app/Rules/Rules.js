@@ -95,7 +95,7 @@ export default function Rules({ area, topics, versions }) {
       <Search label="Buscar uma regra" value={query} onChange={setQuery} />
       <p className="sr-only" role="status">{query.trim() && `${found.length} ${found.length === 1 ? "assunto encontrado" : "assuntos encontrados"}`}</p>
       {found.length ? (
-        <ul ref={list} className={styles.list}>
+        <ul ref={list} data-guia="regras" className={styles.list}>
           {found.map((t) => {
             const now = t.id === on;
             return (

@@ -47,7 +47,7 @@ export default function WorkerLife() {
   return (
     <>
       <PageHead title="Vida" back={{ href: "/autonomo/perfil", name: "Voltar ao Perfil" }} />
-      <div className={styles.screen}>
+      <div data-guia="vida" className={styles.screen}>
         <section key={tipo} className={styles.hero} aria-live="polite">
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 24v10a18 18 0 0 0 36 0V24" />{now && <circle cx="32" cy="18" r="9" />}</svg>
           {now ? (

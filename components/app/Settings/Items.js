@@ -115,7 +115,7 @@ function Control({ item, value, words, save, store, run, go, job }) {
         {item.t === "setting" && <span className={styles.value}>{value}</span>}
         {item.t === "perm" && <Perm id={item.id} name={item.name} go={go} />}
         {item.t === "live" && <Live id={item.id} />}
-        {item.t === "link" && <a className={styles.act} href={item.href} {...(item.out && { target: "_blank", rel: "noopener" })}>{item.label}<span className="sr-only">, {item.name}{item.out && " (abre em outra aba)"}</span></a>}
+        {item.t === "link" && <a className={styles.act} href={item.href} data-guia={`aba:${item.href}`} {...(item.out && { target: "_blank", rel: "noopener" })}>{item.label}<span className="sr-only">, {item.name}{item.out && " (abre em outra aba)"}</span></a>}
         {item.t === "action" && <button type="button" className={`${styles.act} ${item.danger ? styles.danger : ""}`} aria-busy={job?.status === "loading"} onClick={() => run(item.id, item)}>{job?.status === "loading" ? job.wait : item.label}<span className="sr-only">, {item.name}</span></button>}
         {item.t === "topic" && <button type="button" className={styles.act} onClick={() => go(item.to)}>{item.label}<span className="sr-only">, {item.name}</span></button>}
       </div>

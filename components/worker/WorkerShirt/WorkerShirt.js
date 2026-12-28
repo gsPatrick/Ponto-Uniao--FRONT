@@ -90,7 +90,7 @@ export default function WorkerShirt() {
   return (
     <>
       <PageHead title="Camiseta" back={{ href: "/autonomo/perfil", name: "Voltar ao Perfil" }} />
-      <div className={styles.screen}>
+      <div data-guia="camiseta" className={styles.screen}>
         <section className={styles.hero}>
           <svg viewBox="0 0 200 190" className={styles.shirt} aria-hidden="true">
             <path d="M68 12 22 34 4 80l30 14 10-16v104h112V78l10 16 30-14-18-46-46-22c-6 14-18 20-32 20S74 26 68 12Z" />

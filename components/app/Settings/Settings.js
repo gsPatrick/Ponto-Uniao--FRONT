@@ -9,7 +9,7 @@
  * Serve as duas áreas: `topics` é o mapa, `tops` são os tópicos com desenho
  * próprio, `account` a tela com os dados da conta, `who` a linha embaixo do nome,
  * `sheets` as folhas só desta área, por ação,
- * `title`, `first` e `hint` servem a página Sistema do admin; `door` é o atalho no fim da lista, para uma página vizinha,
+ * `title`, `first` e `hint` servem a página Sistema do admin; `door` é o atalho no fim da lista, para uma página vizinha (ou uma lista deles),
  * `demo` o que Simular oferece (starts, cases, onReset) e `onDelete` o fim da conta.
  */
 import { closeSession, route } from "@/lib/apps";
@@ -219,7 +219,7 @@ export default function Settings({ topics, tops, person, account, elsewhere, who
                   ))}
                 </div>
               ))}
-              {door && <div className={styles.section}><h2>{door.section}</h2><button type="button" onClick={() => router.push(door.href)}><span className={styles.icon}><Icon name={door.icon} size={22} /></span><span><strong>{door.name}</strong><span className={styles.sub}>{door.text}</span></span><span className={styles.next}><Icon name="next" /></span></button></div>}
+              {[door].flat().filter(Boolean).map((d) => <div key={d.href} className={styles.section}>{d.section && <h2>{d.section}</h2>}<button type="button" data-guia={`aba:${d.href}`} onClick={() => router.push(d.href)}><span className={styles.icon}><Icon name={d.icon} size={22} /></span><span><strong>{d.name}</strong><span className={styles.sub}>{d.text}</span></span><span className={styles.next}><Icon name="next" /></span></button></div>)}
             </>
           )}
         </nav>
