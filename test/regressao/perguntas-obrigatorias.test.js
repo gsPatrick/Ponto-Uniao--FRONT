@@ -43,3 +43,7 @@ test("recusado pela API, a tela vai até o aviso, que ficava atrás dos botões"
 test("as perguntas são respondidas na hora: nenhuma tem saída", () => {
   for (const f of ["components/admin/AdminStart/StartSetup.js", "components/app/Guide/Setup.js"]) assert.doesNotMatch(ler(f), /SignOut|continuar depois|closeSession/);
 });
+
+test("a lista de valores mostra o desenho de cada função", () => {
+  assert.match(ler("components/admin/AdminStart/StartSetup.js"), /<RoleArt role=\{r\.id\} \/><\/span><strong>\{r\.name\}/);
+});

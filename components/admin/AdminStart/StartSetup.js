@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
+import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import { Amount, Rule, Toggle } from "@/components/admin/Kit";
 import CompanyFields from "@/components/admin/AdminSystem/topics/CompanyFields";
 import { Field } from "@/components/admin/AdminSystem/topics/Contacts";
@@ -64,7 +65,7 @@ const STEPS = {
   taxas: ({ rules }) => <div>{["COMPANY_FEE", "PAYOUT_DAY", "ADVANCE_FEE"].map((id) => <Rule key={id} draft={rules} {...LOOK[id]} />)}</div>,
   valores: ({ rules, lacks }) => {
     const list = rules.value("ROLES"), put = (id, patch) => rules.set("ROLES", list.map((r) => { if (r.id !== id) return r; const { inactive, ...rest } = { ...r, ...patch }; return inactive ? { ...rest, inactive } : rest; }));
-    return <ul className={styles.roles} data-falta={lacks.ligada ? "" : undefined}>{list.map((r) => <li key={r.id} className={r.inactive ? styles.off : ""}><strong>{r.name}</strong>{!r.inactive && <Amount label={`Valor da hora, ${r.name}`} value={r.rate} unit="R$" min={1} max={1000} step={0.01} onChange={(rate) => put(r.id, { rate })} />}<Toggle label={r.name} value={!r.inactive} onChange={(on) => put(r.id, { inactive: !on })} /></li>)}</ul>;
+    return <ul className={styles.roles} data-falta={lacks.ligada ? "" : undefined}>{list.map((r) => <li key={r.id} className={r.inactive ? styles.off : ""}><span className={styles.art}><RoleArt role={r.id} /></span><strong>{r.name}</strong>{!r.inactive && <Amount label={`Valor da hora, ${r.name}`} value={r.rate} unit="R$" min={1} max={1000} step={0.01} onChange={(rate) => put(r.id, { rate })} />}<Toggle label={r.name} value={!r.inactive} onChange={(on) => put(r.id, { inactive: !on })} /></li>)}</ul>;
   },
 };
 
