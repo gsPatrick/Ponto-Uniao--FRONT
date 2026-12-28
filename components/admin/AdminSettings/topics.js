@@ -26,6 +26,7 @@ const TOPICS = [
   shared("acessibilidade"),
   shared("privacidade", { text: "O que aparece na sua tela", groups: swap(without("privacidade", "localizacao", "fotoLojas", "central", "baixar", "excluir"), "ocultar", { text: "O Início abre com os valores escondidos." }), note: "Você vê dados de outras pessoas nesta área. Saia da conta ao terminar em um aparelho que não é seu." }),
   shared("armazenamento", { text: LIVE ? "Limpeza" : "Limpeza e demonstração", note: undefined, words: LIVE ? [] : ["Simular primeiro dia", "Simular muitos dados", "Simular sessão vencida"], groups: swap(swap(without("armazenamento", "economia"), "simular", { text: "Primeiro dia, dia comum, muitos dados e problemas." }), "recomecar", { text: "O Início volta ao dia comum, e as simulações são desfeitas." }) }),
+  { id: "espaco", section: "Privacidade", name: "Espaço dos arquivos", icon: "chart", text: "Quanto ocupa e quanto sobra", words: ["Gigas", "GB", "Cloudflare", "Armazenamento", "Documentos", "Fotos", "Anexos", "Limite"], groups: [] },
   shared("termos", { text: "Os textos que as pessoas aceitam" }),
   shared("ajuda", { text: "O que as pessoas leem", words: [], groups: [
     { title: "Páginas públicas", items: [

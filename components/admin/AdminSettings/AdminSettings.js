@@ -11,6 +11,7 @@ import { resetAdmin } from "@/services/admin/store";
 import { resetConfig } from "@/services/config";
 import { resetRules } from "@/services/rules";
 import { setTrouble } from "@/services/trouble";
+import Space from "./Space";
 import TOPICS from "./topics";
 
 const NOTICES = [
@@ -22,7 +23,7 @@ const NOTICES = [
 const Notices = () => <NoticeTiles list={NOTICES} />;
 function Account() { const [{ nome }] = useSettings(); return <Photo name={nome} text="Aparece só para você, no menu e no Início." />; }
 /** Sem rosto ou digital por enquanto, e sem pedidos ao suporte: quem responde o suporte é o admin. */
-const TOPS = { conta: Account, avisos: Notices, seguranca: null, ajuda: null };
+const TOPS = { conta: Account, avisos: Notices, espaco: Space, seguranca: null, ajuda: null };
 
 /** Aqui é só como o aplicativo se comporta para o admin; o que vale para as pessoas e as empresas fica em Sistema. */
 const DOOR = { section: "Para todo mundo", href: "/admin/sistema", icon: "filter", name: "Sistema", text: "Taxas, prazos, funções e textos" };

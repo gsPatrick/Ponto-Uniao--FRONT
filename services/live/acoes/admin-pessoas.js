@@ -40,7 +40,9 @@ const ownersNow = joined([{ now: () => (meNow()?.dono ? OWNERS.now() : null) }],
 });
 /* Arquivos */
 const STORAGE = resource(`${E}/armazenamento`, { empty: null });
-const storageNow = joined([STORAGE], (r) => r && { onde: r.onde === "cloudflare" ? "cloudflare" : "servidor", quantos: money(r.quantos), bytes: Math.max(0, money(r.bytes)), guardados: money(r.guardados) });
+const many = (n) => Math.max(0, money(n)), weigh = (x) => ({ ...x, quantos: many(x.quantos), bytes: many(x.bytes) });
+const storageNow = joined([STORAGE], (r) => r && { onde: r.onde === "cloudflare" ? "cloudflare" : "servidor", ...Object.fromEntries(["quantos", "bytes", "maior", "guardados", "trocados", "apagando"].map((k) => [k, many(r[k])])),
+  tipos: list(r.tipos).filter((t) => t?.id).map(weigh), meses: list(r.meses).filter((m) => /^\d{4}-\d\d$/.test(m?.mes)).map(weigh) });
 const papers = (l) => list(l).filter((d) => d.id).map((d) => ({ id: d.id, nome: words(d.nome) || "Documento", tipo: words(d.tipo), ate: words(d.ate), endereco: words(d.endereco) }));
 /* Efí: só dono lê, como a lista de donos. */
 export const GATEWAY = resource(`${E}/gateway`, { empty: null }), NO_GATEWAY = { dados: null, certificado: null, teste: null, pareceres: {}, falta: [], conta: null, aoTestar: "" };
