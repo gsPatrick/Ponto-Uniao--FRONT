@@ -156,7 +156,7 @@ export default function WorkerMissions() {
           )}
         </div>
 
-        <div key={tab} className={styles.main}>
+        <div key={tab} data-guia="lista" className={styles.main}>
           {tab === "abertas" && (
             <>
               <div className={styles.days}>

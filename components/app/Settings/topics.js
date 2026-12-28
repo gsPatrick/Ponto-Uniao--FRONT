@@ -104,7 +104,7 @@ const TOPICS = [
   { id: "ajuda", section: "Suporte", name: "Ajuda", icon: "help", text: "Regras, dúvidas e seus pedidos", words: ["Seus pedidos de suporte"], groups: [
     { title: "Fale com a gente", items: [
       { t: "link", id: "regras", name: "Regras", text: "Reserva, presença, falta e pagamento.", href: "/autonomo/regras", label: "Ver" },
-      { t: "link", id: "guia", name: "Como usar o aplicativo", text: "Mostramos onde fica cada coisa.", href: "/autonomo?guia=1", label: "Ver" },
+      { t: "link", id: "guia", name: "Como usar o aplicativo", text: "Um guia pelo sistema, passo a passo.", href: "/autonomo?guia=1", label: "Ver" },
       { t: "link", id: "duvidas", name: "Dúvidas frequentes", text: "Pagamento, cancelamento e cadastro.", href: "/#duvidas", label: "Ver", out: true },
       { t: "action", id: "suporte", name: "Falar com o suporte", text: "Conte o que aconteceu.", label: "Escrever" },
     ] },

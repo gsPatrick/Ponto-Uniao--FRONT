@@ -55,7 +55,7 @@ export default function Overview({ data, settings, money, hidden, onSheet, onTab
 
   return (
     <div className={styles.screen}>
-      <section className={styles.panel}>
+      <section data-guia="pix" className={styles.panel}>
         <div className={styles.copy}>
           <h2>{week.next ? `Próximo Pix, ${dayShort(week.date).toLowerCase()}` : `Pix de ${shortDate(week.date)}`}</h2>
           <p className={styles.value} style={fit(week.total)}><Money value={week.total} /></p>
@@ -73,7 +73,7 @@ export default function Overview({ data, settings, money, hidden, onSheet, onTab
       <PixAlert off={off} failed={money.failed} pix={settings.pix} ready={ready} next={next.date} onKey={() => onSheet({ id: "chave" })} onAdvance={canAdvance ? () => onSheet({ id: "antecipar" }) : null} />
       <HoldCard off={off} holds={money.holds} onOpen={(hold) => onSheet({ id: "retido", hold })} />
 
-      <section className={styles.flow} aria-label="Caminho do dinheiro">
+      <section data-guia="caminho" className={styles.flow} aria-label="Caminho do dinheiro">
         <div className={`${styles.stages} ${STAGES.some((s) => s.value >= 1000) ? styles.rich : ""}`} style={{ "--i": step }}>
           <span className={styles.lane} aria-hidden="true"><i key={step} /></span>
           {STAGES.map((s) => (

@@ -122,7 +122,7 @@ export default function CompanyMissions() {
     <>
       <PageHead title="Missões" />
       <Blank title="Sua primeira missão começa aqui." text="Escolha a função, o dia e quantas pessoas você precisa. Quem reservar aparece nesta tela, com o QR Code de entrada e as horas para confirmar.">{publish}</Blank>
-      <div className={styles.first}><FirstSteps title="Como uma missão acontece" steps={PATH} /></div>
+      <div data-guia="lista" className={styles.first}><FirstSteps title="Como uma missão acontece" steps={PATH} /></div>
     </>
   );
 
@@ -150,7 +150,7 @@ export default function CompanyMissions() {
           <Select label="Função" value={job} onChange={narrow(setJob)} options={[[ALL, "Funções"], ...ROLES.map((r) => [r.id, r.name])]} />
         </div>
 
-        <div key={tab} className={grid.main}>
+        <div key={tab} data-guia="lista" className={grid.main}>
           {tab === "proximas" && (
             <div className={grid.days}>
               <DayStrip label="Escolha o dia" days={days} selected={day} on={days.filter(full)} dim={(d) => !on(d).length} onPick={(d) => narrow(setDay)(d === day ? null : d)}

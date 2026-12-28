@@ -108,11 +108,11 @@ export default function CompanyHome() {
       </PageHead>
 
       <div className={`${styles.home} ${view} ${publish && !offers ? styles.still : ""}`}>
-        <div data-guia="dia" className={styles.day}><CompanyDay missions={list} day={day} picked={picked} publish={offers} onDay={setPicked} onMission={setOpen} /></div>
+        <div className={styles.day}><CompanyDay missions={list} day={day} picked={picked} publish={offers} onDay={setPicked} onMission={setOpen} /></div>
         <div className={styles.quick}><QuickList items={quick} /></div>
 
         <div className={styles.side}>
-        {hours && <section data-guia="resolver" className={`${styles.todo} ${styles.card}`}>
+        {hours && <section className={`${styles.todo} ${styles.card}`}>
           <div className={styles.head}><h2>{todo.length ? "Precisa de você" : "Tudo em dia"}</h2><Link href="/empresa/missoes">Ver missões</Link></div>
           {todo.length ? (
             <Paged items={todo} size={TODO} label="Páginas do que precisa de você" reset={unit} className={styles.fill}>{(part) => <ul>

@@ -88,7 +88,7 @@ export default function CompanyWallet({ company, settings }) {
   return (
     <>
       <div className={`${bills.top} ${bills.fresh}`}>
-        <section className={bills.hero}>
+        <section data-guia="saldo" className={bills.hero}>
           <div>
             <h2>{live.length === 1 ? `Saldo de ${live[0].name}` : "Saldo total"}</h2>
             <p className={`${bills.owed} ${bills.number}`} style={fit(total)}><Counter value={total} /></p>

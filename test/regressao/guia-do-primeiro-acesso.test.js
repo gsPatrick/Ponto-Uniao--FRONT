@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { placeOf } from "@/components/app/Guide/place";
-import { asksOf, stopsOf } from "@/components/app/Guide/stops";
+import { asksOf, pathOf, stopsOf } from "@/components/app/Guide/stops";
+import { rulesNow } from "@/services/rules";
 import { companyStore, getSettings } from "@/services/settings";
 
 const ler = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
@@ -17,9 +18,28 @@ test("empresa: quem não cuida da conta não recebe pergunta sobre ela", () => {
   assert.deepEqual(asksOf("empresa", dona, { push: "ligado" }), ["logo", "sobre", "chegada"]);
   assert.deepEqual(asksOf("empresa", { ...dona, quem: "g2" }, { push: "perguntar" }), ["avisos"]);
 });
-test("cada parte do passeio existe na tela, e o convidado e o cadastro começam pelo guia", () => {
-  const telas = ler("components/worker/WorkerHome/WorkerHome.js") + ler("components/company/CompanyHome/CompanyHome.js"), menu = ler("components/app/AppShell/AppShell.js");
-  for (const area of ["autonomo", "empresa"]) for (const { at } of stopsOf(area, area === "empresa" ? companyStore.get() : getSettings())) assert.ok(at.startsWith("/") ? menu.includes(`href: "${at}"`) : telas.includes(`data-guia="${at}"`), at);
+const PAGINAS = {
+  "/autonomo": ["worker/WorkerHome/WorkerHome"], "/autonomo/missoes": ["worker/WorkerMissions/WorkerMissions"], "/autonomo/ganhos": ["worker/WorkerEarnings/Overview"], "/autonomo/perfil": ["worker/WorkerProfile/WorkerProfile"],
+  "/empresa": ["company/CompanyHome/CompanyHome"], "/empresa/faturas": ["company/CompanyWallet/CompanyWallet"], "/empresa/nova": ["company/CompanyPublish/CompanyPublish"], "/empresa/missoes": ["company/CompanyMissions/CompanyMissions"], "/empresa/conta": ["company/CompanyAccount/CompanyAccount"],
+};
+test("o guia anda pelas páginas, e cada parte que ele acende existe na página dela", () => {
+  for (const area of ["autonomo", "empresa"]) {
+    const partes = stopsOf(area, area === "empresa" ? { ...companyStore.get(), modo: "saldo" } : getSettings(), rulesNow().values);
+    assert.ok(new Set(partes.map((s) => pathOf(s.page))).size >= 4, `${area}: passa por poucas páginas`);
+    for (const s of partes) { assert.ok(PAGINAS[pathOf(s.page)].some((f) => ler(`components/${f}.js`).includes(`data-guia="${s.at}"`)), `${s.page} ${s.at}`); assert.equal(typeof s.text, "string"); }
+  }
+});
+// 27/12/2026: com a API, a página seguinte ainda carregando desmontava o guia, e ele sumia no primeiro "Próximo".
+test("o guia não some enquanto a próxima página carrega", () => {
+  assert.match(ler("components/app/AppShell/AppShell.js"), /\{!admin && <Guide area=\{area\} ready=\{ready\}/);
+  assert.match(ler("components/app/Guide/Guide.js"), /walking \|\| \(home && ready\)/);
+});
+test("o guia escreve o prazo e o dia do Pix pela regra, e pula a página que a pessoa não tem", () => {
+  const v = { ...rulesNow().values, CONFIRM_UNTIL: 5, PAYOUT_DAY: 2 }, textos = stopsOf("autonomo", getSettings(), v).map((s) => s.text).join(" ");
+  assert.match(textos, /5 horas antes/); assert.match(textos, /terça/);
+  assert.ok(!stopsOf("empresa", companyStore.get(), v, (p) => p !== "/empresa/nova").some((s) => s.page === "/empresa/nova"));
+});
+test("o convidado e o cadastro começam pelo guia", () => {
   for (const f of ["components/onboarding/WorkerOnboarding/WorkerOnboarding.js", "components/onboarding/CompanyOnboarding/CompanyOnboarding.js", "services/invite.js"]) assert.match(ler(f), /guia: "dados"/, f);
 });
 test("o cartão cabe na janela e não cobre a parte acesa, do celular ao computador", () => {

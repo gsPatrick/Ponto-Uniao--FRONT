@@ -50,7 +50,7 @@ export default function CompanyAccount() {
         <button type="button" className={styles.see} onClick={() => setPreview(true)}><Icon name="eye" size={22} /><span>Como veem a empresa</span></button>
         </div>
       </PageHead>
-      <div>
+      <div data-guia="conta">
         <div className={styles.tabs}><Segmented label="Partes da conta" options={tabsOf(BILLING)} value={id} onChange={go} /></div>
         <div key={id} className={styles.view}><View data={data} list={ownMissions(data.missions, settings.unidades)} settings={settings} onEdit={setEdit} /></div>
       </div>

@@ -219,7 +219,7 @@ function Form() {
           )}
           </div>
 
-          <section {...part("funcao")}>
+          <section data-guia="publicar" {...part("funcao")}>
             <h2 id={`${id}funcao`}>Quem você precisa?</h2>
             {fault("funcao")}
             <ul className={styles.roles}>

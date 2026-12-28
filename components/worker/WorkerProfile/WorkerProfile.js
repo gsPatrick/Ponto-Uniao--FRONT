@@ -57,7 +57,7 @@ export default function WorkerProfile() {
       <PageHead title="Perfil">
         <button type="button" className={styles.see} onClick={() => setSheet({ id: "publico" })}><Icon name="eye" size={22} /><span>Como a loja vê</span></button>
       </PageHead>
-      <div>
+      <div data-guia="perfil">
         <div className={styles.tabs}><Segmented label="Partes do Perfil" options={tabs} value={tab.id} onChange={go} /></div>
         {tabs.includes(tab) ? <tab.View key={tab.id} data={data} settings={settings} parts={parts} name={name} onSheet={setSheet} onTab={go} />
           : <Blank title="Os cursos não estão disponíveis agora." text="Você pode reservar sem eles. O que você já concluiu continua valendo."><Button variant="secondary" onClick={() => go("perfil")}>Ver o Perfil</Button></Blank>}
