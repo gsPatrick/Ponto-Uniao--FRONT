@@ -8,7 +8,7 @@ RUN npm ci --omit=dev --no-audit --no-fund
 FROM node:24-bookworm-slim AS builder
 WORKDIR /app
 # O Next grava estes dois valores no build: mudou algum, publique de novo.
-ARG API_URL
+ARG API_URL=https://eternizagestao-ponto-uniao-api.0yjn0n.easypanel.host
 ARG NEXT_PUBLIC_API=sim
 ENV API_URL=$API_URL \
     NEXT_PUBLIC_API=$NEXT_PUBLIC_API \
