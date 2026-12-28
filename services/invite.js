@@ -60,7 +60,7 @@ export async function acceptInvite({ id, name, password, acceptedVersion }) {
   const { gestores } = companyStore.get();
   const state = inviteState(id, gestores.find((g) => g.id === id));
   if (state !== "aberto") throw refuse(...REFUSED[state]);
-  if (!companyStore.save({ gestores: gestores.map((g) => (g.id === id ? { ...g, nome: name, convite: false } : g)), quem: id })) throw refuse("sem-espaco", 422, "Não deu para aceitar. Confira o espaço do aparelho e tente de novo.");
+  if (!companyStore.save({ gestores: gestores.map((g) => (g.id === id ? { ...g, nome: name, convite: false } : g)), quem: id, guia: "dados" })) throw refuse("sem-espaco", 422, "Não deu para aceitar. Confira o espaço do aparelho e tente de novo.");
   keepKind("empresa");
   companyDraft.clear();
 }

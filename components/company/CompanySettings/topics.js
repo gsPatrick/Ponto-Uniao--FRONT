@@ -31,7 +31,7 @@ const topics = (billing) => [
     groups: shared("armazenamento").groups.map((g) => ({ ...g, items: g.items.map((i) => (i.id === "simular" ? { ...i, text: "Empresa nova, recargas, termos novos, documento pedido e outras." } : i.id === "recomecar" ? { ...i, text: "Missões e saldo voltam ao começo, e as simulações são desfeitas." } : i)) })),
   }),
   shared("termos", { words: ["Termos de uso", "Política de privacidade"] }),
-  shared("ajuda", { groups: shared("ajuda").groups.map((g) => ({ ...g, items: g.items.map((i) => (i.id === "regras" ? { ...i, text: "Publicar, presença, horas e pagamento.", href: "/empresa/regras" } : i)) })) }),
+  shared("ajuda", { groups: shared("ajuda").groups.map((g) => ({ ...g, items: g.items.map((i) => (i.id === "regras" ? { ...i, text: "Publicar, presença, horas e pagamento.", href: "/empresa/regras" } : i.id === "guia" ? { ...i, href: "/empresa?guia=1" } : i)) })) }),
   shared("sobre"),
 ];
 const OWNER = ["central", "excluir"];

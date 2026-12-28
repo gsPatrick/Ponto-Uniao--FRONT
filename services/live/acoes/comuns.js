@@ -14,8 +14,8 @@ export default {
 const BOTH = ["novoAcesso", "novidades", "canalApp", "canalCelular", "canalEmail", "canalWhats", "silencio", "silencioDe", "silencioAte", "melhorar", "economia", "vibrar", "numero", "pushDepois"];
 /** A aparência vale nas três áreas: hooks/useSharedLook.js. */
 const LOOK = ["tema", "menu", "barra", "texto", "contraste", "movimento"];
-const WORKER = ["distancia", "minimo", "liberadas", "funcoes", "dias", "periodos", "meta", "reserva", "ocultar", "comprovante", "localizacao", "fotoLojas", "perto", "lembrete", "pagamentos", "comunidade", "antes"];
-const COMPANY = ["vagas", "chegadas", "horas", "faturas"];
+const WORKER = ["guia", "distancia", "minimo", "liberadas", "funcoes", "dias", "periodos", "meta", "reserva", "ocultar", "comprovante", "localizacao", "fotoLojas", "perto", "lembrete", "pagamentos", "comunidade", "antes"];
+const COMPANY = ["guia", "vagas", "chegadas", "horas", "faturas"];
 const prefs = (area, of) => ({ area, of, later: true, send: (patch) => ["PATCH", "/conta/preferencias", patch] });
 export const fields = [
   prefs("autonomo", [...BOTH, ...LOOK, ...WORKER]), prefs("empresa", [...BOTH, ...LOOK, ...COMPANY]), prefs("admin", [...BOTH.slice(0, 11), ...LOOK]),

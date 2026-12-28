@@ -36,7 +36,8 @@ export const DEFAULTS = {
   canalApp: true, canalCelular: false, pushDepois: 0, vibrar: true, numero: true, canalEmail: true, canalWhats: false, silencio: false, silencioDe: "22", silencioAte: "7", antes: "3",
   // Privacidade
   localizacao: "uso", fotoLojas: true, melhorar: false, economia: false,
-  // Ajuda
+  // Ajuda. guia: o primeiro acesso, em components/app/Guide
+  guia: "",
   verificacao: false, // a equipe confere algo da conta: não dá para reservar. Vem do servidor.
   // Conta: "ativa" ou "desativada". docPedido: { doc, motivo, ate } quando falta um documento. aceite: versão dos termos aceita.
   conta: "ativa", contaMotivo: "", docPedido: null, aceite: VERSAO, aceites: [],
@@ -50,7 +51,7 @@ export const DEFAULTS = {
 /** Proteção da conta: "Restaurar" não desliga as duas etapas nem traz de volta um aparelho que saiu. */
 const SAFE = ["duasEtapas", "biometria", "outroAparelho"];
 /** Dados da pessoa: "Restaurar" não mexe neles. */
-const MINE = [...SAFE, "verificacao", "apelido", "telefone", "email", "endereco", "enderecoPartes", "cep", "pixTipo", "contatoNome", "contatoTelefone", "foto", "fotoBase", "fotoCorte", "pix", "meta", "lidos", "salvas", "gastos", "reserva", "contestados", "bio", "experiencias", "transporte", "bloqueados", "notasContestadas", "documentos", "trocados", "recusados", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "aviseMe", "lojasBloqueadas", "lojasEscondidas", "camiseta", "carteira", "turmas", "turmasCaso", "mural", "vida"];
+const MINE = [...SAFE, "guia", "verificacao", "apelido", "telefone", "email", "endereco", "enderecoPartes", "cep", "pixTipo", "contatoNome", "contatoTelefone", "foto", "fotoBase", "fotoCorte", "pix", "meta", "lidos", "salvas", "gastos", "reserva", "contestados", "bio", "experiencias", "transporte", "bloqueados", "notasContestadas", "documentos", "trocados", "recusados", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "aviseMe", "lojasBloqueadas", "lojasEscondidas", "camiseta", "carteira", "turmas", "turmasCaso", "mural", "vida"];
 
 /** Empresa de exemplo. O CNPJ é o modelo oficial do formato com letras; não é de ninguém. */
 const COMPANY = {
@@ -79,9 +80,9 @@ const COMPANY = {
   semProcuracao: null, // { estado, texto }: quem usa a conta tem procuração, e ela não vale agora. Vem do servidor.
   encerramentoPedidoEm: "", // dia e hora do pedido para encerrar a empresa; vazio, não há pedido
   termos: null, impedida: false, appMinimo: "",
-  desde: "", procuracao: false, enviados: null, // dia da aprovação; se quem abriu a conta enviou procuração; os documentos que mandou no cadastro
+  guia: "", desde: "", procuracao: false, enviados: null, // dia da aprovação; se quem abriu a conta enviou procuração; os documentos que mandou no cadastro
 };
-const COMPANY_DATA = [...SAFE, "nome", "razao", "cnpj", "telefone", "email", "segmento", "sobre", "foto", "fotoBase", "fotoCorte", "unidades", "gestores", "emailFatura", "pedido", "lidos", "chamados", "documentos", "trocados", "recusados", "pedidos", "modelos", "contestadas", "desde", "procuracao", "enviados", "quem", "modo", "conta", "contaMotivo", "contaOrigem", "bloqueadoEm", "bloqueioGuardado", "verificacao", "semProcuracao", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "encerramentoPedidoEm"];
+const COMPANY_DATA = [...SAFE, "guia", "nome", "razao", "cnpj", "telefone", "email", "segmento", "sobre", "foto", "fotoBase", "fotoCorte", "unidades", "gestores", "emailFatura", "pedido", "lidos", "chamados", "documentos", "trocados", "recusados", "pedidos", "modelos", "contestadas", "desde", "procuracao", "enviados", "quem", "modo", "conta", "contaMotivo", "contaOrigem", "bloqueadoEm", "bloqueioGuardado", "verificacao", "semProcuracao", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "encerramentoPedidoEm"];
 
 /** Admin de exemplo. As regras do negócio não ficam aqui: só a pessoa e como o aplicativo se comporta para ela. */
 const ADMIN = {

@@ -37,7 +37,7 @@ const flow = {
   finish: (d) => {
     const unidade = d.unidade.trim();
     companyStore.save({
-      ...companyStore.defaults,
+      ...companyStore.defaults, guia: "dados",
       nome: d.nome.trim(), razao: d.razao, cnpj: d.cnpj, telefone: d.telefone, email: d.email, segmento: d.segmento,
       unidades: [{ id: unidade, nome: unidade, cep: d.cep, endereco: `${d.rua}, ${d.numero}${d.complemento ? `, ${d.complemento}` : ""}, ${d.bairro}, ${d.cidade}, ${d.uf}`, chegada: d.chegada.trim() }],
       gestores: [{ id: "g0", nome: d.respNome.trim(), email: d.email, papel: "dono", unidade: "" }, ...d.gestores],

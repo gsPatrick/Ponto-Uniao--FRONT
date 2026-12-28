@@ -99,16 +99,16 @@ export default function WorkerHome() {
       </div>
 
       <div className={`${styles.home} ${talk.ligada ? styles.talks : ""}`}>
-        <div className={`${styles.now} ${now?.me.status === "finalizada" ? styles.done : ""}`}><WorkerNow key={now?.m.id || "livre"} mission={now?.m} me={now?.me} lost={lost} onLost={() => openMission(lost.id)} onOpen={() => openMission(now.m.id)} /></div>
-        <div className={styles.money}>
+        <div data-guia="agora" className={`${styles.now} ${now?.me.status === "finalizada" ? styles.done : ""}`}><WorkerNow key={now?.m.id || "livre"} mission={now?.m} me={now?.me} lost={lost} onLost={() => openMission(lost.id)} onOpen={() => openMission(now.m.id)} /></div>
+        <div data-guia="dinheiro" className={styles.money}>
           <Balance money={money} plan={weekPlan(data)} goal={settings.meta} pix={settings.pix} hidden={hidden} onHide={() => setHidden(!hidden)} onGoal={() => setSheet({ id: "meta" })} onAdvance={money.ready > 0 && money.canAdvance && !money.off ? () => setSheet({ id: "antecipar" }) : null} />
         </div>
-        <div className={styles.quick}><Shortcuts onSos={() => setSheet({ id: "sos" })} /></div>
+        <div data-guia="atalhos" className={styles.quick}><Shortcuts onSos={() => setSheet({ id: "sos" })} /></div>
         <div className={styles.week}>
           <Week day={data.day} mine={mine} picked={day} jobsOn={(d) => fits.filter((m) => m.date === d).length} onMission={openMission} onDay={pickDay} />
           <Soon data={data} settings={settings} onMission={openMission} />
         </div>
-        <div ref={nearRef} className={styles.near}>
+        <div ref={nearRef} data-guia="perto" className={styles.near}>
           <Block title={day ? `Missões de ${dayShort(day).toLowerCase()}` : placed ? "Perto de você" : "Missões abertas"} action={day ? <button type="button" onClick={() => setDay(null)}>Todos os dias</button> : <Link href="/autonomo/missoes">Ver todas</Link>}>
             {near.length > 1 && <div className={styles.order}><Segmented label="Ordem das missões" options={ORDERS} value={order} onChange={setOrder} /></div>}
             {!placed && near.length > 0 && <NoPlace />}

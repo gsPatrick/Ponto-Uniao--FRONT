@@ -20,7 +20,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AuthPanel from "@/components/organisms/AuthPanel/AuthPanel";
 import { CodeForm, ForgotForm, LoginForm, NewPasswordForm, RegisterForm, StartForm } from "@/components/organisms/AuthForms/AuthForms";
 import useTheme from "@/hooks/useTheme";
-import { openSession } from "@/lib/apps";
+import { clean, openSession } from "@/lib/apps";
 import { takeBack } from "@/lib/back";
 import { startRules } from "@/services/rules";
 import styles from "./AuthGate.module.css";
@@ -120,6 +120,7 @@ export default function AuthGate({ app = "" }) {
   // O ponto cai no U antes de o painel abrir.
   const finish = (text, dest = "") => {
     const to = app && dest && !dest.startsWith("cadastro") ? app : dest;
+    if (to && !to.startsWith("cadastro")) clean(to); // já aqui: a pessoa pode fechar antes de abrir a área
     setMessage(text);
     setArea(to);
     setJoined(true);

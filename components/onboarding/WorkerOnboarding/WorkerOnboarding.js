@@ -32,6 +32,7 @@ const flow = {
   /** O que a pessoa preencheu vira a conta dela. */
   finish: (d) => {
     saveSettings({
+      guia: "dados",
       apelido: d.nome, telefone: d.celular, email: d.email, cep: d.cep, endereco: lineOf(d), enderecoPartes: Object.fromEntries(PARTS.map((k) => [k, d[k] || ""])),
       contatoNome: d.contatoNome, contatoTelefone: d.contatoTelefone, pix: pixOf(d),
       funcoes: d.funcoes, distancia: d.distancia, dias: d.dias, transporte: d.transporte, experiencias: d.experiencias,

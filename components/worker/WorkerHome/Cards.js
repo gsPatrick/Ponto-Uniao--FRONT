@@ -67,7 +67,7 @@ export function Week({ day, mine, jobsOn, picked, onMission, onDay }) {
 }
 
 export function Pays({ weeks, hidden }) {
-  const [at, setAt] = useState(weeks.length - 1);
+  const [picked, setAt] = useState(null), at = Math.min(picked ?? Infinity, weeks.length - 1); // a lista pode encolher com a tela aberta
   const week = weeks[at];
   return (
     <section className={styles.pays}>

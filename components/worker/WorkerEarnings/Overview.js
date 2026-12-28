@@ -25,7 +25,7 @@ const TOP = 3;
 const PAGE = 6;
 export default function Overview({ data, settings, money, hidden, onSheet, onTab }) {
   const { confirmed, checking, booked, pixes, sent, weeks, ready, waiting, advanced, next, off, canAdvance } = money;
-  const [at, setAt] = useState(weeks.length - 1);
+  const [picked, setAt] = useState(null), at = Math.min(picked ?? Infinity, weeks.length - 1); // a lista pode encolher com a tela aberta
   const [stage, setStage] = useState("pronto");
   const week = weeks[at];
   const left = Math.round((parse(next.date) - parse(data.day)) / DAY);

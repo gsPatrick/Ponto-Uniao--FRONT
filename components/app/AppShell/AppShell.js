@@ -25,6 +25,7 @@ import Wait from "@/components/app/Wait/Wait";
 import AccountMenu from "@/components/app/AccountMenu/AccountMenu";
 import Bar from "@/components/app/Bar/Bar";
 import Disabled from "@/components/app/Disabled/Disabled";
+import Guide from "@/components/app/Guide/Guide";
 import { docOf, inReview } from "@/components/app/ExtraDoc/docs";
 import OldApp from "@/components/app/OldApp/OldApp";
 import { isOld } from "@/components/app/OldApp/version";
@@ -271,7 +272,7 @@ export default function AppShell({ area, counts = {}, children }) {
             {items.map((it, i) => (
               <Fragment key={it.href}>
               {it.first && <span className={styles.group}><span className={styles.label}>{it.group}</span></span>}
-              <Link href={it.href} onMouseEnter={(e) => point(e, it.name)} onMouseLeave={unpoint} onBlur={unpoint} onClick={() => i === index && path === it.href && window.scrollTo({ top: 0, behavior: "smooth" })}
+              <Link href={it.href} data-guia={it.href} onMouseEnter={(e) => point(e, it.name)} onMouseLeave={unpoint} onBlur={unpoint} onClick={() => i === index && path === it.href && window.scrollTo({ top: 0, behavior: "smooth" })}
                 onFocus={(e) => e.currentTarget.matches(":focus-visible") && point(e, it.name)} aria-current={i === index ? "page" : undefined}
                 className={`${styles.item} ${i === index ? styles.active : ""} ${it.extra ? styles.extra : ""} ${few ? styles.few : ""} ${more && !bar.includes(it) ? styles.tucked : ""}`}>
                 <Icon name={it.icon} size={22} /><span className={styles.label}>{it.name}</span>
@@ -301,6 +302,7 @@ export default function AppShell({ area, counts = {}, children }) {
           {toast && <p key={toast.id} className={styles.toast}><BrandMark state="join" />{toast.text}</p>}
         </div>
         {ready && owes && !stale && !off && signs && !exit && <Terms area={area} who={me ? me.nome : ""} onLeave={leave} />}
+        {ready && !admin && !owes && !stale && !off && !trouble && !exit && path === `/${area}` && <Guide area={area} />}
         <div className={styles.cover} aria-hidden="true" />
         {ended && !exit && <SessionEnd area={area} />}
         {exit && <Farewell from={exit} name={person} src={photo} theme={theme} onEnd={gone} />}

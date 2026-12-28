@@ -1,0 +1,36 @@
+/* Perguntas: a moldura é a dos termos; aqui, só o que é do guia. */
+.bar { display: flex; gap: 6px; margin-top: 20px; }
+.bar li { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 28%, transparent); transition: background-color var(--tempo-entrada) var(--ease-saida); }
+.bar .past { background: var(--painel-ponto); }
+.ask { display: grid; gap: 6px; }
+.ask h3 { outline: none; }
+.ask p { color: var(--ink-soft); }
+.face, .bell { display: grid; place-items: center; justify-self: center; width: 148px; height: 148px; margin-block: 12px; border-radius: 50%; background: var(--surface-2); color: var(--ink); }
+.face { font-size: 148px; overflow: hidden; transition: transform var(--tempo-toque) var(--ease-saida); }
+.face:active { transform: scale(0.96); }
+.unit { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+
+/* Passeio */
+.tour { --veu: color-mix(in srgb, var(--painel) 78%, transparent); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--ink); }
+/* No escuro o painel é claro demais para apagar a tela. */
+:global([data-theme="tarde"]) .tour { --veu: rgb(0 0 0 / 0.72); }
+.tour::backdrop { background: transparent; }
+:global(html):has(.tour[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.hole { position: absolute; border-radius: 28px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 200vmax var(--veu); transition: left 420ms var(--ease-saida), top 420ms var(--ease-saida), width 420ms var(--ease-saida), height 420ms var(--ease-saida); }
+.hole i { position: absolute; top: -9px; left: 22px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
+.shut { inset: 50% auto auto 50%; width: 0; height: 0; box-shadow: 0 0 0 200vmax var(--veu); }
+.shut i { display: none; }
+.card { position: absolute; display: grid; gap: 18px; width: min(384px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; overflow: hidden auto; border-radius: 28px; background: var(--surface); transition: left 420ms var(--ease-saida), top 420ms var(--ease-saida); }
+.middle { inset: 0; height: fit-content; margin: auto; }
+.card > svg { font-size: 72px; --mark-dot: var(--accent); }
+.words { display: grid; gap: 6px; overflow-wrap: anywhere; line-height: 1.45; animation: surge 320ms var(--ease-saida); }
+.words small { font-size: var(--text-caption); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.words h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.625rem; letter-spacing: -0.03em; line-height: 1.1; outline: none; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.skip { min-height: 44px; margin-left: auto; padding: 0 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+@keyframes surge { from { opacity: 0; transform: translateY(10px); } }
+@media (max-width: 400px) { .card { padding: 20px; } .acts > :not(.skip) { padding-inline: 16px; } }
+@media (max-width: 350px) { .acts { gap: 6px; } .acts > :not(.skip) { padding-inline: 12px; } .skip { padding: 0; } }
+@media (prefers-reduced-motion: reduce) { .hole, .card { transition: none; } .words { animation: none; } }
+:global(html[data-movimento="menos"]) :is(.hole, .card) { transition: none; }
+:global(html[data-movimento="menos"]) .words { animation: none; }
