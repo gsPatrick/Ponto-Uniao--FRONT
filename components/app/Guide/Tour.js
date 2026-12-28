@@ -2,6 +2,7 @@
 /**
  * O guia pelo sistema, item por item do menu: acende o item, explica, abre a página e acende a parte da vez. As paradas vêm de stops.js.
  * onMenu("item" | "mais" | "pagina" | "fim"): a moldura abre o menu, a folha "Mais" ou recolhe os dois.
+ * Depois da última parada vêm a animação dos aparelhos (Everywhere) e a janela do fim.
  * O <dialog> prende o foco e segura os toques da página. Voltar no aparelho encerra.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,6 +14,7 @@ import useSettings from "@/hooks/useSettings";
 import { useRules } from "@/services/rules";
 import { setSample } from "@/services/sample";
 import Cover from "./Cover";
+import Everywhere from "@/components/app/Everywhere/Everywhere";
 import { placeOf, scrollFor } from "./place";
 import { firstStep, pathOf, stopsOf, WELCOME } from "./stops";
 import styles from "./Guide.module.css";
@@ -22,6 +24,8 @@ const MISSING = 1500; // a página abriu e a parte não apareceu: acende o títu
 const PRESS = 180;
 const find = (at) => [...document.querySelectorAll(`[data-guia="${at}"]`)].find((el) => el.getClientRects().length);
 
+/** Como a tela chama a pessoa: o autônomo pelo apelido, a empresa pelo nome dela e o admin pelo primeiro nome. */
+const callOf = (area, s) => (area === "autonomo" ? s.apelido : area === "admin" ? s.nome?.split(" ")[0] : s.nome) || "";
 /** at: -1 é o convite; depois da última parte, o fim. Entre os dois, as telas mostram a conta de exemplo. */
 export default function Tour({ area, items, folded, onMenu, at, onAt: move, onDone: end }) {
   const [settings] = useSettings(), { values } = useRules(), data = useDemo(), router = useRouter(), calm = useReducedMotion();
@@ -40,7 +44,8 @@ export default function Tour({ area, items, folded, onMenu, at, onAt: move, onDo
   if (!stops.length) return null;
   const parts = stops.filter((s) => s.head);
   if (at < 0) return <Cover key="inicio" title={WELCOME[area][0]} text={WELCOME[area][1]} head="O que você vai ver" steps={parts} note="No guia, você vê uma conta de exemplo. Os nomes e os valores não são de verdade, e nada muda na sua conta." action="Começar" other="Agora não" onAction={() => onAt(0)} onLeave={() => leave()} />;
-  if (at >= stops.length) return <Cover key="fim" done title="Você já sabe usar" text="Para ver de novo, abra Ajuda, em Configurações." head={goal.text} steps={parts} note="O exemplo acabou. Daqui em diante, é a sua conta." action={goal.name} other="Ir para o Início" onAction={() => leave(goal.href)} onLeave={() => leave()} />;
+  if (at === stops.length) return <Everywhere area={area} name={callOf(area, settings)} items={items} calm={calm} onGo={leave} onDone={() => onAt(at + 1)} />;
+  if (at > stops.length) return <Cover key="fim" done title="Você já sabe usar" text="Para ver de novo, abra Ajuda, em Configurações." head={goal.text} steps={parts} note="O exemplo acabou. Daqui em diante, é a sua conta." action={goal.name} other="Ir para o Início" onAction={() => leave(goal.href)} onLeave={() => leave()} />;
   return <Walk stop={stop} at={at} calm={calm} onAt={onAt} onLeave={() => leave()} />;
 }
 

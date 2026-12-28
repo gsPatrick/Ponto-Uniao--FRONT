@@ -1,0 +1,126 @@
+/* Tela cheia: a frase em cima, os aparelhos em pé no meio e os botões embaixo, com o lugar deles guardado desde o começo. */
+.root { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: calc(clamp(28px, 6dvh, 64px) + env(safe-area-inset-top)) 20px calc(clamp(16px, 3.4dvh, 36px) + env(safe-area-inset-bottom)); border: 0; overflow: hidden auto; background: var(--painel); color: var(--painel-u); animation: abre 420ms var(--ease-saida); }
+.root[open] { display: grid; grid-template: auto minmax(180px, 1fr) auto / minmax(0, 1fr); gap: clamp(16px, 3.4dvh, 36px); }
+.root { scrollbar-width: none; }
+.root::-webkit-scrollbar { display: none; }
+.root::backdrop { background: var(--painel); }
+/* Cobre a janela toda, até o lugar da barra de rolagem. */
+:global(html):has(.root[open]) { overflow: hidden; scrollbar-gutter: auto; }
+.corner { position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top)); right: 16px; min-height: 44px; padding: 0 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+
+.copy { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.copy h2 { display: grid; justify-items: center; width: 100%; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: 1.08; outline: none; hyphens: none; }
+.lead { font-size: clamp(1.25rem, min(5.4vw, 3.6dvh), 2rem); letter-spacing: -0.02em; }
+/* O fim da frase troca no mesmo lugar: o velho sobe, o novo vem de baixo. */
+.places { display: grid; width: 100%; overflow: clip; font-size: min(10.2vw, 9dvh, 5.5rem); white-space: nowrap; }
+.places > span { grid-area: 1 / 1; padding-bottom: 0.12em; opacity: 0; transform: translateY(100%); transition: transform 760ms var(--ease-saida), opacity 360ms; }
+.places > .gone { transform: translateY(-100%); }
+.places > .here { opacity: 1; transform: none; }
+.text { max-width: 36ch; font-size: clamp(1rem, 2.2dvh, 1.25rem); line-height: 1.4; text-wrap: balance; opacity: 0; transform: translateY(16px); transition: opacity 500ms 200ms, transform 760ms var(--ease-saida) 200ms; }
+.acts { display: grid; justify-self: center; align-content: start; gap: 6px; width: min(100%, 25rem); min-height: 112px; visibility: hidden; opacity: 0; transform: translateY(24px); transition: opacity 500ms 520ms, transform 760ms var(--ease-saida) 520ms, visibility 0s 520ms; }
+.later { justify-self: center; min-height: 48px; padding: 0 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.ended .text, .ended .acts { visibility: visible; opacity: 1; transform: none; }
+
+/* --g: a largura do computador quando os três ficam juntos. As outras saem dela. */
+.stage { --g: min(68cqw, 134cqh); container-type: size; position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: end center; perspective: 1500px; }
+.stage > * { grid-area: 1 / 1; }
+/* O ponto da marca, atrás de tudo: desce como quem ocupa o lugar e cresce quando todos chegam. */
+.dot { align-self: center; width: min(78cqh, 62cqw); aspect-ratio: 1; border-radius: 50%; background: var(--accent); transition: scale 1100ms var(--ease-saida); animation: ponto 1200ms var(--ease-saida) backwards; }
+.ended .dot { scale: 1.22; }
+
+/* Tudo no aparelho é medido pela altura dele (--u), então a tela inteira cresce junto. */
+.device {
+  --t: 860ms cubic-bezier(0.3, 1.14, 0.4, 1);
+  --wide: min(calc(var(--w) * 100cqw), calc(var(--h) * 100cqh * var(--a))); --u: calc(var(--wide) / var(--a) / 100);
+  position: relative; width: var(--wide); height: calc(var(--u) * 100); padding: calc(var(--u) * 1.8);
+  border-radius: calc(var(--u) * var(--r)); background: color-mix(in srgb, var(--painel) 62%, #000);
+  box-shadow: 0 0 0 max(1px, calc(var(--u) * 0.4)) color-mix(in srgb, var(--painel-u) 46%, var(--painel)), 0 calc(var(--u) * 6) calc(var(--u) * 16) rgb(0 0 0 / 0.38);
+  transition: width var(--t), height var(--t), padding var(--t), border-radius var(--t), margin var(--t), transform 1000ms var(--ease-saida), opacity 500ms;
+}
+.celular { --a: 0.5; --h: 0.98; --w: 0.56; --r: 9; }
+.tablet { --a: 0.76; --h: 0.96; --w: 0.72; --r: 6; }
+.computador { --a: 1.56; --h: 0.9; --w: 0.84; --r: 4; margin-bottom: calc(var(--u) * 5); border-end-start-radius: 0; border-end-end-radius: 0; }
+.navegador { --a: 1.56; --h: 0.94; --w: 0.92; --r: 3.4; padding: calc(var(--u) * 9.5) 0 0; margin-bottom: calc(var(--u) * 2); }
+.family { --wide: var(--g); }
+
+/* Cada troca vira de leve para o lado, e uma luz passa pela tela. */
+.main.celular { animation: sobe 1500ms var(--ease-saida) backwards; }
+.main.tablet { animation: vira-a 1100ms var(--ease-saida); }
+.main.computador { animation: vira-b 1100ms var(--ease-saida); }
+.main.navegador { animation: vira-c 1100ms var(--ease-saida); }
+.main .screen::after { content: ""; position: absolute; inset: 0; width: auto; background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.55) 50%, transparent 58%); transform: translateX(-100%); }
+.main.tablet .screen::after { animation: luz-a 1200ms 160ms ease-out; }
+.main.computador .screen::after { animation: luz-b 1200ms 160ms ease-out; }
+.main.navegador .screen::after { animation: luz-c 1200ms 160ms ease-out; }
+
+.left, .right { z-index: 1; opacity: 0; }
+.left { --wide: calc(var(--g) * 0.36); transform: translate(calc(var(--g) * -0.3), 40%) rotateY(30deg); }
+.right { --wide: calc(var(--g) * 0.2); transform: translate(calc(var(--g) * 0.3), 50%) rotateY(-30deg); }
+.ended .left { opacity: 1; transform: translateX(calc(var(--g) * -0.5)); transition-delay: 160ms; }
+.ended .right { opacity: 1; transform: translateX(calc(var(--g) * 0.52)); transition-delay: 300ms; }
+
+/* A base só existe no computador; a barra do endereço, só no navegador. */
+.base { position: absolute; top: 100%; left: 50%; width: 114%; height: calc(var(--u) * 4.5); border-radius: 0 0 calc(var(--u) * 5) calc(var(--u) * 5); background: color-mix(in srgb, var(--painel-u) 62%, var(--painel)); transform: translateX(-50%) scale(0.6, 0); transform-origin: top; transition: transform 260ms var(--ease-saida); }
+.computador .base { transform: translateX(-50%); transition: transform 560ms var(--ease-saida) 300ms; }
+.address { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: calc(var(--u) * 1.6); height: calc(var(--u) * 9.5); padding: 0 calc(var(--u) * 3.4); color: var(--painel-u); opacity: 0; transition: opacity 160ms; }
+.navegador .address { opacity: 1; transition: opacity 420ms 320ms; }
+.address i { width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border-radius: 50%; background: color-mix(in srgb, var(--painel-u) 50%, transparent); }
+.address span { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1.2); flex: 1; min-width: 0; height: calc(var(--u) * 5.8); margin-left: calc(var(--u) * 2); border-radius: 99px; background: color-mix(in srgb, var(--painel-u) 18%, transparent); font-weight: 650; font-size: calc(var(--u) * 3); line-height: 1; white-space: nowrap; }
+.address svg { width: calc(var(--u) * 3); height: calc(var(--u) * 3); }
+
+.screen { position: relative; height: 100%; overflow: hidden; border-radius: calc(var(--u) * (var(--r) - 1.8)); background: var(--canvas); color: var(--ink); transition: border-radius var(--t); }
+.computador .screen { border-radius: calc(var(--u) * 2.4) calc(var(--u) * 2.4) 0 0; }
+.navegador .screen { border-radius: 0 0 calc(var(--u) * 3.4) calc(var(--u) * 3.4); }
+.screen > * { position: absolute; left: var(--x); top: var(--y); width: var(--l); height: var(--c); transition: left var(--t), top var(--t), width var(--t), height var(--t); }
+.hello { --x: 7%; --y: 4.5%; --l: 86%; --c: 7%; overflow: hidden; font-family: var(--font-display); font-weight: var(--display-weight); font-size: calc(var(--u) * 4.6); letter-spacing: -0.03em; line-height: calc(var(--u) * 7); white-space: nowrap; text-overflow: ellipsis; }
+.now { --x: 7%; --y: 13.5%; --l: 86%; --c: 38%; display: grid; place-items: center; border-radius: calc(var(--u) * 5); background: var(--painel); --mark-cup: var(--painel-u); --mark-dot: var(--painel-ponto); font-size: calc(var(--u) * 21); line-height: 0; }
+.tile { display: grid; place-items: center; border-radius: calc(var(--u) * 4); background: var(--surface-2); --mark-cup: var(--ink); font-size: calc(var(--u) * 9); line-height: 0; }
+.t0 { --x: 7%; --y: 53.5%; --l: 41.5%; --c: 15%; }
+.t1 { --x: 51.5%; --y: 53.5%; --l: 41.5%; --c: 15%; }
+.t2 { --x: 7%; --y: 70.5%; --l: 41.5%; --c: 15%; }
+.t3 { --x: 51.5%; --y: 70.5%; --l: 41.5%; --c: 15%; }
+.menu { --x: 0%; --y: 88%; --l: 100%; --c: 12%; background: var(--painel); color: var(--painel-u); }
+.menu span { position: absolute; left: calc(12.5% + 25% * var(--i)); top: 50%; translate: -50% -50%; transition: left var(--t), top var(--t); }
+.menu svg { width: calc(var(--u) * 5); height: calc(var(--u) * 5); }
+.menu span:first-child { color: var(--painel-ponto); }
+
+.tablet .hello { --x: 5%; --l: 90%; }
+.tablet .now { --x: 5%; --y: 12.5%; --l: 57%; --c: 46%; }
+.tablet .t0 { --x: 65%; --y: 12.5%; --l: 30%; --c: 21.5%; }
+.tablet .t1 { --x: 65%; --y: 37%; --l: 30%; --c: 21.5%; }
+.tablet .t2 { --x: 5%; --y: 61.5%; --l: 43.5%; --c: 22.5%; }
+.tablet .t3 { --x: 51.5%; --y: 61.5%; --l: 43.5%; --c: 22.5%; }
+:is(.computador, .navegador) .hello { --x: 16%; --y: 5%; --l: 80%; font-size: calc(var(--u) * 6); }
+:is(.computador, .navegador) .now { --x: 16%; --y: 17%; --l: 52%; --c: 47%; }
+:is(.computador, .navegador) .t0 { --x: 70.5%; --y: 17%; --l: 25.5%; --c: 21.5%; }
+:is(.computador, .navegador) .t1 { --x: 70.5%; --y: 42.5%; --l: 25.5%; --c: 21.5%; }
+:is(.computador, .navegador) .t2 { --x: 16%; --y: 68%; --l: 38.75%; --c: 25%; }
+:is(.computador, .navegador) .t3 { --x: 57.25%; --y: 68%; --l: 38.75%; --c: 25%; }
+:is(.computador, .navegador) .menu { --y: 0%; --l: 12%; --c: 100%; }
+:is(.computador, .navegador) .menu span { left: 50%; top: calc(14% + 13% * var(--i)); }
+
+@keyframes abre { from { opacity: 0; } }
+@keyframes ponto { from { transform: translateY(-90%) scale(0.12); } }
+@keyframes sobe { from { opacity: 0; transform: translateY(70%) rotateX(42deg) rotateY(-26deg) scale(0.72); } }
+@keyframes vira-a { from { transform: rotateY(-20deg) rotateX(5deg); } }
+@keyframes vira-b { from { transform: rotateY(18deg) rotateX(7deg); } }
+@keyframes vira-c { from { transform: rotateY(-12deg) rotateX(4deg) scale(0.95); } }
+@keyframes luz-a { to { transform: translateX(100%); } }
+@keyframes luz-b { to { transform: translateX(100%); } }
+@keyframes luz-c { to { transform: translateX(100%); } }
+
+/* No celular em pé, a frase começa abaixo do "Pular". */
+@media (max-width: 599px) { .root { padding-top: calc(60px + env(safe-area-inset-top)); } }
+/* Enquanto passa, o texto e os botões ainda não apareceram: no tablet e no computador, os aparelhos usam esse espaço. */
+@media (min-width: 600px) and (min-height: 521px) { .stage { scale: 1.32; transition: scale 1000ms var(--ease-saida); } .ended .stage { scale: 1; } }
+
+/* Celular deitado e janela baixa: a frase e os botões de um lado, os aparelhos do outro. */
+@media (min-width: 600px) and (max-height: 520px) {
+  .root[open] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 24px; }
+  .copy { align-content: end; justify-items: start; text-align: start; }
+  .copy h2 { justify-items: start; }
+  .places { font-size: min(5vw, 3rem); }
+  .stage { grid-area: 1 / 2 / 3 / 3; }
+  .acts { justify-self: start; min-height: 104px; }
+  .later { justify-self: start; padding-left: 0; }
+}
