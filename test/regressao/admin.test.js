@@ -83,7 +83,7 @@ test("três aplicativos separados, com o mesmo nome no manifesto e na tela", asy
   const { APPS } = await import("@/lib/apps");
   const m = Object.keys(APPS).map((id) => [id, JSON.parse(readFileSync(`public/${id}.webmanifest`, "utf8"))]);
   assert.deepEqual(m.map(([, x]) => x.name), ["Ponto União - Autônomo", "Ponto União - Empresa", "Ponto União - Administração"]);
-  for (const [id, x] of m) assert.deepEqual([x.id, x.scope, x.name, x.short_name], [`/${id}`, `/${id}`, APPS[id].name, APPS[id].short]);
+  for (const [id, x] of m) assert.deepEqual([x.id, x.scope, x.name, x.short_name], [`/${id}`, `/${id}`, APPS[id].name, APPS[id].name]);
   for (const k of ["short_name", "id"]) assert.equal(new Set(m.map(([, x]) => x[k])).size, 3, k);
 });
 test("o aplicativo do admin só se instala pelo painel: nenhuma página de fora oferece", () => {
