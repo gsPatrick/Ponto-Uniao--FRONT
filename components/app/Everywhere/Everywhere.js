@@ -59,7 +59,8 @@ export default function Everywhere({ area, name, items, calm, onGo, onDone }) {
   const [at, setAt] = useState(calm ? END : OPEN), [turn, setTurn] = useState(0);
   const { device, ready, status, install } = useInstall(area);
   const ref = useRef(null), title = useRef(null), logo = useRef(null), stage = useRef(null), ended = at === END, inside = device === "app", installed = status === "done";
-  useEffect(() => { const el = ref.current; if (!el.open) el.showModal(); title.current.focus(); return () => el.close(); }, []);
+  // Abre antes de medir: fechada, a janela mede zero e a logo nasceria no alto.
+  useLayoutEffect(() => { const el = ref.current; if (!el.open) el.showModal(); title.current.focus(); return () => el.close(); }, []);
   useEffect(() => {
     if (calm) { setAt(END); return; }
     const timers = TIMES.map((ms, i) => setTimeout(() => setAt((n) => Math.max(n, i)), ms));

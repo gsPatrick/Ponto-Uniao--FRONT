@@ -38,3 +38,7 @@ test("antes do celular, a abertura diz do que se trata; quem pediu menos movimen
   const [primeiro] = tela.match(/TIMES = \[(\d+)/).slice(1).map(Number); assert.ok(primeiro >= 5500, "tempo para ler a frase");
   assert.match(ler("components/app/Everywhere/Everywhere.module.css"), /:is\(\[data-cena="-1"\], \[data-cena="0"\]\) \.sky i:first-child \{ transform: scale\(0\); \}/);
 });
+test("a janela abre antes da medida, para a logo já nascer no meio", () => {
+  const tela = ler("components/app/Everywhere/Everywhere.js"), abre = tela.indexOf("useLayoutEffect(() => { const el = ref.current; if (!el.open) el.showModal()");
+  assert.ok(abre > 0 && abre < tela.indexOf("const measure"));
+});
