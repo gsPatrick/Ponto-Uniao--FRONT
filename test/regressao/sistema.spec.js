@@ -3,7 +3,7 @@ import { fotografar } from "../apoio/fotos.js";
 import { marcar, naFolha, porque, salvar, TECNICO, topico } from "../apoio/sistema.js";
 import { abrir, cabe, comTema, expect, guardar, largura, test } from "../apoio/tela.js";
 
-const TOPICOS = ["taxas", "repasse", "automatico", "funcoes", "missoes", "presenca", "seguidas", "documentos", "cursos", "seguro", "pontuacao", "comunidade", "avisos", "textos", "listas", "contatos", "prazos", "partes", "donos", "historico"];
+const TOPICOS = ["taxas", "repasse", "automatico", "funcoes", "missoes", "presenca", "seguidas", "documentos", "arquivos", "cursos", "seguro", "pontuacao", "comunidade", "avisos", "textos", "listas", "contatos", "prazos", "partes", "donos", "historico"];
 for (const id of TOPICOS) test(`${id}: cabe em toda largura, sem nome técnico`, async ({ page }) => {
   await comTema(page, "claro"); await topico(page, id);
   for (const tema of ["encontro", "tarde"]) { await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema); for (const w of [320, 390, 820, 1470, 2560]) { await largura(page, w); await cabe(page); } }

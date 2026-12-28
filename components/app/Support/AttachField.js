@@ -5,6 +5,7 @@ import Icon from "@/components/atoms/Icon/Icon";
 import useMedia from "@/hooks/useMedia";
 import { ATTACH_ACCEPT, ATTACH_PHOTOS } from "@/lib/attach";
 import { fileSize } from "@/lib/file";
+import { ATTACH_MB } from "@/lib/rules";
 import styles from "./Attach.module.css";
 
 /** No celular, cada caminho tem o seu botão: o Android nem sempre oferece a câmera em uma lista só. */
@@ -59,7 +60,7 @@ export default function AttachField({ files, disabled = false }) {
           {(phone ? PHONE : DESK).map((p) => <button key={p.id} type="button" disabled={disabled} onClick={() => pick(p)}><Icon name={p.icon} size={22} />{p.name}</button>)}
         </div>
       )}
-      <p className={styles.hint} role={files.note ? "status" : undefined}>{files.note || (files.waiting ? "Espere o anexo chegar para enviar a mensagem." : files.failed ? "Tire o anexo que falhou ou tente de novo para enviar." : "JPG, PNG, WEBP ou PDF, até 5 MB cada.")}</p>
+      <p className={styles.hint} role={files.note ? "status" : undefined}>{files.note || (files.waiting ? "Espere o anexo chegar para enviar a mensagem." : files.failed ? "Tire o anexo que falhou ou tente de novo para enviar." : `JPG, PNG, WEBP ou PDF, até ${ATTACH_MB} MB cada.`)}</p>
     </div>
   );
 }

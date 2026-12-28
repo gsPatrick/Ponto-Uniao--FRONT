@@ -10,6 +10,7 @@ import Courses from "./topics/Courses";
 import Cover from "./topics/Cover";
 import Deadlines from "./topics/Deadlines";
 import Documents from "./topics/Documents";
+import Files from "./topics/Files";
 import Fees from "./topics/Fees";
 import History from "./topics/History";
 import Lists from "./topics/Lists";
@@ -30,6 +31,7 @@ const ALL = [
   row("presenca", "Missões", "Presença, faltas e suspensões", "check", "Confirmar, cancelar e faltar", ["Confirmação de presença", "Suspensão por falta", "Desfazer falta", "Faltas", "Castigo", "Cancelamento", "Atraso"], ruleTopic("presenca")),
   row("seguidas", "Missões", "Limites de missões seguidas", "block", "No mesmo lugar", ["Pausa", "Mesma unidade", "Vínculo", "Limite por loja"], ruleTopic("seguidas")),
   row("documentos", "Pessoas", "Cadastro e documentos", "doc", "O que cada cadastro pede", ["Carteira de trabalho", "Convites", "Verificação", "RG e CNH", "Procuração", "Motivos para recusar"], Documents),
+  row("arquivos", "Pessoas", "Arquivos e guarda", "disk", "Onde ficam e por quanto tempo", ["Armazenamento", "Cloudflare", "LGPD", "Apagar documentos", "Prazo de guarda", "Tamanho do arquivo", "Anexos", "Espaço", "Registros de acesso", "Dados de uso", "Cadastro abandonado", "Exclusão da conta"], Files),
   row("cursos", "Pessoas", "Cursos", "book", "O que a pessoa lê e as turmas", ["Lugares por turma", "Cancelar inscrição", "Treinamento", "Turma", "Texto do curso", "Criar curso"], Courses),
   row("seguro", "Pessoas", "Seguro de acidentes", "shield", "O que cobre e como acionar", ["Seguradora", "Apólice", "Acidente", "Cobertura"], Cover),
   row("pontuacao", "Pessoas", "Pontuação e conquistas", "gift", "Como a nota é feita", ["Pesos", "Metas", "Confiança", "Pontual", "Nota", "Medalhas", "Presença"], Score),

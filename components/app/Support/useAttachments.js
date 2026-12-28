@@ -8,7 +8,8 @@
  *   files.sent()   depois do sucesso: limpa a lista e mantém os arquivos na conversa
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ATTACH_EACH, prepare } from "@/lib/attach";
+import { prepare } from "@/lib/attach";
+import { ATTACH_EACH } from "@/lib/rules";
 import { explain } from "@/lib/problems";
 import { dropAttachments, dropUnsent, sendAttachment, sweepAttachments } from "@/services/attachments";
 
@@ -59,7 +60,7 @@ export default function useAttachments() {
 
   const add = useCallback((files) => {
     const room = ATTACH_EACH - now.current.length, some = [...files];
-    setNote(some.length > room ? `Cabem até ${ATTACH_EACH} anexos por mensagem. Envie os outros na próxima.` : "");
+    setNote(some.length > room ? `${ATTACH_EACH === 1 ? "Cabe 1 anexo" : `Cabem até ${ATTACH_EACH} anexos`} por mensagem. Envie os outros na próxima.` : "");
     for (const picked of some.slice(0, Math.max(0, room))) {
       const key = ++serial;
       put((l) => [...l, { key, picked, nome: picked.name || "Foto", tamanho: picked.size, state: "lendo", progress: 0, error: "", url: "" }]);

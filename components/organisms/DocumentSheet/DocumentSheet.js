@@ -9,7 +9,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import DocumentViewer from "@/components/organisms/DocumentViewer/DocumentViewer";
 import useSettings from "@/hooks/useSettings";
 import { LIVE } from "@/lib/api";
-import { ACCEPT, fileError, fileSize } from "@/lib/file";
+import { ACCEPT, fileError, fileSize, upTo } from "@/lib/file";
 import { shortDate, today } from "@/lib/missions";
 import samples from "@/lib/samples";
 import { docNow, STATE } from "@/components/app/ExtraDoc/docs";
@@ -94,7 +94,7 @@ export default function DocumentSheet({ item, name, onClose }) {
           <Problem problem={problem} onRetry={() => send(last.current)} />
           {blocked ? <Button full as={Link} href={`/${area}/configuracoes?topico=ajuda`}>Falar com o suporte</Button> : <Button full status={status} onClick={() => input.current.click()}>{state === "falta" ? "Enviar documento" : "Enviar outro"}</Button>}
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          {!blocked && <p className={styles.note}>JPG, PNG ou PDF de até 10 MB.{!LIVE && " Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página."}</p>}
+          {!blocked && <p className={styles.note}>JPG, PNG ou PDF de {upTo()}.{!LIVE && " Demonstração: o arquivo não sai deste aparelho e some ao recarregar a página."}</p>}
         </>
       )}
     </Sheet>

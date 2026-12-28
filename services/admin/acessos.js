@@ -17,5 +17,7 @@ export const seeAccess = link("seeAccess", (id, motivo) => {
   const guardaMeses = rulesNow().values.ACCESS_KEEP, out = Date.parse(c.excluidaEm), n = Number(id.slice(1));
   const itens = Array.from({ length: 3 + (n % 3) }, (_, i) => ({ ip: `203.0.113.${7 + n + i}`, entrouEm: new Date(out - (2 + i * 9) * DAY).toISOString(), ultimoAcesso: new Date(out - i * 9 * DAY).toISOString() })).filter((x) => x.ultimoAcesso.slice(0, 10) >= addDays(today(), -30 * guardaMeses));
   record("acessos", "acesso.ver-registros", [{ id, nome: `${c.nome}, código ${c.codigo}`, alvo: id, detalhe: { motivo: text } }]);
-  return { guardaMeses, itens };
+  const guarda = rulesNow().values.PAPERS_KEEP, ate = addDays(c.excluidaEm.slice(0, 10), 30 * guarda);
+  const documentos = guarda && ate > today() ? ["Documento, frente", "Documento, verso", "Selfie"].map((nome, i) => ({ id: `${id}-d${i}`, nome, ate })) : [];
+  return { guardaMeses, itens, documentos };
 });

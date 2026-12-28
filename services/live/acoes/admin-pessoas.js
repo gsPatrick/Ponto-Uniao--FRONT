@@ -38,6 +38,10 @@ const ownersNow = joined([{ now: () => (meNow()?.dono ? OWNERS.now() : null) }],
   if (!r) { const me = meNow(); return me ? [{ id: ME, email: "", dono: me.dono === true, situacao: "ativa" }] : []; }
   return list(r.contas).map((c) => ({ id: mine(c.id) ? ME : words(c.id), email: words(c.email), dono: c.dono === true, situacao: words(c.situacao) || "ativa" }));
 });
+/* Arquivos */
+const STORAGE = resource(`${E}/armazenamento`, { empty: null });
+const storageNow = joined([STORAGE], (r) => r && { onde: r.onde === "cloudflare" ? "cloudflare" : "servidor", quantos: money(r.quantos), bytes: Math.max(0, money(r.bytes)), guardados: money(r.guardados) });
+const papers = (l) => list(l).filter((d) => d.id).map((d) => ({ id: d.id, nome: words(d.nome) || "Documento", tipo: words(d.tipo), ate: words(d.ate), endereco: words(d.endereco) }));
 /* Efí: só dono lê, como a lista de donos. */
 export const GATEWAY = resource(`${E}/gateway`, { empty: null }), NO_GATEWAY = { dados: null, certificado: null, teste: null, pareceres: {}, falta: [], conta: null, aoTestar: "" };
 /** A que a tela mostra: o rascunho feito depois da que vale, porque é nele que a pessoa está mexendo; sem rascunho, a que vale. */
@@ -92,7 +96,8 @@ export default {
     if (postsNow().find((x) => x.id === id)?.tipo === "perfil") return ["POST", at("comunidade/perfis", id, "decisao"), { decisao, ...body }];
     return ["POST", at("comunidade/itens", id, "decisao"), decisao === "limitar" ? { decisao: "retirar", limitar: true, ...body } : { decisao, ...body }];
   } },
-  seeAccess: { send: (conta, motivo) => ["POST", `${E}/registros-de-acesso`, { conta, motivo: motivo.trim() }], back: (r) => ({ ...r, itens: list(r?.itens) }), refresh: false },
+  seeAccess: { send: (conta, motivo) => ["POST", `${E}/registros-de-acesso`, { conta, motivo: motivo.trim() }], back: (r) => ({ ...r, itens: list(r?.itens), documentos: papers(r?.documentos) }), refresh: false },
+  testStorage: { send: () => ["POST", `${E}/armazenamento/teste`], back: (r) => ({ ok: r?.ok === true, texto: words(r?.texto) || "Não deu para testar agora." }) },
   setOwner: { send: ({ id, dono, senha }) => ["PUT", at("donos", id === ME ? meNow()?.id : id), { dono, senha }] },
   addAccess: { send: ({ email, senha }) => ["POST", `${E}/acessos`, { email: email.trim(), senha }] },
   setAccess: { send: ({ id, ativo, senha }) => ["PUT", at("acessos", id), { ativo, senha }] },
@@ -117,7 +122,7 @@ async function photo(call, patch) {
   return patch.fotoCorte ? call("PATCH", `${E}/eu/foto`, patch.fotoCorte) : null;
 }
 export const fields = [{ area: "admin", of: ["foto", "fotoBase", "fotoCorte"], run: photo }, { area: "admin", of: ["nome", "ocultar", "dinheiro", "cadastros", "atendimento", "operacao", "vibrar", "numero"], send: (patch) => ["PATCH", "/conta/preferencias", patch] }];
-export const reads = { cursosNow, postsNow, tipsNow, registroNow, ownersNow, gatewayNow, excluidasNow, excluidasTotal, pessoasNow, empresasNow, totalOf, closingsNow, contaOf, fichaOf, pendingOf, usageNow };
+export const reads = { storageNow, cursosNow, postsNow, tipsNow, registroNow, ownersNow, gatewayNow, excluidasNow, excluidasTotal, pessoasNow, empresasNow, totalOf, closingsNow, contaOf, fichaOf, pendingOf, usageNow };
 /** Os textos do Sistema: quem os lê (services/live/conteudos.js) se apresenta aqui, para não pesar nas outras áreas. */
 let contents = null;
 export const setContents = (r) => { contents = r; };

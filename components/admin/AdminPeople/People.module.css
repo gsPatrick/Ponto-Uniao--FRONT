@@ -61,3 +61,6 @@
 @media (prefers-reduced-motion: reduce) { .frame, .frame img, .tab { animation: none; transition: none; } }
 /* No celular o botão desce: ao lado, partia o título no meio. */
 @media (max-width: 640px) { .askAll { flex: 1 0 100%; } }
+/* Documento de quem já saiu, dentro do prazo de guarda. */
+.kept { display: grid; gap: 10px; }
+.kept + .kept { margin-top: 20px; }

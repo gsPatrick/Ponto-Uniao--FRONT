@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { ATTACH_MAX, attachText, kindOf, nameAs, pdfTooBig, prepare } = await import("@/lib/attach");
+const { attachMax, attachText, kindOf, nameAs, pdfTooBig, prepare } = await import("@/lib/attach");
 const { lastText, talkOf } = await import("@/components/app/Support/tickets");
 
 const bytes = (...x) => new Uint8Array(x.flatMap((v) => (typeof v === "string" ? [...v].map((c) => c.charCodeAt(0)) : [v])));
@@ -18,10 +18,10 @@ test("o tipo vem do conteúdo, e não do nome", () => {
   for (const text of ["<svg xmlns=", "<!doctype html>", "MZ", ""]) assert.equal(kindOf(bytes(text)), "", text);
 });
 test("PDF: 5 MB exatos entram, um byte a mais não", async () => {
-  assert.equal(ATTACH_MAX, 5 * 1024 * 1024);
-  const ok = await prepare(pdf(ATTACH_MAX));
-  assert.deepEqual([ok.name, ok.type, ok.size], ["nota.pdf", "application/pdf", ATTACH_MAX]);
-  await assert.rejects(prepare(pdf(ATTACH_MAX + 1)), (e) => e.refused && /Cabem até 5 MB/.test(e.message));
+  assert.equal(attachMax(), 5 * 1024 * 1024);
+  const ok = await prepare(pdf(attachMax()));
+  assert.deepEqual([ok.name, ok.type, ok.size], ["nota.pdf", "application/pdf", attachMax()]);
+  await assert.rejects(prepare(pdf(attachMax() + 1)), (e) => e.refused && /Cabem até 5 MB/.test(e.message));
   assert.equal(pdfTooBig(1), "");
 });
 test("vazio e disfarçado são recusados com frase simples", async () => {
