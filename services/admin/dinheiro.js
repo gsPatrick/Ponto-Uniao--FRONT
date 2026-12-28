@@ -4,6 +4,7 @@
  */
 import { addDays, monthKey, today } from "@/lib/missions";
 import { COMPANY_FEE, LOW_BALANCE, TOPUP_DAYS } from "@/lib/rules";
+import { brl } from "@/lib/themes";
 import { personName, sample, shopName } from "@/services/admin/demo";
 import { adminNow, apply, fail, live, record } from "@/services/admin/store";
 import { link, linkRead } from "@/services/live/ligar";
@@ -36,12 +37,12 @@ const saldosNowDemo = live(() => { const plus = {}; for (const m of movesNow()) 
 const recargasNowDemo = live(({ volume, em }) => {
   const units = baseUnits(), used = new Set(), many = volume === "muitos", at = (h) => new Date(em - h * HOUR).toISOString();
   const unitOf = (id, fase) => { const u = units.find((x) => x.empresa.id === id && x.fase === fase && !used.has(x.id)) || units.find((x) => x.empresa.id === id) || units[0]; used.add(u.id); return u; };
-  const make = (id, u, fase, valor, desde, extra) => ({ id, fase, nome: u.empresa.nome, empresa: u.empresa, unidade: { id: u.id, nome: u.nome }, valor, total: valor, recebido: null, motivo: "", por: WHO[u.id.length % 3], criadaEm: new Date(Date.parse(desde) - 2 * HOUR).toISOString(), venceEm: new Date(Date.parse(desde) + TOPUP_DAYS * 24 * HOUR).toISOString(), informadaEm: desde, desde, conferidaEm: null, comprovante: null, ...extra });
+  const make = (id, u, fase, valor, desde, extra) => ({ id, fase, nome: u.empresa.nome, empresa: u.empresa, unidade: { id: u.id, nome: u.nome }, valor, total: valor, recebido: null, codigoPix: "", motivo: "", por: WHO[u.id.length % 3], criadaEm: new Date(Date.parse(desde) - 2 * HOUR).toISOString(), venceEm: new Date(Date.parse(desde) + TOPUP_DAYS * 24 * HOUR).toISOString(), informadaEm: desde, desde, conferidaEm: null, comprovante: null, ...extra });
   const wait = sample("recargas", volume, em).map((r, i) => make(r.id, unitOf(`e${i % Math.max(1, units.length)}`, "conferencia"), "conferencia", r.total, r.desde, { ...(r.responderAte && { responderAte: r.responderAte, atrasado: r.atrasado }), comprovante: i % 4 === 3 ? null : { tipo: i % 2 ? "image/png" : "application/pdf" } }));
   const open = units.filter((u) => u.fase === "aguardando").map((u, i) => make(`aberta-${i}`, u, "aguardando", 500, at(5 + i), { informadaEm: null }));
   const past = Array.from({ length: { novo: 0, poucos: 1, comum: 14, muitos: 180 }[volume] }, (_, i) => {
     const u = units[(i * 5 + 1) % units.length], fase = i % 9 === 4 ? "recusada" : i % 9 === 6 ? "vencida" : i % 9 === 7 ? "diferente" : "confirmada", valor = many && i === 0 ? 9999999.99 : 200 + ((i * 3) % 8) * 150, when = at(26 + i * 31), paid = fase !== "vencida";
-    return make(`passada-${i}`, u, fase, valor, when, { informadaEm: paid ? when : null, conferidaEm: paid ? new Date(Date.parse(when) + 3 * HOUR).toISOString() : null, recebido: fase === "confirmada" ? valor : fase === "diferente" ? valor - 20 : null, motivo: fase === "recusada" ? "Não achamos o Pix no extrato" : "", comprovante: paid ? { tipo: "application/pdf" } : null });
+    return make(`passada-${i}`, u, fase, valor, when, { informadaEm: paid ? when : null, conferidaEm: paid ? new Date(Date.parse(when) + 3 * HOUR).toISOString() : null, recebido: fase === "confirmada" ? valor : fase === "diferente" ? valor - 20 : null, codigoPix: (fase === "confirmada" || fase === "diferente") && i % 5 !== 3 ? `E00000000${when.replace(/\D/g, "").slice(0, 12)}EXEMPLO${String(i).padStart(4, "0")}` : "", motivo: fase === "recusada" ? "Não achamos o Pix no extrato" : "", comprovante: paid ? { tipo: "application/pdf" } : null });
   });
   return apply("recargas", [...wait, ...open, ...past]);
 });
@@ -103,11 +104,13 @@ const reasonOk = (t) => t.trim().length >= 10 || fail("dado-invalido", "Conte o 
 
 const topUp = (id) => recargasNow().find((r) => r.id === id) || fail("nao-existe", "Esta recarga não está mais aqui.", 404);
 /** Sem `recebido`, chegou o valor pedido. Vale também para a recusada e a vencida: se o dinheiro apareceu, ele é da empresa. */
-function confirmTopUpDemo(id, recebido) {
+function confirmTopUpDemo(id, recebido, codigoPix = "") {
   const r = topUp(id), came = recebido ?? r.valor;
   if (r.fase === "confirmada" || r.fase === "diferente") fail("ja-conferida", "Esta recarga já foi conferida.", 409);
   if (!(came > 0)) fail("valor", "Escreva quanto chegou.");
-  record("recargas", "recarga.confirmar", [{ id, nome: `${r.nome}, ${r.unidade.nome}`, centavos: Math.round(came * 100), patch: { fase: came === r.valor ? "confirmada" : "diferente", recebido: came, motivo: "", conferidaEm: new Date().toISOString() } }], move(r.unidade.id, "recarga", came, "Pix"));
+  const used = codigoPix && recargasNow().find((x) => x.codigoPix === codigoPix);
+  if (used) fail("pix-repetido", `Este Pix já foi usado na recarga de ${brl(used.recebido)} de ${used.nome}, unidade ${used.unidade.nome}, confirmada em ${new Date(used.conferidaEm).toLocaleDateString("pt-BR")}.`, 409);
+  record("recargas", "recarga.confirmar", [{ id, nome: `${r.nome}, ${r.unidade.nome}`, centavos: Math.round(came * 100), patch: { fase: came === r.valor ? "confirmada" : "diferente", recebido: came, codigoPix, motivo: "", conferidaEm: new Date().toISOString() } }], move(r.unidade.id, "recarga", came, "Pix", { topUp: id }));
 }
 function refuseTopUpDemo(id, motivo) {
   const r = topUp(id);
@@ -125,7 +128,7 @@ function fixBalanceDemo(empresa, movimento, valor, motivo, mesmoAssim = false) {
   const m = movesOfCompany(empresa).itens.find((x) => x.id === movimento) || fail("nao-existe", "Este movimento não está mais aqui.", 404), u = unitOf(m.unit);
   if (!(valor > 0) || valor > (m.corrigivel || 0)) fail("valor", "O valor é maior do que resta desta entrada."); reasonOk(motivo);
   if (u.saldo - valor < 0 && !mesmoAssim) throw Object.assign(new Error("A loja já usou parte deste saldo."), { code: "sem-fundo", status: 409, falta: cents(valor - Math.max(0, u.saldo)) });
-  record("dinheiro", "saldo.corrigir", [{ id: u.id, nome: say(u), centavos: Math.round(valor * 100), detalhe: { motivo } }], move(u.id, "ajuste", -valor, motivo, { of: m.id }));
+  record("dinheiro", "saldo.corrigir", [{ id: u.id, nome: say(u), centavos: Math.round(valor * 100), detalhe: { motivo } }], { ...move(u.id, "ajuste", -valor, motivo, { of: m.id }), ...(m.topUp && valor === m.corrigivel && { recargas: { [m.topUp]: { codigoPix: "" } } }) }); // tudo tirado: o Pix pode ser de outra recarga
 }
 
 const heldOf = (id) => { const r = retidosNow().find((x) => x.id === id) || fail("nao-existe", "Este valor não está mais aqui.", 404); return r.feito ? fail("ja-respondida", "Outra pessoa da equipe já decidiu.") : r; };

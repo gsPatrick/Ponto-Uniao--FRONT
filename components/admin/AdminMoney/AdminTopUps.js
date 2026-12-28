@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { About, Alert, Blank, Decide, Facts, Filters, Foot, Head, List, Part, Person, Row, Sum, Timeline, Total } from "@/components/admin/Kit";
 import { BigFile } from "@/components/admin/AdminPeople/RealFile";
 import Button from "@/components/atoms/Button/Button";
+import Checkbox from "@/components/atoms/Checkbox/Checkbox";
 import Icon from "@/components/atoms/Icon/Icon";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import Sheet from "@/components/molecules/Sheet/Sheet";
@@ -16,6 +17,7 @@ import useFilters from "@/hooks/useFilters";
 import { LIVE } from "@/lib/api";
 import { PHASE, TOPUP_KINDS, TOPUP_TABS, dayOf, hourOf, topUpSheet, topUpTab, topUpValue, topUps, total } from "@/lib/admin/money";
 import { reais } from "@/lib/admin/pix";
+import { cleanCode, codeTime } from "@/lib/admin/pixCode";
 import { unitText, until, waitOf } from "@/lib/admin/queues";
 import { plural } from "@/lib/company";
 import { today } from "@/lib/missions";
@@ -51,12 +53,20 @@ function Proof({ r }) {
     : <><Button full variant="secondary" status={status} onClick={see}>Ver comprovante</Button><Problem problem={problem} onRetry={see} /></>;
 }
 function Confirm({ r, saldo, onBack, close }) {
-  const [how, setHow] = useState("certo"), [value, setValue] = useState(""), other = how === "outro", came = other ? reais(value) : r.valor, wrong = other && value && !(came > 0) ? "Escreva um valor, como 180,50." : other && came === r.valor ? "É o valor pedido. Escolha Chegou certo." : "", ready = !wrong && came > 0;
+  const [how, setHow] = useState("certo"), [value, setValue] = useState(""), other = how === "outro", came = other ? reais(value) : r.valor, wrong = other && value && !(came > 0) ? "Escreva um valor, como 180,50." : other && came === r.valor ? "É o valor pedido. Escolha Chegou certo." : "", sum = !wrong && came > 0;
+  const [code, setCode] = useState(""), [none, setNone] = useState(false), asks = r.modo !== "automatico", made = asks && !none ? codeTime(code) : null, bad = !none && code && !made, before = made && made < Date.parse(r.criadaEm) - 60000, ready = sum && (!asks || none || !!made);
   return (
-    <Decide action={ready ? `Pôr ${brl(came)} no saldo` : "Pôr no saldo"} done="Recarga confirmada. O saldo já está na empresa." ready={ready} onRun={() => act("confirmTopUp", confirmTopUp, r.id, other ? came : undefined)} onBack={onBack} onDone={close}
-      after={[ready && `A unidade ${r.unidade.nome} fica com ${brl(saldo + came)} de saldo.`, "A empresa recebe um aviso na hora.", other && "A empresa vê o valor pedido e o que chegou.", "Se foi engano, dá para corrigir em Saldos."]}>
+    <Decide action={sum ? `Pôr ${brl(came)} no saldo` : "Pôr no saldo"} done="Recarga confirmada. O saldo já está na empresa." ready={ready} onRun={() => act("confirmTopUp", confirmTopUp, r.id, other ? came : undefined, made ? code : undefined)} onBack={onBack} onDone={close}
+      after={[sum && `A unidade ${r.unidade.nome} fica com ${brl(saldo + came)} de saldo.`, "A empresa recebe um aviso na hora.", other && "A empresa vê o valor pedido e o que chegou.", "Se foi engano, dá para corrigir em Saldos."]}>
       <Segmented label="Quanto chegou" options={[{ id: "certo", name: "Chegou certo" }, { id: "outro", name: "Outro valor" }]} value={how} onChange={setHow} />
       {other ? <TextField label="Quanto chegou, em reais" inputMode="decimal" placeholder="0,00" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} state={wrong ? "error" : "idle"} error={wrong} hint={`A empresa pediu ${brl(r.valor)}.`} /> : <p>Você viu {brl(r.valor)} de {r.nome} no extrato do seu banco?</p>}
+      {asks && <div className={styles.code}>
+        {!none && <TextField label="Código do Pix" placeholder="E00000000..." autoComplete="off" autoCapitalize="characters" spellCheck={false} value={code} onChange={(e) => setCode(cleanCode(e.target.value))} state={bad ? "error" : made ? "ok" : "idle"} error="Este código não confere. Ele começa com E e tem 32 letras e números."
+          hint={made ? `Data do Pix: ${dayOf(made.toISOString())}, ${hourOf(made.toISOString())}.` : "Abra o Pix no app do seu banco, copie o ID da transação e cole aqui."} />}
+        <Checkbox checked={none} onChange={setNone}>Meu banco não mostra o código</Checkbox>
+        {none && <p>Sem o código, o sistema não consegue avisar se este Pix já entrou em outra recarga. Confira com calma.</p>}
+        {before && <Alert title="Este Pix é de antes do pedido"><p>Data do pedido: {dayOf(r.criadaEm)}, {hourOf(r.criadaEm)}. Veja se o Pix é mesmo desta recarga.</p></Alert>}
+      </div>}
     </Decide>
   );
 }
@@ -77,7 +87,7 @@ function TopUp({ r, onClose }) {
             <Button full variant={r.fase === "conferencia" ? "primary" : "secondary"} onClick={() => setStep("sim")}>{r.fase === "conferencia" ? "O dinheiro chegou" : "O dinheiro apareceu na conta"}</Button>
             {r.fase === "conferencia" && <Button full variant="secondary" onClick={() => setStep("nao")}>Não chegou</Button>}
           </Foot>}
-          <Facts rows={[["CNPJ", r.empresa.cnpj], ["Saldo da unidade agora", brl(saldo)], ["Reservado em missões", unit?.reservado > 0 && brl(unit.reservado)]]} />
+          <Facts rows={[["CNPJ", r.empresa.cnpj], ["Código do Pix", r.recebido > 0 && r.modo !== "automatico" && (r.codigoPix ? <span className={styles.codeText}>{r.codigoPix}</span> : "Confirmada sem o código")], ["Saldo da unidade agora", brl(saldo)], ["Reservado em missões", unit?.reservado > 0 && brl(unit.reservado)]]} />
           <Part title="O que já aconteceu"><Timeline items={story} /></Part>
         </>
       )}</Sheet>

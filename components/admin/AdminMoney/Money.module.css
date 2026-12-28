@@ -14,3 +14,8 @@
 /* O gráfico nasceu para o painel escuro: aqui as colunas usam a cor do texto. */
 .box { --painel-u: var(--ink); --painel-ponto: var(--accent); }
 .top { display: flex; margin-top: 14px; }
+
+/* Confirmar recarga: o código do Pix */
+.code { display: grid; gap: 12px; }
+.code > p { font-size: var(--text-caption); color: var(--ink-soft); }
+.codeText { overflow-wrap: anywhere; }

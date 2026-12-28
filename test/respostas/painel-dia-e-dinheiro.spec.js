@@ -59,13 +59,14 @@ for (const [rota, assunto, id, campos, situacoes] of TELAS) test(`${rota}, ${id}
 
 const folhaDe = (page) => page.getByRole("dialog"), botao = (page, nome) => folhaDe(page).getByRole("button", { name: nome, exact: typeof nome === "string" });
 const tocar = (...nomes) => async (page) => { for (const n of nomes) await botao(page, n).first().click(); };
+const semCodigo = async (page) => { await tocar("O dinheiro chegou")(page); await folhaDe(page).getByText("Meu banco não mostra o código").click(); };
 /** rota já com o item aberto, o caminho até a confirmação e o botão que confirma. */
 const ACOES = [
   ["marcar um Pix", "/admin/pix?abrir=pix-0", tocar("Marcar como feito"), "Sim, já fiz"],
   ["ver a chave", "/admin/pix?abrir=pix-0", tocar(), "Ver chave"],
   ["registrar devolução", "/admin/pix?aba=feitos&abrir=pix-33", async (p) => { await tocar("O banco devolveu")(p); await folhaDe(p).getByLabel("O que o banco informou").fill("Conta encerrada"); }, "Registrar devolução"],
   ["mandar de novo", "/admin/pix?aba=falharam&abrir=pix-32", tocar(), "Mandar de novo"],
-  ["confirmar recarga", "/admin/recargas?abrir=recargas-0", tocar("O dinheiro chegou"), /^Pôr R\$/],
+  ["confirmar recarga", "/admin/recargas?abrir=recargas-0", semCodigo, /^Pôr R\$/],
   ["recusar recarga", "/admin/recargas?abrir=recargas-0", tocar("Não chegou", "Não achamos o Pix no extrato"), "Recusar recarga"],
   ["ver comprovante", "/admin/recargas?abrir=recargas-0", tocar(), "Ver comprovante"],
   ["pôr saldo", "/admin/saldos?abrir=u0", tocar("Pôr saldo", "Cortesia do Ponto União"), /^Pôr R\$/],
@@ -100,7 +101,7 @@ for (const [nome, rota, caminho, confirma] of ACOES) test(`${nome}: recusada de 
   await problema(page, "sessao"); await sim.click(); await page.clock.runFor(1500); await expect(page.getByText(/Entre de novo|Entrar de novo/).first()).toBeVisible();
 });
 test("a mesma ação tocada duas vezes grava uma vez só", async ({ page }) => {
-  await noAdmin(page); await abrir(page, "/admin/recargas?abrir=recargas-0"); await tocar("O dinheiro chegou")(page); await botao(page, /^Pôr R\$/).dblclick(); await expect(folhaDe(page)).toBeHidden();
+  await noAdmin(page); await abrir(page, "/admin/recargas?abrir=recargas-0"); await semCodigo(page); await botao(page, /^Pôr R\$/).dblclick(); await expect(folhaDe(page)).toBeHidden();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ponto.admin")).acoes.filter((a) => a.acao === "recarga.confirmar").length)).toBe(1);
 });
 /** O Início, o menu e a agenda somam tudo: um item estranho em qualquer fila não pode derrubar os três. */

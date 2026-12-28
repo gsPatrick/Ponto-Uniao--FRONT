@@ -7,6 +7,7 @@ ligarAparelho();
 const { gainOf, homeOf } = await import("@/services/admin/home");
 const d = await import("@/services/admin/dinheiro");
 const m = await import("@/lib/admin/money");
+const { cleanCode, codeTime } = await import("@/lib/admin/pixCode");
 const { waiting } = await import("@/lib/admin/queues");
 const { adminNow, resetAdmin } = await import("@/services/admin/store");
 const { adminStore } = await import("@/services/settings");
@@ -31,6 +32,16 @@ test("confirmar recarga: o saldo recebe o que chegou, a fila diminui, e não con
   assert.equal(d.recargasNow().find((r) => r.id === b.id).fase, "diferente"); assert.equal(waiting(agora.filas), waiting(antes.filas) - 2);
   assert.equal(c(agora.conta.entrou.recargas), c(antes.conta.entrou.recargas) + c(a.valor) + 18050); assert.equal(c(agora.caixa.empresas.saldo), c(antes.caixa.empresas.saldo) + c(a.valor) + 18050); bate();
   assert.throws(() => d.confirmTopUp(a.id), codigo("ja-conferida")); assert.throws(() => d.refuseTopUp(a.id, MOTIVO), codigo("ja-conferida")); assert.equal(agora.acoes[0].acao, "recarga.confirmar");
+});
+test("o mesmo Pix não entra em duas recargas, e corrigir tudo libera o código", () => {
+  const [a, b] = conferir(), code = "E1234567820261224123012345678901"; d.confirmTopUp(a.id, undefined, code); assert.equal(d.recargasNow().find((r) => r.id === a.id).codigoPix, code);
+  assert.throws(() => d.confirmTopUp(b.id, undefined, code), (e) => e.code === "pix-repetido" && e.message.includes(a.nome)); assert.equal(d.recargasNow().find((r) => r.id === b.id).fase, "conferencia");
+  const mov = d.movesOfCompany(a.empresa.id).itens.find((x) => x.topUp === a.id); d.fixBalance(a.empresa.id, mov.id, a.valor, MOTIVO, true); d.confirmTopUp(b.id, undefined, code);
+  assert.ok(m.topUpSheet(d.recargasNow()).includes(code)); for (const r of d.recargasNow().filter((x) => x.codigoPix && x.id.startsWith("passada"))) assert.ok(codeTime(r.codigoPix), r.codigoPix);
+});
+test("o código sai do comprovante colado, e o que não é código não passa", () => {
+  const code = "E1234567820261224123012345678901"; for (const t of [code, ` ${code.toLowerCase()}\n`, `ID da transação: ${code} Valor R$ 200,00`, `${code.slice(0, 9)} ${code.slice(9)}`]) assert.equal(cleanCode(t), code, t);
+  assert.equal(codeTime(code).toISOString(), "2026-12-24T12:30:00.000Z"); for (const t of ["", "123", code.slice(1), `${code}9`, code.replace("20261224", "20261324"), code.replace("2026", "2099")]) assert.equal(codeTime(cleanCode(t)), null, t);
 });
 test("recusada não mexe no saldo, e se o dinheiro aparecer dá para confirmar", () => {
   const [r] = conferir(), s = unidade(r.unidade.id).saldo; assert.throws(() => d.refuseTopUp(r.id, "não"), codigo("dado-invalido")); d.refuseTopUp(r.id, MOTIVO);
