@@ -26,15 +26,19 @@
 :global([data-theme="tarde"]) .tour { --veu: rgb(0 0 0 / 0.72); }
 .tour::backdrop { background: transparent; }
 :global(html):has(.tour[open]) { overflow: hidden; scrollbar-gutter: stable; }
-.hole { position: absolute; border-radius: 28px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 200vmax var(--veu); transition: left 420ms var(--ease-saida), top 420ms var(--ease-saida), width 420ms var(--ease-saida), height 420ms var(--ease-saida); }
+.hole { position: absolute; border-radius: 28px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 200vmax var(--veu); transition: left 420ms var(--ease-saida), top 420ms var(--ease-saida), width 420ms var(--ease-saida), height 420ms var(--ease-saida), scale 160ms var(--ease-saida); }
 .hole i { position: absolute; top: -9px; left: 22px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
+/* Um item do menu: dá para tocar nele, como no menu de verdade. */
+.item { border-radius: 16px; cursor: pointer; }
+.item i { display: none; }
+.pressed { scale: 0.94; background: color-mix(in srgb, var(--accent) 30%, transparent); }
 .shut { inset: 50% auto auto 50%; width: 0; height: 0; box-shadow: 0 0 0 200vmax var(--veu); }
 .shut i { display: none; }
 .card { position: absolute; display: grid; gap: 18px; width: min(384px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; overflow: hidden auto; border-radius: 28px; background: var(--surface); transition: left 420ms var(--ease-saida), top 420ms var(--ease-saida); }
 .middle { inset: 0; height: fit-content; margin: auto; }
 .words { display: grid; gap: 6px; overflow-wrap: anywhere; line-height: 1.45; animation: surge 320ms var(--ease-saida); }
-.words small b { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-weight: 650; }
-.words small { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--text-caption); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.words small b { white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-weight: 650; }
+.words small { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--text-caption); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .words h2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.625rem; letter-spacing: -0.03em; line-height: 1.1; outline: none; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .skip { min-height: 44px; margin-left: auto; padding: 0 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
@@ -48,3 +52,5 @@
 .must { grid-template-columns: minmax(0, 1fr); }
 .left { padding: 12px 16px; border-radius: 16px; background: color-mix(in srgb, var(--bad) 12%, transparent); font-weight: 650; line-height: 1.4; }
 .words { display: grid; gap: 18px; }
+/* O menu do admin é comprido: no computador, os itens ficam em duas colunas. */
+@media (min-width: 761px) { .path:has(> :nth-child(9)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

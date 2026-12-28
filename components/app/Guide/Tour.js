@@ -1,6 +1,7 @@
 "use client";
 /**
- * O guia pelo sistema: abre cada página, escurece a tela, acende a parte da vez e um cartão explica.
+ * O guia pelo sistema, item por item do menu: acende o item, explica, abre a página e acende a parte da vez. As paradas vêm de stops.js.
+ * onMenu("item" | "mais" | "pagina" | "fim"): a moldura abre o menu, a folha "Mais" ou recolhe os dois.
  * O <dialog> prende o foco e segura os toques da página. Voltar no aparelho encerra.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,42 +18,46 @@ import { firstStep, pathOf, stopsOf, WELCOME } from "./stops";
 import styles from "./Guide.module.css";
 
 const SETTLE = 900; // a página ainda rola e se arruma depois de abrir: o foco acompanha até ela parar
-const MISSING = 1500; // a página abriu e a parte não apareceu: o cartão vai para o meio
+const MISSING = 1500; // a página abriu e a parte não apareceu: acende o título dela ou, sem ele, o cartão vai para o meio
+const PRESS = 180;
 const find = (at) => [...document.querySelectorAll(`[data-guia="${at}"]`)].find((el) => el.getClientRects().length);
 
 /** at: -1 é o convite; depois da última parte, o fim. Entre os dois, as telas mostram a conta de exemplo. */
-export default function Tour({ area, at, onAt: move, onDone: end }) {
+export default function Tour({ area, items, folded, onMenu, at, onAt: move, onDone: end }) {
   const [settings] = useSettings(), { values } = useRules(), data = useDemo(), router = useRouter(), calm = useReducedMotion();
   const [stops, setStops] = useState([]);
   const ended = useRef(null), home = `/${area}`, [goal] = useState(() => firstStep(area, settings, data)); // com a conta de verdade, antes do exemplo
-  const onAt = (n) => { setSample(n >= 0 && n < stops.length); move(n); }, onDone = () => { setSample(false); end(); };
-  useEffect(() => { setStops(stopsOf(area, settings, values, (p) => area === "admin" || p === home || !!document.querySelector(`[data-guia="${p}"]`))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const onAt = (n) => { setSample(n >= 0 && n < stops.length); move(n); }, onDone = () => { setSample(false); onMenu("fim"); end(); };
+  useEffect(() => { setStops(stopsOf(area, settings, values, items, window.matchMedia("(max-width: 860px)").matches ? folded : [])); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   ended.current = onDone;
   useEffect(() => { const back = () => ended.current(); window.addEventListener("popstate", back); return () => window.removeEventListener("popstate", back); }, []);
   // A próxima página já vai carregando enquanto a pessoa lê.
-  useEffect(() => { if (stops[at + 1]) router.prefetch(stops[at + 1].page); }, [stops, at, router]);
+  useEffect(() => { const next = stops.slice(at + 1).find((s) => s.page); if (next) router.prefetch(next.page); }, [stops, at, router]);
+  const stop = stops[at], where = !stop ? "fim" : stop.inMore ? "mais" : stop.menu ? "item" : "pagina";
+  useEffect(() => { onMenu(where); }, [where, at, onMenu]);
   const leave = (href = home) => { onDone(); if (window.location.pathname + window.location.search !== href) router.push(href); else window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); };
 
   if (!stops.length) return null;
-  if (at < 0) return <Cover key="inicio" title={WELCOME[area][0]} text={WELCOME[area][1]} head="O que você vai ver" steps={stops} note="No guia, você vê uma conta de exemplo. Os nomes e os valores não são de verdade, e nada muda na sua conta." action="Começar" other="Agora não" onAction={() => onAt(0)} onLeave={() => leave()} />;
-  if (at >= stops.length) return <Cover key="fim" done title="Você já sabe usar" text="Para ver de novo, abra Ajuda, em Configurações." head={goal.text} steps={stops} note="O exemplo acabou. Daqui em diante, é a sua conta." action={goal.name} other="Ir para o Início" onAction={() => leave(goal.href)} onLeave={() => leave()} />;
-  return <Walk stop={stops[at]} at={at} total={stops.length} calm={calm} onAt={onAt} onLeave={() => leave()} />;
+  const parts = stops.filter((s) => s.head);
+  if (at < 0) return <Cover key="inicio" title={WELCOME[area][0]} text={WELCOME[area][1]} head="O que você vai ver" steps={parts} note="No guia, você vê uma conta de exemplo. Os nomes e os valores não são de verdade, e nada muda na sua conta." action="Começar" other="Agora não" onAction={() => onAt(0)} onLeave={() => leave()} />;
+  if (at >= stops.length) return <Cover key="fim" done title="Você já sabe usar" text="Para ver de novo, abra Ajuda, em Configurações." head={goal.text} steps={parts} note="O exemplo acabou. Daqui em diante, é a sua conta." action={goal.name} other="Ir para o Início" onAction={() => leave(goal.href)} onLeave={() => leave()} />;
+  return <Walk stop={stop} at={at} calm={calm} onAt={onAt} onLeave={() => leave()} />;
 }
 
 /** Uma parte acesa e o cartão que a explica. */
-function Walk({ stop, at, total, calm, onAt, onLeave }) {
+function Walk({ stop, at, calm, onAt, onLeave }) {
   const router = useRouter(), path = usePathname(), [spot, setSpot] = useState(null);
   const ref = useRef(null), card = useRef(null), title = useRef(null);
-  const { page, at: target } = stop, here = path === pathOf(page);
+  const [pressed, setPressed] = useState(false), { page, at: target, menu } = stop, here = !page || path === pathOf(page);
   useEffect(() => { const el = ref.current; if (!el.open) el.showModal(); return () => el.close(); }, []);
   useEffect(() => { title.current.focus({ preventScroll: true }); }, [at]);
-  useEffect(() => { if (window.location.pathname !== pathOf(page)) router.push(page); }, [page, router]);
+  useEffect(() => { if (page && window.location.pathname + window.location.search !== page) router.push(page); }, [page, router]);
 
   const look = useCallback((el) => {
     if (!card.current || !ref.current) return;
-    const next = placeOf(el.getBoundingClientRect(), { width: card.current.offsetWidth, height: card.current.offsetHeight }, { width: ref.current.clientWidth, height: ref.current.clientHeight });
+    const next = placeOf(el.getBoundingClientRect(), { width: card.current.offsetWidth, height: card.current.offsetHeight }, { width: ref.current.clientWidth, height: ref.current.clientHeight }, menu);
     setSpot((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
-  }, []);
+  }, [menu]);
   useEffect(() => {
     // Enquanto a página troca, o cartão fica onde está e o foco se apaga.
     if (!here) { setSpot((old) => old && { ...old, hole: null }); return; }
@@ -61,8 +66,12 @@ function Walk({ stop, at, total, calm, onAt, onLeave }) {
     const move = () => found?.isConnected && look(found);
     const follow = (now) => {
       if (!found?.isConnected) {
-        found = find(target);
-        if (found) { until = now + SETTLE; window.scrollBy({ top: scrollFor(found.getBoundingClientRect(), { height: card.current.offsetHeight }, window.innerHeight), behavior: calm ? "auto" : "smooth" }); }
+        found = find(target) || (page && now - began > MISSING ? find("topo") : null);
+        if (found && menu) {
+          until = now + SETTLE; found.scrollIntoView({ block: "nearest" });
+          // "Mais" abre por cima de tudo: o guia volta para a frente dele.
+          if (found.closest("dialog")) { ref.current.close(); ref.current.showModal(); title.current.focus({ preventScroll: true }); }
+        } else if (found) { until = now + SETTLE; window.scrollBy({ top: scrollFor(found.getBoundingClientRect(), { height: card.current.offsetHeight }, window.innerHeight), behavior: calm ? "auto" : "smooth" }); }
         else if (now - began > MISSING) setSpot(null);
       }
       move();
@@ -73,22 +82,24 @@ function Walk({ stop, at, total, calm, onAt, onLeave }) {
     const grown = new ResizeObserver(move);
     grown.observe(document.body);
     window.addEventListener("resize", move);
-    window.addEventListener("scroll", move, { passive: true });
-    return () => { cancelAnimationFrame(frame); grown.disconnect(); window.removeEventListener("resize", move); window.removeEventListener("scroll", move); };
-  }, [at, target, here, look, calm]);
+    window.addEventListener("scroll", move, { passive: true, capture: true });
+    return () => { cancelAnimationFrame(frame); grown.disconnect(); window.removeEventListener("resize", move); window.removeEventListener("scroll", move, { capture: true }); };
+  }, [at, target, page, menu, here, look, calm]);
 
-  const keys = (e) => { if (e.key === "ArrowRight") onAt(at + 1); if (e.key === "ArrowLeft" && at > 0) onAt(at - 1); };
+  // No menu, o item afunda antes de a página abrir, como em um toque de verdade.
+  const next = () => { if (pressed) return; if (!menu || calm) return onAt(at + 1); setPressed(true); setTimeout(() => { setPressed(false); onAt(at + 1); }, PRESS); };
+  const keys = (e) => { if (e.key === "ArrowRight") next(); if (e.key === "ArrowLeft" && at > 0) onAt(at - 1); };
   return (
     <dialog ref={ref} className={styles.tour} aria-labelledby="guia-parte" onCancel={(e) => { e.preventDefault(); onLeave(); }} onKeyDown={keys}>
-      <div className={`${styles.hole} ${spot?.hole ? "" : styles.shut}`} style={spot?.hole || undefined} aria-hidden="true"><i /></div>
+      <div className={`${styles.hole} ${spot?.hole ? "" : styles.shut} ${menu ? styles.item : ""} ${pressed ? styles.pressed : ""}`} style={spot?.hole || undefined} aria-hidden="true" onClick={menu ? next : undefined}><i /></div>
       <div ref={card} className={`${styles.card} ${spot ? "" : styles.middle}`} style={spot?.card}>
         <div key={at} className={styles.words} aria-live="polite">
-          <small>{at + 1} de {total}<b>Conta de exemplo</b></small>
+          <small>{stop.chapter}, {stop.n} de {stop.of}<b>Conta de exemplo</b></small>
           <h2 ref={title} id="guia-parte" tabIndex={-1}>{stop.title}</h2>
           <p>{stop.text}</p>
         </div>
         <div className={styles.acts}>
-          <Button onClick={() => onAt(at + 1)}>Próximo</Button>
+          <Button status={here ? "idle" : "loading"} onClick={next}>{stop.head ? "Abrir" : "Próximo"}</Button>
           {at > 0 && <Button variant="quiet" onClick={() => onAt(at - 1)}>Voltar</Button>}
           <button type="button" className={styles.skip} onClick={onLeave}>Pular</button>
         </div>

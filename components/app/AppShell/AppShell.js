@@ -13,7 +13,7 @@
  * Saída:    a foto da pessoa pousa no U (Farewell) e a tela de acesso continua dali
  * Camadas:  página (0) · menu (20) · aviso (40) · cobertura (100)
  */
-import { Fragment, createContext, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
@@ -202,6 +202,15 @@ export default function AppShell({ area, counts = {}, children }) {
   const pulled = prefs.menu === "recolhido" ? wide : drawer;
   const pull = () => { setTip(null); setAccount(false); (prefs.menu === "recolhido" ? setWide : setDrawer)(!pulled); };
 
+  // O guia mostra o menu de verdade: aberto no computador, com "Mais" ou a barra à vista no celular.
+  const showMenu = useCallback((step) => {
+    const desk = window.matchMedia("(min-width: 861px)").matches, walking = step !== "fim";
+    setTip(null); setAccount(false); setAway(false);
+    setWide(desk && walking && prefs.menu === "recolhido");
+    setDrawer(desk && step === "item" && prefs.menu === "escondido");
+    setMenuOpen(!desk && step === "mais");
+  }, [prefs.menu]);
+
   // Celular: o menu de baixo sai ao descer a página e volta ao subir.
   useEffect(() => {
     setAway(false);
@@ -265,7 +274,7 @@ export default function AppShell({ area, counts = {}, children }) {
         <div ref={rail} id="menu" className={`${styles.rail} ${drawer ? styles.drawer : ""}`}>
           <header className={styles.top}>
             <Link href={items[0].href} className={styles.brand} aria-label="Ponto União, início"><BrandMark key={path} state="join" /><span className={styles.label}>ponto união</span></Link>
-            <Link href={items.at(-1).href} className={`${styles.gear} ${off || few ? styles.none : ""}`} aria-label="Configurações" aria-current={index === items.length - 1 ? "page" : undefined}><Icon name="settings" size={26} /></Link>
+            <Link href={items.at(-1).href} data-guia={items.at(-1).href} className={`${styles.gear} ${off || few ? styles.none : ""}`} aria-label="Configurações" aria-current={index === items.length - 1 ? "page" : undefined}><Icon name="settings" size={26} /></Link>
           </header>
           <nav className={`${styles.nav} ${!items[index] || (items[index].extra && !few) ? styles.outside : ""} ${away ? styles.gone : ""} ${admin ? styles.grouped : ""}`} aria-label="Menu" style={{ "--i": Math.max(0, index), "--g": above, "--p": Math.max(0, spot), "--n": few ? items.length : bar.length + more, ...(admin && { "--all": main.length, "--titles": titles }) }}>
             <span className={styles.runner} aria-hidden="true"><span key={index} className={styles.dot} /></span>
@@ -280,13 +289,13 @@ export default function AppShell({ area, counts = {}, children }) {
               </Link>
               </Fragment>
             ))}
-            {more && <button type="button" className={`${styles.item} ${styles.more} ${spot === bar.length ? styles.active : ""}`} aria-haspopup="dialog" onClick={() => setMenuOpen(true)}>
+            {more && <button type="button" data-guia="mais" className={`${styles.item} ${styles.more} ${spot === bar.length ? styles.active : ""}`} aria-haspopup="dialog" onClick={() => setMenuOpen(true)}>
               <Icon name="menu" size={22} /><span className={styles.label}>Mais</span>{ready && rest > 0 && <span className={styles.count}><span className="sr-only">, </span>{most(rest)}<span className="sr-only"> esperando você</span></span>}
             </button>}
           </nav>
         </div>
         <div className={`${styles.account} ${drawer ? styles.shown : ""}`}>
-          <AccountMenu name={person} src={photo} kind={KIND[area]} who={me && [me.nome, ACCESS[me.papel][0]]} papers={signs} off={off} base={items.at(-1).href} active={!!items[index]?.extra} open={account} known={demo} wide={wide}
+          <AccountMenu name={person} src={photo} kind={KIND[area]} who={me && [me.nome, ACCESS[me.papel][0]]} papers={signs} off={off} base={items.at(-1).href} guide={items.at(-1).href} active={!!items[index]?.extra} open={account} known={demo} wide={wide}
             onOpen={setAccount} onLeave={leave} onPoint={point} onUnpoint={unpoint} />
         </div>
         {menuOpen && <More items={items} active={items[index]} counts={ready ? counts : {}} most={most} onClose={() => setMenuOpen(false)} />}
@@ -302,7 +311,7 @@ export default function AppShell({ area, counts = {}, children }) {
           {toast && <p key={toast.id} className={styles.toast}><BrandMark state="join" />{toast.text}</p>}
         </div>
         {ready && owes && !stale && !off && signs && !exit && <Terms area={area} who={me ? me.nome : ""} onLeave={leave} />}
-        <Guide area={area} ready={ready} ok={!owes && !stale && !off && !trouble && !exit && !ended} />
+        <Guide area={area} ready={ready} items={items} folded={main.filter((it) => !bar.includes(it)).map((it) => it.href)} onMenu={showMenu} ok={!owes && !stale && !off && !trouble && !exit && !ended} />
         <div className={styles.cover} aria-hidden="true" />
         {ended && !exit && <SessionEnd area={area} />}
         {exit && <Farewell from={exit} name={person} src={photo} theme={theme} onEnd={gone} />}

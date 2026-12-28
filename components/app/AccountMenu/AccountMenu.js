@@ -6,6 +6,7 @@
  * off: conta desativada, só restam os documentos e a saída.
  * known: os dados deste aparelho já chegaram; antes disso, não mostra o nome do exemplo.
  * wide: menu recolhido, aberto pela aba. O recolhido em si vem do html[data-menu], que já vale antes do React.
+ * guide: o endereço que o guia do primeiro acesso mostra aqui.
  * onLeave recebe o elemento de onde a foto parte na animação de saída.
  */
 import { useEffect, useRef } from "react";
@@ -14,7 +15,7 @@ import Avatar from "@/components/atoms/Avatar/Avatar";
 import Icon from "@/components/atoms/Icon/Icon";
 import styles from "./AccountMenu.module.css";
 
-export default function AccountMenu({ name, src, kind, who, papers = true, off, base, active, open, known, wide, onOpen, onLeave, onPoint, onUnpoint }) {
+export default function AccountMenu({ name, src, kind, who, papers = true, off, base, active, open, known, wide, guide, onOpen, onLeave, onPoint, onUnpoint }) {
   const root = useRef(null);
   const button = useRef(null);
   const list = useRef(null);
@@ -53,7 +54,7 @@ export default function AccountMenu({ name, src, kind, who, papers = true, off, 
           <button type="button" className={styles.exit} style={{ "--i": 0 }} onClick={() => { onOpen(false); onLeave({ currentTarget: button.current.firstElementChild }); }}><Icon name="exit" size={20} />Sair</button>
         </div>
       )}
-      <button ref={button} type="button" className={`${styles.person} ${active ? styles.active : ""}`} aria-expanded={open} aria-controls={open ? "conta" : undefined}
+      <button ref={button} type="button" data-guia={guide} className={`${styles.person} ${active ? styles.active : ""}`} aria-expanded={open} aria-controls={open ? "conta" : undefined}
         aria-label={known ? `${[name, ...(who || [kind])].filter(Boolean).join(", ")}. Abrir o menu da conta` : "Sua conta"} onClick={() => { onUnpoint(); onOpen(!open); }}
         onMouseEnter={(e) => known && !open && onPoint(e, name)} onMouseLeave={onUnpoint} onBlur={onUnpoint}>
         <Avatar name={name} src={src} className={styles.face} />

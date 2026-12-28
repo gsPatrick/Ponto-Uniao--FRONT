@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { placeOf } from "@/components/app/Guide/place";
 import { asksOf, pathOf, stopsOf } from "@/components/app/Guide/stops";
 import { rulesNow } from "@/services/rules";
+import { adminItems, MENU } from "@/lib/admin/menu";
 import { companyStore, getSettings } from "@/services/settings";
 
 const ler = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
@@ -18,13 +19,17 @@ test("empresa: quem não cuida da conta não recebe pergunta sobre ela", () => {
   assert.deepEqual(asksOf("empresa", dona, { push: "ligado" }), ["logo", "sobre", "chegada"]);
   assert.deepEqual(asksOf("empresa", { ...dona, quem: "g2" }, { push: "perguntar" }), ["avisos"]);
 });
+/** Os itens do menu, lidos da própria moldura. */
+const menu = (area) => (area === "admin" ? [...adminItems(), { href: "/admin/configuracoes", name: "Configurações", icon: "settings" }]
+  : [...ler("components/app/AppShell/AppShell.js").matchAll(new RegExp(`\\{ href: "(/${area}[^"]*)", name: "([^"]+)",.*icon: "([^"]+)"`, "g"))].map(([, href, name, icon]) => ({ href, name, icon })));
 const PAGINAS = {
+  "/autonomo/configuracoes": ["app/Settings/Settings"], "/empresa/configuracoes": ["app/Settings/Settings"],
   "/autonomo": ["worker/WorkerHome/WorkerHome"], "/autonomo/missoes": ["worker/WorkerMissions/WorkerMissions"], "/autonomo/ganhos": ["worker/WorkerEarnings/Overview"], "/autonomo/perfil": ["worker/WorkerProfile/WorkerProfile"],
   "/empresa": ["company/CompanyHome/CompanyHome"], "/empresa/faturas": ["company/CompanyWallet/CompanyWallet"], "/empresa/nova": ["company/CompanyPublish/CompanyPublish"], "/empresa/missoes": ["company/CompanyMissions/CompanyMissions"], "/empresa/conta": ["company/CompanyAccount/CompanyAccount"],
 };
 test("o guia anda pelas páginas, e cada parte que ele acende existe na página dela", () => {
   for (const area of ["autonomo", "empresa"]) {
-    const partes = stopsOf(area, area === "empresa" ? { ...companyStore.get(), modo: "saldo" } : getSettings(), rulesNow().values);
+    const partes = stopsOf(area, area === "empresa" ? { ...companyStore.get(), modo: "saldo" } : getSettings(), rulesNow().values, menu(area)).filter((s) => s.page);
     assert.ok(new Set(partes.map((s) => pathOf(s.page))).size >= 4, `${area}: passa por poucas páginas`);
     for (const s of partes) { assert.ok(PAGINAS[pathOf(s.page)].some((f) => ler(`components/${f}.js`).includes(`data-guia="${s.at}"`)), `${s.page} ${s.at}`); assert.equal(typeof s.text, "string"); }
   }
@@ -35,9 +40,9 @@ test("o guia não some enquanto a próxima página carrega", () => {
   assert.match(ler("components/app/Guide/Guide.js"), /walking \|\| \(home && ready\)/);
 });
 test("o guia escreve o prazo e o dia do Pix pela regra, e pula a página que a pessoa não tem", () => {
-  const v = { ...rulesNow().values, CONFIRM_UNTIL: 5, PAYOUT_DAY: 2 }, textos = stopsOf("autonomo", getSettings(), v).map((s) => s.text).join(" ");
+  const v = { ...rulesNow().values, CONFIRM_UNTIL: 5, PAYOUT_DAY: 2 }, textos = stopsOf("autonomo", getSettings(), v, menu("autonomo")).map((s) => s.text).join(" ");
   assert.match(textos, /5 horas antes/); assert.match(textos, /terça/);
-  assert.ok(!stopsOf("empresa", companyStore.get(), v, (p) => p !== "/empresa/nova").some((s) => s.page === "/empresa/nova"));
+  assert.ok(!stopsOf("empresa", companyStore.get(), v, menu("empresa").filter((i) => i.href !== "/empresa/nova")).some((s) => s.page === "/empresa/nova"));
 });
 test("o convidado e o cadastro começam pelo guia", () => {
   for (const f of ["components/onboarding/WorkerOnboarding/WorkerOnboarding.js", "components/onboarding/CompanyOnboarding/CompanyOnboarding.js", "services/invite.js"]) assert.match(ler(f), /guia: "dados"/, f);
@@ -58,4 +63,24 @@ test("a semana escolhida em Repasses nunca passa do fim da lista", () => {
 // 27/12/2026: a cópia da conta anterior só saía ao tocar em "Abrir minha área". Fechar antes mostrava os dados dela para a próxima.
 test("entrar já apaga o que a conta anterior deixou no aparelho", () => {
   assert.match(ler("components/templates/AuthGate/AuthGate.js"), /const finish = [^]{0,220}clean\(to\)/);
+});
+// 28/12/2026: o guia do admin mostrava 8 das 27 páginas e abria cada uma sem dizer onde ela fica no menu.
+test("o guia passa por todos os itens do menu e acende cada um antes de abrir a página", () => {
+  for (const [area, s] of [["autonomo", getSettings()], ["empresa", companyStore.get()], ["admin", {}]]) {
+    const itens = menu(area), partes = stopsOf(area, s, rulesNow().values, itens);
+    assert.ok(itens.length >= 5, area);
+    assert.deepEqual(partes.filter((x) => x.head).map((x) => x.at), itens.map((i) => i.href), area);
+    for (const [i, x] of partes.entries()) if (x.head) { assert.ok(!x.page && x.menu && x.text); assert.ok(pathOf(partes[i + 1].page).startsWith(x.at), `${x.at} não abre a página`); }
+  }
+});
+test("o guia do admin passa por toda página que existe", () => {
+  const vistas = new Set(stopsOf("admin", {}, rulesNow().values, menu("admin")).filter((s) => s.page).map((s) => pathOf(s.page)));
+  assert.deepEqual([...vistas].toSorted(), [...MENU.flatMap((i) => i.pages.filter((p) => p.ready).map((p) => p.href)), "/admin/configuracoes"].toSorted());
+});
+test("no celular, o que não cabe na barra é mostrado dentro de Mais, e Mais é explicado uma vez", () => {
+  const partes = stopsOf("admin", {}, rulesNow().values, menu("admin"), ["/admin/missoes", "/admin/ganho"]);
+  assert.equal(partes.filter((s) => s.at === "mais").length, 1);
+  assert.deepEqual(partes.filter((s) => s.inMore).map((s) => s.at), ["/admin/missoes", "/admin/ganho"]);
+  assert.equal(partes[partes.findIndex((s) => s.at === "mais") + 1].at, "/admin/missoes");
+  for (const f of ["app/AppShell/More", "app/AppShell/AppShell"]) assert.match(ler(`components/${f}.js`), /data-guia=\{i/, f);
 });

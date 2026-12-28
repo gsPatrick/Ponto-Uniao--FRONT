@@ -33,7 +33,7 @@ export default function AdminStart() {
   return (
     <>
       <Head title="Primeiros passos" text="O que preencher para abrir o sistema, do começo ao fim." />
-      <section className={styles.hero} aria-label="Quanto falta">
+      <section data-guia="passos" className={styles.hero} aria-label="Quanto falta">
         <BrandMark key={ready} state={left.length ? "wait" : "join"} />
         <div>
           <h2>{left.length ? `${ready} de ${must.length} prontos` : "Tudo pronto para abrir"}</h2>

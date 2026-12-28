@@ -11,7 +11,7 @@ export default function More({ items, active, counts, most, onClose }) {
     <Sheet title="Menu" onClose={onClose}>{(close) => groups.map((g) => (
       <section key={g} className={styles.group}><h3>{g}</h3>
         <ul>{items.filter((i) => i.group === g).map((i) => (
-          <li key={i.href}><Link href={i.href} aria-current={i === active ? "page" : undefined} onClick={() => i === active && close()}><Icon name={i.icon} size={24} /><span>{i.name}</span>{counts[i.href] > 0 && <b><span className="sr-only">, </span>{most(counts[i.href])}<span className="sr-only"> esperando você</span></b>}</Link></li>
+          <li key={i.href}><Link href={i.href} data-guia={i.href} aria-current={i === active ? "page" : undefined} onClick={() => i === active && close()}><Icon name={i.icon} size={24} /><span>{i.name}</span>{counts[i.href] > 0 && <b><span className="sr-only">, </span>{most(counts[i.href])}<span className="sr-only"> esperando você</span></b>}</Link></li>
         ))}</ul>
       </section>
     ))}</Sheet>

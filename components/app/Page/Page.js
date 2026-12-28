@@ -6,7 +6,7 @@ const LONG = 24; // nome comprido fica menor, para não tomar a tela
 /** Peças que toda tela das áreas usa: título, bloco e lista de linhas. back: { href, name } mostra a seta de voltar antes do título. */
 export function PageHead({ title, text, back, children }) {
   return (
-    <header className={`${styles.head} ${back ? styles.backed : ""}`}>
+    <header data-guia="topo" className={`${styles.head} ${back ? styles.backed : ""}`}>
       {back && <Link href={back.href} className={styles.back} aria-label={back.name}><Icon name="back" size={24} /></Link>}
       <div><h1 className={`${styles.title} ${title.length > LONG ? styles.long : ""}`}>{title}</h1>{text && <p className={styles.text}>{text}</p>}</div>
       {children}

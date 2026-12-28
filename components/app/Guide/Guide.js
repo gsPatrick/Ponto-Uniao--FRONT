@@ -16,7 +16,8 @@ import Tour from "./Tour";
 
 const StartSetup = dynamic(() => import("@/components/admin/AdminStart/StartSetup"), { ssr: false }); // só o admin baixa
 
-export default function Guide({ area, ready, ok }) {
+/** items e folded: o menu da pessoa. onMenu: ver Tour.js. */
+export default function Guide({ area, ready, ok, items, folded, onMenu }) {
   const [{ guia }, save] = useSettings(), free = useFreeScreen(), home = usePathname() === `/${area}`;
   const [again, setAgain] = useState(false), [at, setAt] = useState(-1);
   const walking = at >= 0, Ask = area === "admin" ? StartSetup : Setup;
@@ -29,6 +30,6 @@ export default function Guide({ area, ready, ok }) {
   useEffect(() => () => setSample(false), []);
   if (!ok || !free || !(walking || (home && ready))) return null;
   if (guia === "dados" && !again) return <Ask area={area} onDone={() => save("guia", "telas")} />;
-  if (again || guia === "telas") return <Tour area={area} at={at} onAt={setAt} onDone={() => { setAgain(false); setAt(-1); if (guia !== "feito") save("guia", "feito"); }} />;
+  if (again || guia === "telas") return <Tour area={area} items={items} folded={folded} onMenu={onMenu} at={at} onAt={setAt} onDone={() => { setAgain(false); setAt(-1); if (guia !== "feito") save("guia", "feito"); }} />;
   return null;
 }
