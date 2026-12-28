@@ -6,9 +6,12 @@
 /* O fundo: três cores. As duas de cima são círculos que saem do ponto da logo e voltam para ele. O texto troca de cor junto. */
 .root { --calma: cubic-bezier(0.6, 0, 0.16, 1); transition: color 700ms 260ms; }
 .root[data-cena="1"], .root[data-cena="3"] { color: var(--on-accent); }
-/* O ponto guarda a cor do fundo que acabou de sair. Quando uma cor recolhe, ele já está com ela: a cor vira o ponto, não some. */
-[data-cena="1"] .logo { --mark-dot: var(--painel); }
-[data-cena="3"] .logo { --mark-dot: var(--surface-2); }
+/* O ponto e o fundo são a mesma coisa: a cor nasce do ponto, que já está com ela, e volta para ele, que já está com ela.
+   No laranja o ponto fica claro, porque o próximo fundo é o claro e é ele que recolhe depois. */
+:is([data-cena="1"], [data-cena="3"]) .logo { --mark-dot: var(--surface-2); }
+.logo circle { transition: fill 260ms; }
+/* Quando uma cor sai, o ponto só troca depois que ela já passou. */
+:is([data-cena="1"], [data-cena="2"]) .logo circle { transition-delay: 520ms; }
 .root[data-cena="2"] { color: var(--ink); }
 .root.ended { transition: color 700ms 700ms; }
 .sky { position: absolute; inset: 0; overflow: hidden; }
@@ -20,7 +23,6 @@
 [data-pronto] .sky i { transition: transform 1700ms var(--calma); }
 .root > :not(.sky, .corner, .intro) { position: relative; }
 .logo { display: block; width: 1em; height: 1em; font-size: clamp(48px, 9dvh, 76px); line-height: 0; }
-.logo circle { transition: fill 260ms; }
 .root::backdrop { background: var(--painel); }
 /* Cobre a janela toda, até o lugar da barra de rolagem. */
 :global(html):has(.root[open]) { overflow: hidden; scrollbar-gutter: auto; }
@@ -77,8 +79,14 @@
 [data-pronto] .mark { transition: transform 1500ms var(--calma); }
 .intro { position: absolute; inset: 47% 24px auto; display: grid; justify-items: center; gap: 14px; text-align: center; opacity: 0; transform: translateY(-48px); transition: opacity 500ms, transform 1100ms var(--calma); pointer-events: none; }
 [data-cena="-1"] .intro { opacity: 1; transform: none; }
-.intro strong { max-width: 15ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.9rem, min(8.6vw, 8dvh), 4rem); letter-spacing: var(--display-tracking); line-height: 1.08; text-wrap: balance; animation: surge 1100ms 700ms var(--ease-saida) backwards; }
-.intro p { max-width: 34ch; font-size: clamp(1rem, 2.4dvh, 1.3rem); line-height: 1.4; text-wrap: balance; animation: surge 1100ms 1500ms var(--ease-saida) backwards; }
+.intro strong { max-width: 15ch; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.9rem, min(8.6vw, 8dvh), 4rem); letter-spacing: var(--display-tracking); line-height: 1.08; text-wrap: balance; }
+.intro p { max-width: 34ch; font-size: clamp(1rem, 2.4dvh, 1.3rem); line-height: 1.4; text-wrap: balance; }
+.word { display: inline-block; white-space: nowrap; }
+.letter { position: relative; animation: escreve 90ms var(--em) ease-out backwards; }
+/* O cursor: cada letra mostra o seu só enquanto é a última; a última de cada frase pisca antes de sair. */
+.letter::after { content: ""; position: absolute; top: 8%; bottom: 4%; left: calc(100% + 0.05em); width: max(2px, 0.06em); border-radius: 2px; background: var(--accent); opacity: 0; animation: cursor var(--cada) var(--em) step-end; }
+.word:last-child .letter:last-child::after { animation: cursor 420ms var(--em) step-end; }
+.intro p .word:last-child .letter:last-child::after { animation: pisca 760ms var(--em) step-end 2; }
 /* A frase só entra depois que a logo passou por ela. */
 .lead { transition: opacity 700ms 950ms; }
 [data-cena="0"] .places > .here { transition: transform 1100ms 950ms var(--ease-saida), opacity 700ms 950ms; }
@@ -130,7 +138,9 @@
 .computador .menu span { left: 50%; top: calc(14% + 13% * var(--i)); }
 
 @keyframes abre { from { opacity: 0; } }
-@keyframes surge { from { opacity: 0; transform: translateY(28px); } }
+@keyframes escreve { from { opacity: 0; } }
+@keyframes cursor { from { opacity: 1; } to { opacity: 0; } }
+@keyframes pisca { from { opacity: 1; } 55% { opacity: 0; } to { opacity: 0; } }
 @keyframes sobe { from { opacity: 0; transform: translateY(60%) rotateX(32deg) rotateY(-20deg) scale(0.8); } }
 @keyframes luz { to { transform: translateX(100%); } }
 

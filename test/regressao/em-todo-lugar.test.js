@@ -28,13 +28,13 @@ test("as trocas são fluidas: nada muda de tamanho nem de lugar por layout, só 
   const css = ler("components/app/Everywhere/Everywhere.module.css");
   for (const [, t] of css.matchAll(/transition: ([^;]+);/g)) assert.doesNotMatch(t, /\b(width|height|left|top|margin|padding|border-radius|clip-path)\b/, t);
 });
-test("a cor que recolhe vira o ponto da logo: claro depois do claro, laranja no fim, sem demora", () => {
+test("o fundo nasce do ponto e volta para ele com a mesma cor: no laranja o ponto é claro, no fim é laranja", () => {
   const css = ler("components/app/Everywhere/Everywhere.module.css");
-  assert.match(css, /\[data-cena="3"\] \.logo \{ --mark-dot: var\(--surface-2\); \}/);
+  assert.match(css, /:is\(\[data-cena="1"\], \[data-cena="3"\]\) \.logo \{ --mark-dot: var\(--surface-2\); \}/);
   assert.doesNotMatch(css, /(\.ended|\[data-cena="4"\]) \.logo/); assert.match(css, /\.logo circle \{ transition: fill 260ms; \}/);
 });
 test("antes do celular, a abertura diz do que se trata; quem pediu menos movimento vai direto ao fim", () => {
   const tela = ler("components/app/Everywhere/Everywhere.js"); assert.match(tela, /OPEN = -1/); assert.match(tela, /!calm && <div key=\{`abertura/);
-  const [primeiro] = tela.match(/TIMES = \[(\d+)/).slice(1).map(Number); assert.ok(primeiro >= 3500, "tempo para ler a frase");
+  const [primeiro] = tela.match(/TIMES = \[(\d+)/).slice(1).map(Number); assert.ok(primeiro >= 5500, "tempo para ler a frase");
   assert.match(ler("components/app/Everywhere/Everywhere.module.css"), /:is\(\[data-cena="-1"\], \[data-cena="0"\]\) \.sky i:first-child \{ transform: scale\(0\); \}/);
 });

@@ -12,7 +12,7 @@
  * Fim:      o botão de baixar, com o nome do aparelho em uso. Quem já está no aplicativo só continua.
  * Menos movimento: abre no fim, parado.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
@@ -24,10 +24,16 @@ import styles from "./Everywhere.module.css";
 const KINDS = ["celular", "tablet", "computador"];
 const PLACES = ["no celular", "no tablet", "no computador", "ou no navegador", "onde você estiver"];
 const OPEN = -1, WEB = 3, END = 4;
-const TIMES = [4200, 7700, 10300, 12900, 16800]; // quando entra o celular, vira tablet, computador, os três no navegador e, por fim, os três
+const TIMES = [5900, 9400, 12000, 14600, 18500]; // quando entra o celular, vira tablet, computador, os três no navegador e, por fim, os três
 const ROOMS = [0, 1, 2, 3];
 
 const SHARE = [0.2, 0.36, 1], SIDE = [0.52, -0.5, 0]; // com os três juntos: a largura e o lugar de cada um, em relação ao computador
+
+/** O texto se escreve letra por letra. O lugar já está guardado, então nada pula. from: quando começa; each: o tempo de cada letra, em ms. */
+function Typed({ text, from, each }) {
+  let n = 0;
+  return text.split(" ").map((word, w) => <Fragment key={w}>{w > 0 && " "}<span className={styles.word}>{[...word].map((c, i) => <span key={i} className={styles.letter} style={{ "--em": `${from + (n++ + w) * each}ms`, "--cada": `${each}ms` }}>{c}</span>)}</span></Fragment>);
+}
 
 /** k: qual aparelho. at: a cena. Espera na forma do anterior, sai na forma do próximo. */
 function Device({ k, at, name, icons }) {
@@ -82,8 +88,8 @@ export default function Everywhere({ area, name, items, calm, onGo, onDone }) {
       <div key={`fundo${turn}`} className={styles.sky} aria-hidden="true"><i data-cor /><i /></div>
       {!calm && <button type="button" className={styles.corner} onClick={ended ? again : () => setAt(END)}>{ended ? "Ver de novo" : "Pular"}</button>}
       {!calm && <div key={`abertura${turn}`} className={styles.intro} aria-hidden="true">
-        <strong>O Ponto União se adapta à sua rotina.</strong>
-        <p>Em casa, na rua ou no trabalho, use no aparelho que estiver com você.</p>
+        <strong><Typed text="O Ponto União se adapta à sua rotina." from={800} each={46} /></strong>
+        <p><Typed text="Em casa, na rua ou no trabalho, use no aparelho que estiver com você." from={2800} each={24} /></p>
       </div>}
       <div className={styles.copy}>
         <span ref={logo} className={styles.logo} aria-hidden="true"><span className={styles.mark}><BrandMark key={turn} state="join" /></span></span>
