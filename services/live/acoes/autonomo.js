@@ -61,6 +61,7 @@ export default {
   leaveClass: { send: (id) => ["DELETE", `/cursos/turmas/${id}/inscricao`], back: nothing },
   sendWorkCard: { run: async (call, { funcoes, arquivo }) => { const { id } = await sendTo(AREA, ["POST", "/cursos/carteira"], arquivo); await call("POST", "/cursos/carteira/confirmar", { arquivo: id, funcoes }); } },
   orderShirt: { send: (tamanho, modo) => ["POST", "/autonomo/camiseta", { tamanho, modo }], back: nothing },
+  sendShirtPhoto: { run: async (call, foto) => { const { id } = await sendTo(AREA, ["POST", "/autonomo/camiseta/foto"], foto); await call("POST", "/autonomo/camiseta/foto/confirmar", { arquivo: id }); } },
   cancelShirt: { send: () => ["DELETE", "/autonomo/camiseta"], back: nothing },
   sendTip: { send: (texto) => ["POST", "/comunidade/dicas", { texto }], back: nothing },
   withdrawTip: { send: (id) => ["DELETE", `/comunidade/dicas/${id}`], back: nothing },

@@ -50,7 +50,7 @@ const pastShirts = (s) => Array.from({ length: PAST[s.volume] * 2 }, (_, i) => {
 /** { fila: [item] }, com os decididos. */
 export const atendimentoNow = live((s) => {
   const many = s.volume === "muitos";
-  return Object.fromEntries(QUEUES.map((id) => { const l = sample(id, s.volume, s.em); return [id, apply(NAME, id === "avaliacoes" ? [...l.map((x, i) => noteOf(x, i, many)), ...pastNotes(s)] : id === "camisetas" ? [...l.map((x, i) => shirtOf(x, i, many)), ...pastShirts(s)] : [...l.map((x, i) => request(id, x, i, many)), ...past(id, s)])]; }));
+  return Object.fromEntries(QUEUES.map((id) => { const l = sample(id, s.volume, s.em); return [id, apply(NAME, id === "avaliacoes" ? [...l.map((x, i) => noteOf(x, i, many)), ...pastNotes(s)] : id === "camisetas" ? [...l.map((x, i) => ({ ...shirtOf(x, i, many), ...(i % 5 === 3 && { modo: "foto", estado: "analise", tamanho: "", endereco: undefined }) })), ...pastShirts(s)] : [...l.map((x, i) => request(id, x, i, many)), ...past(id, s)])]; }));
 });
 /** O que o Início, o menu, a agenda e o sino contam. */
 export const queues = () => waitingOf(atendimentoNow());
@@ -94,14 +94,14 @@ const STEPS = ["pedida", "separada", "pronta", "entregue"];
 /** Uma etapa de cada vez, como na API. Uma que já mudou não impede as outras: devolve { feitas, falhas }. */
 function moveShirtsDemo(ids, estado) {
   const all = shirtsNow(), ok = [], falhas = [];
-  for (const id of new Set(ids)) { const c = all.find((x) => x.id === id); if (c && STEPS.indexOf(estado) === STEPS.indexOf(c.estado) + 1 && STEPS.includes(c.estado)) ok.push(c); else falhas.push(id); }
+  for (const id of new Set(ids)) { const c = all.find((x) => x.id === id); if (c && c.modo === "foto" && c.estado === "analise" && estado === "entregue") ok.push(c); else if (c && c.modo !== "foto" && STEPS.indexOf(estado) === STEPS.indexOf(c.estado) + 1 && STEPS.includes(c.estado)) ok.push(c); else falhas.push(id); }
   if (!ok.length) fail("etapa", "Esta não é a próxima etapa do pedido.");
   record(NAME, "camiseta.etapa", ok.map((c) => ({ ...who(c), patch: { estado, ...(!["pedida", "separada"].includes(estado) && { feito: estado }) }, detalhe: { de: c.estado, para: estado } })));
   return { feitas: ok.map((c) => c.id), falhas };
 }
 function refuseShirtDemo(id, motivo) {
   const c = get(shirtsNow(), id, "este pedido");
-  if (!["pedida", "separada", "pronta"].includes(c.estado)) fail("etapa", "Este pedido já terminou.");
+  if (!["analise", "pedida", "separada", "pronta"].includes(c.estado)) fail("etapa", "Este pedido já terminou.");
   record(NAME, "camiseta.etapa", [{ ...who(c), patch: { estado: "recusada", motivo, feito: "recusada" }, detalhe: { de: c.estado, para: "recusada", motivo } }]);
 }
 

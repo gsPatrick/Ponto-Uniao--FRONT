@@ -11,7 +11,7 @@ import { fullTime } from "@/components/worker/WorkerMission/say";
 import { addDays, role, shortDate, weekday } from "@/lib/missions";
 import { fit } from "@/lib/themes";
 import { useRules } from "@/services/rules";
-import { needsShirt } from "@/lib/booking";
+import { needsShirt, shirtToBook } from "@/lib/booking";
 import { freeRoles, openRoles } from "@/components/worker/WorkerProfile/sealData";
 import { grade, settledOnly } from "@/lib/worker";
 import styles from "./Cards.module.css";
@@ -86,7 +86,7 @@ export function Pays({ weeks, hidden }) {
 export function Steps({ settings, trainings, onTrain }) {
   const { values } = useRules();
   const steps = [
-    needsShirt(values) && { id: "camiseta", name: "Receber a camiseta", text: "É obrigatória para fazer o check-in.", done: !!settings.camisetaEm, href: "/autonomo/camiseta" },
+    needsShirt(values) && { id: "camiseta", name: "Receber a camiseta", text: shirtToBook(values) ? "Sem ela, não dá para reservar." : "É obrigatória para fazer o check-in.", done: !!settings.camisetaEm, href: "/autonomo/camiseta" },
     { id: "foto", name: "Colocar uma foto", text: "Ajuda a loja a reconhecer você.", done: !!settings.foto, href: "/autonomo/perfil#dados" },
     { id: "apelido", name: "Dizer como quer ser chamado", text: "É o nome que a loja vai usar.", done: !!settings.apelido, href: "/autonomo/perfil#dados" },
     { id: "contato", name: "Contato de emergência", text: "Quem avisar se algo acontecer.", done: !!settings.contatoTelefone, href: "/autonomo/perfil#dados" },

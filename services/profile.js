@@ -39,6 +39,8 @@ export const contestReview = link("contestReview", ({ id, role, date, stars, pla
 export const withdrawReview = link("withdrawReview", (id) => keep({ notasContestadas: get().notasContestadas.filter((c) => c.id !== id) }));
 
 export const orderShirt = link("orderShirt", (tamanho, modo) => { needPart(rulesNow().values.SHIRT); keep({ camiseta: { tamanho, modo, estado: "pedida", em: today() } }); });
+/** "Já tenho a camiseta": a foto vai para a equipe conferir. */
+export const sendShirtPhoto = link("sendShirtPhoto", () => { needPart(rulesNow().values.SHIRT); keep({ camiseta: { tamanho: "", modo: "foto", estado: "analise", em: today() } }); });
 export const cancelShirt = link("cancelShirt", () => keep({ camiseta: null }));
 
 const mural = () => ({ reacoes: {}, dicas: [], ...get().mural });

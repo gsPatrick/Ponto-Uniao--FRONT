@@ -8,6 +8,7 @@
  * gastos   o que a pessoa gasta, guarda e quanto sobra
  * A aba fica no endereço (?aba=), então dá para abrir direto nela.
  */
+import { pauseOf } from "@/services/missions";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Icon from "@/components/atoms/Icon/Icon";
@@ -68,7 +69,7 @@ export default function WorkerEarnings() {
         <tab.View key={tab.id} data={data} settings={settings} money={money} hidden={hidden} onSheet={setSheet} onTab={go} />
       </div>
 
-      {sheet?.id === "antecipar" && <AdvanceSheet items={money.confirmed} pix={mask(settings.pix)} next={money.next.date} onKey={() => setSheet({ id: "chave" })} onClose={close} />}
+      {sheet?.id === "antecipar" && <AdvanceSheet pause={pauseOf(data)} items={money.confirmed} pix={mask(settings.pix)} next={money.next.date} onKey={() => setSheet({ id: "chave" })} onClose={close} />}
       {sheet?.id === "chave" && <KeySheet pix={settings.pix} next={money.next.date} onClose={close} />}
       {sheet?.id === "pix" && <ReceiptSheet pix={sheet.pix} account={mask(settings.pix)} onContest={money.off ? null : () => setSheet({ id: "contestar", pix: sheet.pix })} onClose={close} />}
       {sheet?.id === "contestar" && <ContestSheet pixes={sheet.pix ? [sheet.pix] : money.pixes} asked={settings.contestados} onClose={close} />}

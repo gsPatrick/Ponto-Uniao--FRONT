@@ -32,9 +32,9 @@ import useSettings from "@/hooks/useSettings";
 import { missionIcs } from "@/lib/calendar";
 import download from "@/lib/download";
 import { agreed, confirmOpens, dayName, dayShort, hoursUntil, km, pay, role, ruleOf, shortDate, spanText, time } from "@/lib/missions";
-import { lostTerm, notOpenYet, opensText, rowLimit, rowText, termOf } from "@/lib/booking";
+import { lostTerm, noShirtToBook, notOpenYet, opensText, rowLimit, rowText, termOf } from "@/lib/booking";
 import { notify } from "@/lib/notify";
-import { perkNames } from "@/lib/perks";
+import { perkNames, remindersOf } from "@/lib/perks";
 import { rulesNow } from "@/services/rules";
 import { horas } from "@/lib/regras-texto/escrever";
 import { classAt, saysClass } from "@/lib/classes";
@@ -116,6 +116,18 @@ function InReview({ review, mission, data, onTrain, onHelp }) {
   );
 }
 
+/** Falta a camiseta: diz o passo que falta e leva até ele. */
+function NoShirt({ order }) {
+  const waits = order && order.estado !== "recusada";
+  return (
+    <>
+      <p className={styles.remind}>{!waits ? "Para reservar, você precisa da camiseta. Peça a sua ou envie uma foto da que você já tem."
+        : order.estado === "analise" ? "A foto da sua camiseta está em análise. Quando for aprovada, você já pode reservar." : "A sua camiseta já foi pedida. Quando você receber, já pode reservar."}</p>
+      <Button full variant={waits ? "secondary" : "primary"} as={Link} href="/autonomo/camiseta">{!waits ? "Resolver a camiseta" : order.estado === "analise" ? "Ver minha foto" : "Ver meu pedido"}</Button>
+    </>
+  );
+}
+
 /** Lotada: um toque pede para ser avisada quando abrir lugar. */
 function Waitlist({ id }) {
   const [{ aviseMe, canalApp }, save] = useSettings();
@@ -181,7 +193,8 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
   const early = !mine && notOpenYet(mission); // ainda não abriu para reservar
   const row = !mine && !early && !clash && rowLimit(mission, missions, ME);
   const review = !mine && reviewOf(mission, data, settings);
-  const free = !pause && !review && !early && !row && !mine && !full && !refused && !gone && fit && !clash && !lesson && !mission.canceled;
+  const bare = !mine && noShirtToBook(mission, settings); // sem a camiseta, não reserva
+  const free = !pause && !review && !bare && !early && !row && !mine && !full && !refused && !gone && fit && !clash && !lesson && !mission.canceled;
   const active = mine && !issue && ["reservada", "confirmada"].includes(mine.status) && !mission.canceled;
   const booked = missions.some((m) => m.place === mission.place && !m.canceled && m.people.some((p) => p.id === ME && ["reservada", "confirmada", "presente"].includes(p.status)));
 
@@ -229,6 +242,12 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
         <p>{r.text || siteRoles.find((s) => s.id === r.id)?.text}</p>
         {mission.notes && <p>{mission.notes}</p>}
       </div>
+      {!over && remindersOf(mission).length > 0 && (
+        <div className={styles.about}>
+          <h3>Antes de ir</h3>
+          <ul className={styles.facts}>{remindersOf(mission).map(([id, t]) => <li key={id}><Icon name={{ transporte: "pin", camiseta: "shirt", epi: "shield" }[id] || "check"} /><span>{t}</span></li>)}</ul>
+        </div>
+      )}
 
       {mine && <TellStore mission={mission} me={mine} onDenied={onAct} />}
       <div className={styles.acts}>
@@ -295,6 +314,7 @@ export default function MissionDetail({ mission, missions, saved, onSave, onTrai
               </>
             )
             : review ? <InReview review={review} mission={mission} data={data} onTrain={onTrain} onHelp={() => setSheet("suporte")} />
+            : bare ? <NoShirt order={settings.camiseta} />
             : !fit ? <Missing mission={mission} data={data} onTrain={onTrain} />
             : clash ? <p className={styles.remind}>Você já tem uma missão neste horário: {role(clash.role).name}, {fullTime(clash)}.</p>
             : lesson ? <p className={styles.remind}>Você tem uma turma neste horário: {saysClass(lesson)}. Para reservar, cancele a inscrição.</p>

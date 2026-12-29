@@ -1,6 +1,6 @@
 /** Como a área do autônomo fala de horários, endereço e extras da missão. Só texto: as regras vêm de lib/rules.js. */
 import { agreed, dayShort, fullTime, hourText, hoursUntil, iso, parse, role, ruleOf, shortDate, time } from "@/lib/missions";
-import { needsShirt, notOpenYet, opensOn, rowLimit, termOf } from "@/lib/booking";
+import { needsShirt, noShirtToBook, notOpenYet, opensOn, rowLimit, termOf } from "@/lib/booking";
 import { horas } from "@/lib/regras-texto/escrever";
 import { classAt } from "@/lib/classes";
 import { perkNames } from "@/lib/perks";
@@ -61,5 +61,5 @@ export function noteOf(m, data, s) {
   return tileNote(m, missions, worker.trainings);
 }
 /** Nada impede a pessoa de reservar esta missão aberta? */
-export const reachable = (m, data, s) => qualifies(m, data) && !(s && reviewOf(m, data, s)) && !notOpenYet(m) && !clashOf(m, data.missions) && !(s && classAt(m, s.turmas)) && !rowLimit(m, data.missions, ME);
+export const reachable = (m, data, s) => qualifies(m, data) && !(s && reviewOf(m, data, s)) && !(s && noShirtToBook(m, s)) && !notOpenYet(m) && !clashOf(m, data.missions) && !(s && classAt(m, s.turmas)) && !rowLimit(m, data.missions, ME);
 export const nameOf = (m) => `${role(m.role).name}, ${m.place}`;

@@ -68,6 +68,16 @@
 .steppers { --surface: var(--canvas); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 /* No celular, nome e controle na mesma linha. */
 .steppers > div { grid-template-columns: minmax(0, 1fr) minmax(9.5rem, 11.5rem); align-items: center; }
+.time { display: grid; gap: 8px; min-width: 0; }
+.time > span { font-weight: 650; }
+.steppers .time select { min-height: 60px; background: var(--canvas); }
+.lengths { display: flex; flex-wrap: wrap; gap: 8px; }
+.lengths button { flex: 1 0 56px; min-height: 48px; border-radius: 99px; background: var(--surface-2); font-weight: 650; transition: transform var(--tempo-mola) var(--mola), background-color var(--tempo-entrada), color var(--tempo-entrada); }
+.lengths button:active { transform: scale(0.94); }
+.lengths [aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+.always { display: grid; gap: 10px; padding: 18px 20px; border-radius: 22px; background: var(--surface-2); }
+.always li { display: flex; align-items: flex-start; gap: 10px; }
+.always svg { flex-shrink: 0; margin-top: 2px; }
 .summary .seats { display: none; }
 .seats > div { font-size: 34px; gap: 8px; }
 

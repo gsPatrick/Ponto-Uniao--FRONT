@@ -195,11 +195,11 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
         <div key={status} className={styles.action}>
           {(!shirt || status === "reservada" || waiting) && <p className={styles.text}>{guide(mission, me, issue)}</p>}
           {!issue && <ExtraAsk mission={mission} me={me} />}
-          {shirt && <p className={styles.text}><strong>Falta a camiseta.</strong> {settings.camiseta && settings.camiseta.estado !== "recusada" ? "O check-in abre quando a nossa equipe marcar que você recebeu a sua." : "Ela é obrigatória. Peça a sua para poder fazer o check-in."}</p>}
+          {shirt && <p className={styles.text}><strong>Falta a camiseta.</strong> {settings.camiseta && settings.camiseta.estado !== "recusada" ? settings.camiseta.estado === "analise" ? "O check-in abre quando a nossa equipe aprovar a sua foto." : "O check-in abre quando a nossa equipe marcar que você recebeu a sua." : "Ela é obrigatória para o check-in. Peça a sua ou envie uma foto da que você já tem."}</p>}
           <Problem problem={problem} onRetry={confirm} />
           {canConfirm(mission, me) && <Button status={sending} onClick={confirm}>Confirmar presença</Button>}
           {canCheckIn(mission, me) && !shirt && <Button onClick={() => setSheet("in")}>Fazer check-in</Button>}
-          {shirt && <Button as={Link} href="/autonomo/camiseta" variant={canConfirm(mission, me) || waiting ? "secondary" : "primary"}>{settings.camiseta && settings.camiseta.estado !== "recusada" ? "Ver meu pedido" : "Pedir camiseta"}</Button>}
+          {shirt && <Button as={Link} href="/autonomo/camiseta" variant={canConfirm(mission, me) || waiting ? "secondary" : "primary"}>{settings.camiseta && settings.camiseta.estado !== "recusada" ? (settings.camiseta.estado === "analise" ? "Ver minha foto" : "Ver meu pedido") : "Resolver a camiseta"}</Button>}
           {status === "confirmada" && waiting && <Button href={mapUrl(mission)} target="_blank" rel="noopener">Como chegar<span className="sr-only"> (abre o mapa em outra aba)</span></Button>}
           {status === "presente" && <Button variant="secondary" onClick={() => setSheet(me.manual ? "horas" : "out")}>{me.manual ? "Encerrar missão" : "Fazer check-out"}</Button>}
           {status === "problema" && issue.stage && <Button onClick={onOpen}>Responder à loja</Button>}

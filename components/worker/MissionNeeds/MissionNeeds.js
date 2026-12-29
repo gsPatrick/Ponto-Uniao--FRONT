@@ -2,7 +2,7 @@
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
 import { courseName } from "@/components/worker/WorkerTraining/WorkerTraining";
 import { role } from "@/lib/missions";
-import { needsShirt } from "@/lib/booking";
+import { needsShirt, shirtToBook } from "@/lib/booking";
 import { SEALS } from "@/lib/rules";
 import { grade, hasSeal, lowRating, presence } from "@/lib/worker";
 import useSettings from "@/hooks/useSettings";
@@ -17,7 +17,7 @@ function needsOf(m, data, { camisetaEm }) {
   const wanted = [...new Set([seal, m.needs?.seal].filter(Boolean))];
   const now = [worker.rating ? `nota ${grade(worker)}` : "ainda sem nota", `${worker.done} ${worker.done === 1 ? "missão feita" : "missões feitas"}`, ...(presence(data).isNew ? [] : [`${Math.round(presence(data).rate * 100)}% de presença`])].join(", ");
   return [
-    ...(needsShirt(rulesFor(m.role)) ? [{ id: "camiseta", ok: !!camisetaEm, name: "Camiseta", text: camisetaEm ? "Você já recebeu" : "Dá para reservar, mas o check-in só abre depois que você receber a sua. Peça em Camiseta, no Perfil." }] : []),
+    ...(needsShirt(rulesFor(m.role)) ? [{ id: "camiseta", ok: !!camisetaEm, name: "Camiseta", text: camisetaEm ? "Você já recebeu" : `${shirtToBook(rulesFor(m.role)) ? "Você precisa dela para reservar." : "Dá para reservar, mas o check-in só abre depois que você receber a sua."} Peça a sua ou envie uma foto da que você já tem, em Camiseta.` }] : []),
     ...courses.map((id) => {
       const ok = worker.trainings.includes(id);
       return { id: `curso-${id}`, ok, name: `Curso: ${courseName(id)}`, text: ok ? "Concluído" : "É curto e você faz aqui no aplicativo." };

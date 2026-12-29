@@ -3,6 +3,7 @@
  * WorkerHome: o dia da pessoa em uma tela. A ordem no código é a do celular;
  * em telas maiores a grade reposiciona os blocos.
  */
+import { pauseOf } from "@/services/missions";
 import { badge } from "@/lib/touch";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -130,7 +131,7 @@ export default function WorkerHome() {
       {sheet?.id === "missao" && !mission && <MissionGone onClose={close} />}
       {sheet?.id === "treino" && <WorkerTraining roleId={sheet.role} onClose={() => (sheet.mission ? openMission(sheet.mission) : close())} />}
       {sheet?.id === "avisos" && <Notices area="autonomo" list={news} seen={settings.lidos} onSeen={(ids) => save("lidos", addSeen(settings.lidos, ids))} onTurnOn={settings.canalApp ? undefined : () => save("canalApp", true)} onMission={openMission} onClose={close} />}
-      {sheet?.id === "antecipar" && <Hidden.Provider value={hidden}><AdvanceSheet items={money.confirmed} pix={mask(settings.pix)} next={money.next.date} back="Voltar para o Início" onKey={() => setSheet({ id: "chave" })} onClose={close} /></Hidden.Provider>}
+      {sheet?.id === "antecipar" && <Hidden.Provider value={hidden}><AdvanceSheet pause={pauseOf(data)} items={money.confirmed} pix={mask(settings.pix)} next={money.next.date} back="Voltar para o Início" onKey={() => setSheet({ id: "chave" })} onClose={close} /></Hidden.Provider>}
       {sheet?.id === "chave" && <KeySheet pix={settings.pix} next={money.next.date} onClose={close} />}
       {sheet?.id === "meta" && <GoalSheet value={settings.meta} onClose={close} />}
       {sheet?.id === "sos" && <SosSheet name={settings.contatoNome} phone={settings.contatoTelefone} onClose={close} />}

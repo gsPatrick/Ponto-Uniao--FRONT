@@ -21,7 +21,7 @@ import { byNewest, isSending, pixCode } from "@/lib/worker";
 import { choices } from "@/lib/config/listas";
 import { act } from "@/services/act";
 import { useConfig } from "@/services/config";
-import { advance } from "@/services/missions";
+import { advance, when } from "@/services/missions";
 import { contestEarning, exportStatement, removeCost, saveCost } from "@/services/money";
 import { rulesNow, useRules } from "@/services/rules";
 import { mask, pixName, untilText } from "./parts";
@@ -31,7 +31,7 @@ const HOLD = 700;
 const BIG = 100000; // daqui em diante, o valor não cabe em uma linha no celular com a letra grande
 const sum = (items) => items.reduce((t, i) => t + i.pay, 0);
 
-export function AdvanceSheet({ items, pix, next, back = "Voltar para Ganhos", onKey, onClose }) {
+export function AdvanceSheet({ items, pix, next, pause = null, back = "Voltar para Ganhos", onKey, onClose }) {
   const [list] = useState(() => items.filter((i) => i.pay > 0)); // quem já escolheu não vê a lista mudar no meio. Sem valor, não há o que antecipar
   const [off, setOff] = useState([]);
   const [sent, setSent] = useState(null);
@@ -51,7 +51,7 @@ export function AdvanceSheet({ items, pix, next, back = "Voltar para Ganhos", on
     if (!(await run(async () => { made = await act("advance", advance, chosen, { fee, until }); }))) { going.current = null; setTerms(rulesNow().values); return false; }
     timer.current = setTimeout(() => setSent(made), HOLD);
   };
-  const lack = !pix ? "Cadastre a sua chave Pix para antecipar." : !free.length ? "Nenhum valor confirmado para antecipar agora." : !chosen.length ? "Escolha pelo menos uma missão." : net <= 0 ? `O valor escolhido não cobre o custo de ${brl(fee)}.` : "";
+  const lack = pause?.noAdvance ? `Você está em suspensão por falta e não pode antecipar até ${when(pause)}. O Pix da semana sai normalmente.` : !pix ? "Cadastre a sua chave Pix para antecipar." : !free.length ? "Nenhum valor confirmado para antecipar agora." : !chosen.length ? "Escolha pelo menos uma missão." : net <= 0 ? `O valor escolhido não cobre o custo de ${brl(fee)}.` : "";
 
   if (sent) return (
     <Sheet title="Pedido feito" onClose={onClose}>

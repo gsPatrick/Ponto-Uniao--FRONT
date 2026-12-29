@@ -34,6 +34,7 @@ import { rulesFor, useRules } from "@/services/rules";
 import { Needs, Offer, RoleNote } from "./Extras";
 import Problem from "@/components/app/Problem/Problem";
 import { MAX_TEXT, MODELS_MAX, clean, fromMission, needsOf, opensText, same, settle, shape } from "./form";
+import { remindersOf } from "@/lib/perks";
 import Hours from "./Hours";
 import { knownPeople, reach } from "./reach";
 import PickSheet from "./PickSheet";
@@ -282,6 +283,10 @@ function Form() {
 
           <section {...part("detalhes")}>
             <h2 id={`${id}detalhes`}>O que a pessoa precisa saber?</h2>
+            <div className={styles.always}>
+              <p><strong>Toda missão já avisa:</strong></p>
+              <ul className={styles.facts}>{remindersOf({ role: form.roleId, perks: form.perks }).map(([k, t]) => <li key={k}><Icon name="check" size={20} />{t}</li>)}</ul>
+            </div>
             <div className={styles.details}>
               <div className={styles.field}>
                 <label htmlFor={`${id}t`}>Recado <span>(opcional)</span></label>

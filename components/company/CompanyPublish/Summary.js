@@ -11,7 +11,7 @@ import siteRoles from "@/components/site/SiteRoles/roles";
 import useFeeName from "@/hooks/useFeeName";
 import { plural } from "@/lib/company";
 import { count, dayName, dayShort, role, spanText } from "@/lib/missions";
-import { perkNames } from "@/lib/perks";
+import { perkNames, remindersOf } from "@/lib/perks";
 import { brl, fit } from "@/lib/themes";
 import { hoursText, needsList } from "./form";
 import styles from "./CompanyPublish.module.css";
@@ -95,6 +95,7 @@ export function PreviewSheet({ mission: m, onClose }) {
         <p>{role(m.role).text || siteRoles.find((r) => r.id === m.role)?.text}</p>
         {m.notes && <p>{m.notes}</p>}
         {m.perks.length > 0 && <><h4>O que a loja oferece</h4><p>{perkNames(m).join(", ")}</p></>}
+        <h4>Antes de ir</h4><p>{remindersOf({ role: m.role, perks: m.perks }).map(([, t]) => t).join(" ")}</p>
         {needsList(m.role, m.needs).length > 0 && <><h4>Para reservar</h4><p>{needsList(m.role, m.needs).join(". ")}</p></>}
       </div>
     </Sheet>

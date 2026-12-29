@@ -8,7 +8,7 @@
  */
 import { addDays, agreed, clock, dayShort, hourText, hoursUntil, iso, monthKey, nowAt, overlaps, parse, pay, role, ROLES, shortDate, time, toHours, today, workedHours } from "@/lib/missions";
 import { FIRST_RULES } from "@/lib/rules";
-import { needsShirt, notOpenYet, rowLimit, sameTerms, termOf, termsOf } from "@/lib/booking";
+import { needsShirt, noShirtToBook, notOpenYet, rowLimit, sameTerms, termOf, termsOf } from "@/lib/booking";
 import { classAt, saysClass } from "@/lib/classes";
 import { readReport, withDay } from "@/lib/relato";
 import { feeOf, withFee } from "@/lib/fee";
@@ -136,7 +136,7 @@ const moved = (company, unit, value, kind, by, text, m, fee = 0) => ({
   moves: [{ id: `v${Date.now()}-${serial++}`, unit, kind, value: cents(value), by, at: stampNow(), text, ...(fee && { fee: cents(fee) }), ...(m && { mission: m.id, detail: `${role(m.role).name}, ${dayShort(m.date)}` }) }, ...(company.moves || [])],
 });
 /** Suspensão contada em horas, com a regra da reserva. kind: "falta" ou "sem-confirmar". endsAt é o fim exato; until, o dia dele. */
-const pauseFor = (mission, kind, from, hours, ruleVersion) => { const end = new Date(from + hours * 36e5); return { mission, kind, on: iso(new Date(from)), endsAt: end.toISOString(), until: iso(end), hours, ruleVersion, appeal: null }; };
+const pauseFor = (mission, kind, from, hours, ruleVersion) => { const end = new Date(from + hours * 36e5); return { mission, kind, ...(kind === "falta" && rulesOf(ruleVersion).PAUSE_NO_ADVANCE && { noAdvance: true }), on: iso(new Date(from)), endsAt: end.toISOString(), until: iso(end), hours, ruleVersion, appeal: null }; };
 /** O instante em que a suspensão termina. A guardada antes de contar em horas acaba na virada do dia. */
 export const pauseEnd = (p) => (p.endsAt ? Date.parse(p.endsAt) : parse(p.until).getTime());
 const pauseEvent = (m, pause, why) => ({ ...event("voce", "Suas reservas estão suspensas", m, `${why} Você volta a reservar em ${when(pause)}.`) });
@@ -312,6 +312,7 @@ function reserveNow(id, seen, before) {
   before?.();
   const { missions } = getSnapshot();
   if (pauseOf(getSnapshot())) return;
+  if (noShirtToBook(byId(id), workerStore.get())) throw Object.assign(new Error("Para reservar, você precisa da camiseta. Peça a sua ou envie uma foto da que você já tem, em Camiseta."), { code: "sem-camiseta", status: 422 });
   noClass(byId(id), "Para reservar, cancele a inscrição.");
   editMission(id, (m) => {
     if (notOpenYet(m) || clashOf(m, missions) || rowLimit(m, missions, ME) || m.canceled || hoursUntil(m) <= 0 || !qualifies(m, getSnapshot()) || reviewOf(m, getSnapshot(), workerStore.get()) || m.barred?.includes(ME) || m.people.length >= m.seats || m.people.some((p) => p.id === ME)) return {};
@@ -425,6 +426,7 @@ function advanceNow(items, seen) {
   const s = getSnapshot();
   const { version, values } = rulesNow();
   needPart(values.ADVANCE);
+  if (pauseOf(s)?.noAdvance) throw Object.assign(new Error(`Você está em suspensão por falta e não pode antecipar até ${when(s.pause)}. O Pix da semana sai normalmente.`), { code: "suspensa", status: 422 });
   const { pct, fee, until } = quoteAdvance(items, values, today());
   if (seen && (seen.fee !== fee || seen.until !== until)) throw Object.assign(new Error("A taxa ou o prazo mudou. Confira os valores novos e confirme de novo."), { code: "regra-mudou", status: 409 });
   const pix = { id: `a${Date.now()}`, date: today(), at: stampNow(), week: earnings(s).next.date, fee, pct, until, ruleVersion: version, situacao: "enviando", items };

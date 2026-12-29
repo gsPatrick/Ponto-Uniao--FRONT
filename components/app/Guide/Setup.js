@@ -8,6 +8,8 @@ import Icon from "@/components/atoms/Icon/Icon";
 import Problem from "@/components/app/Problem/Problem";
 import TextField from "@/components/molecules/TextField/TextField";
 import PhotoSheet from "@/components/organisms/PhotoSheet/PhotoSheet";
+import Segmented from "@/components/molecules/Segmented/Segmented";
+import ShirtPhoto, { OWN } from "@/components/worker/ShirtPhoto/ShirtPhoto";
 import ShirtFields, { shirtLacks } from "@/components/worker/ShirtFields/ShirtFields";
 import shell from "@/components/app/Terms/Terms.module.css";
 import useAction from "@/hooks/useAction";
@@ -20,7 +22,7 @@ import { mustSave } from "@/services/account";
 import { needsShirt } from "@/lib/booking";
 import { act } from "@/services/act";
 import { useConfig } from "@/services/config";
-import { orderShirt } from "@/services/profile";
+import { orderShirt, sendShirtPhoto } from "@/services/profile";
 import { useRules } from "@/services/rules";
 import { saveUnit } from "@/services/company";
 import { focusWrong, leftText } from "./focusWrong";
@@ -32,7 +34,7 @@ const TEXT = {
   foto: ["Coloque uma foto", "Ajuda a loja a reconhecer você na chegada."],
   apelido: ["Como quer ser chamado?", "É o nome que a loja vai ver."],
   contato: ["Quem avisamos em uma emergência?", "Só usamos se algo acontecer com você em uma missão."],
-  camiseta: ["Peça a sua camiseta", "Ela é obrigatória: o check-in só abre depois que você receber a sua."],
+  camiseta: ["Você já tem a camiseta?", "Ela é obrigatória para trabalhar. Peça a sua ou, se já tem, envie uma foto usando."],
   logo: ["Coloque a logo da empresa", "Quem reserva reconhece a loja mais rápido."],
   sobre: ["Apresente a empresa", "Uma frase para quem nunca trabalhou aí."],
   chegada: ["Como a equipe entra?", "Quem reservar uma missão vê isto antes de sair de casa."],
@@ -133,10 +135,10 @@ function Words({ id, settings, store, onNext, children }) {
 }
 /** O pedido já chega para a equipe em Camisetas. */
 function Shirt({ settings, onNext, children }) {
-  const { modos } = useConfig().camiseta, [value, setValue] = useState({ size: "", way: modos[0].id }), [tried, setTried] = useState(false), { run, status, problem } = useAction();
-  const { size, home } = shirtLacks(value, settings.endereco);
-  const send = async () => { setTried(true); if (!size && !home && await run(() => act("orderShirt", orderShirt, value.size, value.way))) onNext(); };
-  return <Frame action="Pedir camiseta" status={status} problem={problem} onAction={send}>{children}<div className={styles.fields}><ShirtFields value={value} onChange={setValue} address={settings.endereco} tried={tried} link={false} /></div></Frame>;
+  const { modos } = useConfig().camiseta, [value, setValue] = useState({ size: "", way: modos[0].id }), [tried, setTried] = useState(false), [mine, setMine] = useState("pedir"), [photo, setPhoto] = useState(null), { run, status, problem } = useAction();
+  const { size, home } = shirtLacks(value, settings.endereco), own = mine === "tenho";
+  const send = async () => { setTried(true); if (own) { if (photo && await run(() => act("sendShirtPhoto", sendShirtPhoto, photo))) onNext(); return; } if (!size && !home && await run(() => act("orderShirt", orderShirt, value.size, value.way))) onNext(); };
+  return <Frame action={own ? "Enviar foto" : "Pedir camiseta"} status={status} problem={problem} onAction={send}>{children}<div className={styles.fields}><Segmented label="Você já tem a camiseta?" options={OWN} value={mine} onChange={(v) => { setMine(v); setTried(false); }} />{own ? <ShirtPhoto value={photo} onChange={setPhoto} tried={tried} /> : <ShirtFields value={value} onChange={setValue} address={settings.endereco} tried={tried} link={false} />}</div></Frame>;
 }
 function Alerts({ push, onNext, children }) {
   const yes = async () => { const r = await push.turnOn(); if (PUSH[r]) notify(PUSH[r]); if (r !== "perguntar") onNext(); };

@@ -37,3 +37,16 @@ test("vale a regra da reserva; com a parte Camiseta desligada, ela não é pedid
   assert.equal(needsShirt({ ...v, SHIRT: false, SHIRT_REQUIRED: true }), false);
   assert.equal(needsShirt({ ...v, SHIRT: true, SHIRT_REQUIRED: false }), false);
 });
+// 28/12/2026: o cliente pediu a camiseta antes da reserva, e não só no check-in.
+test("sem a camiseta não reserva; com a regra desligada, reserva", async () => {
+  const { noShirtToBook, shirtToBook } = await import("@/lib/booking"), { reserve } = await import("@/services/missions"), v = rulesNow().values;
+  const aberta = getSnapshot().missions.find((m) => !m.canceled && !m.people.some((p) => p.id === ME) && m.people.length < m.seats); demoNoShirt(true);
+  assert.equal(noShirtToBook(aberta, workerStore.get()), true); await assert.rejects(async () => reserve(aberta.id), (e) => e.code === "sem-camiseta" && e.status === 422);
+  demoNoShirt(false); assert.equal(noShirtToBook(aberta, workerStore.get()), false);
+  assert.equal(shirtToBook({ ...v, SHIRT_TO_BOOK: false }), false); assert.equal(shirtToBook({ ...v, SHIRT_REQUIRED: false }), false, "sem ser obrigatória, não trava nada");
+});
+test("já tenho: a foto entra em análise e vai para a fila do admin separada dos pedidos", async () => {
+  const { sendShirtPhoto } = await import("@/services/profile"), { nextStep, SHIRT_TABS, shirtText, stateText } = await import("@/lib/admin/requests"); demoNoShirt(true); await sendShirtPhoto({ src: "" });
+  const c = workerStore.get().camiseta; assert.deepEqual([c.modo, c.estado], ["foto", "analise"]); assert.equal(SHIRT_TABS[0][0], "analise");
+  assert.equal(nextStep(c).para, "entregue", "a foto aprovada já vale como recebida"); assert.equal(shirtText(c), "Já tem, enviou foto"); assert.equal(stateText(c), "Foto para conferir");
+});

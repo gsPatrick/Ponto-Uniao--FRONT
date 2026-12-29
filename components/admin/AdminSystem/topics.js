@@ -40,7 +40,7 @@ const ALL = [
   row("comunidade", "Pessoas", "Comunidade", "team", "Quem publica e o que pode", ["Publicações", "Denúncias", "Moderação", "Combinados", "Dicas da equipe", "Mural"], Community),
   row("avisos", "Textos e listas", "E-mails e avisos", "bell", "O que o sistema envia", ["E-mail", "Aviso no celular", "Mensagem", "Notificação", "Comprovante", "Fatura em papel"], Notices),
   row("textos", "Textos e listas", "Termos e dúvidas", "help", "O que as pessoas leem e aceitam", ["Termos de uso", "Privacidade", "Perguntas frequentes", "FAQ", "Contrato"], Texts),
-  row("listas", "Textos e listas", "Motivos e listas", "menu", "As opções que aparecem para escolher", ["Motivos", "Benefícios", "Tamanho da camiseta", "O que a loja oferece", "Tipo de gasto"], Lists),
+  row("listas", "Textos e listas", "Motivos e listas", "menu", "As opções que aparecem para escolher", ["Motivos", "Benefícios", "Tamanho da camiseta", "O que a loja oferece", "Aviso de toda missão", "Tipo de gasto"], Lists),
   row("contatos", "Textos e listas", "Contatos e empresa", "phone", "WhatsApp, e-mail e dados da empresa", ["WhatsApp", "Telefone", "CNPJ", "Rodapé", "Zap", "Instagram", "Facebook", "Razão social", "Encarregado dos dados"], Contacts),
   row("prazos", "Equipe", "Prazos da equipe", "clock", "Até quando responder cada fila", ["Prazo do suporte", "Prazo de cadastro", "Prazo de documento", "Atrasado"], Deadlines),
   row("partes", "Equipe", "Partes ligadas e desligadas", "settings", "Cursos, seguro, Comunidade e mais", ["Desligar cursos", "Desligar antecipação", "Desligar Comunidade", "Camiseta", "Seguro"], ruleTopic("partes")),

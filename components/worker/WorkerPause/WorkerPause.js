@@ -118,7 +118,7 @@ export default function WorkerPause() {
           <h2>O que continua valendo</h2>
           <ul className={styles.list}>
             <li><Link href="/autonomo/missoes?aba=minhas"><Icon name="calendar" /><span><strong>Suas reservas</strong>{kept ? `${count(kept)}. Compareça normalmente.` : absent ? "As que você tinha caíram." : "Você não tem nenhuma agora."}</span><Icon name="next" /></Link></li>
-            <li><Link href="/autonomo/ganhos"><Icon name="wallet" /><span><strong>Seus ganhos</strong>O próximo Pix cai em {shortDate(earnings(data).next.date)}.</span><Icon name="next" /></Link></li>
+            <li><Link href="/autonomo/ganhos"><Icon name="wallet" /><span><strong>Seus ganhos</strong>O próximo Pix cai em {shortDate(earnings(data).next.date)}.{pause.noAdvance && " Antecipar volta quando a suspensão acabar."}</span><Icon name="next" /></Link></li>
             <li><Link href="/autonomo/missoes?aba=salvas"><Icon name="save" /><span><strong>Missões salvas</strong>Guarde agora, reserve depois.</span><Icon name="next" /></Link></li>
           </ul>
         </section>

@@ -1,0 +1,10 @@
+.root { display: grid; gap: 14px; min-width: 0; }
+.root img { width: 100%; height: clamp(220px, 38dvh, 420px); border-radius: 26px; background: var(--surface-2); object-fit: contain; animation: surge 320ms var(--ease-saida); }
+.drop { display: grid; place-items: center; align-content: center; gap: 10px; min-height: clamp(180px, 26dvh, 280px); border-radius: 26px; background: var(--surface-2); transition: transform var(--tempo-mola) var(--mola); }
+.drop:active { transform: scale(0.985); }
+.drop svg { font-size: 56px; }
+.acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.tip { font-size: var(--text-caption); color: var(--ink-soft); }
+.bad { font-size: var(--text-caption); font-weight: 600; color: var(--bad); }
+@keyframes surge { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .root img, .drop { animation: none; transition: none; } }
