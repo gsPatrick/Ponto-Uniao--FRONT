@@ -17,7 +17,7 @@ function version() {
 }
 const VERSAO = version();
 /** Publicado sem API_URL, vale o endereço público da API. Só a demonstração fica sem nenhum. */
-const API_URL = process.env.API_URL || (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_API !== "demonstracao" ? "https://eternizagestao-ponto-uniao-api.0yjn0n.easypanel.host" : "");
+const API_URL = process.env.API_URL || (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_API !== "demonstracao" ? "https://sistema-pontouniaoapi.kndmwi.easypanel.host" : "");
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
