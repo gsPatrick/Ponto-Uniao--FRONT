@@ -50,11 +50,13 @@ function statusOf(m, p) {
   return p.tipo === "entrada" && all.negadas.find((x) => x.id === p.caso)?.feito ? "liberada" : p.status;
 }
 const STATUS = { proxima: "confirmada", acontecendo: "trabalhando", encerrada: "finalizada", cancelada: "cancelada" };
+/** Onde a pessoa de exemplo está: perto da loja, há poucos minutos. */
+const spotOf = (m, i) => ({ momento: m.state === "acontecendo" ? "durante" : "saida", latitude: -23.55 - (i % 7) / 1000, longitude: -46.63, km: (i % 4) / 10, em: new Date(Date.now() - (i % 9) * 60000).toISOString() });
 /** A equipe de uma missão. Quem tem um caso ou não chegou vem primeiro. */
 function peopleOfDemo(m) {
   const many = adminNow().volume === "muitos", first = kept?.people[m.id], out = m.semCheckin.map((p) => ({ ...p, status: "atrasada" }));
   if (first) out.push({ ...first, status: statusOf(m, first) });
-  while (out.length < m.reservadas) { const i = m.seed + out.length * 5 + 60; out.push({ conta: `p${i}`, nome: personName(i, many), status: m.state === "proxima" && i % 3 === 0 ? "reservada" : STATUS[m.state] }); }
+  while (out.length < m.reservadas) { const i = m.seed + out.length * 5 + 60; out.push({ conta: `p${i}`, nome: personName(i, many), status: m.state === "proxima" && i % 3 === 0 ? "reservada" : STATUS[m.state], ...(["acontecendo", "encerrada"].includes(m.state) && { posicoes: [spotOf(m, i)] }) }); }
   return out;
 }
 

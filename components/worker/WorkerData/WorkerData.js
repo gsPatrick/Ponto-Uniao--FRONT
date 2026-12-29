@@ -89,7 +89,7 @@ export default function WorkerData() {
     { title: "Mais protegidos", href: "/autonomo/configuracoes?topico=privacidade", items: [
       { name: "Selfie", value: has("selfie") ? "Guardada" : "", why: "Comparada com o documento. Com reconhecimento facial, a lei trata como dado sensível." },
       { name: "Documento com foto", value: has("identidade") ? "Guardado" : "", why: "Confirma a sua identidade. A loja não vê." },
-      { name: "Localização", value: s.localizacao === "uso" ? "Só durante o uso" : "Desligada", why: "Mostra missões perto de você." },
+      { name: "Localização", value: s.localizacao === "uso" ? "Só durante o uso" : "Desligada", why: "Mostra missões perto de você e, durante a missão, onde você está à nossa equipe." },
     ] },
   ];
   return <DataCenter name={name} groups={groups} fields={fields} shares={SHARES} settingsHref="/autonomo/configuracoes" backup={() => ({ dados: ownCopy(getSnapshot()) })} />;

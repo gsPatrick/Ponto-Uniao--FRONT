@@ -6,6 +6,7 @@
  * pages:   [{ name, src }] com as imagens prontas
  * pdf:     papel do sistema: onde a API entrega o arquivo. Ele baixa inteiro, em PDF
  * details: [[nome, valor]]; status: a situação; children: ações extras
+ * keep:    dá para baixar? Os termos, não
  * Mover: arrastar. Aproximar: botões, pinça, roda ou dois toques.
  */
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +22,7 @@ const MAX = 4;
 const TABS = 3; // com mais partes, os nomes não cabem lado a lado
 const START = { z: 1, x: 0, y: 0, r: 0 };
 
-export default function DocumentViewer({ file, pages, pdf: from, name, details, status, children }) {
+export default function DocumentViewer({ file, pages, pdf: from, name, details, status, keep = true, children }) {
   const [url, setUrl] = useState("");
   const [at, setAt] = useState(0);
   const [view, setView] = useState(START);
@@ -124,7 +125,7 @@ export default function DocumentViewer({ file, pages, pdf: from, name, details, 
       <div className={styles.info}>
         <p className={styles.status}>{status}</p>
         <dl>{details.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        <Button full onClick={save}>{page?.paper ? "Baixar PDF" : pages?.length > 1 ? `Baixar ${page.name.toLowerCase()}` : "Baixar"}</Button>
+        {keep && <Button full onClick={save}>{page?.paper ? "Baixar PDF" : pages?.length > 1 ? `Baixar ${page.name.toLowerCase()}` : "Baixar"}</Button>}
         {children}
       </div>
     </div>

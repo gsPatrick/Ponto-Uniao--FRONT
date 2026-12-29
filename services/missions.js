@@ -742,6 +742,8 @@ export function demoHold() {
 const off = (name, run) => link(name, queued(name, run));
 export const confirmPresence = off("confirmPresence", confirmPresenceNow);
 export const checkIn = off("checkIn", checkInNow);
+/** spot: { latitude, longitude, precisao }. Na demonstração, fica na própria pessoa. */
+export const shareWhere = link("shareWhere", (id, spot) => { editPerson(id, ME, { spot }); return { seguir: true }; });
 export const checkOut = off("checkOut", checkOutNow);
 export const checkInManual = off("checkInManual", checkInManualNow);
 export const reportHours = off("reportHours", reportHoursNow);

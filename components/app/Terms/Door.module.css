@@ -1,0 +1,10 @@
+.text { gap: 28px; line-height: 1.55; }
+.text article { display: grid; gap: 18px; }
+.text article + article { padding-top: 28px; border-top: 1px solid var(--line); }
+.text section { display: grid; gap: 8px; }
+.text h4 { font-weight: 700; }
+.text section ul { display: grid; gap: 6px; padding-left: 20px; list-style: disc; }
+.text mark { background: none; color: inherit; font-style: italic; }
+/* No celular a folha inteira rola: os botões ficam presos embaixo. */
+@media (max-width: 760px) { .acts { position: sticky; bottom: 0; padding-top: 14px; background: var(--canvas); border-top: 1px solid var(--line); } }
+@media (max-width: 440px) { .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

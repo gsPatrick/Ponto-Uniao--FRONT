@@ -1,0 +1,2 @@
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; max-width: 40ch; font-size: var(--text-caption); }
+.line button { min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }

@@ -8,6 +8,7 @@ import Sheet from "@/components/molecules/Sheet/Sheet";
 import { hrefOf } from "@/lib/admin/menu";
 import { unitText } from "@/lib/admin/queues";
 import { counts, missionDay, openIn, personText, roleOf } from "@/lib/admin/missions";
+import { whereText } from "@/lib/admin/where";
 import { plural } from "@/lib/company";
 import { feeOf } from "@/lib/fee";
 import { spanText } from "@/lib/missions";
@@ -23,6 +24,7 @@ export default function MissionSheet({ m, team, onClose }) {
   const caseOf = (p) => (p.status === "falta" ? faltasNow().find((f) => f.mission.id === m.id && f.conta === p.conta)?.id : ["analise", "barrada"].includes(p.status) ? p.caso : "");
   const go = (p, id) => router.push(`/admin/missoes/decidir?${p.status === "falta" ? "aba=faltas&" : ""}abrir=${id}`);
   const notes = hrefOf({ id: "avaliacoes" }), note = notes && notesNow().find((n) => !n.feito && n.loja === m.empresa.nome && n.name === m.name && n.date === m.date);
+  const spots = team.map((p, i) => ({ p, i, at: whereText(p) })).filter((x) => x.at);
   return (
     <Sheet title="Missão" onClose={onClose}>
       <Person name={m.empresa.nome} text={unitText(m.unidade.nome)} />
@@ -33,6 +35,10 @@ export default function MissionSheet({ m, team, onClose }) {
         {team.length > 0 ? <Names items={team.map((p, i) => { const id = caseOf(p); return { id: `${p.conta}-${i}`, name: p.nome, face: true, foto: p.foto, text: personText(p), ...(id && { value: "Ver caso", onOpen: () => go(p, id) }) }; })} /> : <Soft>Ninguém reservou{m.state === "proxima" ? " ainda" : ""}.</Soft>}
         {free > 0 && <Soft>{free === 1 ? "Falta 1 pessoa. O lugar continua aberto no aplicativo." : `Faltam ${free} pessoas. Os lugares continuam abertos no aplicativo.`}</Soft>}
       </Part>
+      {spots.length > 0 && <Part title={spots.some((x) => x.at.on) ? "Onde está agora" : "Onde estava"}>
+        <Names items={spots.map(({ p, i, at }) => ({ id: `onde-${p.conta}-${i}`, name: p.nome, text: at.text, value: "Ver no mapa", onOpen: () => window.open(at.href, "_blank", "noopener") }))} />
+        <Soft>A última vez que o aplicativo estava aberto no celular da pessoa. A loja não vê.</Soft>
+      </Part>}
       {note && <Foot><Button full variant="secondary" onClick={() => router.push(`${notes}?abrir=${note.id}`)}>Ver nota contestada</Button></Foot>}
       {m.state !== "cancelada" && <Part title="Valores">
         <MathRows rows={[["Cada pessoa recebe", pay], [`Taxa por pessoa, ${m.taxa.toLocaleString("pt-BR")}%`, fee, "+"], [seats ? `A loja paga por ${plural(seats, "lugar ocupado", "lugares ocupados")}` : "Nenhum lugar ocupado", all(pay + fee)]]} />

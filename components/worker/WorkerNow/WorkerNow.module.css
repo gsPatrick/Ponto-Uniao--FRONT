@@ -17,6 +17,7 @@
 .presente .cup, .finalizada .cup { animation: recebe 520ms var(--ease-saida) 160ms; }
 .dot { fill: var(--p); transition: transform 760ms var(--mola), fill 560ms; }
 .confirmada .dot, .free .dot { animation: flutua 2.6s ease-in-out infinite alternate; }
+.spot { font-size: var(--text-caption); color: var(--ink-soft); }
 .demo { padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--text-caption); }
 @keyframes surge { from { opacity: 0; transform: translateY(26px) scale(0.98); } }
 @keyframes chega { from { opacity: 0; transform: translateY(16px); } }

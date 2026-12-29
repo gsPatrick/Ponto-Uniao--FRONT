@@ -13,12 +13,15 @@
  * app: a porta de um dos aplicativos (/autonomo/entrar, /empresa/entrar, /admin/entrar). Não volta
  * ao site, e o cadastro já é do tipo certo. No do admin não há cadastro.
  *
+ * Antes de tudo vêm os termos (Door): sem aceitar, ninguém entra nem cria conta. A equipe não passa por eles.
+ *
  * `view` move os painéis na hora; `shown` troca o formulário depois que o
  * anterior sai, para um nunca aparecer por cima do outro.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import AuthPanel from "@/components/organisms/AuthPanel/AuthPanel";
 import { CodeForm, ForgotForm, LoginForm, NewPasswordForm, RegisterForm, StartForm } from "@/components/organisms/AuthForms/AuthForms";
+import Door from "@/components/app/Terms/Door";
 import useTheme from "@/hooks/useTheme";
 import { clean, openSession } from "@/lib/apps";
 import { takeBack } from "@/lib/back";
@@ -146,6 +149,7 @@ export default function AuthGate({ app = "" }) {
           )}
         </div>
       </section>
+      {app !== "admin" && !out && step.view !== "sucesso" && <Door app={app} onLeave={app ? undefined : leave} />}
     </main>
   );
 }

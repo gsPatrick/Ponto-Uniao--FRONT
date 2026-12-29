@@ -15,6 +15,7 @@ import useCheck from "@/hooks/useCheck";
 import { backArea } from "@/lib/back";
 import { contactsOf } from "@/lib/contact";
 import { useConfig } from "@/services/config";
+import { acceptedHere } from "@/lib/legal/door";
 import { LEGAL_VERSION } from "@/lib/legal/meta";
 import { EMAIL_MAX, hideCpf, PASSWORD_MAX, isCnpj, isCpf, isEmail, isFullName, isName, isPassword, maskCnpj, maskCpf, isCep, maskCep } from "@/lib/validate";
 import { inboxOn } from "@/services/inbox";
@@ -240,7 +241,7 @@ export function RegisterForm({ app, email, go, onProgress, onFail }) {
     if (!app && new URLSearchParams(window.location.search).get("tipo") === "empresa") setKind("empresa");
   }, [app]);
   const [accepted, setAccepted] = useState(false);
-  const [terms, setTerms] = useState(false);
+  const [terms, setTerms] = useState(acceptedHere); // já leu e aceitou na porta
   const [tried, setTried] = useState(false);
   const worker = kind === "autonomo";
   const name = useField(worker ? isFullName : isName);

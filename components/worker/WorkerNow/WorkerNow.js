@@ -28,13 +28,17 @@ import { lostTerm, termOf } from "@/lib/booking";
 import { horas } from "@/lib/regras-texto/escrever";
 import { brl } from "@/lib/themes";
 import IssueSheet from "@/components/worker/WorkerIssue/IssueSheet";
+import { useShares, WhereLine } from "@/components/worker/WorkerWhere/WorkerWhere";
+import { whereNow, within } from "@/lib/where";
 import { pixOf } from "@/lib/worker";
 import { act } from "@/services/act";
+import { useRules } from "@/services/rules";
 import { checkCode, checkIn, checkInManual, checkOut, confirmPresence, demoArrive, demoFinish, pauseOf } from "@/services/missions";
 import styles from "./WorkerNow.module.css";
 
 const DOT = { reservada: [-34, -13], confirmada: [0, -17], presente: [0, 0], finalizada: [0, 0], problema: [31, 31], barrada: [31, 31] };
 const HOLD = 620;
+const SPOT_WAIT = 5000; // a localização não segura o check-in além disso
 const SWAP = 320; // uma folha termina de sair antes de a outra entrar
 
 /** Sair antes do fim: o valor de agora, antes de pedir o código. */
@@ -75,6 +79,16 @@ function CodeSheet({ mission, me, out, onNoCode, onClose }) {
   useEffect(() => { canScan().then(setQr); }, []);
   const input = useRef(null);
   const timer = useRef();
+  // A localização começa a ser lida com a folha aberta: o aparelho pergunta aqui, onde a tela explica para quê.
+  const shares = useShares(), spot = useRef(null), must = !out && useRules().values.PLACE && !!termOf(me, "PLACE_REQUIRED", mission.role);
+  useEffect(() => { if (shares && !asking) spot.current = whereNow(); }, [shares, asking]);
+  const place = async () => {
+    const got = shares ? await within(spot.current ?? whereNow(), SPOT_WAIT) : null;
+    if (got) return got;
+    if (shares) spot.current = whereNow();
+    if (must && navigator.onLine) throw Object.assign(new Error(shares ? "Libere a localização neste aparelho para fazer o check-in." : "Ligue a localização em Configurações, Privacidade, para fazer o check-in."), { code: "sem-localizacao", status: 422 });
+    return null;
+  };
   useEffect(() => { input.current?.focus(); }, [asking]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const change = async (v, close) => {
@@ -84,13 +98,13 @@ function CodeSheet({ mission, me, out, onNoCode, onClose }) {
     const ok = await run(async () => {
       // Sem internet não há como conferir: o código vai junto na fila, e a loja confere se não bater.
       if (navigator.onLine) await act("checkCode", checkCode, mission.id, v);
-      await act(out ? "checkOut" : "checkIn", out ? checkOut : checkIn, mission.id, v);
+      await act(out ? "checkOut" : "checkIn", out ? checkOut : checkIn, mission.id, v, await place());
     });
     if (!ok) { setCode(""); input.current?.focus(); return; }
     setDone(true);
     timer.current = setTimeout(() => { close(); notify(out ? "Check-out feito. A loja vai confirmar as horas." : "Check-in feito. Boa missão!"); }, HOLD);
   };
-  const enter = async (close) => { if (await run(() => act("checkInManual", checkInManual, mission.id))) { close(); notify("Chegada registrada sem código."); } };
+  const enter = async (close) => { if (await run(async () => act("checkInManual", checkInManual, mission.id, await place()))) { close(); notify("Chegada registrada sem código."); } };
   const read = (text, close) => {
     setScan(false);
     const found = text.match(/\d{6}/)?.[0];
@@ -101,6 +115,7 @@ function CodeSheet({ mission, me, out, onNoCode, onClose }) {
       {(close) => (asking ? <EarlyExit mission={mission} me={me} onGo={() => setAsking(false)} onStay={close} /> :
         <>
           <p>{scan ? "Aponte para o QR Code da loja." : qr ? "Leia o QR Code da loja ou digite o código de seis números." : "Peça o código de seis números a quem responde pela loja."}</p>
+          {shares && !scan && <p className={styles.spot}>{out ? "Guardamos onde você está na saída. Depois dela, a localização para." : `Se o aparelho pedir, libere a localização. Só a nossa equipe vê onde você está, e só durante a missão${must ? ". Sem ela, o check-in não abre" : ""}.`}</p>}
           {scan && <><QrScan onRead={(text) => read(text, close)} onFail={(why) => { setScan(false); setError(why); }} /><Button full variant="quiet" onClick={() => setScan(false)}>Digitar o código</Button></>}
           {qr && !scan && status === "idle" && <Button full onClick={() => { setError(""); setScan(true); }}><Icon name="camera" />Ler QR Code</Button>}
           {!scan && <CodeInput ref={input} value={code} onChange={(v) => change(v, close)} error={error || wrong} busy={status !== "idle"} done={status === "done"} />}
@@ -206,6 +221,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
         </div>
         {/* Fora do bloco que troca com a situação, para a folha terminar de sair. */}
         <div className={styles.extra}>
+          {status === "presente" && <WhereLine mission={mission} />}
           <TellStore mission={mission} me={me} />
           {status !== "finalizada" && <button type="button" className={styles.more} onClick={onOpen}>Ver detalhes</button>}
           {!LIVE && waiting && <button type="button" className={styles.trial} onClick={() => demoArrive(mission.id)}>Demonstração: começar agora</button>}

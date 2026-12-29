@@ -1,11 +1,15 @@
 /** Base dos testes de tela: relógio controlado, dados de exemplo novos e falha se a página der erro no console. */
 import { test as base, expect } from "@playwright/test";
 import { FIRST_RULES } from "../../lib/rules.js";
+import { VERSAO } from "../../lib/regras-texto/textos/meta.js";
 import { irPara } from "./ir.mjs";
 import { navegadorPronto } from "./navegador-pronto.mjs";
 import { FALHA_DE_FORA, LEVA_A, RASCUNHOS } from "./telas-do-site.js";
 
 export const AGORA = "2026-12-09T10:00:00-03:00"; // quarta-feira, longe de virada de dia e feriado
+/** Como quem já leu e aceitou os termos na porta. O teste da própria porta apaga com `semAceite`. */
+export const jaAceitou = (page) => page.addInitScript((v) => { if (!sessionStorage.getItem("teste.sem-aceite")) localStorage.setItem("ponto.termos", v); }, VERSAO);
+export const semAceite = (page) => page.evaluate(() => { sessionStorage.setItem("teste.sem-aceite", "1"); localStorage.removeItem("ponto.termos"); });
 /** Só o navegador conferido, sem relógio parado nem cobrança de console: para quem impede os arquivos da página de chegar. */
 export const cru = base.extend({
   browser: [async ({ browser, playwright }, usar) => {
@@ -19,6 +23,7 @@ export const test = cru.extend({
     const erros = [];
     page.on("pageerror", (e) => erros.push(e.message));
     page.on("console", (m) => { if (m.type() === "error" && !FALHA_DE_FORA.test(m.text())) erros.push(m.text().slice(0, 400)); });
+    await jaAceitou(page);
     await page.clock.install({ time: new Date(AGORA) });
     await usar(page);
     expect(erros, "a página deu erro no console").toEqual([]);

@@ -60,6 +60,8 @@ function signed(item, name, settings, area) {
   return { ...item, text: `Versão ${version}, aceita em ${on}`, status: `Aceito em ${on}`, pdf: acceptancePdf(item.id, last), make: () => acceptance(doc, name, { on, em: last.em, by: last.quem }),
     details: [["Versão", version], ["Conta", name], ["Aceito em", on], ...(last.quem ? [["Por", last.quem]] : [])] };
 }
+/** Os termos são só para ler e aceitar na tela: não baixam. */
+const isTerms = (id) => String(id).startsWith("aceite-");
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export default function DataCenter({ name, groups, fields, shares, extra, settingsHref }) {
@@ -131,7 +133,7 @@ function Papers({ groups, name, onOpen }) {
                         <span className={styles.icon}><Icon name={d.icon || "doc"} size={24} /></span>
                         <span className={styles.text}><strong>{d.name}</strong>{d.state ? d.now : d.text}</span>
                       </button>
-                      {(!d.state || d.state === "ok" || (LIVE && d.state === "analise") || sentFile(d.id)) && <button type="button" className={styles.get} aria-label={`Baixar ${d.name}`} onClick={() => get(d)}><Icon name="download" size={22} /></button>}
+                      {!isTerms(d.id) && (!d.state || d.state === "ok" || (LIVE && d.state === "analise") || sentFile(d.id)) && <button type="button" className={styles.get} aria-label={`Baixar ${d.name}`} onClick={() => get(d)}><Icon name="download" size={22} /></button>}
                     </li>
                   ))}
                 </ul>}</Paged>

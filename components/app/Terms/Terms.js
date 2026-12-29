@@ -11,6 +11,7 @@ import useFreeScreen from "@/hooks/useFreeScreen";
 import useSettings from "@/hooks/useSettings";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
+import { forgetJust, justAccepted } from "@/lib/legal/door";
 import { legalFor } from "@/lib/legal/meta";
 import { today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
@@ -20,10 +21,31 @@ import { termsNow } from "./now";
 import styles from "./Terms.module.css";
 
 /** Espera a folha aberta fechar: por cima dela, a pessoa perderia o que estava fazendo. */
-export default function Terms(props) { return useFreeScreen() ? <Asking {...props} /> : null; }
+export default function Terms(props) {
+  const [settings] = useSettings(), free = useFreeScreen(), { version } = termsNow(settings, props.area);
+  // Acabou de ler e aceitar esta versão na porta: registra na conta sem perguntar de novo.
+  const [quiet, setQuiet] = useState(() => justAccepted() === version);
+  if (quiet) return <Record {...props} onFail={() => setQuiet(false)} />;
+  return free ? <Asking {...props} /> : null;
+}
+/** Guarda o aceite na conta, com a data e quem aceitou. */
+function useAccept(area, who) {
+  const [settings, , store] = useSettings(), { version } = termsNow(settings, area);
+  const save = () => mustSave(store.save({ aceite: version, aceites: [{ versao: version, em: today(), ...(who && { quem: who }) }, ...(settings.aceites || [])] }));
+  return () => act("acceptTerms", save, version);
+}
+function Record({ area, who = "", onFail }) {
+  const accept = useAccept(area, who), once = useRef(false);
+  useEffect(() => {
+    if (once.current) return;
+    once.current = true; forgetJust();
+    accept().catch(onFail);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
 
 function Asking({ area, who = "", onLeave }) {
-  const [settings, , store] = useSettings();
+  const [settings] = useSettings(), record = useAccept(area, who);
   const { version, changes } = termsNow(settings, area);
   const { run, status, problem } = useAction();
   const [no, setNo] = useState(false);
@@ -32,8 +54,7 @@ function Asking({ area, who = "", onLeave }) {
   const show = () => { if (ref.current && !ref.current.open) ref.current.showModal(); };
   useEffect(() => { const el = ref.current; show(); title.current.focus(); return () => el.close(); }, []);
   useEffect(() => { title.current.focus(); }, [no]);
-  const save = () => mustSave(store.save({ aceite: version, aceites: [{ versao: version, em: today(), ...(who && { quem: who }) }, ...(settings.aceites || [])] }));
-  const accept = async () => { if (await run(() => act("acceptTerms", save, version))) notify("Aceite registrado em Documentos."); };
+  const accept = async () => { if (await run(record)) notify("Aceite registrado em Documentos."); };
   return (
     <dialog ref={ref} className={styles.root} aria-labelledby="termos-novos" onCancel={(e) => e.preventDefault()} onClose={show}>
       <div className={styles.body}>

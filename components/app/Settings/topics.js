@@ -52,7 +52,7 @@ const TOPICS = [
     { title: "Permissões do aparelho", items: [
       { t: "perm", id: "notifications", name: "Notificações", text: "Para os avisos com o aplicativo fechado." },
       { t: "perm", id: "camera", name: "Câmera", text: "Para fotos e QR Code." },
-      { t: "perm", id: "geolocation", name: "Localização", text: "Para mostrar missões perto de você." },
+      { t: "perm", id: "geolocation", name: "Localização", text: "Para mostrar missões perto de você e onde você está durante a missão." },
     ] },
     { title: "No dia a dia", items: [
       { t: "switch", id: "vibrar", name: "Vibrar ao tocar", text: "Um toque curto quando algo encaixa.", only: "vibra" },
@@ -84,7 +84,7 @@ const TOPICS = [
   { id: "privacidade", section: "Privacidade", name: "Privacidade", icon: "shield", text: "O que aparece e seus dados", groups: [
     { title: "O que aparece", items: [
       { t: "switch", id: "ocultar", name: "Ocultar valores ao abrir", text: "O Início abre com o saldo escondido." },
-      { t: "choice", id: "localizacao", name: "Localização", text: "Para mostrar missões perto de você.", options: [["uso", "Durante o uso"], ["nunca", "Nunca"]] },
+      { t: "choice", id: "localizacao", name: "Localização", text: "Para mostrar missões perto de você e onde você está durante a missão.", options: [["uso", "Durante o uso"], ["nunca", "Nunca"]] },
       { t: "switch", id: "fotoLojas", name: "Mostrar foto às lojas", text: "Só para as lojas em que você reservou." },
     ] },
     { title: "Seus dados", items: [

@@ -75,7 +75,6 @@ export default function SiteLegal({ path }) {
           <p className={styles.lead}>{doc.lead}</p>
           <div className={styles.meta}>
             <p>Versão {LEGAL_VERSION}, de {LEGAL_DATE}</p>
-            <button type="button" onClick={() => window.print()}>Imprimir ou salvar em PDF</button>
           </div>
           {legal.minuta && <p className={styles.draft}><strong>{SITE.legais.minuta}</strong> {marked(SITE.legais.texto)}</p>}
         </header>

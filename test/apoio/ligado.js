@@ -4,7 +4,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cru, expect } from "./tela.js";
+import { cru, expect, jaAceitou } from "./tela.js";
 import { FALHA_DE_FORA } from "./telas-do-site.js";
 
 export const SENHA = "senha-de-teste-1";
@@ -18,6 +18,7 @@ export const test = cru.extend({
     const erros = [];
     page.on("pageerror", (e) => erros.push(e.message));
     page.on("console", (m) => { if (m.type() === "error" && !FALHA_DE_FORA.test(m.text())) erros.push(`${m.text().slice(0, 400)} ${m.location().url ?? ""}`.trim()); });
+    await jaAceitou(page);
     await usar(page);
     expect(erros.filter((e) => !recusas?.test(e)), "a página deu erro no console").toEqual([]);
   },

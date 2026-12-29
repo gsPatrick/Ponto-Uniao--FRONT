@@ -27,7 +27,7 @@ export function PaperSheet({ item, onClose }) {
   const [pages] = useState(item.make);
   return (
     <Sheet title={item.name} wide onClose={onClose}>
-      <DocumentViewer pages={pages} pdf={item.pdf} name={item.file ?? item.id} status={<><BrandMark state="join" />{item.status || "Emitido"}</>} details={item.details}>
+      <DocumentViewer keep={!String(item.id).startsWith("aceite-")} pages={pages} pdf={item.pdf} name={item.file ?? item.id} status={<><BrandMark state="join" />{item.status || "Emitido"}</>} details={item.details}>
         {item.extra?.map(({ name, ...rest }) => <Button key={name} full variant="quiet" {...(rest.href && { as: "a", target: "_blank", rel: "noopener" })} {...rest}>{name}</Button>)}
         {!LIVE && <p className={styles.soft}>Documento de exemplo, sem valor.</p>}
       </DocumentViewer>
