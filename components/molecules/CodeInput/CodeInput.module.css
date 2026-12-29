@@ -6,6 +6,7 @@
 .input:focus ~ .current { border-color: var(--ink); border-top-color: transparent; transform: translateY(-5px); }
 .input:focus ~ .current:not(.filled)::after { content: ""; width: 10px; height: 10px; border-radius: 9px; background: var(--accent); }
 .digit { animation: cai var(--tempo-mola) var(--mola); }
+.hidden { width: 16px; height: 16px; border-radius: 99px; background: currentColor; }
 .error .cell { border-color: var(--bad); border-top-color: transparent; }
 .error { animation: nega 360ms var(--ease-saida); }
 .done .cell { background: var(--accent); color: var(--on-accent); border-color: var(--accent); animation: ola 420ms var(--ease-saida) var(--d); }

@@ -29,6 +29,7 @@ import { useConfig } from "@/services/config";
 import { cancelShirt, orderShirt, sendShirtPhoto } from "@/services/profile";
 import { useRules } from "@/services/rules";
 import { needsShirt, shirtToBook } from "@/lib/booking";
+import { shirtTerms } from "@/lib/shirt";
 import styles from "./WorkerShirt.module.css";
 
 const HELP = "/autonomo/configuracoes?topico=ajuda";
@@ -123,7 +124,8 @@ export default function WorkerShirt() {
           </svg>
           <div>{must ? <><h2>Você precisa dela para trabalhar.</h2><p>{camiseta && camiseta.estado !== "recusada" ? `${shirtToBook(values) ? "As reservas e o check-in abrem" : "O check-in abre"} quando ${camiseta.modo === "foto" ? "a nossa equipe aprovar a sua foto" : "a nossa equipe marcar que você recebeu a sua"}.` : shirtToBook(values) ? "Sem a camiseta, não dá para reservar nem fazer o check-in. Peça a sua ou, se já tem, envie uma foto." : "Dá para reservar sem a camiseta, mas o check-in só abre depois que a nossa equipe marca que você recebeu a sua."}</p></>
             : required ? <><h2>Você já tem a sua.</h2><p>Confirmada em {shortDate(camisetaEm)}. {shirtToBook(values) ? "As reservas e o check-in estão liberados." : "O check-in está liberado."} Leve a camiseta quando for trabalhar.</p></>
-              : <><h2>Só se você quiser.</h2><p>A camiseta não é exigida para trabalhar. Sem ela, você reserva, faz missões e recebe do mesmo jeito.</p></>}</div>
+              : <><h2>Só se você quiser.</h2><p>A camiseta não é exigida para trabalhar. Sem ela, você reserva, faz missões e recebe do mesmo jeito.</p></>}
+            {on && !camisetaEm && (!camiseta || camiseta.estado === "recusada") && <p><strong>{shirtTerms(values)}</strong></p>}</div>
         </section>
         {camiseta ? <Order order={camiseta} on={on} must={must} onSave={set} /> : <Ask address={endereco} has={!!camisetaEm} />}
       </div>

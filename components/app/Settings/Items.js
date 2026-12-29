@@ -10,6 +10,7 @@ import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import { mustSave } from "@/services/account";
 import { act } from "@/services/act";
+import LockSetting from "@/components/app/Lock/LockSetting";
 import Devices from "./Devices";
 import { fits } from "./topics";
 import { notify } from "@/lib/notify";
@@ -111,6 +112,7 @@ function Control({ item, value, words, save, store, run, go, job }) {
     );
     case "rating": return <Rate item={item} value={value} words={words} store={store} />;
     case "devices": return <Devices />;
+    case "lock": return <LockSetting />;
     default: return (
       <div className={styles.line}>
         <Text item={item} />

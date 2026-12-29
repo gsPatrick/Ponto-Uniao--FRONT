@@ -43,6 +43,8 @@ import { brl, fit } from "@/lib/themes";
 import { available, clashOf, earned, isHidden, lowRating, missingCourses, missingSeal, needsMe, pixOf, qualifies, reviewOf } from "@/lib/worker";
 import { act } from "@/services/act";
 import { cancelReservation, confirmPresence, ME, pauseOf, reserve, when } from "@/services/missions";
+import { shirtTerms } from "@/lib/shirt";
+import { useRules } from "@/services/rules";
 import styles from "./MissionDetail.module.css";
 
 const HOLD = 1000;
@@ -120,10 +122,11 @@ function InReview({ review, mission, data, onTrain, onHelp }) {
 
 /** Falta a camiseta: diz o passo que falta e leva até ele. */
 function NoShirt({ order }) {
+  const { values } = useRules();
   const waits = order && order.estado !== "recusada";
   return (
     <>
-      <p className={styles.remind}>{!waits ? "Para reservar, você precisa da camiseta. Peça a sua ou envie uma foto da que você já tem."
+      <p className={styles.remind}>{!waits ? `Para reservar, você precisa da camiseta. Peça a sua ou envie uma foto da que você já tem. ${shirtTerms(values)}`
         : order.estado === "analise" ? "A foto da sua camiseta está em análise. Quando for aprovada, você já pode reservar." : "A sua camiseta já foi pedida. Quando você receber, já pode reservar."}</p>
       <Button full variant={waits ? "secondary" : "primary"} as={Link} href="/autonomo/camiseta">{!waits ? "Resolver a camiseta" : order.estado === "analise" ? "Ver minha foto" : "Ver meu pedido"}</Button>
     </>

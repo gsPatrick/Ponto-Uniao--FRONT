@@ -42,7 +42,10 @@ import { owesTerms } from "@/components/app/Terms/now";
 import Terms from "@/components/app/Terms/Terms";
 import { publishStop } from "@/lib/blocked";
 import { BlockedBar } from "@/components/company/Blocked/Blocked";
+import Lock from "@/components/app/Lock/Lock";
+import LockInvite from "@/components/app/Lock/LockInvite";
 import NoAccess, { askText } from "@/components/company/NoAccess/NoAccess";
+import useLock from "@/hooks/useLock";
 import useOnline from "@/hooks/useOnline";
 import useDraft from "@/hooks/useDraft";
 import useDemo from "@/hooks/useDemo";
@@ -154,7 +157,9 @@ export default function AppShell({ area, counts = {}, children }) {
   // Cadastro ainda não aprovado: volta para ele em vez de abrir a área.
   const signup = area === "empresa" ? companyDraft : workerDraft;
   const blocked = !!useDraft(signup) && !admin && signup.isPending();
-  const ready = demo && !blocked;
+  const [locked, unlock] = useLock(area), [entered, setEntered] = useState(false); // depois de aberto uma vez, a tela fica guardada atrás do código
+  useEffect(() => { if (locked === false) setEntered(true); }, [locked]);
+  const ready = demo && !blocked && entered;
   useEffect(() => { if (blocked) window.location.replace(route(area === "empresa" ? "/cadastro/empresa" : "/cadastro")); }, [blocked, area]);
   const [theme, showTheme, themeChoice] = useTheme();
   const [prefs, savePref] = usePrefs();
@@ -315,6 +320,8 @@ export default function AppShell({ area, counts = {}, children }) {
         </div>
         {ready && owes && !stale && !off && signs && !exit && <Terms area={area} who={me ? me.nome : ""} onLeave={leave} />}
         <Guide area={area} ready={ready} items={items} folded={main.filter((it) => !bar.includes(it)).map((it) => it.href)} onMenu={showMenu} ok={!owes && !stale && !off && !trouble && !exit && !ended} />
+        {ready && !owes && !stale && !off && !trouble && !exit && !ended && !locked && !["dados", "telas"].includes(settings.guia) && <LockInvite area={area} />}
+        {locked && !ended && !exit && <Lock area={area} onOpen={unlock} />}
         <div className={styles.cover} aria-hidden="true" />
         {ended && !exit && <SessionEnd area={area} />}
         {exit && <Farewell from={exit} name={person} src={photo} theme={theme} onEnd={gone} />}

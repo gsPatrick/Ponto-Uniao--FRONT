@@ -3,7 +3,7 @@
  * Dados pessoais ficam em Perfil; Pix, em Ganhos; filtros, em Missões. A tela, a busca e o celular nascem
  * daqui: para incluir uma opção, basta acrescentar uma linha.
  *
- * Tipos: switch, look (escolha da aparência), choice, chips, field (abre folha), link, action, info, live, devices.
+ * Tipos: switch, look (escolha da aparência), choice, chips, field (abre folha), link, action, info, live, devices, lock.
  * sure: antes de mudar, pede a senha.
  */
 import { VERSION } from "@/components/app/OldApp/version";
@@ -19,6 +19,9 @@ const HOURS = Array.from({ length: 24 }, (_, h) => [String(h), `${h}h`]);
 const MUST = "Os de segurança, dinheiro e dados pessoais aparecem sempre.";
 const TOPICS = [
   { id: "seguranca", section: "Conta", name: "Segurança", icon: "lock", text: "Rosto, digital, senha e aparelhos", words: ["Face ID", "Touch ID", "Biometria", "Entrar com rosto ou digital"], groups: [
+    { title: "Abrir o aplicativo", items: [
+      { t: "lock", id: "codigoApp", name: "Código do aplicativo", text: "4 números para abrir. PIN, bloqueio, trancar." },
+    ] },
     { title: "Acesso", items: [
       { t: "link", id: "senha", name: "Senha", text: "Receba um código e crie outra.", href: "/entrar?etapa=esqueci", label: "Trocar" },
       { t: "switch", sure: true, id: "duasEtapas", name: "Verificação em duas etapas", text: "Pede um código ao entrar em aparelho novo." },

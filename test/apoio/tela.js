@@ -8,7 +8,7 @@ import { FALHA_DE_FORA, LEVA_A, RASCUNHOS } from "./telas-do-site.js";
 
 export const AGORA = "2026-12-09T10:00:00-03:00"; // quarta-feira, longe de virada de dia e feriado
 /** Como quem já leu e aceitou os termos na porta. O teste da própria porta apaga com `semAceite`. */
-export const jaAceitou = (page) => page.addInitScript((v) => { if (!sessionStorage.getItem("teste.sem-aceite")) localStorage.setItem("ponto.termos", v); }, VERSAO);
+export const jaAceitou = (page) => page.addInitScript((v) => { if (!sessionStorage.getItem("teste.sem-aceite")) localStorage.setItem("ponto.termos", v); for (const a of ["autonomo", "empresa", "admin"]) localStorage.setItem(`ponto.codigo-depois.${a}`, "1"); }, VERSAO); // e já viu o convite do código
 export const semAceite = (page) => page.evaluate(() => { sessionStorage.setItem("teste.sem-aceite", "1"); localStorage.removeItem("ponto.termos"); });
 /** Só o navegador conferido, sem relógio parado nem cobrança de console: para quem impede os arquivos da página de chegar. */
 export const cru = base.extend({

@@ -29,6 +29,7 @@ import { saveUnit } from "@/services/company";
 import { focusWrong, leftText } from "./focusWrong";
 import { locked } from "./locked";
 import { asksOf } from "./stops";
+import { shirtTerms } from "@/lib/shirt";
 import styles from "./Guide.module.css";
 
 const TEXT = {
@@ -69,7 +70,7 @@ export default function Setup({ area, onDone }) {
           </div>
         </header>
         <Step key={id} id={id} settings={settings} store={store} push={push} onNext={next}>
-          <div className={styles.ask}><h3 ref={title} id="guia-pergunta" tabIndex={-1}>{ask}</h3><p>{why}</p></div>
+          <div className={styles.ask}><h3 ref={title} id="guia-pergunta" tabIndex={-1}>{ask}</h3><p>{why}{id === "camiseta" && ` ${shirtTerms(values)}`}</p></div>
         </Step>
       </div>
     </dialog>

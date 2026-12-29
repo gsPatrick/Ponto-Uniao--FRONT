@@ -34,6 +34,7 @@ import { pixOf } from "@/lib/worker";
 import { act } from "@/services/act";
 import { useRules } from "@/services/rules";
 import { checkCode, checkIn, checkInManual, checkOut, confirmPresence, demoArrive, demoFinish, pauseOf } from "@/services/missions";
+import { shirtTerms } from "@/lib/shirt";
 import styles from "./WorkerNow.module.css";
 
 const DOT = { reservada: [-34, -13], confirmada: [0, -17], presente: [0, 0], finalizada: [0, 0], problema: [31, 31], barrada: [31, 31] };
@@ -208,7 +209,7 @@ export default function WorkerNow({ mission, me: current, lost, onLost, onOpen }
         <div key={status} className={styles.action}>
           {(!shirt || status === "reservada" || waiting) && <p className={styles.text}>{guide(mission, me, issue)}</p>}
           {!issue && <ExtraAsk mission={mission} me={me} />}
-          {shirt && <p className={styles.text}><strong>Falta a camiseta.</strong> {settings.camiseta && settings.camiseta.estado !== "recusada" ? settings.camiseta.estado === "analise" ? "O check-in abre quando a nossa equipe aprovar a sua foto." : "O check-in abre quando a nossa equipe marcar que você recebeu a sua." : "Ela é obrigatória para o check-in. Peça a sua ou envie uma foto da que você já tem."}</p>}
+          {shirt && <p className={styles.text}><strong>Falta a camiseta.</strong> {settings.camiseta && settings.camiseta.estado !== "recusada" ? settings.camiseta.estado === "analise" ? "O check-in abre quando a nossa equipe aprovar a sua foto." : "O check-in abre quando a nossa equipe marcar que você recebeu a sua." : `Ela é obrigatória para o check-in. Peça a sua ou envie uma foto da que você já tem. ${shirtTerms(values)}`}</p>}
           <Problem problem={problem} onRetry={confirm} />
           {canConfirm(mission, me) && <Button status={sending} onClick={confirm}>Confirmar presença</Button>}
           {canCheckIn(mission, me) && !shirt && <Button onClick={() => setSheet("in")}>Fazer check-in</Button>}
