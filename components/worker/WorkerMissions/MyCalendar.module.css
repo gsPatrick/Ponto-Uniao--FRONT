@@ -1,0 +1,15 @@
+.root { display: grid; gap: 22px; margin-block: 14px; padding: clamp(18px, 2.4cqw, 32px); border-radius: 28px; background: var(--surface); }
+.month { min-width: 0; }
+.month [role="group"] button { height: clamp(44px, 6.4cqw, 60px); font-size: clamp(1.0625rem, 2cqw, 1.25rem); padding-top: 5px; }
+.month [role="group"] button::before { top: 5px; width: 8px; height: 8px; margin-left: -4px; }
+.day { display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin: 16px 0 calc(110px + env(safe-area-inset-bottom)); }
+.day h2 { display: flex; align-items: center; min-height: 48px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.375rem, 2vw, 1.75rem); letter-spacing: -0.03em; line-height: 1.1; }
+.in { display: grid; align-content: start; gap: 12px; flex: 1; animation: chega 380ms var(--ease-saida); }
+.in ul { display: grid; gap: 12px; }
+.in ul > li { display: grid; min-width: 0; }
+.in ul > li > div { background: var(--surface-2); }
+.in ul button:not([aria-current]) > span:first-child { background: var(--surface); }
+.none { display: grid; align-content: center; justify-items: start; gap: 16px; padding: 24px; border-radius: 22px; background: var(--surface-2); }
+@container (min-width: 720px) { .root { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(22px, 3cqw, 40px); } }
+@media (max-width: 860px) { .root { border-radius: 24px; } }
+@keyframes chega { from { opacity: 0; transform: translateY(14px); } }

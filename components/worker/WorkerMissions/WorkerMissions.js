@@ -36,7 +36,10 @@ import { brl } from "@/lib/themes";
 import { newestFirst, available, earned, finds, fullOnes, isHidden, located, matches, mineOf, received, upcoming } from "@/lib/worker";
 import { saveSettings } from "@/services/settings";
 import { lostSeat, noteOf, problemOf, sumText, urgent } from "@/components/worker/WorkerMission/say";
+import { firstDay, myDays } from "@/lib/myDays";
+import { myClasses } from "@/lib/classes";
 import Filters from "./Filters";
+import MyCalendar from "./MyCalendar";
 import styles from "./WorkerMissions.module.css";
 
 const PAGE = 12; // fecha linhas de 1, 2, 3 ou 4 cartões
@@ -58,6 +61,7 @@ export default function WorkerMissions() {
   const [tab, setTab] = useState(["minhas", "salvas"].includes(params.get("aba")) ? params.get("aba") : "abertas");
   const [query, setQuery] = useState(params.get("busca") || "");
   const [day, setDay] = useState(null);
+  const [mineDay, setMineDay] = useState(null); // o dia tocado no calendário de Minhas
   const [order, setOrder] = useState("perto");
   const [picked, setPicked] = useState(params.get("missao"));
   const [kept, setKept] = useState(params.get("missao")); // veio de um aviso ou acabou de reservar ou cancelar: fica no painel mesmo fora da lista
@@ -85,9 +89,11 @@ export default function WorkerMissions() {
   const coming = mine.filter(({ m, me }) => !m.canceled && !problemOf(m, me) && ["presente", "confirmada", "reservada"].includes(me.status));
   const next = coming.filter((x) => !todo.includes(x));
   const busy = todo.length + next.length;
+  const dates = coming.length ? coming : todo, calDay = mineDay ?? firstDay(next.length ? next : dates, data.day), others = next.filter(({ m }) => m.date !== calDay);
   const lost = missions.filter(lostSeat).sort(bySoonest);
   const got = received(data).flatMap((p) => p.items);
   const closing = mine.filter((x) => !checking.includes(x)).filter(({ m, me }) => (m.canceled || ["finalizada", "falta", "barrada"].includes(me.status)) && !got.some((i) => i.id === m.id));
+  const calendar = myDays({ mine, paid: got, classes: myClasses(settings.turmas) });
   const unsure = closing.filter(({ m, me }) => !m.canceled && me.status === "finalizada" && !me.hoursOk);
   const ended = newestFirst(closing.filter((x) => !unsure.includes(x)));
   // A salva fica à vista mesmo antes de abrir, ou se bater com outra reserva: o cartão diz por quê.
@@ -203,9 +209,9 @@ export default function WorkerMissions() {
                   <div><dt>Vai receber</dt><dd><Counter value={total} /></dd></div>
                 </dl>
               )}
-              {next.length > 0 && <Block title="Próximas">
-                {mineList(next, "próximas")}
-              </Block>}
+              {calendar.marked.length > 0 && <MyCalendar days={calendar} day={calDay} today={data.day} until={until} blocked={settings.bloqueados} canBook={(d) => busy > 0 && days.includes(d)} tile={mineTile}
+                onPick={(d) => { setMineDay(d); const [x] = calendar.on(d).missions; if (split && x) { setPicked(x.m.id); setKept(x.m.id); } }} onBook={(d) => { go("abertas"); setDay(d); }} />}
+              {others.length > 0 && <Block title={others.length < next.length ? "Próximas, em outros dias" : "Próximas"}>{mineList(others, "próximas")}</Block>}
               {lost.length > 0 && <Block title="Lugares que você perdeu"><p className={styles.why}>Faltou confirmar a presença no prazo. {lost.some((m) => lostTerm(m, "PAUSE_UNCONFIRMED") > 0) ? "Suas reservas ficam suspensas por um tempo, mas não conta" : "Não conta"} como falta.</p><ul className={styles.tiles}>{lost.map((m) => tile(m, { note: m.people.length < m.seats ? "Ainda há lugar" : "Lotada" }))}</ul></Block>}
               {!busy && (
                 <div className={styles.first}>

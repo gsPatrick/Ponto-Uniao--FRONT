@@ -13,10 +13,10 @@ function says(day) {
 }
 /**
  * Mês inteiro. O ponto marca dias com missão; dia bloqueado fica riscado; dia escolhido (picked) fica cheio.
- * month: "2026-12"; first e last: meses do começo e do fim; min: primeiro dia que dá para tocar; trim esconde as semanas que já passaram;
+ * month: "2026-12"; first e last: meses do começo e do fim; min: primeiro dia que dá para tocar; today: o dia com o contorno, quando não é o min; trim esconde as semanas que já passaram;
  * fill estica os dias até a altura do cartão.
  */
-export default function MonthCalendar({ month, first, last, min, blocked = [], picked = [], marked, trim = false, fill = false, onMonth, onPick }) {
+export default function MonthCalendar({ month, first, last, min, today = min, blocked = [], picked = [], marked, trim = false, fill = false, onMonth, onPick }) {
   const [{ semana }] = usePrefs(), from = semana === "segunda" ? 1 : 0, column = (d) => (parse(d).getDay() - from + 7) % 7; // em que coluna o dia cai
   const start = `${month}-01`;
   const days = Array.from({ length: 31 }, (_, i) => addDays(start, i)).filter((d) => d.startsWith(month) && (!trim || d >= addDays(min, -column(min))));
@@ -34,7 +34,7 @@ export default function MonthCalendar({ month, first, last, min, blocked = [], p
           const [off, on, yes] = [blocked.includes(d), marked.includes(d), picked.includes(d)];
           return (
             <button key={d} type="button" disabled={d < min} aria-pressed={off || yes} aria-label={`${says(d)}${on ? ", com missão" : off ? ", indisponível" : ""}`}
-              className={`${off ? styles.off : ""} ${yes ? styles.yes : ""} ${on ? styles.on : ""} ${d === min ? styles.today : ""}`} style={i ? undefined : { gridColumnStart: column(d) + 1 }} onClick={() => onPick(d)}>
+              className={`${off ? styles.off : ""} ${yes ? styles.yes : ""} ${on ? styles.on : ""} ${d === today ? styles.today : ""}`} style={i ? undefined : { gridColumnStart: column(d) + 1 }} onClick={() => onPick(d)}>
               {parse(d).getDate()}
             </button>
           );

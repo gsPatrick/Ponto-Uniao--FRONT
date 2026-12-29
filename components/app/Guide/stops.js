@@ -32,7 +32,7 @@ const WORKER = [
   ] },
   { href: "/autonomo/missoes", menu: "As missões abertas e as que você já reservou.", stops: [
     { page: "/autonomo/missoes", at: "lista", title: "Escolha a missão", text: "Cada cartão mostra a função, a loja, o horário e quanto você ganha. Toque para ver tudo e arraste para reservar." },
-    { page: "/autonomo/missoes?aba=minhas", at: "lista", door: { at: "aba:minhas", title: "Minhas", text: "As missões que você reservou ficam nesta aba." }, title: "Suas missões", text: "Veja as próximas e as que já terminaram. Toque em uma para confirmar, avisar um atraso ou cancelar." },
+    { page: "/autonomo/missoes?aba=minhas", at: "lista", door: { at: "aba:minhas", title: "Minhas", text: "As missões que você reservou ficam nesta aba." }, title: "Suas missões", text: "Toque no dia, no calendário, para ver a missão dele. Toque na missão para confirmar, avisar um atraso ou cancelar." },
   ] },
   { href: "/autonomo/ganhos", menu: "Quanto você ganhou, quanto falta cair e o que já recebeu.", stops: [
     { page: "/autonomo/ganhos", at: "pix", title: "Receba por Pix", text: ({ PAYOUT_DAY }) => `O Pix sai ${diaDaSemana(PAYOUT_DAY).no}. Se for feriado, vale a data que aparece aqui.${partOn("antecipacao") ? " Quer antes? Toque em Antecipar." : ""}` },
