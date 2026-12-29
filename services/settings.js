@@ -45,14 +45,14 @@ export const DEFAULTS = {
   // termos: { versao, mudancas } que o servidor pede agora; vazio, valem os do aplicativo. impedida: demonstração de quem não pode excluir a conta. appMinimo: versão mais antiga que ainda funciona.
   termos: null, impedida: false, appMinimo: "",
   // aviseMe: ids de missões lotadas; lojasBloqueadas: nomes; lojasEscondidas: as mesmas, com { id, nome }; camiseta: { tamanho, estado, em }; camisetaEm: o dia em que a equipe marcou que a pessoa recebeu, ou vazio; carteira: { situacao, funcoes, aceitas, motivo, enviada, ate, liberadas, voltou, suporte }; turmas: ver lib/classes.js, null são os exemplos; verificacao: a conta não reserva até a equipe terminar; mural e vida: o que a pessoa marcou.
-  aviseMe: [], lojasBloqueadas: [], lojasEscondidas: [], camiseta: null, camisetaEm: "2026-01-12", carteira: null, turmas: null, turmasCaso: "", mural: {}, vida: {},
+  aviseMe: [], lojasBloqueadas: [], lojasEscondidas: [], camiseta: null, camisetaPix: null, camisetaEm: "2026-01-12", carteira: null, turmas: null, turmasCaso: "", mural: {}, vida: {},
   nota: 0, notaTexto: "", chamados: [], pedidos: [], // pedidos sobre os dados: { id, tipo, texto, data }; chamados: { id, tipo, assunto, texto, onde, data }
 };
 
 /** Proteção da conta: "Restaurar" não desliga as duas etapas nem traz de volta um aparelho que saiu. */
 const SAFE = ["duasEtapas", "biometria", "outroAparelho"];
 /** Dados da pessoa: "Restaurar" não mexe neles. */
-const MINE = [...SAFE, "guia", "verificacao", "camisetaEm", "apelido", "telefone", "email", "endereco", "enderecoPartes", "cep", "pixTipo", "contatoNome", "contatoTelefone", "foto", "fotoBase", "fotoCorte", "pix", "meta", "lidos", "salvas", "gastos", "reserva", "contestados", "bio", "experiencias", "transporte", "bloqueados", "notasContestadas", "documentos", "trocados", "recusados", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "aviseMe", "lojasBloqueadas", "lojasEscondidas", "camiseta", "carteira", "turmas", "turmasCaso", "mural", "vida"];
+const MINE = [...SAFE, "guia", "verificacao", "camisetaEm", "camisetaPix", "apelido", "telefone", "email", "endereco", "enderecoPartes", "cep", "pixTipo", "contatoNome", "contatoTelefone", "foto", "fotoBase", "fotoCorte", "pix", "meta", "lidos", "salvas", "gastos", "reserva", "contestados", "bio", "experiencias", "transporte", "bloqueados", "notasContestadas", "documentos", "trocados", "recusados", "chamados", "pedidos", "conta", "contaMotivo", "docPedido", "aceite", "aceites", "termos", "impedida", "appMinimo", "aviseMe", "lojasBloqueadas", "lojasEscondidas", "camiseta", "carteira", "turmas", "turmasCaso", "mural", "vida"];
 
 /** Empresa de exemplo. O CNPJ é o modelo oficial do formato com letras; não é de ninguém. */
 const COMPANY = {

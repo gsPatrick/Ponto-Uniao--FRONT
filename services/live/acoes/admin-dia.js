@@ -100,8 +100,8 @@ const RATED = [listOf(`${E}/avaliacoes`), listOf(`${E}/avaliacoes?situacao=decid
 const notesNow = joined(RATED, (a, b) => [...a.itens, ...b.itens].map((n) => ({ ...n, quem: n.quem === "loja" ? "loja" : "pessoa", pessoa: words(n.pessoa) || "Sem nome", loja: words(n.loja) || "Sem nome", foto: words(n.foto), motivo: words(n.motivo), texto: words(n.texto), resposta: words(n.resposta), name: jobText(n), date: dayIn(n.date) || today(), desde: since(n.em), nota: { stars: money(n.nota?.stars), text: words(n.nota?.text) }, ...(RULED[n.situacao] && { feito: RULED[n.situacao] }) })));
 /** A conta é da API: ela sabe todas as notas de quem contestou. */
 const averages = ({ media }) => ({ antes: media?.quantas ? media.nota : null, quantas: money(media?.quantas), depois: media?.semEsta?.quantas ? media.semEsta.nota : null });
-const STEPS = ["analise", "pedida", "separada", "pronta", "entregue", "recusada"], SHIRTS = STEPS.map((s) => listOf(`${E}/camisetas?estado=${s}`));
-const shirtsNow = joined(SHIRTS, (...all) => all.flatMap((r) => r.itens).map((c) => ({ ...c, nome: words(c.de?.nome) || "Sem nome", conta: c.de?.id, foto: words(c.foto), prova: c.arquivo ? { endereco: c.arquivo } : null, tamanho: words(c.tamanho) || (c.modo === "foto" ? "" : "não informado"), motivo: words(c.motivo), endereco: words(c.endereco), desde: since(c.pedidaEm) })));
+const STEPS = ["pagamento", "analise", "pedida", "separada", "pronta", "entregue", "recusada"], SHIRTS = STEPS.map((s) => listOf(`${E}/camisetas?estado=${s}`));
+const shirtsNow = joined(SHIRTS, (...all) => all.flatMap((r) => r.itens).map((c) => ({ ...c, nome: words(c.de?.nome) || "Sem nome", conta: c.de?.id, foto: words(c.foto), prova: c.arquivo || c.comprovante ? { endereco: c.arquivo || c.comprovante } : null, tamanho: words(c.tamanho) || (c.modo === "foto" ? "" : "não informado"), motivo: words(c.motivo), endereco: words(c.endereco), desde: since(c.pedidaEm) })));
 
 /* O Início, e as filas que o menu mostra em todas as páginas */
 const QUEUES = resource(`${E}/filas`, { empty: { filas: {} }, map: whole("filas") }), LINES = resource(`${E}/agenda`, { empty: { itens: [] } }), PANEL = resource(`${E}/painel`, { empty: {} }), CASH = resource(`${E}/dinheiro/caixa`, { empty: {} }), WEEK = resource(`${E}/dinheiro/repasses/semana`, { empty: {} }), DEEDS = resource(`${E}/auditoria?limite=7`, { empty: { itens: [] } });
@@ -196,6 +196,7 @@ export default {
   closeRequest: { send: (id) => ["PATCH", at("pedidos", id), { situacao: "encerrado" }] },
   decideReview: { send: (id, aceita, motivo) => ["POST", at("revisoes", id, "decisao"), { aceita, resposta: trim(motivo), encerrar: true }] },
   decideNote: { send: (id, aceita, resposta) => ["POST", at("avaliacoes", id, "decisao"), { aceita, resposta: trim(resposta) }] },
+  confirmShirtPix: { send: (id) => ["PATCH", at("camisetas", id), { estado: "pedida" }] },
   moveShirts: { run: async (call, picked, estado) => { const r = await inParts([...new Set(picked)], (camisetas) => call("POST", `${E}/camisetas/etapa`, { camisetas, estado })); return { feitas: r.feitos, falhas: r.falhas.map((f) => f.id) }; } },
   refuseShirt: { send: (id, motivo) => ["PATCH", at("camisetas", id), { estado: "recusada", motivo: trim(motivo) }] },
 };

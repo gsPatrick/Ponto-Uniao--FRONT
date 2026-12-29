@@ -6,6 +6,7 @@ import { personName, sample, shopName } from "@/services/admin/demo";
 import { postPhoto } from "@/services/admin/pictures";
 import { apply, fail, live, record, waitingOf } from "@/services/admin/store";
 import { configNow } from "@/services/config";
+import { rulesNow } from "@/services/rules";
 import { link, linkRead } from "@/services/live/ligar";
 
 const HOUR = 3600000, NAME = "atendimento", QUEUES = ["suporte", "lgpd", "seguro", "contas", "avaliacoes", "camisetas"];
@@ -43,7 +44,7 @@ const NOTE = [["A nota não é justa", "Cheguei no horário e fiz tudo o que ped
 /** O mesmo, quando é a loja que contesta a nota de quem trabalhou. */
 const SHOP_NOTE = [["A nota não é justa", "Recebemos bem e explicamos tudo na chegada. A nota não combina com o dia."], ["O comentário não é verdade", "O intervalo foi dado. Está no registro da missão."], ["Foi outra loja", "Acho que confundiram com outra loja da rede."]], SHOP_TEXT = ["Demoraram para me receber.", "Não me deram o intervalo combinado.", ""];
 const noteOf = (x, i, many) => { const shop = i % 4 === 3; return { ...x, quem: shop ? "loja" : "pessoa", pessoa: x.nome, foto: i % 3 === 1 ? face(x.nome) : "", loja: shopName(i % 6, many), motivo: (shop ? SHOP_NOTE : NOTE)[i % 3][0], texto: (shop ? SHOP_NOTE : NOTE)[i % 3][1], name: ["Operador de caixa", "Reposição", "Limpeza"][i % 3], date: addDays(iso(new Date(x.desde)), -1), media: { nota: [4.2, 3.8, 1][i % 3], quantas: [12, 5, 1][i % 3] }, nota: { stars: [1, 2, 1][i % 3], text: shop ? SHOP_TEXT[i % 3] : ["Chegou atrasado e saiu antes.", "Faltou atenção na reposição.", ""][i % 3] } }; };
-const shirtOf = (x, i, many) => ({ ...x, foto: i % 3 === 1 ? face(x.nome) : "", tamanho: configNow().camiseta.tamanhos[(i + 2) % configNow().camiseta.tamanhos.length], modo: i % 3 === 2 ? "retirada" : "entrega", estado: i % 5 === 1 ? "separada" : "pedida", motivo: "", ...(i % 3 !== 2 && { endereco: addressOf(i, many) }) });
+const shirtOf = (x, i, many) => ({ ...x, foto: i % 3 === 1 ? face(x.nome) : "", tamanho: configNow().camiseta.tamanhos[(i + 2) % configNow().camiseta.tamanhos.length], modo: i % 3 === 2 ? "retirada" : "entrega", estado: i % 5 === 1 ? "separada" : i % 5 === 2 ? "pagamento" : "pedida", total: rulesNow().values.SHIRT_PRICE, motivo: "", ...(i % 3 !== 2 && { endereco: addressOf(i, many) }) });
 const pastNotes = (s) => Array.from({ length: PAST[s.volume] }, (_, i) => ({ ...noteOf({ id: `avaliacoes-f${i}`, nome: personName(90 + i, false), conta: `p${90 + i}`, desde: new Date(s.em - (70 + i * 40) * HOUR).toISOString() }, i, false), feito: i % 2 ? "mantida" : "retirada", resposta: i % 2 ? "A nota segue as regras" : "O comentário não é sobre o trabalho" }));
 const pastShirts = (s) => Array.from({ length: PAST[s.volume] * 2 }, (_, i) => { const estado = ["pronta", "entregue"][i % 2]; return { ...shirtOf({ id: `camisetas-f${i}`, nome: personName(120 + i, false), conta: `p${120 + i}`, desde: new Date(s.em - (120 + i * 26) * HOUR).toISOString() }, i, false), estado, feito: estado }; });
 
@@ -91,6 +92,11 @@ function decideNoteDemo(id, aceita, resposta) {
   record(NAME, aceita ? "nota.retirar" : "nota.manter", [{ ...who(n), nome: n.quem === "loja" ? n.loja : n.pessoa, patch: { feito: aceita ? "retirada" : "mantida", resposta }, detalhe: { motivo: resposta } }]);
 }
 const STEPS = ["pedida", "separada", "pronta", "entregue"];
+function confirmShirtPixDemo(id) {
+  const c = get(shirtsNow(), id, "este pedido");
+  if (c.estado !== "pagamento") fail("etapa", "Este pedido já mudou de etapa. Atualize a página e veja como ficou.");
+  record(NAME, "camiseta.etapa", [{ ...who(c), patch: { estado: "pedida" }, detalhe: { de: c.estado, para: "pedida", valor: c.total } }]);
+}
 /** Uma etapa de cada vez, como na API. Uma que já mudou não impede as outras: devolve { feitas, falhas }. */
 function moveShirtsDemo(ids, estado) {
   const all = shirtsNow(), ok = [], falhas = [];
@@ -101,7 +107,7 @@ function moveShirtsDemo(ids, estado) {
 }
 function refuseShirtDemo(id, motivo) {
   const c = get(shirtsNow(), id, "este pedido");
-  if (!["analise", "pedida", "separada", "pronta"].includes(c.estado)) fail("etapa", "Este pedido já terminou.");
+  if (!["pagamento", "analise", "pedida", "separada", "pronta"].includes(c.estado)) fail("etapa", "Este pedido já terminou.");
   record(NAME, "camiseta.etapa", [{ ...who(c), patch: { estado: "recusada", motivo, feito: "recusada" }, detalhe: { de: c.estado, para: "recusada", motivo } }]);
 }
 
@@ -115,5 +121,6 @@ export const replyRequest = link("replyRequest", replyRequestDemo);
 export const closeRequest = link("closeRequest", closeRequestDemo);
 export const decideReview = link("decideReview", decideReviewDemo);
 export const decideNote = link("decideNote", decideNoteDemo);
+export const confirmShirtPix = link("confirmShirtPix", confirmShirtPixDemo);
 export const moveShirts = link("moveShirts", moveShirtsDemo);
 export const refuseShirt = link("refuseShirt", refuseShirtDemo);

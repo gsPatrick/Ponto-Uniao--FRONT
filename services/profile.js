@@ -3,11 +3,12 @@
  * Os dados têm o formato da API: com ela, cada ação e cada campo seguem o que está em services/live/acoes/autonomo.js.
  *
  * notasContestadas: { id, motivo, texto, data, situacao: "analise" | "aceita" | "negada", resposta, role, date, stars, place }
- * camiseta: { tamanho, modo, estado, em, motivo }   mural.dicas: { id, texto, data, situacao, motivo }
+ * camiseta: { tamanho, modo, estado, em, motivo, valor, entrega, total, prazo }   mural.dicas: { id, texto, data, situacao, motivo }
  */
 import { addDays, today } from "@/lib/missions";
 import { LIVE } from "@/lib/api";
 import { PROOF_DAYS } from "@/lib/rules";
+import { shirtCost } from "@/lib/shirt";
 import { needPart } from "@/services/parts";
 import { rulesNow } from "@/services/rules";
 import { addWorkdays } from "@/lib/workdays";
@@ -38,7 +39,11 @@ export const confirmContact = link("confirmContact", confirmContactNow);
 export const contestReview = link("contestReview", ({ id, role, date, stars, place }, motivo, texto) => keep({ notasContestadas: [{ id, motivo, texto, data: today(), situacao: "analise", resposta: "", role, date, stars, place }, ...get().notasContestadas] }));
 export const withdrawReview = link("withdrawReview", (id) => keep({ notasContestadas: get().notasContestadas.filter((c) => c.id !== id) }));
 
-export const orderShirt = link("orderShirt", (tamanho, modo) => { needPart(rulesNow().values.SHIRT); keep({ camiseta: { tamanho, modo, estado: "pedida", em: today() } }); });
+export const orderShirt = link("orderShirt", (tamanho, modo, pix) => {
+  const { values } = rulesNow(); needPart(values.SHIRT); const cost = shirtCost(values, modo);
+  if (cost.total && !pix) throw refuse("falta-comprovante", "Anexe o comprovante do Pix para pedir a camiseta.", 422);
+  keep({ camiseta: { tamanho, modo, estado: cost.total ? "pagamento" : "pedida", em: today(), ...(cost.total && { valor: cost.price, entrega: cost.delivery, total: cost.total }), prazo: [values.SHIRT_DAYS_FROM, values.SHIRT_DAYS_TO] } });
+});
 /** "Já tenho a camiseta": a foto vai para a equipe conferir. */
 export const sendShirtPhoto = link("sendShirtPhoto", () => { needPart(rulesNow().values.SHIRT); keep({ camiseta: { tamanho: "", modo: "foto", estado: "analise", em: today() } }); });
 export const cancelShirt = link("cancelShirt", () => keep({ camiseta: null }));

@@ -27,9 +27,9 @@ test("chave que não combina com o tipo não salva em Sistema, e o histórico di
   assert.equal(rulesError({ ...values, PAY_TO: { ...values.PAY_TO, tipo: "cpf", chave: "123" } }, values)?.rule, "PAY_TO"); assert.equal(rulesError({ ...values, PAY_TO: { ...values.PAY_TO, tipo: "cpf", chave: CERTAS.cpf } }, values)?.rule, undefined);
   const [tipo, chave] = sayPayTo({}, { tipo: "cnpj", chave: CERTAS.cnpj }); assert.equal(tipo.to, "CNPJ"); assert.ok(!chave.to.includes("222"));
 });
-test("nenhuma pergunta obrigatória tem \"Agora não\"; só os avisos, que o aparelho pode recusar", () => {
+test("nenhuma pergunta obrigatória tem \"Agora não\"; só os avisos e o Pix da camiseta", () => {
   assert.doesNotMatch(ler("components/admin/AdminStart/StartSetup.js"), /Agora não/);
-  const setup = ler("components/app/Guide/Setup.js"); assert.equal(setup.match(/<Frame [^\n]*onNext=/g).length, 1); assert.match(setup, /function Alerts[^]*onNext=\{\(\) => \{ push\.later/);
+  const setup = ler("components/app/Guide/Setup.js"); assert.equal(setup.match(/<Frame [^\n]*onNext=/g).length, 2, "avisos e, desde 29/12/2026, a camiseta com valor: ninguém é obrigado a pagar para abrir o aplicativo"); assert.match(setup, /onNext=\{total && !own \? onNext : undefined\}/); assert.match(setup, /function Alerts[^]*onNext=\{\(\) => \{ push\.later/);
   assert.match(setup, /\{\.\.\.locked\}/); assert.match(ler("components/admin/AdminStart/StartSetup.js"), /: locked\)\}/);
   assert.match(ler("components/app/Guide/locked.js"), /onClose: [^\n]*showModal/, "dois Esc seguidos fechavam a janela");
 });

@@ -9,11 +9,11 @@ import { notify } from "@/lib/notify";
 
 const HELP = "/empresa/configuracoes?topico=ajuda";
 /** Os dados que valiam no pedido. Sem nenhum cadastrado, a empresa combina com a nossa equipe. */
-export default function PayTo({ to }) {
+export default function PayTo({ to, help = HELP }) {
   if (!to) return (
     <div className={bills.code}>
       <p><strong>Combine o pagamento com o Ponto União.</strong> Fale com a nossa equipe, pague do jeito combinado e avise aqui.</p>
-      <Button as={Link} href={HELP} variant="secondary" full>Falar com a nossa equipe</Button>
+      <Button as={Link} href={help} variant="secondary" full>Falar com a nossa equipe</Button>
     </div>
   );
   const type = KEY_TYPE[to.tipo || typeOfKey(to.chave)];

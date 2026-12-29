@@ -10,6 +10,7 @@ import TextField from "@/components/molecules/TextField/TextField";
 import PhotoSheet from "@/components/organisms/PhotoSheet/PhotoSheet";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import ShirtPhoto, { OWN } from "@/components/worker/ShirtPhoto/ShirtPhoto";
+import ShirtPay, { sendsPix, usePix } from "@/components/worker/ShirtPay/ShirtPay";
 import ShirtFields, { shirtLacks } from "@/components/worker/ShirtFields/ShirtFields";
 import shell from "@/components/app/Terms/Terms.module.css";
 import useAction from "@/hooks/useAction";
@@ -135,10 +136,11 @@ function Words({ id, settings, store, onNext, children }) {
 }
 /** O pedido já chega para a equipe em Camisetas. */
 function Shirt({ settings, onNext, children }) {
+  const pix = usePix();
   const { modos } = useConfig().camiseta, [value, setValue] = useState({ size: "", way: modos[0].id }), [tried, setTried] = useState(false), [mine, setMine] = useState("pedir"), [photo, setPhoto] = useState(null), { run, status, problem } = useAction();
-  const { size, home } = shirtLacks(value, settings.endereco), own = mine === "tenho";
-  const send = async () => { setTried(true); if (own) { if (photo && await run(() => act("sendShirtPhoto", sendShirtPhoto, photo))) onNext(); return; } if (!size && !home && await run(() => act("orderShirt", orderShirt, value.size, value.way))) onNext(); };
-  return <Frame action={own ? "Enviar foto" : "Pedir camiseta"} status={status} problem={problem} onAction={send}>{children}<div className={styles.fields}><Segmented label="Você já tem a camiseta?" options={OWN} value={mine} onChange={(v) => { setMine(v); setTried(false); }} />{own ? <ShirtPhoto value={photo} onChange={setPhoto} tried={tried} /> : <ShirtFields value={value} onChange={setValue} address={settings.endereco} tried={tried} link={false} />}</div></Frame>;
+  const { size, home } = shirtLacks(value, settings.endereco), own = mine === "tenho", { total } = pix.cost(value.way);
+  const send = async () => { setTried(true); if (own) { if (photo && await run(() => act("sendShirtPhoto", sendShirtPhoto, photo))) onNext(); return; } if (!size && !home && (!total || pix.file) && await run(() => act("orderShirt", orderShirt, value.size, value.way, sendsPix(pix, value.way)))) onNext(); };
+  return <Frame action={own ? "Enviar foto" : total ? "Já paguei, pedir camiseta" : "Pedir camiseta"} status={status} problem={problem} onAction={send} onNext={total && !own ? onNext : undefined}>{children}<div className={styles.fields}><Segmented label="Você já tem a camiseta?" options={OWN} value={mine} onChange={(v) => { setMine(v); setTried(false); }} />{own ? <ShirtPhoto value={photo} onChange={setPhoto} tried={tried} /> : <ShirtFields value={value} onChange={setValue} address={settings.endereco} tried={tried} link={false} />}{!own && <ShirtPay pix={pix} way={value.way} tried={tried} />}</div></Frame>;
 }
 function Alerts({ push, onNext, children }) {
   const yes = async () => { const r = await push.turnOn(); if (PUSH[r]) notify(PUSH[r]); if (r !== "perguntar") onNext(); };

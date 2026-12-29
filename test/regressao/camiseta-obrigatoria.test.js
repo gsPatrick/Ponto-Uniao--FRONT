@@ -47,6 +47,6 @@ test("sem a camiseta não reserva; com a regra desligada, reserva", async () => 
 });
 test("já tenho: a foto entra em análise e vai para a fila do admin separada dos pedidos", async () => {
   const { sendShirtPhoto } = await import("@/services/profile"), { nextStep, SHIRT_TABS, shirtText, stateText } = await import("@/lib/admin/requests"); demoNoShirt(true); await sendShirtPhoto({ src: "" });
-  const c = workerStore.get().camiseta; assert.deepEqual([c.modo, c.estado], ["foto", "analise"]); assert.equal(SHIRT_TABS[0][0], "analise");
+  const c = workerStore.get().camiseta; assert.deepEqual([c.modo, c.estado], ["foto", "analise"]); assert.deepEqual(SHIRT_TABS.slice(0, 3).map(([id]) => id), ["pagamento", "analise", "pedida"]);
   assert.equal(nextStep(c).para, "entregue", "a foto aprovada já vale como recebida"); assert.equal(shirtText(c), "Já tem, enviou foto"); assert.equal(stateText(c), "Foto para conferir");
 });

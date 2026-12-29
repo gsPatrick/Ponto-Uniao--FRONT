@@ -11,12 +11,15 @@ import Button from "@/components/atoms/Button/Button";
 import { PageHead } from "@/components/app/Page/Page";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import ShirtPhoto, { OWN } from "@/components/worker/ShirtPhoto/ShirtPhoto";
+import ShirtPay, { sendsPix, usePix } from "@/components/worker/ShirtPay/ShirtPay";
 import ShirtFields, { shirtLacks } from "@/components/worker/ShirtFields/ShirtFields";
 import { Card } from "@/components/worker/WorkerEarnings/parts";
 import useSettings from "@/hooks/useSettings";
 import Problem from "@/components/app/Problem/Problem";
 import useAction from "@/hooks/useAction";
 import { LIVE } from "@/lib/api";
+import { brl } from "@/lib/themes";
+import { prazo } from "@/lib/regras-texto/escrever";
 import { shortDate, today } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
@@ -28,19 +31,21 @@ import { useRules } from "@/services/rules";
 import { needsShirt, shirtToBook } from "@/lib/booking";
 import styles from "./WorkerShirt.module.css";
 
+const HELP = "/autonomo/configuracoes?topico=ajuda";
 function Order({ order, on, must, onSave }) {
   const { etapas } = useConfig().camiseta;
   const { run, status, problem, clear } = useAction();
   useEffect(clear, [order.estado, clear]); // o pedido andou: a recusa de antes não vale mais
   const drop = async (text) => { if (await run(() => act("cancelShirt", cancelShirt)) && text) notify(text); };
-  const photo = order.modo === "foto";
-  const what = photo ? `Enviada em ${shortDate(order.em)}.` : `Tamanho ${order.tamanho}, ${order.modo === "entrega" ? "para receber em casa" : "para retirar"}. Pedido em ${shortDate(order.em)}.`;
+  const photo = order.modo === "foto", paid = order.total > 0;
+  const what = photo ? `Enviada em ${shortDate(order.em)}.` : `Tamanho ${order.tamanho}, ${order.modo === "entrega" ? "para receber em casa" : "para retirar"}. Pedido em ${shortDate(order.em)}${paid ? `, ${brl(order.total)}` : ""}.`;
   if (order.estado === "recusada") return (
     <Card title={photo ? "A foto não foi aceita" : "Não deu para enviar"}>
       <p>{what}</p>
       {order.motivo && <p className={styles.where}>{order.motivo}</p>}
+      {paid && <p>Se o Pix saiu da sua conta, não pague de novo. Envie o comprovante outra vez ou <Link href={HELP}>fale com o suporte</Link>.</p>}
       <Problem problem={problem} onRetry={() => drop()} />
-      <Button full status={status} onClick={() => drop()}>{!on ? "Entendi" : photo ? "Enviar outra foto ou pedir a camiseta" : "Fazer outro pedido"}</Button>
+      <Button full status={status} onClick={() => drop()}>{!on ? "Entendi" : photo ? "Enviar outra foto ou pedir a camiseta" : paid ? "Enviar comprovante ou pedir de novo" : "Fazer outro pedido"}</Button>
       <p className={styles.note}>{must ? `Ela é obrigatória para trabalhar. ${photo ? "Tente outra vez" : "Faça outro pedido"} ou fale com o suporte.` : "A camiseta não é exigida. Suas missões e seus ganhos não mudam."}</p>
     </Card>
   );
@@ -58,17 +63,19 @@ function Order({ order, on, must, onSave }) {
       </Card>
     );
   }
-  const list = etapas[order.modo] ?? Object.values(etapas)[0];
+  const base = etapas[order.modo] ?? Object.values(etapas)[0], list = paid ? [["pagamento", "Pix em conferência", "Já recebemos o comprovante. Não pague de novo."], ...base.map(([id, name, text]) => (id === "pedida" ? [id, "Pix confirmado", "Agora vamos separar a sua."] : [id, name, text]))] : base;
   const at = Math.max(0, list.findIndex(([id]) => id === order.estado));
   const done = at === list.length - 1;
   return (
     <Card title={done ? "Camiseta entregue" : "Seu pedido"}>
       <p>{what}</p>
+      {order.prazo && !done && <p><strong>Prazo:</strong> {prazo(...order.prazo)} depois {paid ? "do Pix confirmado" : "do pedido"}.</p>}
       <ol className={styles.steps}>
         {list.map(([id, name, text], i) => <li key={id} className={i <= at ? styles.past : ""} aria-current={i === at ? "step" : undefined}><BrandMark key={String(i <= at)} state={i <= at ? "join" : "empty"} /><div><strong>{name}</strong>{i === at && <p>{text}</p>}</div></li>)}
       </ol>
       <Problem problem={problem} onRetry={() => drop(at === 0 ? "Pedido cancelado." : "")} />
-      {at === 0 && <Button full variant="quiet" status={status} onClick={() => drop("Pedido cancelado.")}>Cancelar pedido</Button>}
+      {paid && at < 2 && <p className={styles.note}>Quer desistir? <Link href={HELP}>Fale com o suporte</Link>.</p>}
+      {at === 0 && !paid && <Button full variant="quiet" status={status} onClick={() => drop("Pedido cancelado.")}>Cancelar pedido</Button>}
       {done && on && <Button full variant="quiet" status={status} onClick={() => drop()}>Fazer outro pedido</Button>}
       {!LIVE && !done && <Button full variant="secondary" onClick={() => onSave({ ...order, estado: list[at + 1][0] })}>Simular próxima etapa</Button>}
     </Card>
@@ -76,6 +83,7 @@ function Order({ order, on, must, onSave }) {
 }
 
 function Ask({ address, has }) {
+  const pix = usePix();
   const { run, status, problem } = useAction();
   const { modos } = useConfig().camiseta;
   const [value, setValue] = useState({ size: "", way: modos[0].id }), [tried, setTried] = useState(false), [mine, setMine] = useState("pedir"), [photo, setPhoto] = useState(null);
@@ -85,14 +93,16 @@ function Ask({ address, has }) {
     setTried(true);
     if (own) { if (photo && await run(() => act("sendShirtPhoto", sendShirtPhoto, photo))) notify("Foto enviada."); return; }
     if (lacks) return;
-    if (await run(() => act("orderShirt", orderShirt, value.size, value.way))) notify("Camiseta pedida.");
+    const { total } = pix.cost(value.way); if (total && !pix.file) return;
+    if (await run(() => act("orderShirt", orderShirt, value.size, value.way, sendsPix(pix, value.way)))) notify(total ? "Comprovante enviado." : "Camiseta pedida.");
   };
   return (
     <Card title={has ? "Pedir outra" : "A minha camiseta"}>
       {!has && <Segmented label="Você já tem a camiseta?" options={OWN} value={mine} onChange={(v) => { setMine(v); setTried(false); }} />}
       {own ? <ShirtPhoto value={photo} onChange={setPhoto} tried={tried} /> : <ShirtFields value={value} onChange={setValue} address={address} tried={tried} />}
+      {!own && <ShirtPay pix={pix} way={value.way} tried={tried} />}
       <Problem problem={problem} onRetry={send} />
-      <Button full status={status} onClick={send} aria-disabled={own ? !photo : lacks}>{own ? "Enviar foto" : "Pedir camiseta"}</Button>
+      <Button full status={status} onClick={send} aria-disabled={own ? !photo : lacks || (pix.cost(value.way).total > 0 && !pix.file)}>{own ? "Enviar foto" : pix.cost(value.way).total ? "Já paguei, pedir camiseta" : "Pedir camiseta"}</Button>
     </Card>
   );
 }
