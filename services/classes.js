@@ -4,6 +4,9 @@
  */
 import { LIVE } from "@/lib/api";
 import { classAt, canLeave, leftIn, meIn, saysClass, started } from "@/lib/classes";
+import { kept } from "@/lib/lessonsKept";
+import { APP_PART, local, wayOf } from "@/lib/training";
+import { configNow } from "@/services/config";
 import { addDays, parse, role, time, today } from "@/lib/missions";
 import { clashOf } from "@/lib/worker";
 import { link } from "@/services/live/ligar";
@@ -78,9 +81,11 @@ export function markClass(id, marks) {
   put(id, () => ({ people: t.people.map((p) => ({ ...p, ...(p.id in marks && { stage: marks[p.id] }), ...(p.id === ME && { gave }) })) }));
   if (is === was || !t.curso) return;
   const other = classesNow().some((x) => x.id !== id && x.curso === t.curso && meIn(x)?.stage === "concluiu");
-  if (is && !has) editData((s) => ({ worker: { ...s.worker, trainings: [...s.worker.trainings, t.curso] } }));
+  const waits = wayOf(configNow().apoio.cursos.find((c) => c.id === t.curso)) === "ambos" && !kept()[t.curso]?.includes(APP_PART);
+  if (is && !has && !waits) editData((s) => ({ worker: { ...s.worker, trainings: [...s.worker.trainings, t.curso] } }));
   if (was && me.gave && !other) editData((s) => ({ worker: { ...s.worker, trainings: s.worker.trainings.filter((x) => x !== t.curso) } }));
 }
+local.classDone = (id) => classesNow().some((x) => x.curso === id && meIn(x)?.stage === "concluiu");
 /** O curso veio de uma turma presencial? */
 export const doneInClass = (settings, id) => (settings.turmas || []).some((t) => t.curso === id && meIn(t)?.stage === "concluiu");
 

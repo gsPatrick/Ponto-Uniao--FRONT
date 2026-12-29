@@ -25,7 +25,8 @@ import { DeniedState, ExtraAsk, TellStore } from "@/components/worker/StoreTalk/
 import WorkerIssue from "@/components/worker/WorkerIssue/WorkerIssue";
 import { canConfirm, extraAsked, fullTime, leftOf, lostSeat, mapUrl, moment, problemOf, unconfirmedText } from "@/components/worker/WorkerMission/say";
 import useTick from "@/components/worker/WorkerMission/useTick";
-import { courseName } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { courseName, trainingsNow } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { inPerson } from "@/lib/training";
 import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
@@ -77,6 +78,7 @@ export function MissionHero({ mission, total, text }) {
   );
 }
 
+const trainWord = (id) => (inPerson(trainingsNow().find((t) => t.id === id)) ? "Ver treinamento" : "Fazer curso");
 /** Por que não dá para reservar agora, quando faltam requisitos, e o próximo passo: o curso ou a conquista. */
 function Missing({ mission, data, onTrain }) {
   const courses = missingCourses(mission, data.worker.trainings);
@@ -87,7 +89,7 @@ function Missing({ mission, data, onTrain }) {
       <p className={styles.remind}>{next
         ? `Para reservar, faça ${courses.length === 1 ? "o curso" : `os ${courses.length} cursos`} que esta missão pede.${seal || lowRating(mission, data) ? " Falta mais do que o curso: veja acima." : ""}`
         : "Ainda não dá para reservar: falta o que esta missão pede. Veja acima o que você já tem."}</p>
-      {next && <Button full className={styles.wrap} onClick={() => onTrain(next)}>Fazer curso: {courseName(next)}</Button>}
+      {next && <Button full className={styles.wrap} onClick={() => onTrain(next)}>{trainWord(next)}: {courseName(next)}</Button>}
       {!next && seal && <Button full variant="secondary" as={Link} href="/autonomo/perfil#especiais">Ver como conseguir</Button>}
     </>
   );
@@ -111,7 +113,7 @@ function InReview({ review, mission, data, onTrain, onHelp }) {
         : review.refused ? "Depois da aprovação, você volta a reservar. As reservas que você já fez continuam, a não ser que você receba um aviso de cancelamento."
           : "Recebemos o seu envio. Quando for aprovado, você volta a reservar. As reservas que você já fez continuam, a não ser que você receba um aviso de cancelamento."}</p>
       {doc ? <Button full variant={review.refused ? "primary" : "secondary"} as={Link} href="/autonomo/documentos">{review.refused ? "Enviar de novo" : "Ver documentos"}</Button>
-        : <Button full variant="secondary" className={styles.wrap} onClick={() => onTrain(next)}>Fazer curso: {courseName(next)}</Button>}
+        : <Button full variant="secondary" className={styles.wrap} onClick={() => onTrain(next)}>{trainWord(next)}: {courseName(next)}</Button>}
     </>
   );
 }

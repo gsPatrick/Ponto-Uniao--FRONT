@@ -11,7 +11,7 @@ import TestStorage from "./TestStorage";
 import { howLong, percent } from "./spaceMath";
 import styles from "./Space.module.css";
 
-const KINDS = { documentos: ["Documentos", "doc"], contratos: ["Contratos", "store"], fotos: ["Fotos e logos", "user"], anexos: ["Anexos do suporte", "chat"], comprovantes: ["Comprovantes", "wallet"], comunidade: ["Comunidade", "team"], seguro: ["Seguro", "shield"] };
+const KINDS = { documentos: ["Documentos", "doc"], contratos: ["Contratos", "store"], fotos: ["Fotos e logos", "user"], anexos: ["Anexos do suporte", "chat"], comprovantes: ["Comprovantes", "wallet"], comunidade: ["Comunidade", "team"], seguro: ["Seguro", "shield"], cursos: ["Aulas dos cursos", "book"] };
 const files = (n) => count(n, "arquivo", "arquivos"), monthOf = (mes, how) => new Date(`${mes}-15T12:00:00`).toLocaleDateString("pt-BR", { month: how }).replace(".", "");
 /** De 100 MB para cima, a vírgula só ocupa lugar na coluna. */
 const brief = (n) => (n >= 1e8 && n < 1e9 ? Math.min(999e6, Math.round(n / 1e6) * 1e6) : n);

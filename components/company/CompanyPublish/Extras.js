@@ -130,6 +130,6 @@ export function RoleNote({ roleId }) {
   const r = role(roleId);
   const seal = SEALS.find((s) => s.id === r?.seal);
   if (seal) return <p className={styles.special}><Icon name="shield" size={24} /><span><strong>{r.name} é uma função especial.</strong> Só reserva quem tem a conquista {seal.name}: {seal.text.toLowerCase()}.</span></p>;
-  if (r?.training) return <p className={styles.special}><Icon name="check" size={24} /><span><strong>{r.name} pede curso.</strong> Só reserva quem concluiu o treinamento no aplicativo.</span></p>;
+  if (r?.training) return <p className={styles.special}><Icon name="check" size={24} /><span><strong>{r.name} pede curso.</strong> Só reserva quem concluiu o treinamento.</span></p>;
   return null;
 }

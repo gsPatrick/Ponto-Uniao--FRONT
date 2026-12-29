@@ -61,3 +61,4 @@
 
 .none { margin-top: 32px; }
 @container (min-width: 760px) { .roles, .extra { grid-auto-rows: 1fr; } }
+.ways { scroll-margin-top: 24px; }

@@ -22,7 +22,7 @@ import useAction from "@/hooks/useAction";
 import useDemo from "@/hooks/useDemo";
 import useSettings from "@/hooks/useSettings";
 import { LIVE } from "@/lib/api";
-import { agreed, confirmOpens, dayName, dayShort, hoursUntil, nowAt, role, ruleOf, spanText, workedHours } from "@/lib/missions";
+import { agreed, confirmOpens, dayName, dayShort, hoursUntil, nowAt, role, ruleOf, spanText, startsIn, workedHours } from "@/lib/missions";
 import { notify } from "@/lib/notify";
 import { lostTerm, termOf } from "@/lib/booking";
 import { horas } from "@/lib/regras-texto/escrever";
@@ -120,10 +120,8 @@ function CodeSheet({ mission, me, out, onNoCode, onClose }) {
 
 /** "Começa em 2 h 10 min". Some quando falta mais de um dia ou já começou. */
 function Countdown({ mission }) {
-  const min = Math.ceil(hoursUntil(mission) * 60);
-  if (min <= 0 || min > 1440) return null;
-  const [h, m] = [Math.floor(min / 60), min % 60];
-  return <span className={styles.count}>Começa em {[h && `${h} h`, m && `${m} min`].filter(Boolean).join(" ")}</span>;
+  const left = startsIn(mission);
+  return left && <span className={styles.count}>Começa em {left}</span>;
 }
 
 /** O que fazer agora, em uma ou duas frases. */

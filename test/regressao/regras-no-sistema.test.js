@@ -99,11 +99,11 @@ test("curso, dica e seguro trocados chegam às telas, e o que não pode sair é 
   await publishContent({ values: { cursos: cursos.map((c) => (c.id === "caixa" ? { ...c, name: "Caixa do dia", minutes: 7 } : c)), dicas: [{ id: "d1", about: "cuidado", title: "Beba água", text: "Leve uma garrafa." }] }, reason: "Ajuste" });
   assert.equal(apoio().cursos.find((c) => c.id === "caixa").minutes, 7); assert.deepEqual(apoio().dicas.map((d) => d.title), ["Beba água"]); assert.deepEqual(apoio().seguro, APOIO.seguro, "o resto continua");
   if (trainingsNow) { assert.equal(courseName("caixa"), "Caixa do dia"); assert.equal(trainingsNow().length, cursos.length); }
-  assert.match(contentHistory()[0].mudou.flatMap((m) => m.itens.map((i) => `${i.name}: ${i.from} > ${i.to}`)).join("|"), /tempo de leitura: 3 minutos > 7 minutos/);
+  assert.match(contentHistory()[0].mudou.flatMap((m) => m.itens.map((i) => `${i.name}: ${i.from} > ${i.to}`)).join("|"), /quanto tempo leva: 3 minutos > 7 minutos/);
   const s = contentNow("seguro"); await assert.rejects(publishContent({ values: { seguro: { ...s, valendo: true } }, reason: "Ajuste" }), /preencha a seguradora/);
   const pronto = { ...s, valendo: true, dados: [["Seguradora", "Exemplo Seguros"]] }; await assert.rejects(publishContent({ values: { seguro: pronto }, reason: "Ajuste" }), /ainda diz que não está valendo/);
   await publishContent({ values: { seguro: { ...pronto, aviso: "" } }, reason: "Contratado" }); assert.equal(apoio().seguro.valendo, true); assert.equal(apoio().seguro.aviso, "");
-  assert.match(CONTENT.cursos.wrong([{ ...cursos[0], points: [] }], {}), /pelo menos um cuidado/); assert.match(CONTENT.dicas.wrong([], {}), /pelo menos uma/); assert.equal(courseStays("caixa", []), true); assert.equal(courseStays("novo", []), false); assert.equal(courseStays("novo", [{ id: "novo", training: true }]), true);
+  assert.match(CONTENT.cursos.wrong([{ ...cursos[0], points: [] }], {}), /pelo menos uma aula ou um cuidado/); assert.match(CONTENT.dicas.wrong([], {}), /pelo menos uma/); assert.equal(courseStays("caixa", []), true); assert.equal(courseStays("novo", []), false); assert.equal(courseStays("novo", [{ id: "novo", training: true }]), true);
   resetConfig(); assert.deepEqual(apoio(), APOIO);
 });
 test("donos: senha, o último não sai, conta desativada não entra, e quem deixou de ser dono não muda mais", async () => {

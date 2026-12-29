@@ -6,10 +6,13 @@
  * Com a API, o retrato vem de services/live/base.js, e cada ação exportada com
  * `link` segue o que está em services/live/acoes/. As telas não sabem a diferença.
  */
+import { configNow } from "@/services/config";
 import { addDays, agreed, clock, dayShort, hourText, hoursUntil, iso, monthKey, nowAt, overlaps, parse, pay, role, ROLES, shortDate, time, toHours, today, workedHours } from "@/lib/missions";
 import { FIRST_RULES } from "@/lib/rules";
 import { needsShirt, noShirtToBook, notOpenYet, rowLimit, sameTerms, termOf, termsOf } from "@/lib/booking";
 import { classAt, saysClass } from "@/lib/classes";
+import { keepLesson } from "@/lib/lessonsKept";
+import { APP_PART, local, wayOf } from "@/lib/training";
 import { readReport, withDay } from "@/lib/relato";
 import { feeOf, withFee } from "@/lib/fee";
 import { LIVE } from "@/lib/api";
@@ -437,6 +440,9 @@ function finishTrainingNow(roleId) {
   const s = getSnapshot();
   // Desligar só é possível quando nada pede curso. Se algo ainda pede, a pessoa não pode ficar presa.
   needPart(rulesNow().values.COURSES || ROLES.some((r) => r.training && r.id === roleId) || s.missions.some((m) => m.needs?.trainings?.includes(roleId)));
+  const way = wayOf(configNow().apoio.cursos.find((c) => c.id === roleId));
+  if (way === "presencial") throw Object.assign(new Error("Este treinamento é presencial. Veja as turmas em Cursos, Presenciais."), { code: "so-presencial" });
+  if (way === "ambos") { keepLesson(roleId, APP_PART); if (!local.classDone(roleId)) return; }
   save({ ...s, worker: { ...s.worker, trainings: [...new Set([...s.worker.trainings, roleId])] } });
 }
 

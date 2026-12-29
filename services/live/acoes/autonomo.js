@@ -57,6 +57,7 @@ export default {
   contestReview: { send: ({ id }, motivo, texto) => ["POST", `/avaliacoes/${id}/contestacao`, { motivo, texto }], back: nothing },
   withdrawReview: { send: (id) => ["DELETE", `/avaliacoes/${id}/contestacao`], back: nothing },
   finishTraining: { send: (id) => ["POST", `/cursos/${id}/concluir`], back: nothing },
+  finishLesson: { refresh: false, send: (course, lesson) => ["POST", `/cursos/${course}/aulas/${lesson}/concluir`], back: nothing },
   joinClass: { send: (id) => ["POST", `/cursos/turmas/${id}/inscricao`], back: nothing },
   leaveClass: { send: (id) => ["DELETE", `/cursos/turmas/${id}/inscricao`], back: nothing },
   sendWorkCard: { run: async (call, { funcoes, arquivo }) => { const { id } = await sendTo(AREA, ["POST", "/cursos/carteira"], arquivo); await call("POST", "/cursos/carteira/confirmar", { arquivo: id, funcoes }); } },

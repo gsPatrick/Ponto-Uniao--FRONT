@@ -21,3 +21,4 @@
 .text { overflow-wrap: anywhere; }
 .text > strong + span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .text > span > span { min-width: 0; }
+.text > .soon { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }

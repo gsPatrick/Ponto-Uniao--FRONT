@@ -1,7 +1,7 @@
 import Icon from "@/components/atoms/Icon/Icon";
 import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import { extrasText, fullTime } from "@/components/worker/WorkerMission/say";
-import { dayShort, km, pay, role } from "@/lib/missions";
+import { dayShort, km, pay, role, startsIn } from "@/lib/missions";
 import { brl } from "@/lib/themes";
 import styles from "./MissionTile.module.css";
 
@@ -9,6 +9,7 @@ import styles from "./MissionTile.module.css";
 export default function MissionTile({ mission: m, me, note, status, active, saved, value, place, children, onOpen, onSave }) {
   const { name } = role(m.role);
   const extras = !children && extrasText(m);
+  const soon = !children && !m.canceled && startsIn(m);
   const where = place ?? [m.place, m.unit].filter(Boolean).join(", ");
   return (
     <div className={`${styles.tile} ${active ? styles.active : ""}`}>
@@ -18,6 +19,7 @@ export default function MissionTile({ mission: m, me, note, status, active, save
           <strong>{name}</strong>
           <span title={where}>{where}</span>
           <span><Icon name="clock" size={16} /><span>{dayShort(m.date)}, {fullTime(m, me)}</span></span>
+          {soon && <span className={styles.soon}><span>Começa em {soon}</span></span>}
           {children || (m.km != null && <span><Icon name="pin" size={16} />{km(m.km)}</span>)}
           {extras && <span><Icon name="gift" size={16} /><span>{extras}</span></span>}
         </span>

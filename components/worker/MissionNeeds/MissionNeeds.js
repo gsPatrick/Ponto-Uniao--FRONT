@@ -1,6 +1,7 @@
 /** O que a função e a empresa pedem para reservar: o que a pessoa já tem, o que falta e como conseguir. */
 import BrandMark from "@/components/atoms/BrandMark/BrandMark";
-import { courseName } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { courseName, trainingsNow } from "@/components/worker/WorkerTraining/WorkerTraining";
+import { howTo } from "@/lib/training";
 import { role } from "@/lib/missions";
 import { needsShirt, shirtToBook } from "@/lib/booking";
 import { SEALS } from "@/lib/rules";
@@ -20,7 +21,7 @@ function needsOf(m, data, { camisetaEm }) {
     ...(needsShirt(rulesFor(m.role)) ? [{ id: "camiseta", ok: !!camisetaEm, name: "Camiseta", text: camisetaEm ? "Você já recebeu" : `${shirtToBook(rulesFor(m.role)) ? "Você precisa dela para reservar." : "Dá para reservar, mas o check-in só abre depois que você receber a sua."} Peça a sua ou envie uma foto da que você já tem, em Camiseta.` }] : []),
     ...courses.map((id) => {
       const ok = worker.trainings.includes(id);
-      return { id: `curso-${id}`, ok, name: `Curso: ${courseName(id)}`, text: ok ? "Concluído" : "É curto e você faz aqui no aplicativo." };
+      return { id: `curso-${id}`, ok, name: `Curso: ${courseName(id)}`, text: ok ? "Concluído" : howTo(trainingsNow().find((t) => t.id === id)) };
     }),
     ...wanted.map((id) => {
       const item = SEALS.find((s) => s.id === id);

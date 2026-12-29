@@ -18,7 +18,7 @@ export const About = ({ items }) => items.length > 0 && <div className={styles.a
 export const Part = ({ title, children }) => <section className={styles.part}><h3>{title}</h3>{children}</section>;
 export const Soft = ({ children }) => <p className={styles.soft}>{children}</p>;
 /** Nome de um lado, valor do outro. items: [{ id, name, text, value, onOpen, face, foto }]. face: true quando é gente. */
-export const Names = ({ items }) => <ul className={styles.names}>{items.map((x) => { const body = <>{x.face && <Avatar name={x.name} src={x.foto} />}<span><strong>{x.name}</strong>{x.text}</span>{x.value !== undefined && <b>{cash(x.value)}</b>}</>; return <li key={x.id}>{x.onOpen ? <button type="button" onClick={x.onOpen}>{body}</button> : body}</li>; })}</ul>;
+export const Names = ({ items }) => <ul className={styles.names}>{items.map((x) => { const body = <>{x.face && <Avatar name={x.name} src={x.foto} />}<span><strong>{x.name}</strong>{x.text}</span>{x.value !== undefined ? <b>{cash(x.value)}</b> : x.act && <b>{x.act}</b>}</>; return <li key={x.id}>{x.onOpen ? <button type="button" onClick={x.onOpen}>{body}</button> : body}</li>; })}</ul>;
 /** A conta, linha a linha; a última é o resultado. rows: [[nome, valor, "−" ou "+"]] */
 export const MathRows = ({ rows }) => <dl className={styles.math}>{rows.filter(Boolean).map(([name, value, sign]) => <div key={name}><dt>{name}</dt><dd>{sign && `${sign}\u00a0`}{cash(value)}</dd></div>)}</dl>;
 /** Os dados do item. rows: [[nome, valor]]; vazio some. */

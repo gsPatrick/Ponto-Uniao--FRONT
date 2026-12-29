@@ -1,8 +1,9 @@
 /** Pessoas, empresas e encerramento. Rotas: /contas, /pessoas/:id/chave-pix, /empresas/:id/encerramento. A situação sai das filas e do dinheiro que as outras páginas mostram: nada é contado à parte. */
+import { configNow } from "@/services/config";
 import { isEmail, isMobile } from "@/lib/validate";
 import { alertsOf, bookingsOf, cadastrosNow, checkingIds, setLink } from "@/services/admin/cadastros";
 import { sample } from "@/services/admin/demo";
-import { cpfOf, keyOf, numberOf, personAt, shopAt } from "@/services/admin/demoContas";
+import { cpfOf, jobName, keyOf, numberOf, personAt, shopAt } from "@/services/admin/demoContas";
 import { NUMBERS, blocksNow, contestacoesNow, faturasNow, recargasNow, retidosNow, saldosNow } from "@/services/admin/dinheiro";
 import { notesNow } from "@/services/admin/atendimento";
 import { faltasNow, missoesNow } from "@/services/admin/missoes";
@@ -52,8 +53,9 @@ function fichaOfDemo(id) {
     const missoes = missoesNow().filter((m) => m.empresa.id === id);
     return { ...c, alertas: alertsOf(id), missoes, marcadas: missoes.filter((m) => m.state === "proxima" || m.state === "acontecendo"), faturas: faturasNow().filter((f) => f.empresa.id === id), saldo: c.modo === "saldo" ? sum(c.unidades, (u) => u.value) : null, log };
   }
+  const cursos = configNow().apoio.cursos.map((x) => { const how = c.feitos?.[x.id]; return { id: x.id, name: x.name, em: null, origem: how !== undefined ? how : c.funcoes.some((r) => r === x.id || jobName(r) === x.name) ? "curso" : null }; });
   const pix = pixNow().filter((p) => p.conta === id), n = numberOf(id), changed = adminNow().mudou.chaves?.[id], [tipo, inteira] = keyOf(n, c.nome);
-  return { ...c, alertas: alertsOf(id), missoes: bookingsOf(id), pix, naFila: sum(pix.filter((p) => p.situacao === "enviando"), (p) => p.total), voltou: sum(pix.filter((p) => p.situacao === "falhou"), (p) => p.total), retido: sum(retidosNow().filter((r) => r.conta === id && !r.feito), (r) => r.valor), recebido: sum(pix.filter((p) => p.situacao === "pago"), (p) => p.total),
+  return { ...c, cursos, alertas: alertsOf(id), missoes: bookingsOf(id), pix, naFila: sum(pix.filter((p) => p.situacao === "enviando"), (p) => p.total), voltou: sum(pix.filter((p) => p.situacao === "falhou"), (p) => p.total), retido: sum(retidosNow().filter((r) => r.conta === id && !r.feito), (r) => r.valor), recebido: sum(pix.filter((p) => p.situacao === "pago"), (p) => p.total),
     chave: { tipo: changed?.tipo || tipo, texto: changed?.texto || maskKey(inteira) }, podeTrocarChave: c.situacao === "desativada", listaDeFaltas: faltasNow().filter((f) => f.conta === id), notas: notesNow().filter((a) => a.conta === id && a.quem !== "loja"), log };
 }
 /** Os dados escondidos da ficha. Cada consulta fica registrada; quem chama não guarda. */
@@ -71,6 +73,8 @@ function stopAccountDemo(id, motivo) {
   change("conta.desativar", c, { situacao: "desativada", motivo: text, origem: null, bloqueioGuardado: c.situacao === "bloqueada" ? { origem: c.origem, motivo: c.motivo } : null }, { motivo: text });
 }
 function markShirtDemo(id, recebeu) { change(recebeu ? "camiseta.recebida" : "camiseta.nao-recebida", contaOfDemo(id), { camisetaEm: recebeu ? new Date().toISOString() : null }, {}); }
+/** Treinamento dado fora de uma turma. */
+function markCourseDemo(id, curso, feito) { const c = contaOfDemo(id); change(feito ? "curso.liberar" : "curso.fechar", c, { feitos: { ...c.feitos, [curso]: feito ? "equipe" : null } }, { nome: configNow().apoio.cursos.find((x) => x.id === curso)?.name }); }
 /** O bloqueio da equipe volta sempre; o de dívida, só se ainda houver fatura vencida. */
 export const blockBack = (c) => (c.bloqueioGuardado && (c.bloqueioGuardado.origem !== "divida" || c.vencidas.length) ? c.bloqueioGuardado : null);
 function resumeAccountDemo(id) {
@@ -139,6 +143,7 @@ export const pendingOf = linkRead("pendingOf", pendingOfDemo, () => NONE);
 export const seeAccount = link("seeAccount", seeAccountDemo);
 export const stopAccount = link("stopAccount", stopAccountDemo);
 export const markShirt = link("markShirt", markShirtDemo);
+export const markCourse = link("markCourse", markCourseDemo);
 export const resumeAccount = link("resumeAccount", resumeAccountDemo);
 export const blockShop = link("blockShop", blockShopDemo);
 export const changeKey = link("changeKey", changeKeyDemo);

@@ -5,6 +5,7 @@
  * Computador: lista de um lado; do outro, os detalhes na altura toda da tela.
  * Celular:    a lista ocupa a tela e os detalhes abrem em folha.
  */
+import useTick from "@/components/worker/WorkerMission/useTick";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -58,6 +59,7 @@ export default function WorkerMissions() {
   const [settings, save] = useSettings();
   const split = useMedia("(min-width: 1180px)");
   const params = useSearchParams(); // ?aba=minhas, ?busca=Caixa e ?filtros=1 abrem a tela já no ponto certo
+  useTick(); // "Começa em" anda com a tela parada
   const [tab, setTab] = useState(["minhas", "salvas"].includes(params.get("aba")) ? params.get("aba") : "abertas");
   const [query, setQuery] = useState(params.get("busca") || "");
   const [day, setDay] = useState(null);

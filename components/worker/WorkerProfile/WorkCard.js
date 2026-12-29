@@ -18,6 +18,8 @@ import { role, sentence, shortDate } from "@/lib/missions";
 import { PROOF_DAYS } from "@/lib/rules";
 import { notify } from "@/lib/notify";
 import { act } from "@/services/act";
+import { takesCard } from "@/lib/training";
+import { configNow } from "@/services/config";
 import { sendWorkCard } from "@/services/profile";
 import { openRoles } from "./sealData";
 import styles from "./WorkCard.module.css";
@@ -30,7 +32,7 @@ const SAY = {
   recusada: (c) => (c.voltou ? ["O arquivo novo não foi aceito", `${sentence(c.motivo)} A carteira de antes voltou a valer para ${names(c.liberadas)}.`] : ["Carteira não aceita", c.motivo]),
 };
 /** Funções que ainda faltam. As que exigem curso vêm primeiro. */
-const missing = (trainings) => openRoles().filter((r) => !trainings.includes(r.id)).sort((a, b) => !!b.training - !!a.training);
+const missing = (trainings) => openRoles().filter((r) => !trainings.includes(r.id) && takesCard(configNow().apoio.cursos.find((c) => c.id === r.id))).sort((a, b) => !!b.training - !!a.training);
 
 export default function WorkCard({ card, trainings, onOpen }) {
   const left = missing(trainings).length > 0;

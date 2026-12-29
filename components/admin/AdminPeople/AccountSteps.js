@@ -12,7 +12,7 @@ import { brl } from "@/lib/themes";
 import { maskPhone } from "@/lib/validate";
 import { act } from "@/services/act";
 import { reasonsNow } from "@/services/admin/conteudos";
-import { blockBack, blockShop, changeKey, finishClosing, giveBack, giveUpClosing, keyOk, linkManager, markShirt, pendingOf, resumeAccount, stopAccount } from "@/services/admin/contas";
+import { blockBack, blockShop, changeKey, finishClosing, giveBack, giveUpClosing, keyOk, linkManager, markCourse, markShirt, pendingOf, resumeAccount, stopAccount } from "@/services/admin/contas";
 import { jobName } from "@/services/admin/demoContas";
 import { earningsNow, holdEarning } from "@/services/admin/pix";
 import { adminNow } from "@/services/admin/store";
@@ -93,7 +93,14 @@ function Hold({ f, onBack, onDone }) {
     </>
   );
 }
+/** Treinamento dado na loja ou com a equipe, sem turma. */
+function Course({ f, data: c, onBack, onDone }) {
+  const off = ["curso", "turma", "equipe"].includes(c.origem);
+  return <Decide action={off ? "Sim, desmarcar" : "Sim, concluiu"} done={off ? "Treinamento desmarcado." : "Treinamento confirmado."} onRun={() => act("markCourse", markCourse, f.id, c.id, !off)} onBack={onBack} onDone={onDone}
+    after={off ? [`${c.name} deixa de valer para reserva nova.`, "O que a pessoa já reservou continua.", "Para valer de novo, ela refaz ou você confirma aqui."] : [`${c.name} passa a valer na hora, e a pessoa recebe um aviso.`, "Confirme só quem fez o treinamento.", "Dá para desmarcar se for engano."]} />;
+}
 export const STEPS = {
+  curso: { title: () => "Treinamento", Form: Course },
   camiseta: { title: (f) => (f.camisetaEm ? "Desmarcar camiseta" : "Camiseta recebida"), Form: Shirt },
   segurar: { title: () => "Segurar um ganho", Form: Hold },
   parar: { title: () => "Desativar conta", Form: Stop }, voltar: { title: () => "Reativar conta", Form: Resume }, bloquear: { title: () => "Bloquear empresa", Form: Block }, liberar: { title: () => "Liberar empresa", Form: Free },

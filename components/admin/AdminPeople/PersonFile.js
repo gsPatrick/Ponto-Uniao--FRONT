@@ -19,7 +19,7 @@ const STATE = { enviando: "Para fazer", falhou: "Falhou", pago: "Feito", devolvi
 const keyText = ({ tipo, texto }) => [KEY[tipo], texto].filter(Boolean).join(", ");
 const Some = ({ items, none, size = 6, label }) => (items.length ? <Paged items={items} size={size} label={label}>{(part) => <Names items={part} />}</Paged> : <Soft>{none}</Soft>);
 function Summary({ f }) {
-  return <Part title="Resumo"><Facts rows={[["No Ponto União desde", since(f.criadoEm)], ["Funções", f.funcoes.map(jobName).join(", ")], ["Missões", done(f.missoesFeitas)], ["Nota das lojas", f.nota ? f.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "Ainda sem nota"], ["Camiseta", f.camisetaEm ? `Recebida em ${low(f.camisetaEm)}` : "Ainda não recebeu"], ["Faltas", f.faltas ? count(f.faltas, "falta", "faltas") : "Nenhuma"], ["Para receber", f.naFila || f.semPix ? brl(f.naFila + (f.semPix || 0)) : "Nada agora"], ["Chave Pix", keyText(f.chave)]]} /></Part>;
+  return <Part title="Resumo"><Facts rows={[["No Ponto União desde", since(f.criadoEm)], ["Funções", f.funcoes.map(jobName).join(", ")], ["Missões", done(f.missoesFeitas)], ["Nota das lojas", f.nota ? f.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "Ainda sem nota"], ["Camiseta", f.camisetaEm ? `Recebida ${/^\d|,/.test(low(f.camisetaEm)) ? "em " : ""}${low(f.camisetaEm)}` : "Ainda não recebeu"], ["Faltas", f.faltas ? count(f.faltas, "falta", "faltas") : "Nenhuma"], ["Para receber", f.naFila || f.semPix ? brl(f.naFila + (f.semPix || 0)) : "Nada agora"], ["Chave Pix", keyText(f.chave)]]} /></Part>;
 }
 function Missions({ f }) {
   const line = (m) => ({ id: m.id, name: `${m.role}, ${m.place}`, text: `${m.unit}. ${dayShort(m.date)}, ${time(m)}` });
@@ -43,4 +43,10 @@ function Money({ f }) {
     </>
   );
 }
-export const PERSON = [["resumo", "Resumo", Summary], ["missoes", "Missões", Missions], ["dinheiro", "Dinheiro", Money], ["documentos", "Documentos", Papers], ["historico", "Histórico", Story]];
+const HOW = { curso: "Concluiu no aplicativo", turma: "Concluiu na turma", equipe: "Confirmado pela equipe", carteira: "Liberado pela carteira de trabalho" };
+/** Os feitos primeiro. Tocar confirma ou desmarca, com uma pergunta antes. */
+function Training({ f, go }) {
+  const items = [...f.cursos].sort((a, b) => !!b.origem - !!a.origem).map((c) => ({ id: c.id, name: c.name, text: c.origem ? `${HOW[c.origem] ?? "Concluído"}${c.em ? `, ${low(c.em)}` : ""}` : "Ainda não fez", act: c.origem && c.origem !== "carteira" ? "Desmarcar" : "Confirmar", onOpen: () => go("curso", c) }));
+  return <Part title="Treinamentos"><p className={styles.hint}>Deu o treinamento por fora? Toque no curso para confirmar.</p><Some items={items} size={8} none="Nenhum curso no sistema." label="Páginas dos treinamentos" /></Part>;
+}
+export const PERSON = [["resumo", "Resumo", Summary], ["cursos", "Treinamentos", Training], ["missoes", "Missões", Missions], ["dinheiro", "Dinheiro", Money], ["documentos", "Documentos", Papers], ["historico", "Histórico", Story]];

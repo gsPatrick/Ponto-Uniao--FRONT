@@ -1,0 +1,24 @@
+.course, .lesson { display: grid; gap: 16px; min-width: 0; }
+.lesson h3 { font-family: var(--font-display); font-size: var(--text-heading-sm); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.back { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; font-weight: 650; }
+.video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 70vh; border-radius: 16px; background: #000; object-fit: contain; }
+.photo { display: block; width: 100%; max-height: 60vh; border-radius: 16px; object-fit: contain; background: var(--surface-2); }
+.text { max-width: 62ch; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.broken { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 200px; padding: 20px; border-radius: 16px; background: var(--surface-2); text-align: center; }
+.pdf { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 14px 16px; border-radius: 16px; background: var(--surface-2); }
+.pdf > span { flex: 1; min-width: 0; display: grid; line-height: 1.4; color: var(--ink-soft); overflow-wrap: anywhere; }
+.pdf strong { color: var(--ink); }
+.off { opacity: 0.45; cursor: default; }
+.hint { font-size: var(--text-caption); color: var(--ink-soft); text-align: center; }
+.progress { display: grid; gap: 8px; }
+.track { display: block; height: 8px; border-radius: 9px; background: var(--surface-2); overflow: hidden; }
+.track > span { display: block; height: 100%; border-radius: 9px; background: var(--accent); transform-origin: left; transition: transform 500ms var(--ease-saida); }
+.list { display: grid; margin: 0; padding: 0; list-style: none; }
+.list li + li { border-top: 1px solid var(--line); }
+.list button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 0; text-align: left; }
+.mark { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); }
+.next .mark { background: var(--accent); color: var(--on-accent); }
+.mark.ok { background: var(--brand); color: var(--on-brand); }
+.name { flex: 1; min-width: 0; display: grid; line-height: 1.4; color: var(--ink-soft); overflow-wrap: anywhere; }
+.name strong { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .track > span { transition: none; } }

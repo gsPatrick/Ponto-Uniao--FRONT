@@ -40,6 +40,7 @@ export function fichaOf(id, deed) {
   const paid = PIX.now(id).itens.map(pix), key = f?.pix;
   return { ...c, alertas, log, missoes: day.bookingsOf?.(id) ?? { agora: [], futuras: [] }, pix: paid, naFila: money(f?.naFila), semPix: sum(cash.earningsNow(id).itens.filter((x) => !x.preso), (x) => x.valor), voltou: sum(paid.filter((p) => p.situacao === "falhou"), (p) => p.total), retido: money(f?.retido), recebido: money(f?.recebido), missoesFeitas: money(f?.missoesFeitas ?? c.missoesFeitas), faltas: money(f?.faltas), suspensao: f ? until(f.suspensao?.ate) : c.suspensao ?? null,
     funcoes: list(f?.funcoes).map((x) => words(x.nome) || words(x.id)), nota: f?.nota?.quantas ? money(f.nota.media) : null, chave: key?.pix ? { tipo: words(key.tipo), texto: words(key.pix) } : NO_KEY, podeTrocarChave: f?.podeTrocarChave === true,
+    cursos: list(f?.cursos).map((x) => ({ id: words(x.id), name: words(x.name) || words(x.id), origem: x.origem ?? null, em: x.em ?? null })),
     listaDeFaltas: MISSES.now(id).itens.map((x) => ({ ...x, place: words(x.place), vez: money(x.vez) || 1, mission: { ...x.mission, name: jobText(x.mission), date: x.mission?.date ?? since(x.marcadaEm).slice(0, 10) } })), notas: list(f?.notasContestadas).map((n) => ({ id: n.id, loja: words(n.loja), motivo: words(n.motivo), nota: { stars: money(n.estrelas) }, ...(NOTE[n.situacao] && { feito: NOTE[n.situacao] }) })) };
 }
 /** O endereço da página diz a área quando a lista ainda não chegou. */
@@ -66,6 +67,7 @@ export default {
   seeAccount: { send: (id) => ["POST", act(id, "dados")], back: rows, refresh: false },
   stopAccount: { send: (id, motivo) => ["POST", act(id, "situacao"), { situacao: "desativada", motivo: motivo.trim() }] },
   markShirt: { send: (id, recebeu) => ["POST", act(id, "camiseta"), { recebeu }] },
+  markCourse: { send: (id, curso, feito) => ["POST", act(id, "curso"), { curso, feito }] },
   resumeAccount: { send: (id) => ["POST", act(id, "situacao"), { situacao: "ativa" }] },
   blockShop: { send: (id, bloquear, motivo) => ["POST", `${D}/empresas/${who(id)}/bloqueio`, { bloquear, motivo: motivo.trim() }] },
   changeKey: { send: (id, { tipo, chave, senha, identidade }) => ["PUT", `${E}/pessoas/${who(id)}/chave-pix`, { tipo: tipo === "telefone" ? "celular" : tipo, ...(tipo !== "cpf" && { chave: chave.trim() }), senha, identidade: identidade.trim() }] },

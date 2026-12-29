@@ -1,6 +1,7 @@
 "use client";
 /** AdminClasses: as turmas presenciais. Criar, ver quem se inscreveu e dizer quem veio, para o certificado sair. */
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import RoleArt from "@/components/atoms/RoleArt/RoleArt";
 import { Art, Blank, Filters, Head, List, Seats, Sum, Tile } from "@/components/admin/Kit";
 import Button from "@/components/atoms/Button/Button";
@@ -29,7 +30,7 @@ export default function AdminClasses() {
   const make = <Button onClick={() => setForm("nova")}><Icon name="plus" size={22} />Criar turma</Button>;
   return (
     <>
-      <Head title="Turmas presenciais" text="Crie turmas, veja quem se inscreveu e diga quem veio.">{make}</Head>
+      <Head title="Turmas presenciais" text="Crie turmas, veja quem se inscreveu e diga quem veio."><Button as={Link} variant="secondary" href="/admin/sistema?topico=cursos"><Icon name="book" size={22} />Aulas do aplicativo</Button>{make}</Head>
       <Filters tabs={[["proximas", "Próximas"], ["marcar", "Marcar", waits], ["passadas", "Passadas"]]} tab={tab} onTab={(t) => f.go(t)} kinds={tab === "passadas" && mine.length ? KINDS.map(([id, name, test]) => [id, name, mine.filter(test).length]) : []} kind={kind[0]} onKind={(k) => f.go(tab, k)} />
       {list.length > 0 && <Sum art={SUM[tab][1]} label={SUM[tab][0]} value={list.length.toLocaleString("pt-BR")}>{plural(list.reduce((n, t) => n + t.people.length, 0), "pessoa inscrita", "pessoas inscritas")}{tab === "proximas" && <>, com {plural(list.reduce((n, t) => n + leftOf(t), 0), "lugar livre", "lugares livres")}</>}</Sum>}
       {list.length || query ? (
