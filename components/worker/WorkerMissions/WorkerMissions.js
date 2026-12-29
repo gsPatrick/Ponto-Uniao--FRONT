@@ -19,6 +19,7 @@ import MissionDetail, { MissionHero, statusName } from "@/components/worker/Miss
 import MissionTile from "@/components/worker/MissionTile/MissionTile";
 import PauseBar from "@/components/worker/WorkerPause/PauseBar";
 import WorkerMission, { MissionGone } from "@/components/worker/WorkerMission/WorkerMission";
+import NoMissions from "@/components/worker/NoMissions/NoMissions";
 import NoPlace from "@/components/worker/NoPlace/NoPlace";
 import Button from "@/components/atoms/Button/Button";
 import Blank from "@/components/app/Blank/Blank";
@@ -110,6 +111,7 @@ export default function WorkerMissions() {
     salvas: saved.length ? saved : hints, // nada salvo: sugere as mais perto
   };
   const list = lists[tab];
+  const emptyDay = day && !query.trim() && !settings.bloqueados.includes(day) && !open.some((m) => m.date === day); // o dia está vazio de verdade, e não por filtro
   const inView = tab === "abertas" ? [...list, ...packed] : list;
   // No computador sempre há uma missão aberta ao lado: a escolhida ou a primeira.
   const chosen = missions.find((m) => m.id === picked);
@@ -182,13 +184,15 @@ export default function WorkerMissions() {
               <div className={styles.bar}>
                 <h2 aria-live="polite">{jobs(list.length)}{day && <span> em {dayShort(day).toLowerCase()}</span>}</h2>
                 {day && <button type="button" className={styles.link} onClick={() => setDay(null)}>Todos os dias</button>}
-                {fits.length > 0 && <div className={styles.order}><Segmented label="Ordem das missões" options={ORDERS} value={order} onChange={setOrder} /></div>}
+                {fits.length > 0 && !emptyDay && <div className={styles.order}><Segmented label="Ordem das missões" options={ORDERS} value={order} onChange={setOrder} /></div>}
               </div>
               {!placed && list.length > 0 && <NoPlace />}
               {list.length ? <Paged items={list} size={PAGE} more reset={`${day}${order}${query}${JSON.stringify(filters.map((f) => f.name))}`}>{(part, page) => <ul ref={tiles} key={`${day}${page}`} className={styles.tiles}>{part.map(openTile)}</ul>}</Paged> : !open.length && !query.trim() ? (
                 settings.lojasBloqueadas.length > 0
                   ? <Blank title="Nenhuma missão aberta agora." text="Você escolheu não ver algumas lojas. As missões delas ficam escondidas."><Button onClick={() => setSheet("filtros")}>Rever lojas</Button></Blank>
-                  : <Blank title="Nenhuma missão aberta agora." text="Assim que uma loja publicar, ela aparece aqui. Escolha os avisos que você quer receber."><Button as={Link} href="/autonomo/configuracoes?topico=avisos">Escolher avisos</Button></Blank>
+                  : <NoMissions full={full.length}><Link className={styles.link} href="/autonomo/configuracoes?topico=avisos">Escolher avisos</Link></NoMissions>
+              ) : emptyDay ? (
+                <NoMissions day full={full.filter((m) => m.date === day).length}><Link className={styles.link} href="/autonomo/configuracoes?topico=avisos">Escolher avisos</Link></NoMissions>
               ) : (
                 <Empty action={query.trim() ? <button type="button" className={styles.link} onClick={() => setQuery("")}>Limpar busca</button>
                   : day ? <button type="button" className={styles.link} onClick={() => setDay(null)}>Ver todos os dias</button>

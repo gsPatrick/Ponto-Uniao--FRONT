@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import HeadTools from "@/components/app/HeadTools/HeadTools";
 import { Block, Empty, PageHead } from "@/components/app/Page/Page";
+import NoMissions from "@/components/worker/NoMissions/NoMissions";
 import MissionCard from "@/components/molecules/MissionCard/MissionCard";
 import Segmented from "@/components/molecules/Segmented/Segmented";
 import WorkerMission, { MissionGone } from "@/components/worker/WorkerMission/WorkerMission";
@@ -22,7 +23,7 @@ import useSettings from "@/hooks/useSettings";
 import { byKm, bySoonest, dayShort, hoursUntil, pay, ruleOf } from "@/lib/missions";
 import { extrasText, fullTime, lostSeat, noteOf, problemOf, reachable } from "@/components/worker/WorkerMission/say";
 import { termOf } from "@/lib/booking";
-import { asCard, asksRating, available, isHidden, located, matches, needsMe, mineOf, notices, payWeeks, weekPlan } from "@/lib/worker";
+import { fullOnes, asCard, asksRating, available, isHidden, located, matches, needsMe, mineOf, notices, payWeeks, weekPlan } from "@/lib/worker";
 import moneyOf from "@/components/worker/WorkerEarnings/money";
 import KeySheet from "@/components/worker/WorkerEarnings/KeySheet";
 import { Hidden, mask } from "@/components/worker/WorkerEarnings/parts";
@@ -117,7 +118,7 @@ export default function WorkerHome() {
               <div key={`${order}${day}`} className={styles.cards}>{near.map((m) => <MissionCard key={m.id} mission={card(m)} onClick={() => openMission(m.id)} />)}</div>
             ) : day ? <Empty>Nenhuma missão aberta para você neste dia.</Empty>
               : open.length ? <Empty action={<Link href="/autonomo/missoes?filtros=1">Mudar preferências</Link>}>Nenhuma missão aberta combina com as suas preferências.</Empty>
-                : <Empty>Nenhuma missão aberta agora. Novas missões aparecem aqui.</Empty>}
+                : <NoMissions soft full={fullOnes(missions).filter((m) => !isHidden(m, settings)).length} />}
           </Block>
         </div>
         {talk.ligada && <div className={styles.talk}><Community talk={talk} /></div>}

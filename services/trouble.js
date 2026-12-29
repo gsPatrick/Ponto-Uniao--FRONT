@@ -38,3 +38,6 @@ export async function trouble(name) {
   await wait(600);
   throw make();
 }
+
+/** "Buscar de novo": lê tudo outra vez e devolve se deu certo. A espera curta deixa ver que buscou. */
+export const lookAgain = async () => { const [ok] = await Promise.all([LIVE ? readAgain() : true, wait(700)]); return ok; };
