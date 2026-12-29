@@ -45,6 +45,7 @@ import { BlockedBar } from "@/components/company/Blocked/Blocked";
 import Lock from "@/components/app/Lock/Lock";
 import LockInvite from "@/components/app/Lock/LockInvite";
 import NoAccess, { askText } from "@/components/company/NoAccess/NoAccess";
+import { wantsCode } from "@/lib/lock";
 import useLock from "@/hooks/useLock";
 import useOnline from "@/hooks/useOnline";
 import useDraft from "@/hooks/useDraft";
@@ -158,7 +159,8 @@ export default function AppShell({ area, counts = {}, children }) {
   const signup = area === "empresa" ? companyDraft : workerDraft;
   const blocked = !!useDraft(signup) && !admin && signup.isPending();
   const [locked, unlock] = useLock(area), [entered, setEntered] = useState(false); // depois de aberto uma vez, a tela fica guardada atrás do código
-  useEffect(() => { if (locked === false) setEntered(true); }, [locked]);
+  const [noCode, setNoCode] = useState(false); // falta criar o código: vem antes do guia
+  useEffect(() => { if (locked !== false) return; setEntered(true); setNoCode(wantsCode(area)); }, [locked, area]);
   const ready = demo && !blocked && entered;
   useEffect(() => { if (blocked) window.location.replace(route(area === "empresa" ? "/cadastro/empresa" : "/cadastro")); }, [blocked, area]);
   const [theme, showTheme, themeChoice] = useTheme();
@@ -319,8 +321,8 @@ export default function AppShell({ area, counts = {}, children }) {
           {toast && <p key={toast.id} className={styles.toast}><BrandMark state="join" />{toast.text}</p>}
         </div>
         {ready && owes && !stale && !off && signs && !exit && <Terms area={area} who={me ? me.nome : ""} onLeave={leave} />}
-        <Guide area={area} ready={ready} items={items} folded={main.filter((it) => !bar.includes(it)).map((it) => it.href)} onMenu={showMenu} ok={!owes && !stale && !off && !trouble && !exit && !ended} />
-        {ready && !owes && !stale && !off && !trouble && !exit && !ended && !locked && !["dados", "telas"].includes(settings.guia) && <LockInvite area={area} />}
+        <Guide area={area} ready={ready} items={items} folded={main.filter((it) => !bar.includes(it)).map((it) => it.href)} onMenu={showMenu} ok={!noCode && !owes && !stale && !off && !trouble && !exit && !ended} />
+        {ready && !owes && !stale && !off && !trouble && !exit && !ended && !locked && noCode && <LockInvite area={area} onDone={() => setNoCode(false)} />}
         {locked && !ended && !exit && <Lock area={area} onOpen={unlock} />}
         <div className={styles.cover} aria-hidden="true" />
         {ended && !exit && <SessionEnd area={area} />}

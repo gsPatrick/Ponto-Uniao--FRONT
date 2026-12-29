@@ -1,19 +1,17 @@
 "use client";
-/** Convida uma vez, em cada entrada na conta, a criar o código. Espera a tela ficar livre. */
-import { useEffect, useState } from "react";
+/** No primeiro acesso, e a cada vez que a pessoa entra na conta, convida a criar o código. Vem antes do guia. Quem monta é a moldura, por wantsCode. */
 import Button from "@/components/atoms/Button/Button";
 import Sheet from "@/components/molecules/Sheet/Sheet";
 import useFreeScreen from "@/hooks/useFreeScreen";
-import { askLater, askedLater, canLock, hasCode } from "@/lib/lock";
+import { askLater } from "@/lib/lock";
 import { notify } from "@/lib/notify";
 import NewCode from "./NewCode";
 import styles from "./Lock.module.css";
 
-export default function LockInvite({ area }) {
-  const free = useFreeScreen(), [on, setOn] = useState(false);
-  useEffect(() => { setOn(canLock() && !hasCode(area) && !askedLater(area)); }, [area]);
-  if (!free || !on) return null;
-  const end = () => { askLater(area); setOn(false); };
+export default function LockInvite({ area, onDone }) {
+  const free = useFreeScreen();
+  if (!free) return null;
+  const end = () => { askLater(area); onDone(); };
   return (
     <Sheet title="Proteja o seu aplicativo" onClose={end}>
       {(close) => (

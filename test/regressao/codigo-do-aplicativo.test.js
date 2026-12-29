@@ -45,6 +45,12 @@ test("sair da conta apaga o código e o convite, e uma área não mexe na outra"
   closeSession(A);
   assert.equal(L.hasCode(A), false); assert.equal(L.askedLater(A), false); assert.equal(await L.checkCode("empresa", "1397"), true);
 });
+test("sem código, o primeiro acesso convida antes do guia; quem disse agora não só vê de novo ao entrar outra vez", async () => {
+  assert.equal(L.wantsCode(A), true); L.askLater(A); assert.equal(L.wantsCode(A), false);
+  closeSession(A); assert.equal(L.wantsCode(A), true); await L.setCode(A, "2580"); assert.equal(L.wantsCode(A), false);
+  const casca = ler("components/app/AppShell/AppShell.js");
+  assert.match(casca, /noCode && <LockInvite/); assert.match(casca, /<Guide [^\n]*ok=\{!noCode && /);
+});
 test("código fácil é recusado", () => { for (const c of ["0000", "1234", "9876"]) assert.equal(L.isWeak(c), true); for (const c of ["2580", "1212"]) assert.equal(L.isWeak(c), false); });
 test("nada da conta aparece antes do código", () => {
   const casca = ler("components/app/AppShell/AppShell.js");
